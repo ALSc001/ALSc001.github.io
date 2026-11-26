@@ -164,15 +164,14 @@ function folioDetail(){
   const current=all.find(p=>p.id===id);
   const note=page==='research'?studyNotes().find(p=>p.id===id):null;
   let demo,evidence;
-  if(id==='reel'||id==='gaussian'){
+  if(id==='reel'){
     demo=miniDemo(id);
     evidence=note?note.evidence:t('这里预留个人 Reel 与镜头拆解。当前可检查示意封面的构图；正式镜头会附上本人职责与制作过程。','This space is reserved for a personal reel and shot breakdowns. Inspect the illustrative cover composition here. Finished shots will include credits and process notes.');
-    if(id==='gaussian')evidence=t('此交互用固定粒子演示二维高斯核的宽度。研究中的烟雾与水体涉及多机位外观，后续将加入同机位的 Unreal 对照镜头。','This illustration varies a 2D Gaussian kernel over fixed particles. The ongoing study examines smoke and water across viewpoints. Matched-view Unreal comparisons are planned.');
   }
   document.title=current.title+' · ALSc001';
   const relatedIds=({ocean:['reconstruction','houdini','inverse','gaussian','reel'],houdini:['inverse','ocean','reconstruction','gaussian','reel'],reel:['ocean','gaussian'],reconstruction:['inverse','gaussian','ocean'],inverse:['reconstruction','gaussian','houdini'],gaussian:['reconstruction','inverse','reel']})[id];
   const related=relatedIds.map(k=>all.find(p=>p.id===k));
-  const content=id==='ocean'?oceanCase():id==='houdini'?houdiniCase():id==='reconstruction'?reconstructionCase(current):id==='inverse'?inverseCase(current):'<header class="case-head"><p class="folio-kind">'+current.label+'</p><h1>'+current.title+'</h1><p>'+ (note?note.question:current.summary)+'</p></header>'+
+  const content=id==='ocean'?oceanCase():id==='houdini'?houdiniCase():id==='reconstruction'?reconstructionCase(current):id==='inverse'?inverseCase(current):id==='gaussian'?gaussianCase(current):'<header class="case-head"><p class="folio-kind">'+current.label+'</p><h1>'+current.title+'</h1><p>'+ (note?note.question:current.summary)+'</p></header>'+
     '<aside class="try-demo"><h2>'+t('试一试','Try the demo')+'</h2><p>'+demoHint(id)+'</p></aside>'+
     '<div class="case-demo" style="view-transition-name:project-'+id+'">'+demo+'</div>'+
     '<section class="case-grid case-writeup"><h2>'+t('项目笔记','Project notes')+'</h2><div><p>'+evidence+'</p></div></section>';

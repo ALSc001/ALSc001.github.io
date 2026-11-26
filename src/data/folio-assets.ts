@@ -5,6 +5,7 @@ import folio from '../../设计评审/双语三版/folio.js?raw';
 import paper from '../../设计评审/双语三版/reconstruction.js?raw';
 import spectrum from '../../设计评审/双语三版/inverse-spectrum.js?raw';
 import inverse from '../../设计评审/双语三版/inverse.js?raw';
+import gaussian from '../../设计评审/双语三版/gaussian.js?raw';
 import interactions from '../../设计评审/双语三版/project-interactions.js?raw';
 import app from '../../设计评审/双语三版/app.js?raw';
 import navigation from '../scripts/folio-navigation.js?raw';
@@ -13,8 +14,9 @@ import cards from '../../设计评审/双语三版/wall.css?raw';
 import folioStyle from '../../设计评审/双语三版/folio.css?raw';
 import paperStyle from '../../设计评审/双语三版/reconstruction.css?raw';
 import inverseStyle from '../../设计评审/双语三版/inverse.css?raw';
+import gaussianStyle from '../../设计评审/双语三版/gaussian.css?raw';
 
-const pageScript = [wall, folio, paper, spectrum, inverse, interactions, app].join('\n;\n');
+const pageScript = [wall, folio, paper, spectrum, inverse, gaussian, interactions, app].join('\n;\n');
 export const script = `(() => {
   ${surface}
   function mountPortfolio() {
@@ -23,7 +25,7 @@ export const script = `(() => {
   }
   ${navigation}
 })();`;
-export const style = [base, cards, folioStyle, paperStyle, inverseStyle].join('\n');
+export const style = [base, cards, folioStyle, paperStyle, inverseStyle, gaussianStyle].join('\n');
 const fingerprint = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 12);
 export const scriptVersion = fingerprint(script);
 export const styleVersion = fingerprint(style);

@@ -17,9 +17,9 @@ function studyNotes() {
     },
     {
       id:'gaussian', title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),
-      summary:t('研究体积效果在不同机位下的外观。','Study the appearance of volumetric effects across camera views.'),
+      summary:t('从三个机位观察烟雾，逐帧比较水体的网格、高斯与贴片。','Inspect smoke from three cameras and compare mesh, splats and billboard water frame by frame.'),
       question:t('把烟雾和水体换成高斯表示后，从不同机位还能看到哪些细节？','Which details remain visible from different viewpoints in a Gaussian representation?'),
-      evidence:t('研究涉及烟雾与水体，以及 Unreal 中的同机位烟雾对照。当前封面为点云示意，正式页将展示配对镜头与采集条件。','The study covers smoke and water and matched-view smoke comparisons in Unreal. The cover is a point-cloud illustration. Paired shots and capture conditions are planned for the full page.'),
+      evidence:t('对照 Unreal 中三个固定机位的静态烟雾，或拖动 48 帧水体回放，检查同帧外观。','Compare static smoke at three fixed Unreal viewpoints or scrub 48 aligned water frames to inspect their appearance.'),
       artwork:'study-smoke.webp'
     }
   ];

@@ -141,6 +141,11 @@ function loadFolioState(){
   miniState.reel=bounded('zoom',0,1,0);miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,4)-1;
+  gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
+  gsState.camera=gsCameras.includes(query.get('cam'))?query.get('cam'):'029';
+  gsState.smoke=['grade','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
+  gsState.water=query.get('water')==='png'?'png':'gs';
+  gsState.frame=bounded('waterFrame',1048,1095,1048)-1048;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -148,8 +153,13 @@ function visitURL(href){
   const pluginURL=siteBuild?url.pathname.endsWith('/ocean-parameter-lab.html'):url.searchParams.get('p')==='tools';
   const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
+  const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
+  const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
   const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
+    media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
+    smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
+    waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
     p05Frame:(pluginURL||inverseURL)&&state.p05Index!==48?1097+state.p05Index*2:null,
     versus:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
     sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,

@@ -4,5 +4,5 @@ export const projects = [
   {slug:'fx-work', page:'fx', title:'FX 作品集', description:'个人片单筹备中，先浏览示意封面与局部构图。'},
   {slug:'ocean-reconstruction', page:'research', study:'reconstruction', title:'海洋重建与预测', description:'在九个公开采样帧上比较参考与重建水面，沿同一条剖线检查波峰与局部高度差。'},
   {slug:'inverse-waves', page:'research', study:'inverse', title:'从参考海浪反推 Houdini 参数', description:'从五组候选参数中任选两组，在同一帧比较水面高度与频谱误差。'},
-  {slug:'gaussian-media', page:'research', study:'gaussian', title:'烟雾与水体的高斯表示', description:'调整二维示意图的核宽，观察粒子叠加的密度。'},
+  {slug:'gaussian-media', page:'research', study:'gaussian', title:'烟雾与水体的高斯表示', description:'切换三个烟雾机位，在 48 帧水体回放中比较网格、高斯与 PNG 贴片。'},
 ];

@@ -189,6 +189,7 @@ function render(){
     release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
+    else if(root.querySelector('[data-gs-lab]'))release=wireGaussianCase(root.querySelector('[data-gs-lab]'));
     else if(root.querySelector('[data-reconstruction-lab]'))release=wireReconstructionCase(root.querySelector('[data-reconstruction-lab]'));
     else wireViewer();
     if(layout==='folio')wireFolioModes();
