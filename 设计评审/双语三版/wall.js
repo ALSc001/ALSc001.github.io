@@ -48,7 +48,7 @@ function wallProjects() {
   return [
     {group:'tools',id:'ocean',label:t('浏览器 Demo','Web demo'),title:'OceanScope',summary:t('逐帧对照参考海面与重建结果。','Compare reference and reconstructed surfaces frame by frame.'),href:routes('ocean','b'),media:wave},
     {group:'tools',id:'houdini',label:t('Houdini AI 插件','Houdini AI plug-in'),title:'Ocean Parameter Lab',summary:t('从参考海浪反推参数，回看五组候选海况。','Infer sea-state parameters and inspect five recorded candidates.'),href:routes('tools','a'),media:picture('p05-native.jpg',t('Houdini 原生回放窗口','Native Houdini replay panel'))},
-    {group:'fx',id:'reel',label:t('特效 · 片单筹备中','FX · Reel in preparation'),title:t('FX 作品集','FX Portfolio'),summary:t('成片、模拟层与镜头制作拆解。','Final shots, simulation passes and shot breakdowns.'),href:routes('fx','c'),media:picture('reel-cover.webp',t('FX Reel 设计封面','FX reel cover study'))},
+    {group:'fx',id:'reel',label:t('特效 · 镜头拆解','FX · Shot breakdowns'),title:t('FX 作品集','FX Portfolio'),summary:t('选择镜头，切换制作层，查看同一画面的细节。','Select a shot and switch passes to inspect the same image in detail.'),href:routes('fx','c'),media:picture('reel-cover.webp',t('FX Reel 设计封面','FX reel cover study'))},
     ...papers
   ];
 }

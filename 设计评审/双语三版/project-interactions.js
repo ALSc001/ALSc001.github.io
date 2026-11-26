@@ -17,7 +17,7 @@ function demoHint(id){
   return ({
     ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到公开采样可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to samples to compare reference and reconstruction.'),
     houdini:t('选择 P05 的候选 1 和候选 3，比较风向与频谱误差。','Compare P05 candidates 1 and 3 to inspect the wind angle and spectral error.'),
-    reel:t('切换全幅与局部，检查封面的画面细节。个人片单正在整理。','Switch between the full frame and a detail of the cover. The personal reel is in preparation.'),
+    reel:t('切换全幅与局部查看封面，进入作品集可选镜头、切换制作层。','Switch between the full cover and a detail. Open the portfolio to select a shot and explore its passes.'),
     reconstruction:t('拖动分隔线，对照第 1049 帧的参考和重建。','Move the divider to compare reference and reconstruction at frame 1049.'),
     inverse:t('指向或点选数据点，或用方向键比较五组回放评分。','Point to a sample, tap it, or use the arrow keys to compare five replay scores.'),
     gaussian:t('调整二维高斯核宽度，观察同一组粒子从点变成连续密度。','Change the 2D Gaussian kernel width to see a fixed set of points blend into a continuous density.')
@@ -161,6 +161,10 @@ function loadFolioState(){
   gsState.cut=bounded('wipe',0,100,50);
   const cx=bounded('cx',0,100,-1),cy=bounded('cy',0,100,-1);
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
+  const shots=fxShots(),selected=shots.find(s=>s.id===query.get('shot'))||shots[0];
+  fxState.shot=selected.id;
+  fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
+  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,selected.start)-selected.start;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -169,9 +173,12 @@ function visitURL(href){
   const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
+  const fxURL=siteBuild?url.pathname.endsWith('/fx-work.html'):url.searchParams.get('p')==='fx';
+  const fxShot=fxURL?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
   const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
+    shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot&&fxState.frame?fxShot.start+fxState.frame:null,
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,

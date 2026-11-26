@@ -175,7 +175,7 @@ function wallProjects() {
   return [
     {group:'tools',id:'ocean',label:t('浏览器 Demo','Web demo'),title:'OceanScope',summary:t('逐帧对照参考海面与重建结果。','Compare reference and reconstructed surfaces frame by frame.'),href:routes('ocean','b'),media:wave},
     {group:'tools',id:'houdini',label:t('Houdini AI 插件','Houdini AI plug-in'),title:'Ocean Parameter Lab',summary:t('从参考海浪反推参数，回看五组候选海况。','Infer sea-state parameters and inspect five recorded candidates.'),href:routes('tools','a'),media:picture('p05-native.jpg',t('Houdini 原生回放窗口','Native Houdini replay panel'))},
-    {group:'fx',id:'reel',label:t('特效 · 片单筹备中','FX · Reel in preparation'),title:t('FX 作品集','FX Portfolio'),summary:t('成片、模拟层与镜头制作拆解。','Final shots, simulation passes and shot breakdowns.'),href:routes('fx','c'),media:picture('reel-cover.webp',t('FX Reel 设计封面','FX reel cover study'))},
+    {group:'fx',id:'reel',label:t('特效 · 镜头拆解','FX · Shot breakdowns'),title:t('FX 作品集','FX Portfolio'),summary:t('选择镜头，切换制作层，查看同一画面的细节。','Select a shot and switch passes to inspect the same image in detail.'),href:routes('fx','c'),media:picture('reel-cover.webp',t('FX Reel 设计封面','FX reel cover study'))},
     ...papers
   ];
 }
@@ -399,19 +399,11 @@ function folioDetail(){
   }
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
-  const note=page==='research'?studyNotes().find(p=>p.id===id):null;
-  let demo,evidence;
-  if(id==='reel'){
-    demo=miniDemo(id);
-    evidence=note?note.evidence:t('这里预留个人 Reel 与镜头拆解。当前可检查示意封面的构图；正式镜头会附上本人职责与制作过程。','This space is reserved for a personal reel and shot breakdowns. Inspect the illustrative cover composition here. Finished shots will include credits and process notes.');
-  }
   document.title=current.title+' · ALSc001';
   const relatedIds=({ocean:['reconstruction','houdini','inverse','gaussian','reel'],houdini:['inverse','ocean','reconstruction','gaussian','reel'],reel:['ocean','gaussian'],reconstruction:['inverse','gaussian','ocean'],inverse:['reconstruction','gaussian','houdini'],gaussian:['reconstruction','inverse','reel']})[id];
   const related=relatedIds.map(k=>all.find(p=>p.id===k));
-  const content=id==='ocean'?oceanCase():id==='houdini'?houdiniCase():id==='reconstruction'?reconstructionCase(current):id==='inverse'?inverseCase(current):id==='gaussian'?gaussianCase(current):'<header class="case-head"><p class="folio-kind">'+current.label+'</p><h1>'+current.title+'</h1><p>'+ (note?note.question:current.summary)+'</p></header>'+
-    '<aside class="try-demo"><h2>'+t('试一试','Try the demo')+'</h2><p>'+demoHint(id)+'</p></aside>'+
-    '<div class="case-demo" style="view-transition-name:project-'+id+'">'+demo+'</div>'+
-    '<section class="case-grid case-writeup"><h2>'+t('项目笔记','Project notes')+'</h2><div><p>'+evidence+'</p></div></section>';
+  const cases={ocean:oceanCase,houdini:houdiniCase,reel:fxCase,reconstruction:reconstructionCase,inverse:inverseCase,gaussian:gaussianCase};
+  const content=cases[id](current);
   return back+content+
     '<nav class="case-related" aria-label="'+t('相关项目','More projects')+'"><h2>'+t('相关项目','More projects')+inkDot+'</h2><a class="all-projects" href="'+routes('projects')+'">'+t('全部项目','All projects')+' →</a><div class="related-grid">'+related.map(p=>'<a href="'+p.href+'"><strong>'+compactTitle(p)+'</strong><span>'+p.summary+'</span></a>').join('')+'</div></nav>';
 }
@@ -1005,6 +997,189 @@ function wireGaussianBrush(kernel, drawBoth) {
 ;
 'use strict';
 
+const fxState={shot:'water',pass:'mesh',frame:0};
+
+function fxShots(){
+  return [
+    {id:'water',title:t('浪尖反光','Crest reflections'),project:'OceanBox',camera:'048',start:1048,count:48,fps:24,
+      context:t('固定机位下对齐三种水面表示。沿时间轴找到一处亮斑，再切换制作层，看反光的边界如何变化。','Three water representations share a fixed camera. Find a bright patch on the timeline, then switch passes to inspect its edge.'),
+      credit:t('团队水体研究 · Houdini / Unreal Engine','Team water study · Houdini / Unreal Engine'),
+      passes:[
+        ['mesh',t('网格渲染','Mesh render'),t('以场景光照下的水面网格为参照，留意浪尖上连续移动的亮斑。','The mesh is lit by the scene. Follow the moving highlights along the crest.')],
+        ['gs',t('高斯表示','Gaussian splats'),t('每个源帧使用独立的高斯模型。暂停在浪尖，观察细小反光的宽度。','Each source frame uses its own splat model. Pause on a crest and inspect the width of the smaller highlights.')],
+        ['png',t('相机贴片','Billboard'),t('从机位 048 渲染的透明贴片保留了源画面中的光照。','The transparent billboard was rendered for camera 048 and carries the source lighting.')]
+      ]},
+    {id:'smoke',title:t('烟羽边缘','Plume edges'),project:t('体积烟雾','Volume study'),camera:'029',start:1,count:1,
+      context:t('同一份烟雾几何，在相同的机位和裁切下分别查看原色与调色。观察变化最明显的薄烟边缘。','Inspect the same smoke geometry with original and graded colour at a fixed camera and crop. Look for the difference in the thinnest edges.'),
+      credit:t('团队烟雾研究 · Unreal Engine','Team smoke study · Unreal Engine'),
+      passes:[
+        ['graded',t('调色画面','Graded render'),t('固定的 RGB 调色改变了烟羽的明暗。留意右侧薄烟与黑底的交界。','A fixed RGB grade changes the brightness of the plume. Inspect the thin right edge against black.')],
+        ['raw',t('原色高斯','Original splats'),t('这是同一静态样本调色前的外观。颗粒的位置与机位均相同。','This is the same static sample before grading, with identical splat positions and camera.')]
+      ]}
+  ];
+}
+
+function fxCase(){
+  const shots=fxShots();
+  return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
+    <p>${t('这组团队技术镜头记录了水面的反光与烟羽的轮廓。选一个镜头，切换制作层，看看画面是怎样形成的。','These team FX studies follow reflections on water and the silhouette of a smoke plume. Pick a shot and switch passes to see how its image was made.')}</p></header>
+    <div class="fx-desk" id="breakdown" data-fx-desk>
+      <aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
+        <div class="fx-picks" role="group" aria-label="${t('选择镜头','Select a shot')}">${shots.map(s=>`<button type="button" data-fx-shot="${s.id}">
+          <img src="${siteAsset('fx/'+s.id+'-thumb.webp')}" alt="" width="160" height="90">
+          <span><small>${s.project}</small><strong>${s.title}</strong></span></button>`).join('')}</div>
+      </aside>
+      <section class="fx-shot" aria-labelledby="fx-title"><header class="fx-shot-head"><h2 id="fx-title" data-fx-title></h2><span data-fx-spec></span></header>
+        <div class="fx-viewer" style="view-transition-name:project-reel">
+          <div class="fx-screen" role="img" data-fx-screen><div class="fx-film" data-fx-film></div><span class="fx-corner" data-fx-corner></span></div>
+          <div class="fx-transport">
+            <button type="button" data-fx-play></button>
+            <button type="button" data-fx-step="-1" aria-label="${t('上一帧','Previous frame')}">‹</button>
+            <input data-fx-frame type="range" min="0" step="1" aria-label="${t('镜头帧','Shot frame')}">
+            <button type="button" data-fx-step="1" aria-label="${t('下一帧','Next frame')}">›</button>
+            <output data-fx-readout></output><button type="button" data-fx-expand>${t('放大','Expand')}</button>
+          </div>
+          <div class="fx-passbar"><h3>${t('制作层','Breakdown passes')}</h3><div class="fx-passes" data-fx-passes role="group" aria-label="${t('选择制作层','Select pass')}"></div><button type="button" data-fx-hold></button></div>
+          <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
+        </div>
+        <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p></div>
+          <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p></aside></section>
+      </section>
+    </div>`;
+}
+
+function wireFxCase(desk){
+  const shots=fxShots(),find=s=>desk.querySelector(s);
+  const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
+  const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');
+  const hold=find('[data-fx-hold]');
+  const prev=find('[data-fx-step="-1"]'),next=find('[data-fx-step="1"]');
+  let shot,video,animation=0,expanded=false,clipRequest=null,clipURL='';
+  function drawFrame(){
+    range.value=fxState.frame;
+    const stamp=t('帧 ','Frame ')+(shot.start+fxState.frame);
+    find('[data-fx-readout]').textContent=shot.count===1?t('静帧','Still'):stamp;
+    range.setAttribute('aria-valuetext',stamp);
+    prev.disabled=fxState.frame===0;next.disabled=fxState.frame===shot.count-1;
+  }
+  function playLabel(){
+    const playing=Boolean(video&&!video.paused);
+    play.textContent=playing?'Ⅱ '+t('暂停','Pause'):'▶ '+t('播放','Play');
+    play.setAttribute('aria-pressed',String(playing));
+  }
+  function trackFrame(){
+    if(!video||video.paused)return;
+    const index=Math.min(shot.count-1,Math.floor(video.currentTime*shot.fps));
+    if(fxState.frame!==index){fxState.frame=index;drawFrame()}
+    animation=requestAnimationFrame(trackFrame);
+  }
+  function seek(frame){
+    video?.pause();fxState.frame=frame;
+    if(video&&video.readyState>=1)video.currentTime=(frame+.25)/shot.fps;
+    drawFrame();
+  }
+  function showPass(holding=false){
+    const selected=shot.passes.findIndex(p=>p[0]===fxState.pass);
+    const index=holding?0:selected, pass=shot.passes[index];
+    film.style.setProperty('--fx-offset',(-100*index/shot.passes.length)+'%');
+    find('[data-fx-corner]').textContent=pass[1];
+    screen.setAttribute('aria-label',shot.title+' · '+pass[1]);
+    find('[data-fx-pass-note]').textContent=pass[2];
+    hold.disabled=selected===0;hold.setAttribute('aria-pressed',String(holding));
+    hold.textContent=t('按住看','Hold for ')+shot.passes[0][1];
+    desk.querySelectorAll('[data-fx-pass]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxPass===pass[0])));
+  }
+  function detachVideo(){
+    cancelAnimationFrame(animation);
+    clipRequest?.abort();clipRequest=null;
+    if(video){
+      video.onloadedmetadata=video.onplay=video.onpause=video.onerror=null;
+      video.pause();video.removeAttribute('src');video.load();video=null;
+    }
+    if(clipURL){URL.revokeObjectURL(clipURL);clipURL=''}
+  }
+  async function loadClip(media,src){
+    // Keep these short excerpts seekable on static hosts with no byte-range support.
+    if(location.protocol==='file:'){media.src=src;return}
+    const request=new AbortController();clipRequest=request;
+    try{
+      const response=await fetch(src,{signal:request.signal});
+      if(!response.ok)throw new Error('Clip unavailable');
+      const blob=await response.blob();
+      if(request.signal.aborted)return;
+      clipURL=URL.createObjectURL(blob);media.src=clipURL;
+    }catch(error){if(!request.signal.aborted)media.src=src}
+  }
+  function selectShot(){
+    detachVideo();
+    shot=shots.find(s=>s.id===fxState.shot);
+    const moving=shot.count>1;
+    desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxShot===shot.id)));
+    find('[data-fx-title]').textContent=shot.title;
+    find('[data-fx-spec]').textContent=shot.project+' · '+t('机位 ','CAM ')+shot.camera+(moving?' · '+shot.fps+' fps':'');
+    find('[data-fx-note]').textContent=shot.context;find('[data-fx-credit]').textContent=shot.credit;
+    for(const control of [play,prev,next,range])control.hidden=!moving;
+    range.max=shot.count-1;
+    const stem=siteAsset('fx/'+shot.id);
+    const media=document.createElement(moving?'video':'img');
+    film.style.setProperty('--fx-rows',shot.passes.length);
+    film.replaceChildren(media);
+    if(moving){
+      video=media;video.muted=true;video.playsInline=true;video.loop=true;
+      video.poster=stem+'-passes.webp';video.preload='auto';
+      play.disabled=true;
+      video.onloadedmetadata=()=>{play.disabled=false;if(fxState.frame)seek(fxState.frame)};
+      video.onplay=()=>{cancelAnimationFrame(animation);trackFrame();playLabel()};
+      video.onpause=()=>{cancelAnimationFrame(animation);playLabel()};
+      video.onerror=()=>{find('[data-fx-readout]').textContent=t('录像载入失败','Clip unavailable')};
+      loadClip(video,stem+'.mp4');
+    }else{media.src=stem+'-passes.webp';media.alt=''}
+    find('[data-fx-passes]').innerHTML=shot.passes.map(([key,label])=>`<button type="button" data-fx-pass="${key}">${label}</button>`).join('');
+    drawFrame();playLabel();showPass();
+  }
+  desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.fxShot===fxState.shot)return;
+    const selected=shots.find(s=>s.id===b.dataset.fxShot);
+    fxState.shot=selected.id;fxState.pass=selected.passes[0][0];fxState.frame=0;
+    selectShot();updateAddress();
+  });
+  find('[data-fx-passes]').onclick=e=>{
+    const b=e.target.closest('[data-fx-pass]');if(!b)return;
+    fxState.pass=b.dataset.fxPass;showPass();updateAddress();
+  };
+  hold.onpointerdown=e=>{if(e.isPrimary&&e.button===0){hold.setPointerCapture(e.pointerId);showPass(true)}};
+  hold.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)showPass(true)}};
+  hold.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();showPass()}};
+  hold.onlostpointercapture=hold.onblur=()=>{if(hold.getAttribute('aria-pressed')==='true')showPass()};
+  play.onclick=async()=>{
+    if(!video)return;
+    if(!video.paused){video.pause();updateAddress();return}
+    try{await video.play()}catch(error){if(error.name!=='AbortError')find('[data-fx-readout]').textContent=t('录像无法播放','Playback unavailable')}
+  };
+  range.oninput=()=>seek(Number(range.value));
+  for(const b of [prev,next])b.onclick=()=>{seek(Math.max(0,Math.min(shot.count-1,fxState.frame+Number(b.dataset.fxStep))));updateAddress()};
+  const dialog=document.createElement('dialog');dialog.className='fx-lightbox';dialog.setAttribute('aria-labelledby','fx-dialog-title');
+  dialog.innerHTML='<h2 id="fx-dialog-title" class="visually-hidden">'+t('放大镜头拆解','Expanded shot breakdown')+'</h2>';
+  desk.append(dialog);
+  function toggleExpanded(open){
+    const wasPlaying=Boolean(video&&!video.paused);
+    if(open){dialog.showModal();dialog.append(viewer)}
+    else{find('.fx-notes').before(viewer);dialog.close()}
+    expanded=open;expand.textContent=open?t('收起','Collapse'):t('放大','Expand');expand.setAttribute('aria-expanded',String(open));
+    if(wasPlaying)video.play().catch(()=>{});
+    expand.focus({preventScroll:true});
+  }
+  expand.setAttribute('aria-expanded','false');expand.onclick=()=>toggleExpanded(!expanded);
+  dialog.oncancel=e=>{e.preventDefault();toggleExpanded(false)};
+  const visibility=()=>{if(document.hidden&&video&&!video.paused){video.pause();updateAddress()}};
+  document.addEventListener('visibilitychange',visibility);
+  selectShot();
+  return ()=>{detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close()};
+}
+
+;
+'use strict';
+
 // Canonical links remain ordinary anchors. Only unoccupied card surfaces
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
@@ -1022,7 +1197,7 @@ function demoHint(id){
   return ({
     ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到公开采样可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to samples to compare reference and reconstruction.'),
     houdini:t('选择 P05 的候选 1 和候选 3，比较风向与频谱误差。','Compare P05 candidates 1 and 3 to inspect the wind angle and spectral error.'),
-    reel:t('切换全幅与局部，检查封面的画面细节。个人片单正在整理。','Switch between the full frame and a detail of the cover. The personal reel is in preparation.'),
+    reel:t('切换全幅与局部查看封面，进入作品集可选镜头、切换制作层。','Switch between the full cover and a detail. Open the portfolio to select a shot and explore its passes.'),
     reconstruction:t('拖动分隔线，对照第 1049 帧的参考和重建。','Move the divider to compare reference and reconstruction at frame 1049.'),
     inverse:t('指向或点选数据点，或用方向键比较五组回放评分。','Point to a sample, tap it, or use the arrow keys to compare five replay scores.'),
     gaussian:t('调整二维高斯核宽度，观察同一组粒子从点变成连续密度。','Change the 2D Gaussian kernel width to see a fixed set of points blend into a continuous density.')
@@ -1166,6 +1341,10 @@ function loadFolioState(){
   gsState.cut=bounded('wipe',0,100,50);
   const cx=bounded('cx',0,100,-1),cy=bounded('cy',0,100,-1);
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
+  const shots=fxShots(),selected=shots.find(s=>s.id===query.get('shot'))||shots[0];
+  fxState.shot=selected.id;
+  fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
+  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,selected.start)-selected.start;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -1174,9 +1353,12 @@ function visitURL(href){
   const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
+  const fxURL=siteBuild?url.pathname.endsWith('/fx-work.html'):url.searchParams.get('p')==='fx';
+  const fxShot=fxURL?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
   const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
+    shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot&&fxState.frame?fxShot.start+fxState.frame:null,
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
@@ -1428,6 +1610,7 @@ function render(){
     release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
+    else if(root.querySelector('[data-fx-desk]'))release=wireFxCase(root.querySelector('[data-fx-desk]'));
     else if(root.querySelector('[data-gs-lab]'))release=wireGaussianCase(root.querySelector('[data-gs-lab]'));
     else if(root.querySelector('[data-reconstruction-lab]'))release=wireReconstructionCase(root.querySelector('[data-reconstruction-lab]'));
     else wireViewer();

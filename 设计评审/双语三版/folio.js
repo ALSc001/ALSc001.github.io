@@ -162,19 +162,11 @@ function folioDetail(){
   }
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
-  const note=page==='research'?studyNotes().find(p=>p.id===id):null;
-  let demo,evidence;
-  if(id==='reel'){
-    demo=miniDemo(id);
-    evidence=note?note.evidence:t('这里预留个人 Reel 与镜头拆解。当前可检查示意封面的构图；正式镜头会附上本人职责与制作过程。','This space is reserved for a personal reel and shot breakdowns. Inspect the illustrative cover composition here. Finished shots will include credits and process notes.');
-  }
   document.title=current.title+' · ALSc001';
   const relatedIds=({ocean:['reconstruction','houdini','inverse','gaussian','reel'],houdini:['inverse','ocean','reconstruction','gaussian','reel'],reel:['ocean','gaussian'],reconstruction:['inverse','gaussian','ocean'],inverse:['reconstruction','gaussian','houdini'],gaussian:['reconstruction','inverse','reel']})[id];
   const related=relatedIds.map(k=>all.find(p=>p.id===k));
-  const content=id==='ocean'?oceanCase():id==='houdini'?houdiniCase():id==='reconstruction'?reconstructionCase(current):id==='inverse'?inverseCase(current):id==='gaussian'?gaussianCase(current):'<header class="case-head"><p class="folio-kind">'+current.label+'</p><h1>'+current.title+'</h1><p>'+ (note?note.question:current.summary)+'</p></header>'+
-    '<aside class="try-demo"><h2>'+t('试一试','Try the demo')+'</h2><p>'+demoHint(id)+'</p></aside>'+
-    '<div class="case-demo" style="view-transition-name:project-'+id+'">'+demo+'</div>'+
-    '<section class="case-grid case-writeup"><h2>'+t('项目笔记','Project notes')+'</h2><div><p>'+evidence+'</p></div></section>';
+  const cases={ocean:oceanCase,houdini:houdiniCase,reel:fxCase,reconstruction:reconstructionCase,inverse:inverseCase,gaussian:gaussianCase};
+  const content=cases[id](current);
   return back+content+
     '<nav class="case-related" aria-label="'+t('相关项目','More projects')+'"><h2>'+t('相关项目','More projects')+inkDot+'</h2><a class="all-projects" href="'+routes('projects')+'">'+t('全部项目','All projects')+' →</a><div class="related-grid">'+related.map(p=>'<a href="'+p.href+'"><strong>'+compactTitle(p)+'</strong><span>'+p.summary+'</span></a>').join('')+'</div></nav>';
 }
