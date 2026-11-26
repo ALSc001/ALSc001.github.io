@@ -76,7 +76,7 @@ function paintDensity(canvas,sigma){
   c.globalCompositeOperation='source-over';
 }
 
-function wireMiniDemos(){
+function wireMiniDemos(showInverseCandidate){
   const clean=[];
   root.querySelectorAll('[data-mini]').forEach(el=>{
     const id=el.dataset.mini,range=el.querySelector('input');
@@ -92,21 +92,26 @@ function wireMiniDemos(){
       wireSurfaceDivider(stage);
     }else if(id==='inverse'){
       const svg=el.querySelector('svg'),choice=el.querySelector('[data-choice]');
-      function choose(n){
-        miniState[id]=n;range.value=n+1;
+      function display(n){
+        range.value=n+1;
         const error=records[n][3].toFixed(2)+'%',label='C'+(n+1)+' · '+error;
         el.querySelector('output').textContent=choice?error:label;
         if(choice)choice.textContent=t('候选 ','Candidate ')+(n+1)+' / 5';
         range.setAttribute('aria-valuetext',label);
         svg.querySelectorAll('circle').forEach((dot,i)=>{dot.classList.toggle('active',i===n);dot.setAttribute('r',i===n?'6':'3.5')});
+        showInverseCandidate?.(n);
       }
-      const inspect=e=>{
+      const inspect=(e,pin)=>{
         const m=svg.getScreenCTM();if(!m)return;
         const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
         const next=Math.max(0,Math.min(4,Math.round((point.x-50)/64)));
-        if(miniState[id]!==next){choose(next);updateAddress()}
+        if(Number(range.value)!==next+1)display(next);
+        if(pin&&miniState[id]!==next){miniState[id]=next;updateAddress()}
       };
-      svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e)};svg.onclick=inspect;range.oninput=()=>choose(Number(range.value)-1);choose(miniState[id]);
+      svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e,!showInverseCandidate)};
+      if(showInverseCandidate)svg.onpointerleave=()=>display(miniState[id]);
+      svg.onclick=e=>inspect(e,true);
+      range.oninput=()=>{miniState[id]=Number(range.value)-1;display(miniState[id])};display(miniState[id]);
     }else{
       const canvas=el.querySelector('.density-plate canvas'),points=el.querySelector('.point-plate canvas');
       let visible=false;const draw=()=>{if(visible)paintDensity(canvas,miniState[id])};
@@ -135,17 +140,21 @@ function loadFolioState(){
   paperState.mode=['delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reel=bounded('zoom',0,1,0);miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
+  inverseComparison=bounded('versus',1,5,4)-1;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
   if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
   const pluginURL=siteBuild?url.pathname.endsWith('/ocean-parameter-lab.html'):url.searchParams.get('p')==='tools';
   const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
+  const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
+  const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
-    p05Frame:pluginURL&&state.p05Index!==48?1097+state.p05Index*2:null,
+    p05Frame:(pluginURL||inverseURL)&&state.p05Index!==48?1097+state.p05Index*2:null,
+    versus:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
     sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     column:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
-    time:state.time?Math.round(state.time*10):null,candidate:state.candidate?state.candidate+1:null,
+    time:state.time?Math.round(state.time*10):null,candidate:pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,zoom:miniState.reel||null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
