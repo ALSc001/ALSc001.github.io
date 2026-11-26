@@ -36,6 +36,7 @@ window.drawSurface = (() => {
     return sampleErrors;
   };
 
+  const wireColors=['#293d66','#34548b','#4369a9','#527fce','#6b97f0','#97b9ff','#bad1ff','#e3eeff'];
   function wave(x, z, phase) {
     const a = Math.sin(1.55*x + 1.45*z - phase + 1.08*Math.sin(1.25*z-.18*x));
     const b = Math.sin(1.92*x - 2.18*z + phase*.71 + .75*Math.cos(1.1*x));
@@ -57,7 +58,7 @@ window.drawSurface = (() => {
     ctx.clearRect(0,0,w,h);
     if (!diagram) {
       const sky=ctx.createLinearGradient(0,0,0,h);
-      sky.addColorStop(0,'#081523');sky.addColorStop(.52,'#112235');sky.addColorStop(1,'#05101d');
+      sky.addColorStop(0,'#0f1724');sky.addColorStop(.52,'#131e31');sky.addColorStop(1,'#0a1221');
       ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
     }
     const nx=diagram?18:measured?window.oceanSamples.width:119;
@@ -75,7 +76,7 @@ window.drawSurface = (() => {
           points.push({x:w*(.13+.56*x+.23*(1-z)),y:h*(.47+.34*z-.20*x-v*.16),v});
         }else{
           points.push({x:w*(.50+(x-.5)*(1.12+.38*z)+.07*(z-.5)),
-            y:h*(.40+.72*z*z+.025*x - v*(measured?.28:.23)*depth),v});
+            y:h*(.33+.78*z*z+.025*x - v*(measured?.45:.23)*depth),v});
         }
       }
     }
@@ -103,7 +104,7 @@ window.drawSurface = (() => {
           face.moveTo(row[i].x,row[i].y);face.lineTo(row[i+1].x,row[i+1].y);
           face.lineTo(next[i+1].x,next[i+1].y);face.lineTo(next[i].x,next[i].y);face.closePath();
         }
-        faces.forEach((path,level)=>{ctx.fillStyle='hsl(211 92% '+(5+level*level*.57)+'%)';ctx.fill(path);});
+        faces.forEach((path,level)=>{ctx.fillStyle='hsl(221 64% '+(8+level*level*.62)+'%)';ctx.fill(path);});
       }
       // Group segments by light level to keep animated drawings inexpensive.
       const paths=Array.from({length:8},()=>new Path2D());
@@ -115,8 +116,8 @@ window.drawSurface = (() => {
         if(next[i]){path.moveTo(p.x,p.y);path.lineTo(next[i].x,next[i].y);}
       }
       paths.forEach((path,shade)=>{
-        ctx.strokeStyle=diagram?'#253ed1':'hsl('+(211-shade)+' 99% '+(24+shade*8.7)+'%)';
-        ctx.lineWidth=diagram?.85:.48+shade*.065;ctx.stroke(path);
+        ctx.strokeStyle=diagram?'#2836df':wireColors[shade];
+        ctx.lineWidth=diagram?.85:.56+shade*.065;ctx.stroke(path);
       });
     }
   };

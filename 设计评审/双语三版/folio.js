@@ -206,7 +206,8 @@ function folioWall(){
   const small=entries.slice(2).map(p=>{
     const frame=p.id==='reconstruction'?'<p class="frame-imprint"><span>'+t('采样帧','Sample frame')+'</span><strong>1049</strong></p>':'';
     const title=p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
-    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'" style="view-transition-name:project-'+p.id+'" data-section="'+p.group+'"'+showGroup(p.group)+'>'+
+    const transition=p.id==='reconstruction'?'':' style="view-transition-name:project-'+p.id+'"';
+    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
       mast(p.label,recordsById[p.id],p)+intro(p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+

@@ -1,10 +1,5 @@
 /* A project index with the proportions of illustrated journal plates. */
 body[data-page=home][data-layout=folio] {
-  --paper:#fbf7f0;
-  --ink:#191b27;
-  --blue:#1b38bd;
-  --rule:#b5afa5;
-  --edge:#d1cbc0;
   color:var(--ink);
   background:var(--paper);
 }
@@ -99,7 +94,7 @@ body[data-page=home][data-layout=folio] .folio-large .expanded .ocean-frame {hei
   .folio-instrument #values {border:0;padding:0}
 }
 
-body[data-layout=folio] {--edge:#d1cbc0;--rule:#b5afa5;--paper:#fbf7f0;--ink:#191b27;--blue:#1939bf}
+body[data-layout=folio] {--paper:#fbf6f1;--ink:#1c1d26;--blue:#2836df;--rule:#9998a1;--edge:#d6d0cb;--night:#0f1724}
 [data-layout=folio] .mast {position:sticky;top:0;z-index:5;background:var(--paper)}
 [data-layout=folio] .skip:focus {z-index:15}
 [data-layout=folio] #work {scroll-margin-top:85px}
@@ -234,15 +229,15 @@ body[data-layout=folio] {
   --mast-size:clamp(48px,4.6vw,56px);
   background:var(--paper);
 }
-body[data-layout=folio][data-page] .sheet {width:100%;margin:0;padding:0;border:0;border-radius:0;background:var(--paper)}
+body[data-layout=folio][data-page] .sheet {width:calc(100% - 16px);margin:10px auto;padding:0;border:1px solid var(--edge);border-radius:10px;background:linear-gradient(120deg,#fcf7f2 0%,var(--paper) 58%,#fbf6f2 100%)}
 body[data-layout=folio] .folio-bar,body[data-layout=folio] main,.folio-colophon {
   width:min(calc(100% - 2 * var(--folio-gutter)),var(--folio-width));margin-inline:auto
 }
 body[data-layout=folio][data-page] .folio-mast {
-  display:block;min-height:0;border:0;border-bottom:1px solid var(--edge);padding:0;
+  display:block;min-height:0;border:0;padding:0;border-radius:10px 10px 0 0;
   background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px)
 }
-.folio-bar {display:flex;align-items:center;gap:clamp(14px,2vw,30px);min-height:var(--mast-size)}
+.folio-bar {display:flex;align-items:center;gap:clamp(14px,2vw,30px);min-height:var(--mast-size);border-bottom:1px solid var(--ink)}
 .folio-mast {view-transition-name:folio-nav}
 .folio-signature {font:600 23px/1 var(--serif);letter-spacing:-.075em;text-decoration:none}
 .ink-dot {color:var(--blue)}
@@ -419,7 +414,7 @@ body[data-layout=folio][data-page=tools] main {max-width:976px;padding-top:clamp
 .ocean-head p {max-width:63ch;font-size:clamp(17px,1.55vw,21px);line-height:1.48;color:var(--muted)}
 .ocean-stack {margin:13px 0 0;padding:0;list-style:none;color:var(--muted)}
 .ocean-stack li {border:1px solid var(--edge);padding:2px 7px;border-radius:4px}
-.ocean-hint {padding:12px 16px;background:#f2f1ee}
+.ocean-hint {padding:10px 16px;background:transparent;border:0;border-left:2px solid var(--blue);border-radius:0}
 .ocean-hint ol {margin:0;padding-left:1.45em;font-size:15px;line-height:1.65}
 .ocean-hint li::marker {color:var(--blue);font:12px var(--folio-meta)}
 .ocean-demo {padding:clamp(10px,1.6vw,22px)}
@@ -462,7 +457,7 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .p05-lab .readings dl div:first-child,.p05-scores dl div:first-child {padding:0;border:0}
 .p05-lab .readings dt,.p05-scores dt {font:14px/1.35 var(--serif);color:var(--muted)}
 .p05-lab .readings dd,.p05-scores dd {font:500 clamp(25px,2.65vw,37px)/1.15 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--blue)}
-.p05-plate {padding:clamp(12px,1.7vw,20px);margin-top:18px;color:#efece5;background:#17232e;border-radius:5px}
+.p05-plate {padding:clamp(12px,1.7vw,20px);margin-top:18px;color:#f1ede9;background:var(--night);border-radius:5px}
 .p05-plate-head,.p05-notes figcaption {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .p05-plate-head h2 {font:500 clamp(20px,2vw,27px)/1.2 var(--serif);margin:0}
 .p05-plate-head>span {font:12px var(--folio-meta);color:#d6deea}

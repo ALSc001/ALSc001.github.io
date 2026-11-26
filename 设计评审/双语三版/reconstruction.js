@@ -1,7 +1,36 @@
 'use strict';
 
-const paperState={frame:4,column:57,difference:false};
+const paperState={frame:4,column:57,mode:'split'};
 const sectionRow=22;
+
+function drawPaperSurfaces(stage,index){
+  for(const [selector,layer] of [['[data-main-map]','heightB'],['[data-reference-map]','heightA']]){
+    const canvas=stage.querySelector(selector);
+    window.drawSurface(canvas,{mode:'measured',index,layer});
+    delete canvas.dataset.texture;
+  }
+}
+
+function wireSurfaceDivider(stage){
+  const slider=stage.querySelector('.split-input');
+  function show(value){
+    stage.style.setProperty('--cut',value+'%');slider.value=value;
+    slider.setAttribute('aria-valuetext',value+'%');
+  }
+  const restore=()=>show(miniState.reconstruction);
+  const pin=()=>{miniState.reconstruction=Number(slider.value);restore()};
+  slider.onpointermove=e=>{
+    if(e.pointerType!=='mouse'||e.buttons)return;
+    const rect=stage.getBoundingClientRect();
+    show(Math.max(0,Math.min(100,Math.round(100*(e.clientX-rect.left)/rect.width))));
+  };
+  slider.onpointerleave=e=>{if(!e.buttons)restore()};
+  slider.onblur=slider.onpointercancel=restore;
+  slider.onkeydown=restore;
+  slider.oninput=pin;
+  slider.onclick=()=>{pin();updateAddress()};
+  restore();return restore;
+}
 
 function reconstructionCase(project){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
@@ -13,14 +42,14 @@ function reconstructionCase(project){
     <p>${t('从几个机位观察同一片海，能恢复出哪些波峰？在 Gentle 海况中，把重建水面叠回参考水面，再沿同一条剖线检查局部高度。','Which crests can we recover from several views of a moving sea? Overlay the reconstruction on the Gentle reference surface, then follow one cross-section through both.')}</p>
   </header>
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
-    <li>${t('在第 1049 帧拖动水面上的分隔线，再切到「高度差」，找出波峰偏离参考的位置。','Drag the divider across frame 1049, then switch to Height difference to locate the displaced crest.')}</li>
+    <li>${t('在第 1049 帧横移预览，点按或拖动固定分隔线。切到「高度差」，看波峰偏离参考的位置。','Move across frame 1049 to preview the split. Click or drag to hold it, then select Height difference to locate the displaced crest.')}</li>
     <li>${t('沿剖面曲线移动读数点。指向下方帧带可暂看其他帧，点选可固定。','Move the probe along the profile. Hover over a frame below to preview it, or select it to keep it.')}</li>
   </ol></aside>
-  <section class="case-demo paper-lab" data-reconstruction-lab style="view-transition-name:project-reconstruction" aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
-    <div class="paper-tools"><h2>${t('水面高度图','Surface height map')}</h2><div class="folio-modes" role="group" aria-label="${t('水面图层','Surface layer')}"><button type="button" data-map="split">${t('拖动对照','Compare')}</button><button type="button" data-map="delta">${t('高度差','Height difference')}</button></div></div>
+  <section class="case-demo paper-lab" data-reconstruction-lab aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
+    <div class="paper-tools"><h2>${t('水面对照','Surface comparison')}</h2><div class="folio-modes" role="group" aria-label="${t('水面图层','Surface layer')}"><button type="button" data-map="split">${t('线框','Wireframe')}</button><button type="button" data-map="plan">${t('俯视','Plan view')}</button><button type="button" data-map="delta">${t('高度差','Height difference')}</button></div></div>
     <figure class="paper-plate">
       <figcaption><span>Gentle / Best_1027</span><strong data-frame-label></strong></figcaption>
-      <div class="paper-map" role="group" aria-label="${t('俯视高度图','Overhead height map')}">
+      <div class="paper-map" style="view-transition-name:project-reconstruction" role="group" aria-label="${t('水面高度对照','Matched surface heights')}">
         <canvas data-main-map aria-hidden="true"></canvas><canvas data-reference-map aria-hidden="true"></canvas>
         <span class="paper-cross" aria-hidden="true"></span><i class="paper-point" aria-hidden="true"></i>
         <span class="split-mark" aria-hidden="true"></span>
@@ -49,7 +78,7 @@ function reconstructionCase(project){
 }
 
 // Colors share fixed limits across frames. Only the display interpolates between grid cells.
-const heightStops=[[12,35,55],[15,65,87],[23,108,128],[61,153,159],[151,201,180],[235,220,165]];
+const heightStops=[[13,22,38],[25,44,82],[36,65,126],[62,101,197],[123,160,247],[218,233,255]];
 const deltaStops=[[38,92,163],[108,164,205],[231,232,217],[214,151,112],[158,66,57]];
 function paperTexture(canvas,index,layer,thumbnail=false){
   const {width:nx,height:nz}=window.oceanSamples;
@@ -105,10 +134,7 @@ function wireReconstructionCase(lab){
     target.width=cached.width;target.height=cached.height;target.getContext('2d').drawImage(cached,0,0);
     target.dataset.texture=key;
   }
-  function updateSplit(){
-    const cut=miniState.reconstruction;
-    map.style.setProperty('--cut',cut+'%');split.value=cut;split.setAttribute('aria-valuetext',cut+'%');
-  }
+  const updateSplit=wireSurfaceDivider(map);
   function drawTransect(){
     const index=current(),col=probePreview??paperState.column;
     const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
@@ -130,7 +156,7 @@ function wireReconstructionCase(lab){
       c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#484d55';c.fillText(String(level).replace('-','−'),2,y-1);
     }
     c.strokeStyle='#697371';c.setLineDash([3,4]);c.beginPath();c.moveTo(px(col),0);c.lineTo(px(col),h);c.stroke();c.setLineDash([]);
-    for(const [data,color,dashed] of [[a,'#195650',false],[b,'#2147b8',true]]){
+    for(const [data,color,dashed] of [[a,'#303746',false],[b,'#2836df',true]]){
       c.lineWidth=2;c.strokeStyle=color;c.setLineDash(dashed?[5,3]:[]);c.beginPath();let pen=false;
       for(let i=0;i<nx;i++){
         if(!Number.isFinite(a[offset+i])||!Number.isFinite(b[offset+i])){pen=false;continue}
@@ -142,23 +168,27 @@ function wireReconstructionCase(lab){
     }
   }
   function draw(){
-    const i=current(),delta=paperState.difference;
-    paint(base,i,delta?'delta':'b');
-    if(!delta)paint(overlay,i,'a');
+    const i=current(),delta=paperState.mode==='delta',wireframe=paperState.mode==='split';
     overlay.hidden=split.hidden=marker.hidden=delta;updateSplit();
+    map.dataset.mode=paperState.mode;
+    if(wireframe)drawPaperSurfaces(map,i);
+    else {
+      paint(base,i,delta?'delta':'b');
+      if(!delta)paint(overlay,i,'a');
+    }
     find('[data-frame-label]').textContent=t('帧 ','Frame ')+frames[i].id;
     find('[data-mean]').textContent=t('整帧平均绝对高度差 ','Frame mean absolute difference ')+errors[i].mean.toFixed(4);
     find('[data-map-names]').textContent=delta?t('重建 − 参考 · 蓝低红高','Reconstruction − reference · blue lower, red higher'):t('左为参考 · 右为重建','Reference left · reconstruction right');
     find('[data-color-scale]').classList.toggle('delta',delta);
-    find('[data-map-scale]').textContent=delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
-    modes.forEach((button,j)=>button.setAttribute('aria-pressed',String(Boolean(j)===delta)));
+    find('[data-color-scale]').hidden=wireframe;
+    find('[data-map-scale]').textContent=wireframe?t('高度纵向放大','Height exaggerated'):delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
+    modes.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.map===paperState.mode)));
     buttons.forEach((button,j)=>{
       button.setAttribute('aria-pressed',String(j===paperState.frame));
       button.classList.toggle('shown',j===i);
     });
     drawTransect();
   }
-  split.oninput=()=>{miniState.reconstruction=Number(split.value);updateSplit()};
   probe.onpointermove=e=>{
     if(e.pointerType!=='mouse'||e.buttons)return;
     const box=probe.getBoundingClientRect();
@@ -170,7 +200,7 @@ function wireReconstructionCase(lab){
   probe.oninput=pinColumn;
   probe.onclick=()=>{pinColumn();updateAddress()};
   probe.onkeydown=()=>{if(probePreview!==null){probePreview=null;drawTransect()}};
-  modes.forEach(button=>button.onclick=()=>{paperState.difference=button.dataset.map==='delta';draw();updateAddress()});
+  modes.forEach(button=>button.onclick=()=>{paperState.mode=button.dataset.map;draw();updateAddress()});
   function show(i){if(preview!==i){preview=i;draw()}}
   buttons.forEach((button,i)=>{
     paperTexture(button.querySelector('canvas'),i,'a',true);
@@ -185,6 +215,6 @@ function wireReconstructionCase(lab){
   const strip=find('.paper-strip');
   strip.onpointerleave=e=>{if(e.pointerType==='mouse')show(null)};
   strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
-  const resize=new ResizeObserver(drawTransect);resize.observe(chart);
+  const resize=new ResizeObserver(draw);resize.observe(chart);resize.observe(map);
   draw();return ()=>{resize.disconnect();textureCache.clear()};
 }

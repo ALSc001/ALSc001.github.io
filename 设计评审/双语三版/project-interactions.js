@@ -32,7 +32,7 @@ function miniDemo(id,plate=false){
   }
   if(id==='reconstruction'){
     return '<div class="mini-demo" data-mini="'+id+'"><div class="mini-picture water-split" style="--cut:'+n+'%" data-tile-interactive>'+
-      '<img src="'+siteAsset('reconstruction-1049.webp')+'" alt=""><img class="reference" src="'+siteAsset('reference-1049.webp')+'" alt="">'+
+      '<canvas data-main-map aria-hidden="true"></canvas><canvas class="reference" data-reference-map aria-hidden="true"></canvas>'+
       '<span class="split-mark" aria-hidden="true">↔</span><input class="split-input" type="range" min="0" max="100" value="'+n+'" aria-label="'+t('参考水面占比','Reference surface share')+'" aria-valuetext="'+n+'%"></div>'+
       '<div class="mini-legend"><span>'+t('参考','Reference')+'</span><span>'+(plate?t('拖动分隔线','Drag the divider'):t('帧','Frame')+' 1049')+'</span><span>'+t('重建','Reconstruction')+'</span></div></div>';
   }
@@ -86,7 +86,10 @@ function wireMiniDemos(){
         el.querySelectorAll('[data-crop]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
       });
     }else if(id==='reconstruction'){
-      range.oninput=()=>{miniState[id]=Number(range.value);el.querySelector('.water-split').style.setProperty('--cut',range.value+'%');range.setAttribute('aria-valuetext',range.value+'%')};
+      const stage=el.querySelector('.water-split');
+      const resize=new ResizeObserver(()=>drawPaperSurfaces(stage,4));
+      resize.observe(stage);drawPaperSurfaces(stage,4);clean.push(()=>resize.disconnect());
+      wireSurfaceDivider(stage);
     }else if(id==='inverse'){
       const svg=el.querySelector('svg'),choice=el.querySelector('[data-choice]');
       function choose(n){
@@ -129,7 +132,7 @@ function loadFolioState(){
   state.p05Index=frame%2===1?(frame-1097)/2:48;
   const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
   paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
-  paperState.difference=query.get('map')==='delta';
+  paperState.mode=['delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reel=bounded('zoom',0,1,0);miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
 }
@@ -141,7 +144,7 @@ function visitURL(href){
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
     p05Frame:pluginURL&&state.p05Index!==48?1097+state.p05Index*2:null,
     sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
-    column:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.difference?'delta':null,
+    column:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
     time:state.time?Math.round(state.time*10):null,candidate:state.candidate?state.candidate+1:null,
     layer:state.layer==='heightB'?'b':null,zoom:miniState.reel||null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
