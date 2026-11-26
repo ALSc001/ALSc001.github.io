@@ -94,7 +94,8 @@ body[data-page=home][data-layout=folio] .folio-large .expanded .ocean-frame {hei
   .folio-instrument #values {border:0;padding:0}
 }
 
-body[data-layout=folio] {--paper:#fbf6f1;--ink:#1c1d26;--blue:#2836df;--rule:#9998a1;--edge:#d6d0cb;--night:#0f1724}
+body[data-layout=folio] {--paper:#fff;--ink:#1c1d26;--blue:#2836df;--rule:#9998a1;--edge:#d6d0cb;--night:#0f1724}
+body[data-layout=folio][data-paper=ivory] {--paper:#fbf6f1;--sheet-fill:linear-gradient(120deg,#fcf7f2 0%,var(--paper) 58%,#fbf6f2 100%)}
 [data-layout=folio] .mast {position:sticky;top:0;z-index:5;background:var(--paper)}
 [data-layout=folio] .skip:focus {z-index:15}
 [data-layout=folio] #work {scroll-margin-top:85px}
@@ -229,7 +230,7 @@ body[data-layout=folio] {
   --mast-size:clamp(48px,4.6vw,56px);
   background:var(--paper);
 }
-body[data-layout=folio][data-page] .sheet {width:calc(100% - 16px);margin:10px auto;padding:0;border:1px solid var(--edge);border-radius:10px;background:linear-gradient(120deg,#fcf7f2 0%,var(--paper) 58%,#fbf6f2 100%)}
+body[data-layout=folio][data-page] .sheet {width:calc(100% - 16px);margin:10px auto;padding:0;border:1px solid var(--edge);border-radius:10px;background:var(--sheet-fill,var(--paper))}
 body[data-layout=folio] .folio-bar,body[data-layout=folio] main,.folio-colophon {
   width:min(calc(100% - 2 * var(--folio-gutter)),var(--folio-width));margin-inline:auto
 }

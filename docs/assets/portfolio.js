@@ -929,6 +929,7 @@ const requestedStudy = siteBuild ? document.body.dataset.study : query.get('stud
 let study = studyIds.includes(requestedStudy) ? requestedStudy : studyIds[0];
 function routes(p, otherEdition=edition, paper=study) {
   const params=new URLSearchParams({lang});
+  if(query.get('paper')==='ivory')params.set('paper','ivory');
   let path='view.html';
   if(siteBuild){
     const topPages={home:'index.html',cv:'cv.html',projects:'projects.html'};
@@ -1030,6 +1031,11 @@ function sectionPage(){
 }
 function render(){
   release();release=()=>{};
+  if(layout==='folio'){
+    const ivory=query.get('paper')==='ivory';
+    document.body.dataset.paper=ivory?'ivory':'white';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',ivory?'#fbf6f1':'#ffffff');
+  }
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.body.dataset.edition=layout==='folio'?'a':edition;
   document.body.dataset.page=page;
