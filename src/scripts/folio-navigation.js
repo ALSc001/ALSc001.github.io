@@ -1,0 +1,31 @@
+// The classic script and the design review share the same demo code. Mount the
+// incoming demos during Astro's swap, before it measures the new transition
+// targets and restores the scroll position of a history entry.
+// The same stylesheet is retained when navigating between directory depths.
+const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
+stylesheet.href = stylesheet.href;
+let unmount = mountPortfolio();
+let anchorAfterSwap = '';
+document.addEventListener('astro:before-swap', event => {
+  // Resizing during a swap may cancel the native animation while the page loads normally.
+  event.viewTransition.ready.catch(error => {
+    if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') console.error(error);
+  });
+  const swap = event.swap;
+  event.swap = () => {
+    unmount();
+    swap();
+    document.querySelector('#app').dataset.routeUrl = event.to.href;
+    unmount = mountPortfolio();
+    anchorAfterSwap = event.navigationType === 'traverse' ? '' : event.to.hash;
+  };
+});
+document.addEventListener('astro:page-load', () => {
+  if (anchorAfterSwap === '#work' || anchorAfterSwap === '#contact') {
+    document.getElementById(anchorAfterSwap.slice(1))?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start'
+    });
+  }
+  anchorAfterSwap = '';
+});

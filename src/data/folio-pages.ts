@@ -1,0 +1,8 @@
+export const projects = [
+  {slug:'oceanscope', page:'ocean', title:'OceanScope', description:'逐帧检查海面高度，对照参考水面与重建结果。'},
+  {slug:'ocean-parameter-lab', page:'tools', title:'Ocean Parameter Lab', description:'Houdini AI 插件，比较五组已记录的 P05 候选海况。'},
+  {slug:'fx-work', page:'fx', title:'FX 作品集', description:'个人片单筹备中，先浏览示意封面与局部构图。'},
+  {slug:'ocean-reconstruction', page:'research', study:'reconstruction', title:'海洋重建与预测', description:'在九个公开采样帧上比较参考与重建水面，沿同一条剖线检查波峰与局部高度差。'},
+  {slug:'inverse-waves', page:'research', study:'inverse', title:'从参考海浪反推 Houdini 参数', description:'查看五组候选海况的回放评分与频谱误差。'},
+  {slug:'gaussian-media', page:'research', study:'gaussian', title:'烟雾与水体的高斯表示', description:'调整二维示意图的核宽，观察粒子叠加的密度。'},
+];

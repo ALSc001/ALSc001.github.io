@@ -1,0 +1,193 @@
+'use strict';
+
+// Canonical links remain ordinary anchors. Only unoccupied card surfaces
+// forward a click; form controls, selectable text and demo gestures stay local.
+const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
+const miniState={reel:0,reconstruction:50,inverse:0,gaussian:3};
+const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',
+  reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
+
+function compactTitle(project){
+  if(project.id==='inverse')return t('海浪参数反演','Inverse wave parameters');
+  if(project.id==='gaussian')return t('烟雾与水体的高斯表示','Gaussian smoke & water');
+  if(project.id==='reconstruction')return t('海洋重建与预测','Ocean reconstruction');
+  return project.title;
+}
+function demoHint(id){
+  return ({
+    ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到公开采样可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to samples to compare reference and reconstruction.'),
+    houdini:t('选择 P05 的候选 1 和候选 3，比较风向与频谱误差。','Compare P05 candidates 1 and 3 to inspect the wind angle and spectral error.'),
+    reel:t('切换全幅与局部，检查封面的画面细节。个人片单正在整理。','Switch between the full frame and a detail of the cover. The personal reel is in preparation.'),
+    reconstruction:t('拖动分隔线，对照第 1049 帧的参考和重建。','Move the divider to compare reference and reconstruction at frame 1049.'),
+    inverse:t('指向或点选数据点，或用方向键比较五组回放评分。','Point to a sample, tap it, or use the arrow keys to compare five replay scores.'),
+    gaussian:t('调整二维高斯核宽度，观察同一组粒子从点变成连续密度。','Change the 2D Gaussian kernel width to see a fixed set of points blend into a continuous density.')
+  })[id];
+}
+function miniDemo(id,plate=false){
+  const n=miniState[id];
+  if(id==='reel'){
+    const thumb=plate?'<span class="crop-thumb" aria-hidden="true"><img src="'+siteAsset('reel-cover.webp')+'" alt=""></span>':'';
+    const buttons=[t('全幅','Full frame'),t('局部','Detail')].map((s,i)=>'<button type="button" data-crop="'+i+'" aria-pressed="'+(n===i)+'">'+thumb+s+'</button>').join('');
+    return '<div class="mini-demo" data-mini="reel"><div class="mini-picture fx-crop" data-zoom="'+n+'"><img src="'+siteAsset('reel-cover.webp')+'" alt="'+t('FX 视觉示意封面','Illustrative FX reel cover')+'"></div><div class="mini-buttons">'+buttons+'</div></div>';
+  }
+  if(id==='reconstruction'){
+    return '<div class="mini-demo" data-mini="'+id+'"><div class="mini-picture water-split" style="--cut:'+n+'%" data-tile-interactive>'+
+      '<img src="'+siteAsset('reconstruction-1049.webp')+'" alt=""><img class="reference" src="'+siteAsset('reference-1049.webp')+'" alt="">'+
+      '<span class="split-mark" aria-hidden="true">↔</span><input class="split-input" type="range" min="0" max="100" value="'+n+'" aria-label="'+t('参考水面占比','Reference surface share')+'" aria-valuetext="'+n+'%"></div>'+
+      '<div class="mini-legend"><span>'+t('参考','Reference')+'</span><span>'+(plate?t('拖动分隔线','Drag the divider'):t('帧','Frame')+' 1049')+'</span><span>'+t('重建','Reconstruction')+'</span></div></div>';
+  }
+  if(id==='inverse'){
+    const readout=plate?'<div class="score-readout"><span>'+t('频谱误差','Spectral error')+'</span><output for="plate-candidate"></output><small data-choice></small></div>':'';
+    return '<div class="mini-demo" data-mini="'+id+'">'+readout+'<div class="mini-picture score-plot" data-tile-interactive>'+errorPlot()+'</div>'+
+      '<label class="mini-slider"><span>'+t('候选','Candidate')+'</span><input '+(plate?'id="plate-candidate" ':'')+'type="range" min="1" max="5" value="'+(n+1)+'">'+(plate?'':'<output></output>')+'</label></div>';
+  }
+  if(plate)return '<div class="mini-demo" data-mini="gaussian"><div class="kernel-pair">'+
+    '<figure><div class="mini-picture point-plate"><canvas role="img" aria-label="'+t('固定粒子位置','Fixed particle positions')+'"></canvas></div><figcaption>'+t('粒子位置','Particle positions')+'</figcaption></figure>'+
+    '<figure><div class="mini-picture density-plate"><canvas role="img" aria-label="'+t('二维高斯核叠加示意','Illustrative 2D Gaussian density')+'"></canvas></div><figcaption>'+t('核密度','Kernel density')+'</figcaption></figure></div>'+
+    '<label class="mini-slider"><span>'+t('核宽','Kernel width')+'</span><input type="range" min="1" max="12" value="'+n+'"><output>σ '+n+'</output></label></div>';
+  return '<div class="mini-demo" data-mini="gaussian"><div class="mini-picture density-plate"><canvas role="img" aria-label="'+t('二维高斯核叠加示意','Illustrative 2D Gaussian density')+'"></canvas></div>'+
+    '<label class="mini-slider"><span>'+t('核宽','Kernel width')+'</span><input type="range" min="1" max="12" value="'+n+'"><output>σ '+n+'</output></label></div>';
+}
+
+function paintDensity(canvas,sigma){
+  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),w=r.width,h=r.height;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const pointsOnly=sigma===0;
+  c.fillStyle=pointsOnly?'#eeede6':'#111c36';c.fillRect(0,0,w,h);
+  const scale=Math.min(w/280,h/96),radius=(1.2+sigma)*scale;
+  const stamp=document.createElement('canvas');stamp.width=stamp.height=60;
+  const pen=stamp.getContext('2d'),g=pen.createRadialGradient(30,30,0,30,30,30);
+  if(pointsOnly)c.fillStyle='#1b385bb3';
+  else{
+    for(const u of [0,.25,.5,.75,1])g.addColorStop(u,'rgba(155,186,255,'+(u===1?0:Math.exp(-4.5*u*u)*Math.min(.7,1.8/sigma))+')');
+    pen.fillStyle=g;pen.fillRect(0,0,60,60);c.globalCompositeOperation='lighter';
+  }
+  let seed=1049;
+  function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed+.5)/4294967296}
+  for(let i=0;i<900;i++){
+    const u=random(), a=random()*Math.PI*2,z=Math.sqrt(-2*Math.log(random())),spread=Math.sin(u*Math.PI)*.085+.022;
+    const x=w*(.13+.73*u+Math.cos(a)*z*spread);
+    const y=h*(.63-.23*u+.17*Math.sin(u*9.2)+Math.sin(a)*z*spread*1.8);
+    if(pointsOnly)c.fillRect(x,y,1.2*scale,1.2*scale);
+    else c.drawImage(stamp,x-radius,y-radius,radius*2,radius*2);
+  }
+  c.globalCompositeOperation='source-over';
+}
+
+function wireMiniDemos(){
+  const clean=[];
+  root.querySelectorAll('[data-mini]').forEach(el=>{
+    const id=el.dataset.mini,range=el.querySelector('input');
+    if(id==='reel'){
+      el.querySelectorAll('[data-crop]').forEach(b=>b.onclick=()=>{
+        miniState.reel=Number(b.dataset.crop);el.querySelector('.fx-crop').dataset.zoom=b.dataset.crop;
+        el.querySelectorAll('[data-crop]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+      });
+    }else if(id==='reconstruction'){
+      range.oninput=()=>{miniState[id]=Number(range.value);el.querySelector('.water-split').style.setProperty('--cut',range.value+'%');range.setAttribute('aria-valuetext',range.value+'%')};
+    }else if(id==='inverse'){
+      const svg=el.querySelector('svg'),choice=el.querySelector('[data-choice]');
+      function choose(n){
+        miniState[id]=n;range.value=n+1;
+        const error=records[n][3].toFixed(2)+'%',label='C'+(n+1)+' · '+error;
+        el.querySelector('output').textContent=choice?error:label;
+        if(choice)choice.textContent=t('候选 ','Candidate ')+(n+1)+' / 5';
+        range.setAttribute('aria-valuetext',label);
+        svg.querySelectorAll('circle').forEach((dot,i)=>{dot.classList.toggle('active',i===n);dot.setAttribute('r',i===n?'6':'3.5')});
+      }
+      const inspect=e=>{
+        const m=svg.getScreenCTM();if(!m)return;
+        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+        const next=Math.max(0,Math.min(4,Math.round((point.x-50)/64)));
+        if(miniState[id]!==next){choose(next);updateAddress()}
+      };
+      svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e)};svg.onclick=inspect;range.oninput=()=>choose(Number(range.value)-1);choose(miniState[id]);
+    }else{
+      const canvas=el.querySelector('.density-plate canvas'),points=el.querySelector('.point-plate canvas');
+      let visible=false;const draw=()=>{if(visible)paintDensity(canvas,miniState[id])};
+      const drawBoth=()=>{if(visible&&points)paintDensity(points,0);draw()};
+      const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;drawBoth()},{rootMargin:'200px'});io.observe(el);
+      const ro=new ResizeObserver(drawBoth);ro.observe(el);
+      range.oninput=()=>{miniState[id]=Number(range.value);el.querySelector('output').textContent='σ '+range.value;draw()};
+      clean.push(()=>{ro.disconnect();io.disconnect()});
+    }
+  });return ()=>clean.forEach(fn=>fn());
+}
+
+function loadFolioState(){
+  // A copied project URL starts at the exact interaction shown on its card.
+  const bounded=(key,lo,hi,fallback)=>{
+    if(!query.has(key))return fallback;
+    const value=Number(query.get(key));return Number.isInteger(value)&&value>=lo&&value<=hi?value:fallback;
+  };
+  folioMeasured=query.get('mode')==='samples';
+  state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
+  state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
+  const frame=bounded('p05Frame',1097,1287,1193);
+  state.p05Index=frame%2===1?(frame-1097)/2:48;
+  const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
+  paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
+  paperState.difference=query.get('map')==='delta';
+  miniState.reel=bounded('zoom',0,1,0);miniState.reconstruction=bounded('split',0,100,50);
+  miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
+}
+function visitURL(href){
+  const url=new URL(href,location.href);
+  if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
+  const pluginURL=siteBuild?url.pathname.endsWith('/ocean-parameter-lab.html'):url.searchParams.get('p')==='tools';
+  const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
+  const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
+    p05Frame:pluginURL&&state.p05Index!==48?1097+state.p05Index*2:null,
+    sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
+    column:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.difference?'delta':null,
+    time:state.time?Math.round(state.time*10):null,candidate:state.candidate?state.candidate+1:null,
+    layer:state.layer==='heightB'?'b':null,zoom:miniState.reel||null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
+    point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
+  Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
+  return url.href;
+}
+function wireFolioNavigation(){
+  const save=()=>{if(location.protocol!=='file:')updateAddress()};
+  const prepare=e=>{
+    const a=e.target.closest('a[href]');
+    if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
+    if((siteBuild&&a.search)||a.search.includes('layout=folio')){
+      save();a.href=visitURL(a.href);
+    }
+  };
+  function go(e){
+    const anchor=e.target.closest('a[href]');
+    if(anchor&&e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
+      anchor.origin===location.origin&&anchor.pathname===location.pathname&&anchor.search===location.search&&
+      (anchor.hash==='#work'||anchor.hash==='#contact')){
+      const target=document.getElementById(anchor.hash.slice(1));
+      if(target){
+        e.preventDefault();
+        if(location.protocol!=='file:')history.replaceState(history.state,'',anchor.href);
+        target.focus({preventScroll:true});
+        target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+        return;
+      }
+    }
+    if(e.type==='click'&&e.target.closest('[data-crop],[data-layer],#play')){save();return}
+    const tile=e.target.closest('[data-project-tile],[data-profile-link]');
+    if(!tile||e.defaultPrevented||e.target.closest(interactiveInTile)||window.getSelection()?.toString())return;
+    if(e.type==='click'&&e.button!==0||e.type==='auxclick'&&e.button!==1)return;
+    save();const link=tile.querySelector('.tile-link');
+    link.href=visitURL(link.href);
+    e.preventDefault();
+    if(e.button===1||e.ctrlKey||e.shiftKey||e.metaKey)window.open(link.href,'_blank','noopener');
+    else link.click();
+  }
+  function suppressAutoScroll(e){
+    if(e.button===1&&e.target.closest('[data-project-tile],[data-profile-link]')&&!e.target.closest(interactiveInTile))e.preventDefault();
+  }
+  // Capture native link activations too, including keyboard and middle click.
+  ['pointerdown','click','auxclick','contextmenu','keydown'].forEach(name=>root.addEventListener(name,prepare,true));
+  root.addEventListener('mousedown',suppressAutoScroll);
+  root.addEventListener('click',go);root.addEventListener('auxclick',go);
+  root.addEventListener('change',save);
+  return ()=>{['pointerdown','click','auxclick','contextmenu','keydown'].forEach(name=>root.removeEventListener(name,prepare,true));root.removeEventListener('mousedown',suppressAutoScroll);root.removeEventListener('click',go);root.removeEventListener('auxclick',go);root.removeEventListener('change',save)};
+}

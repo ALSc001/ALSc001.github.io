@@ -1,0 +1,12 @@
+<div class="work-media comparison" style="--split:52%">
+  <img class="field-image" src="./reconstruction-1049.webp" width="1344" height="568" alt="Best_1027 第 1049 帧的重建水面" />
+  <img class="field-image reference-field" src="./reference-1049.webp" width="1344" height="568" alt="同帧、同视角的 Gentle 参考水面" />
+  <span class="media-caption">GENTLE · F1049</span>
+  <span class="divider" aria-hidden="true"><span>↔</span></span>
+  <input id="water-split" type="range" min="0" max="100" value="52"
+    aria-label="参考水面所占画面比例" aria-valuetext="参考 52%，重建 48%" />
+  <button type="button" class="layer-choice reference-choice" data-compare="100" aria-pressed="false"
+    title="只看参考水面，再次选择恢复对比">参考水面</button>
+  <button type="button" class="layer-choice reconstruction-choice" data-compare="0" aria-pressed="false"
+    title="只看重建水面，再次选择恢复对比">重建水面</button>
+</div>

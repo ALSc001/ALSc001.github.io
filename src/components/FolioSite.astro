@@ -1,0 +1,44 @@
+---
+import { projects } from '../data/folio-pages';
+import { styleVersion, scriptVersion } from '../data/folio-assets';
+import { ClientRouter } from 'astro:transitions';
+const { page='home', study='', base='./' } = Astro.props;
+const project = projects.find(p => p.page===page && (!study || p.study===study));
+const title = project?.title || (page==='cv' ? '关于与履历' : page==='projects' ? '项目目录' : '作品与研究');
+const description = project?.description || 'ALSc001 的 FX 作品、Houdini 工具与图形学研究。';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf7f0" />
+    <meta name="description" content={description} />
+    <title>{title} · ALSc001</title>
+    <ClientRouter />
+    <link rel="icon" href="data:," />
+    {page==='home' && <script is:inline>
+      if (/^#(home|ocean|tools|fx|research|cv)(\/|$)/.test(location.hash)) {
+        location.replace('./legacy.html'+location.search+location.hash);
+      }
+    </script>}
+    <link rel="stylesheet" href={base+'assets/portfolio.css?v='+styleVersion} data-astro-transition-persist={'folio-style-'+styleVersion} is:inline />
+    <script src={base+'samples.js'} data-astro-transition-persist="folio-samples" defer is:inline></script>
+    <script src={base+'assets/portfolio.js?v='+scriptVersion} data-astro-transition-persist={'folio-script-'+scriptVersion} defer is:inline></script>
+  </head>
+  <body data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio">
+    <div id="app"><div class="sheet">
+      <header class="mast folio-mast" transition:persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href={base+'index.html'} aria-label="ALSc001 首页">als<span class="ink-dot">.</span></a><nav><a href={base+'index.html#work'}>作品</a><a href={base+'cv.html'}>关于</a><a href="https://github.com/ALSc001">GitHub</a></nav></div></header>
+      <main>{page==='home' ? <section class="artist-intro"><p class="artist-role">FX 艺术家 · 图形学研究者</p><h1>ALSc001</h1><p class="artist-bio">我用 Houdini 制作特效，研究海浪的重建与控制。</p>
+        <div class="artist-actions"><span class="artist-status"><i></i>三项研究进行中</span><a href="https://github.com/ALSc001/oceanscope-demo-v2/issues">项目交流</a><a href={base+'cv.html'}>个人履历 →</a><a href="https://github.com/ALSc001">GitHub ↗</a></div>
+        <a class="scroll-cue" href="#work">向下浏览 ↓</a></section> : <><h1>{title}</h1><p>{description}</p></>}
+        {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
+        <nav id="work" class="case-list" aria-label="项目目录">
+          {projects.map(entry => <a href={base+'projects/'+entry.slug+'.html'}>{entry.title}</a>)}
+          <a href={base+'cv.html'}>CV</a>
+        </nav>
+        <noscript>启用 JavaScript 可操作演示及切换语言。</noscript>
+      </main>
+    </div></div>
+  </body>
+</html>

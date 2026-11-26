@@ -1,0 +1,74 @@
+---
+import ProjectCard from '../components/ProjectCard.astro';
+import SurfaceComparison from '../components/SurfaceComparison.astro';
+import { ocean, plugin, studies, oceanDemo, oceanRepository } from '../data/portfolio';
+import '../styles/home.css';
+
+const previewData = JSON.stringify({ studies, oceanDemo, oceanRepository }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta name="description" content="ALSc001 的 FX 作品、Houdini 工具与图形学研究。试用 OceanScope，比较海浪重建与参数回放。" />
+    <title>ALSc001 · FX Artist &amp; Graphics Researcher</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23143f49'/%3E%3Cpath d='M5 20q4-9 9-3t13-5' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./studio.css" is:inline />
+    <script id="portfolio-data" type="application/json" is:inline set:html={previewData}></script>
+    <script src="./samples.js" defer is:inline></script>
+    <script src="./studio.js" defer is:inline></script>
+    <script src="./home.js" defer is:inline></script>
+  </head>
+  <body class="is-home">
+    <a class="skip" href="#home-main">跳到正文</a>
+    <header class="site-header">
+      <a class="signature" href="#home" aria-label="ALSc001 首页"><i class="wave-mark" aria-hidden="true">≈</i>ALSc001</a>
+      <nav aria-label="主导航"><a href="#fx">FX Work</a><a href="#tools">Tools</a><a href="#research">Research</a><a href="#cv">CV</a></nav>
+    </header>
+    <main id="home-main" tabindex="-1">
+      <section class="home-intro">
+        <h1>FX Artist &amp;<br /><em>Graphics Researcher.</em></h1>
+        <p>我用 Houdini 制作特效，也研究海浪的重建与控制。这里可以试用我的工具，看它们如何进入镜头制作。</p>
+      </section>
+      <section aria-labelledby="featured-title">
+        <div class="work-heading"><h2 id="featured-title">精选作品</h2><span>工具与交互演示</span></div>
+        <div class="work-wall">
+          <ProjectCard project={ocean}><SurfaceComparison /></ProjectCard>
+          <ProjectCard project={plugin}>
+            <div class="work-media native-preview">
+              <img src="./p05-native.jpg" alt="Houdini 原生窗口中的 P05 推荐参数与回放结果" width="744" height="694" />
+              <span class="media-caption">HOUDINI · P05</span>
+              <a class="zoom-native" id="open-native" href="./p05-native.jpg" aria-label="放大查看 Houdini 原生窗口" title="查看完整截图">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5" /><path d="m15 15 5 5M7 10h6m-3-3v6" />
+                </svg>
+              </a>
+            </div>
+          </ProjectCard>
+        </div>
+      </section>
+      <div class="home-index">
+        <section aria-labelledby="studies-title">
+          <h2 id="studies-title">在研工作</h2>
+          {studies.map(study => (
+            <a href={'#research/' + study.id}>{study.title}<span aria-hidden="true">↗</span></a>
+          ))}
+        </section>
+        <section aria-labelledby="reel-title">
+          <h2 id="reel-title">FX Work &amp; CV</h2>
+          <a href="#fx">FX 作品与镜头拆解 <span aria-hidden="true">→</span></a>
+          <a href="#cv">查看项目履历 <span aria-hidden="true">→</span></a>
+        </section>
+      </div>
+    </main>
+    <main id="main" hidden tabindex="-1"></main>
+    <footer class="site-footer"><a href="#home">ALSc001</a><a href="https://github.com/ALSc001">GitHub ↗</a></footer>
+    <dialog id="native-dialog" aria-labelledby="native-title">
+      <div class="dialog-head"><h2 id="native-title">Ocean Parameter Lab · P05</h2><form method="dialog"><button autofocus>关闭</button></form></div>
+      <img src="./p05-native.jpg" alt="完整的 P05 插件窗口，包含推荐参数、评分和三幅同帧对比图" width="744" height="694" />
+    </dialog>
+    <noscript><p>互动对比需要启用 JavaScript。<a href={oceanDemo}>打开 OceanScope 在线 Demo</a></p></noscript>
+  </body>
+</html>

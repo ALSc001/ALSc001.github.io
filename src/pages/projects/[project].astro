@@ -1,0 +1,8 @@
+---
+import FolioSite from '../../components/FolioSite.astro';
+import { projects } from '../../data/folio-pages';
+export function getStaticPaths() {
+  return projects.map(entry => ({params:{project:entry.slug},props:{page:entry.page,study:entry.study}}));
+}
+---
+<FolioSite {...Astro.props} base="../" />

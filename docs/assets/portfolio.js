@@ -1,0 +1,1198 @@
+(() => {
+  'use strict';
+
+// Both scientific plates and the schematic use the same camera for a given view.
+// Measured grids retain their common mask. The analytic sketch has no physical units.
+window.drawSurface = (() => {
+  const cache = new Map();
+  function readFrame(index, layer) {
+    const key = index + layer;
+    if (cache.has(key)) return cache.get(key);
+    const encoded = window.oceanSamples.frames[index][layer];
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const source = new DataView(bytes.buffer);
+    const data = Array.from({ length: bytes.length / 2 }, (_, i) => {
+      const n = source.getInt16(i * 2, true);
+      return n === -32768 ? NaN : n / 1000;
+    });
+    cache.set(key, data);
+    return data;
+  }
+
+  window.oceanHeightGrid = readFrame;
+  let sampleErrors;
+  window.oceanFrameErrors = () => {
+    if (sampleErrors) return sampleErrors;
+    sampleErrors = window.oceanSamples.frames.map((frame, index) => {
+      const reference = readFrame(index, 'heightA');
+      const reconstructed = readFrame(index, 'heightB');
+      let count = 0, sum = 0;
+      for (let i = 0; i < reference.length; i++) {
+        if (!Number.isFinite(reference[i]) || !Number.isFinite(reconstructed[i])) continue;
+        sum += Math.abs(reference[i] - reconstructed[i]);
+        count++;
+      }
+      return {frame: frame.id, count, mean: count ? sum / count : null};
+    });
+    return sampleErrors;
+  };
+
+  function wave(x, z, phase) {
+    const a = Math.sin(1.55*x + 1.45*z - phase + 1.08*Math.sin(1.25*z-.18*x));
+    const b = Math.sin(1.92*x - 2.18*z + phase*.71 + .75*Math.cos(1.1*x));
+    const c = Math.cos(3.28*x + 1.84*z - phase*.46 + .62*Math.sin(z));
+    const d = Math.sin(4.48*x - 2.36*z + phase*.23);
+    return .43*a + .30*b + .19*c + .08*d;
+  }
+
+  return function draw(canvas, options) {
+    const box = canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const w = box.width, h = box.height, dpr = Math.min(devicePixelRatio, 1.75);
+    if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) {
+      canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const diagram = options.mode === 'diagram', measured = options.mode === 'measured';
+    ctx.clearRect(0,0,w,h);
+    if (!diagram) {
+      const sky=ctx.createLinearGradient(0,0,0,h);
+      sky.addColorStop(0,'#081523');sky.addColorStop(.52,'#112235');sky.addColorStop(1,'#05101d');
+      ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    }
+    const nx=diagram?18:measured?window.oceanSamples.width:119;
+    const nz=diagram?13:measured?window.oceanSamples.height:61;
+    const data=measured?readFrame(options.index,options.layer):null;
+    const points=[];
+    const phase=options.phase||0;
+    for(let j=0;j<nz;j++){
+      const z=j/(nz-1), depth=.5+.5*z;
+      for(let i=0;i<nx;i++){
+        const x=i/(nx-1);
+        const v=data?data[j*nx+i]:diagram?wave((x-.5)*3,(z-.25)*2.2,phase):wave((x-.5)*13,(z-.25)*8.5,phase);
+        if(!Number.isFinite(v)){points.push(null);continue;}
+        if(diagram){
+          points.push({x:w*(.13+.56*x+.23*(1-z)),y:h*(.47+.34*z-.20*x-v*.16),v});
+        }else{
+          points.push({x:w*(.50+(x-.5)*(1.12+.38*z)+.07*(z-.5)),
+            y:h*(.40+.72*z*z+.025*x - v*(measured?.28:.23)*depth),v});
+        }
+      }
+    }
+    if(diagram){
+      ctx.strokeStyle='#565960';ctx.lineWidth=1;ctx.beginPath();
+      const baseX=w*.18,baseY=h*.79;
+      for(const [x,y] of [[w*.93,baseY],[baseX,h*.12],[w*.08,h*.90]]){
+        ctx.moveTo(baseX,baseY);ctx.lineTo(x,y);
+        const a=Math.atan2(y-baseY,x-baseX);
+        ctx.moveTo(x-7*Math.cos(a-.45),y-7*Math.sin(a-.45));ctx.lineTo(x,y);
+        ctx.lineTo(x-7*Math.cos(a+.45),y-7*Math.sin(a+.45));
+      }
+      ctx.stroke();ctx.font='italic 15px Georgia';ctx.fillStyle='#262c37';
+      ctx.fillText('h(x,y)',baseX+7,h*.15);ctx.fillText('x',w*.06,h*.94);ctx.fillText('y',w*.95,baseY+2);
+    }
+    for(let j=0;j<nz-1;j++){
+      const row=points.slice(j*nx,(j+1)*nx), next=points.slice((j+1)*nx,(j+2)*nx);
+      if(!diagram){
+        // Draw each strip over more distant rows so near crests occlude the wireframe.
+        const faces=Array.from({length:8},()=>new Path2D());
+        for(let i=0;i<nx-1;i++){
+          if(!row[i]||!row[i+1]||!next[i+1]||!next[i])continue;
+          const light=Math.min(7,Math.max(0,Math.floor(2.4+4.7*row[i].v+(row[i].v-next[i].v)*2.1)));
+          const face=faces[light];
+          face.moveTo(row[i].x,row[i].y);face.lineTo(row[i+1].x,row[i+1].y);
+          face.lineTo(next[i+1].x,next[i+1].y);face.lineTo(next[i].x,next[i].y);face.closePath();
+        }
+        faces.forEach((path,level)=>{ctx.fillStyle='hsl(211 92% '+(5+level*level*.57)+'%)';ctx.fill(path);});
+      }
+      // Group segments by light level to keep animated drawings inexpensive.
+      const paths=Array.from({length:8},()=>new Path2D());
+      for(let i=0;i<nx;i++){
+        if(!row[i])continue;
+        const p=row[i], shade=Math.min(7,Math.max(0,Math.floor(3.3+4.6*p.v)));
+        const path=paths[shade];
+        if(row[i+1]){path.moveTo(p.x,p.y);path.lineTo(row[i+1].x,row[i+1].y);}
+        if(next[i]){path.moveTo(p.x,p.y);path.lineTo(next[i].x,next[i].y);}
+      }
+      paths.forEach((path,shade)=>{
+        ctx.strokeStyle=diagram?'#253ed1':'hsl('+(211-shade)+' 99% '+(24+shade*8.7)+'%)';
+        ctx.lineWidth=diagram?.85:.48+shade*.065;ctx.stroke(path);
+      });
+    }
+  };
+})();
+
+  function mountPortfolio() {
+    'use strict';
+
+function studyNotes() {
+  return [
+    {
+      id:'reconstruction', title:t('海洋重建与预测','Ocean reconstruction and forecasting'),
+      summary:t('用同帧对照检查多视角水面重建。','Inspect a reconstructed sea surface against a matched reference frame.'),
+      question:t('从多个机位观察同一片海面，能恢复出多少水面形状？','How much of a moving surface can we recover from several views?'),
+      evidence:t('Gentle 案例有九个公开采样帧。选定一帧后，可以在同一机位切换参考与重建水面。预测是下一阶段的研究方向。','Nine sampled frames are available for the Gentle case. Compare the reference and reconstruction from the same viewpoint. Forecasting is a subsequent research direction.'),
+      artwork:'study-contours.webp'
+    },
+    {
+      id:'inverse', title:t('从参考海浪反推 Houdini 参数','Inferring Houdini parameters from waves'),
+      summary:t('比较五组候选海况的回放与频谱误差。','Compare the replays and spectral errors of five candidate sea states.'),
+      question:t('给定参考海浪，哪组 Houdini 参数能产生接近目标的海况？','Which Houdini settings produce a sea state close to the reference?'),
+      evidence:t('P05 的五组候选均有回放记录与复算评分。可以逐组比较振幅、风速、风向与频谱误差。','Five P05 candidates have recorded replays and recomputed scores. Inspect amplitude, wind speed, wind direction and spectral error for each one.')
+    },
+    {
+      id:'gaussian', title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),
+      summary:t('研究体积效果在不同机位下的外观。','Study the appearance of volumetric effects across camera views.'),
+      question:t('把烟雾和水体换成高斯表示后，从不同机位还能看到哪些细节？','Which details remain visible from different viewpoints in a Gaussian representation?'),
+      evidence:t('研究涉及烟雾与水体，以及 Unreal 中的同机位烟雾对照。当前封面为点云示意，正式页将展示配对镜头与采集条件。','The study covers smoke and water and matched-view smoke comparisons in Unreal. The cover is a point-cloud illustration. Paired shots and capture conditions are planned for the full page.'),
+      artwork:'study-smoke.webp'
+    }
+  ];
+}
+
+function errorPlot() {
+  const points = records.map((r,i)=>[50+i*64,105-(r[3]-12)*30]);
+  const ticks = [12,13,14,15];
+  const grid = ticks.map((value,i)=>'<path d="M40 '+(105-i*30)+'H325"/><text x="32" y="'+(109-i*30)+'" text-anchor="end">'+value+'%</text>').join('');
+  const dots = points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="3.5"/><text x="'+x+'" y="126" text-anchor="middle">C'+(i+1)+'</text>').join('');
+  return '<svg class="error-plot" viewBox="0 0 348 138" role="img" aria-label="'+t('P05 五组候选的频谱误差','Spectral errors of the five P05 candidates')+'">'+grid+
+    '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'"/>'+dots+'</svg>';
+}
+
+function filterLabels() {
+  return {all:t('全部','All'),tools:t('工具','Tools'),research:t('研究','Research'),fx:t('特效','FX')};
+}
+
+function wallProjects() {
+  const wave='<canvas class="cover-wave" aria-label="'+t('蓝色线框海面示意','Blue wireframe ocean illustration')+'" role="img"></canvas>';
+  const picture=(src,alt)=>'<img src="'+src+'" alt="'+alt+'">';
+  const papers=studyNotes().map(p=>({
+    group:'research', id:p.id, label:t('在研论文','Ongoing study'), title:p.title, summary:p.summary, href:routes('research','b',p.id),
+    media:p.artwork?picture(p.artwork,t('课题示意封面','Illustrative study cover')):errorPlot()
+  }));
+  return [
+    {group:'tools',id:'ocean',label:t('浏览器 Demo','Web demo'),title:'OceanScope',summary:t('逐帧对照参考海面与重建结果。','Compare reference and reconstructed surfaces frame by frame.'),href:routes('ocean','b'),media:wave},
+    {group:'tools',id:'houdini',label:t('Houdini AI 插件','Houdini AI plug-in'),title:'Ocean Parameter Lab',summary:t('从参考海浪反推参数，回看五组候选海况。','Infer sea-state parameters and inspect five recorded candidates.'),href:routes('tools','a'),media:picture('p05-native.jpg',t('Houdini 原生回放窗口','Native Houdini replay panel'))},
+    {group:'fx',id:'reel',label:t('特效 · 片单筹备中','FX · Reel in preparation'),title:t('FX 作品集','FX Portfolio'),summary:t('成片、模拟层与镜头制作拆解。','Final shots, simulation passes and shot breakdowns.'),href:routes('fx','c'),media:picture('reel-cover.webp',t('FX Reel 设计封面','FX reel cover study'))},
+    ...papers
+  ];
+}
+
+function projectWall() {
+  const projects=wallProjects();
+  const labels=filterLabels();
+  return '<div class="wall-head"><h1>'+t('作品与研究','Work &amp; Research')+'</h1><div class="wall-rule"></div><div class="wall-filters" role="group" aria-label="'+t('筛选项目','Filter projects')+'">'+
+    Object.entries(labels).map(([key,value])=>'<button type="button" data-filter="'+key+'" aria-pressed="'+(category===key)+'">'+value+'</button>').join('')+'</div></div>'+
+    '<div class="wall-grid">'+projects.map(p=>'<article class="wall-card" id="card-'+p.id+'" data-group="'+p.group+'" '+(category!=='all'&&category!==p.group?'hidden':'')+'>'+
+      '<div class="cover">'+p.media+(p.id==='ocean'?'<button type="button" class="cover-play" aria-pressed="false"></button>':'')+'</div>'+
+      '<div class="card-kind">'+p.label+'</div><h2><a href="'+p.href+'">'+p.title+'</a></h2><div class="card-foot"><p>'+p.summary+'</p><span aria-hidden="true">→</span></div></article>').join('')+
+    '</div><p class="visually-hidden" role="status" id="wall-status"></p>';
+}
+
+let coverTime=0,coverPlaying=false;
+function wireWall() {
+  const canvas=root.querySelector('.cover-wave');
+  const button=root.querySelector('.cover-play');
+  let frame=0,previous=0,lastPaint=0;
+  function paint() {window.drawSurface(canvas,{mode:'wave',phase:coverTime*Math.PI/15});}
+  function updateButton(){
+    button.textContent=coverPlaying?t('Ⅱ　暂停','Ⅱ　Pause'):t('▷　播放示意','▷　Play preview');
+    button.setAttribute('aria-pressed',String(coverPlaying));
+  }
+  function tick(now){
+    if(!coverPlaying)return;
+    if(previous)coverTime=(coverTime+Math.min(now-previous,100)/1000)%30;
+    previous=now;
+    if(now-lastPaint>75){paint();lastPaint=now;}
+    frame=requestAnimationFrame(tick);
+  }
+  function playback(on){
+    coverPlaying=on;cancelAnimationFrame(frame);previous=0;updateButton();
+    if(on)frame=requestAnimationFrame(tick);
+  }
+  function applyFilter(key) {
+    category=key;
+    const buttons=root.querySelectorAll('[data-filter]');
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===key)));
+    let count=0;
+    root.querySelectorAll('.wall-card').forEach(card=>{
+      card.hidden=key!=='all'&&card.dataset.group!==key;
+      if(!card.hidden)count++;
+    });
+    if(key!=='all'&&key!=='tools')playback(false);
+    root.querySelector('#wall-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
+    updateAddress();
+  }
+  root.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>applyFilter(b.dataset.filter));
+  button.onclick=()=>playback(!coverPlaying);
+  const observer=new ResizeObserver(paint);observer.observe(canvas.parentElement);
+  const visibility=()=>{if(document.hidden)playback(false);};
+  document.addEventListener('visibilitychange',visibility);
+  paint();playback(coverPlaying);
+  return ()=>{observer.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',visibility);};
+}
+
+;
+'use strict';
+
+let folioMeasured=false;
+let introSeen=false;
+function folioModes(){
+  return '<div class="folio-modes" role="group" aria-label="'+t('海面来源','Surface source')+'">'+
+    [t('示意','Schematic'),t('公开采样','Samples')].map((s,i)=>'<button type="button" data-folio-mode="'+i+'" aria-pressed="'+(folioMeasured===Boolean(i))+'">'+s+'</button>').join('')+'</div>';
+}
+function wireFolioModes(){
+  root.querySelectorAll('[data-folio-mode]').forEach(b=>b.onclick=()=>{
+    const measured=b.dataset.folioMode==='1';if(measured===folioMeasured)return;
+    state.playing=false;folioMeasured=measured;updateAddress();render();
+    root.querySelector('[data-folio-mode="'+Number(measured)+'"]').focus({preventScroll:true});
+  });
+}
+const githubProfile='https://github.com/ALSc001';
+const oceanRepo=githubProfile+'/oceanscope-demo-v2';
+const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
+const inkDot='<span class="ink-dot" aria-hidden="true">.</span>';
+function folioHeader(){
+  return '<header class="mast folio-mast" data-astro-transition-persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href="'+routes('home')+'" aria-label="'+t('ALSc001 首页','ALSc001 home')+'">als'+inkDot+'</a>'+
+    '<nav aria-label="'+t('主导航','Main navigation')+'"><a href="'+homeAnchor('work')+'">'+t('作品','work')+'</a><a href="'+routes('cv')+'" '+(page==='cv'?'aria-current="page"':'')+'>'+t('关于','about')+'</a>'+
+    '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub</a><a class="nav-contact" href="'+homeAnchor('contact')+'">'+t('联系','say hi')+'</a></nav>'+
+    '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></div></header>';
+}
+function folioFooter(){
+  return '<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="'+t('页脚','Footer')+'"><a href="'+routes('projects')+'">'+t('项目目录','Project index')+'</a><a href="'+routes('cv')+'">CV</a><a href="'+githubProfile+'">GitHub ↗</a></nav></footer>';
+}
+function folioHero(){
+  const name=[...'ALSc001'].map((c,i)=>'<span style="--order:'+i+'">'+c+'</span>').join('');
+  const entrance=introSeen?'':' enter';introSeen=true;
+  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role">'+t('FX 艺术家 · 图形学研究者','FX artist · graphics researcher')+'</p>'+
+    '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
+    '<p class="artist-bio">'+t('我用 Houdini 制作特效，研究海浪的重建与控制。','I make effects in Houdini and study how ocean surfaces can be reconstructed and controlled.')+'</p>'+
+    '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
+    '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
+    '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
+    '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
+}
+
+function profileTiles(){
+  return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
+    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Ocean Parameter Lab →</a></article>'+
+    '<article><h2>GitHub'+inkDot+'</h2><p>'+t('OceanScope 的公开演示与水面样本。','The public OceanScope demo and sampled water surfaces.')+'</p><a href="'+oceanRepo+'" target="_blank" rel="noopener">oceanscope-demo-v2 ↗</a></article>'+
+    '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('对 OceanScope 的水面数据或演示有疑问？欢迎在项目的 GitHub Issues 中讨论。','Questions about the OceanScope demo or its surface data? Open a discussion in the project’s GitHub Issues.')+'</p><a href="'+oceanRepo+'/issues" target="_blank" rel="noopener">'+t('打开项目讨论','Open project issues')+' ↗</a></article></div>';
+}
+
+function oceanErrorChart(){
+  const samples=window.oceanFrameErrors();
+  const ceiling=Math.ceil(Math.max(...samples.map(s=>s.mean||0))/.005)*.005||.005;
+  const bars=samples.map(s=>'<span style="--height:'+(100*(s.mean||0)/ceiling)+'%"><i></i><small>'+s.frame+'</small></span>').join('');
+  return '<figure class="ocean-error"><figcaption>'+t('两幅水面的平均绝对高度差','Mean absolute height difference')+'</figcaption>'+
+    '<div class="error-plot-row"><p><strong data-error-value></strong><small>'+t('源数据单位','source units')+'</small></p>'+
+    '<div class="error-bars" data-inspect-errors tabindex="0" role="slider" aria-label="'+t('按采样帧查看高度差','Inspect height difference by frame')+'" aria-valuemin="0" aria-valuemax="'+(samples.length-1)+'">'+bars+'</div></div></figure>';
+}
+
+function oceanCase(){
+  const status=t('公开演示','Public demo');
+  const lead=t('同一片海面，重建保留了哪些波峰？逐帧对照参考水面与重建结果。','Which crests survive reconstruction? Compare the reference and reconstructed surfaces, one frame at a time.');
+  const steps=[
+    t('在水面上左右移动或轻触预览，拖动时间轴锁定一帧。','Move across the surface or tap to preview. Scrub the timeline to hold a frame.'),
+    t('在「公开采样」中点选一根误差柱，再切换「参考水面」与「重建水面」看同一处波峰。','In Samples, select an error bar, then switch between Reference and Reconstruction to inspect the same crest.')
+  ];
+  return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span><a href="'+oceanRepo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
+    '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><ul class="ocean-stack" aria-label="'+t('演示技术','Demo technology')+'"><li>JavaScript</li><li>Canvas 2D</li></ul></header>'+
+    '<aside class="try-demo ocean-hint"><h2><span aria-hidden="true">▸</span> '+t('试一试','Try the demo')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></aside>'+
+    '<section class="case-demo ocean-demo" aria-label="'+t('交互式水面查看器','Interactive surface viewer')+'" style="view-transition-name:project-ocean">'+
+    '<div class="ocean-toolbar">'+folioModes()+'<span>'+(folioMeasured?'Gentle / Best_1027':t('30 秒循环','30 s loop'))+'</span></div>'+
+    viewer(folioMeasured)+(folioMeasured?oceanErrorChart():'')+'</section>'+
+    '<section class="ocean-notes"><div><h2>'+t('如何读这片海面','Reading the surface')+'</h2>'+
+    '<p>'+t('先记住一处波峰，再切换图层。两幅网格共用机位与垂直比例，波峰的位置和宽度可以直接对照。高度经过纵向放大，方便观察细小起伏。','Pick a crest before switching layers. Both grids share a camera and vertical scale, so you can compare the position and width of that crest. Height is exaggerated to reveal subtle changes.')+'</p>'+
+    '<p>'+t('每根柱代表一个公开采样帧。柱高是该帧两幅水面在共同有效格点上的平均绝对高度差，按采样网格计算。','Each bar represents one published sample. Its height is the mean absolute difference between the two sampled surfaces, using only grid points valid in both.')+'</p>'+
+    '<a href="'+actualDemo()+'" target="_blank" rel="noopener">'+t('打开完整 OceanScope 演示','Open the full OceanScope demo')+' ↗</a></div>'+
+    '<aside><h3>'+t('采样记录','Sample record')+'</h3><dl>'+
+    [[t('参考工况','Reference case'),'Gentle'],[t('重建模型','Reconstruction'),'Best_1027'],[t('显示网格','Display grid'),'75 × 43'],[t('采样范围','Frame range'),'1001–1096']].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl></aside></section>';
+}
+
+function p05Scores(){
+  const row=records[state.candidate];
+  const fields=[
+    [t('频谱误差','Spectral error'),row[3].toFixed(2)+'%'],
+    [t('起伏强度比','Amplitude ratio'),row[4].toFixed(3)],
+    [t('居中逐点误差','Centered pointwise error'),row[5].toFixed(3)]
+  ];
+  return '<h3>'+t('96 帧平均评分','Mean scores over 96 frames')+'</h3><dl>'+fields.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>';
+}
+
+function houdiniCase(){
+  const maps=[t('参考水面','Reference surface'),t('候选回放','Candidate replay'),t('高度差','Height difference')];
+  const native=siteAsset('p05-native.jpg');
+  return '<header class="case-head ocean-head houdini-head"><div class="ocean-status"><span>'+t('开发中','In development')+'</span></div>'+
+    '<h1 translate="no">Ocean Parameter Lab</h1><p>'+t('从一段海浪参考视频出发，AI 推荐振幅、风速和风向。在 Houdini 中回放候选参数，逐帧检查波峰的位置与强度。','Starting with a reference clip, the AI proposes amplitude, wind speed and wind direction. Houdini replays each candidate so you can compare the position and strength of the crests.')+'</p>'+
+    '<ul class="ocean-stack" aria-label="'+t('插件技术','Plugin technology')+'"><li>Houdini FX</li><li>Python Panel</li></ul></header>'+
+    '<aside class="try-demo ocean-hint"><h2>▸ '+t('试一试','Try the demo')+'</h2><ol><li>'+t('从候选 1 切到候选 3，比较风向和整段回放的频谱误差。','Switch from candidate 1 to 3. Compare their wind angles and mean spectral errors.')+'</li>'+
+    '<li>'+t('拖动时间轴或播放回放，同时观察参考水面、候选水面和两者的高度差。','Scrub the timeline or play the replay to follow the reference, candidate and height difference together.')+'</li></ol></aside>'+
+    '<section class="case-demo p05-lab" data-p05-lab aria-label="'+t('P05 候选回放比较','P05 candidate replay comparison')+'" style="view-transition-name:project-houdini">'+
+    '<div class="instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+
+    '<div class="p05-plate"><div class="p05-plate-head"><h2>'+t('同帧水面对照','Matched surface frames')+'</h2><span>P05 / <b data-p05-candidate></b></span></div>'+
+    '<div class="p05-maps">'+maps.map((name,i)=>'<figure><figcaption>'+name+'</figcaption><div class="p05-map"><img data-p05-plane="'+i+'" alt="'+name+'" draggable="false"></div></figure>').join('')+'</div>'+
+    '<div class="p05-legend"><i aria-hidden="true"></i><span>'+t('蓝负 · 白零 · 红正','Blue − · white 0 · red +')+'</span><span>'+t('水面 ±0.30　高度差 ±0.10','Surface ±0.30 · difference ±0.10')+'</span></div></div>'+
+    '<div class="p05-transport"><button type="button" data-p05-play></button><label for="p05-frame">'+t('回放帧','Replay frame')+'</label><input id="p05-frame" type="range" min="0" max="95" value="'+state.p05Index+'"><output for="p05-frame" data-p05-clock></output></div>'+
+    '<div id="result" class="p05-scores" aria-live="polite">'+p05Scores()+'</div></section>'+
+    '<section class="p05-notes"><div><h2>'+t('如何判断一次回放','How to read a replay')+'</h2><p>'+t('比较同一处波峰：高度差取候选减参考，蓝色表示偏低，红色表示偏高。五组候选使用同一套色标，超出色标的数值显示为端点颜色。','Follow one crest across the three panels. Difference is candidate minus reference: blue is lower and red is higher. Every candidate uses the same color scales, with values beyond each limit shown in the endpoint color.')+'</p>'+
+    '<p>'+t('评分取 96 帧的平均值。频谱误差和逐点误差越小越好，起伏强度比越接近 1，两幅水面的起伏越相近。','The scores average all 96 frames. Smaller spectral and pointwise errors indicate a closer match. An amplitude ratio near 1 means the two surfaces have similar wave intensity.')+'</p></div>'+
+    '<figure><a href="'+native+'" target="_blank" rel="noopener" aria-label="'+t('放大原始推荐的 Houdini 窗口','Enlarge the original recommendation in Houdini')+'"><img src="'+native+'" width="744" height="694" loading="lazy" alt="'+t('Houdini 中 P05 原始推荐的参数、评分与水面对照','P05 original recommendation, scores and surface comparison in Houdini')+'"></a><figcaption><span>'+t('Houdini 原始推荐窗口','Original Houdini recommendation')+'</span><a href="'+native+'" target="_blank" rel="noopener">'+t('查看原图','Full image')+' ↗</a></figcaption></figure></section>';
+}
+
+function wireHoudiniCase(lab){
+  const slider=lab.querySelector('#p05-frame'),play=lab.querySelector('[data-p05-play]');
+  const clock=lab.querySelector('[data-p05-clock]'),candidate=lab.querySelector('[data-p05-candidate]');
+  const images=Array.from(lab.querySelectorAll('[data-p05-plane]'));
+  let timer=null;
+  function draw(){
+    const i=state.p05Index, row=Math.floor(i/12),column=i%12;
+    const frame=1097+i*2, seconds=(4+i/12).toFixed(2);
+    images.forEach((img,plane)=>{
+      const src=siteAsset('p05/'+(plane?'candidate-'+(state.candidate+1):'reference')+'.png');
+      if(img.getAttribute('src')!==src){
+        img.style.visibility='hidden';
+        img.onload=()=>{img.style.visibility='visible'};
+        img.onerror=()=>{img.style.visibility='visible'};
+        img.setAttribute('src',src);
+      }
+      img.style.left=(-100*column)+'%';
+      img.style.top=(-100*(plane?2*row+plane-1:row))+'%';
+    });
+    slider.value=i;slider.setAttribute('aria-valuetext',t('帧 ','Frame ')+frame+' · '+seconds+' s');
+    clock.textContent=frame+' / '+seconds+' s';candidate.textContent='C'+(state.candidate+1);
+    play.textContent=timer?'Ⅱ':'▶';play.setAttribute('aria-label',timer?t('暂停回放','Pause replay'):t('播放回放','Play replay'));
+  }
+  function stop(){
+    if(timer!==null){clearInterval(timer);timer=null}
+  }
+  play.onclick=()=>{
+    if(timer!==null){stop();updateAddress()}
+    else timer=setInterval(()=>{state.p05Index=(state.p05Index+1)%96;draw()},1000/12);
+    draw();
+  };
+  slider.oninput=()=>{stop();state.p05Index=Number(slider.value);draw()};
+  lab.onchange=e=>{if(e.target.matches('.candidate-options input')){stop();draw()}};
+  function pause(){if(timer!==null){stop();draw();updateAddress()}}
+  const visibility=()=>{if(document.hidden)pause()};
+  const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause()});
+  observer.observe(lab);
+  document.addEventListener('visibilitychange',visibility);draw();
+  return ()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
+}
+
+function folioDetail(){
+  const all=wallProjects();
+  const back='<a class="back-wall" href="'+routes('home')+'#work">← '+t('返回作品墙','Back to all projects')+'</a>';
+  if(page==='projects'){
+    return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
+      '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
+  }
+  if(page==='cv'){
+    document.title='ALSc001 · CV';
+    return back+'<div class="case-head about-head"><p class="artist-role">'+t('关于 · 个人履历','About · Curriculum vitae')+'</p><h1>ALSc001</h1><p>'+t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher')+'</p>'+
+      '<div class="artist-actions"><a href="'+githubProfile+'">GitHub ↗</a><button type="button" data-print>'+t('打印项目履历','Print project CV')+'</button></div></div>'+
+      '<div class="case-grid cv-grid"><aside class="case-notes"><h2>'+t('专业方向','Practice')+'</h2><p>'+t('FX 艺术家与图形学研究者。使用 Houdini 制作特效，研究海浪的重建与参数控制。','FX artist and graphics researcher working with Houdini, ocean reconstruction and wave parameter control.')+'</p><a href="https://github.com/ALSc001">GitHub ↗</a></aside>'+
+      '<section><h2>'+t('项目与研究','Projects and research')+'</h2><div class="case-list">'+all.filter(p=>p.id!=='reel').map(p=>'<a href="'+p.href+'">'+compactTitle(p)+' <span>→</span></a>').join('')+'</div></section></div>';
+  }
+  const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
+  const current=all.find(p=>p.id===id);
+  const note=page==='research'?studyNotes().find(p=>p.id===id):null;
+  let demo,evidence;
+  if(id!=='ocean'&&id!=='houdini'&&id!=='reconstruction'){
+    demo=miniDemo(id);
+    evidence=note?note.evidence:t('这里预留个人 Reel 与镜头拆解。当前可检查示意封面的构图；正式镜头会附上本人职责与制作过程。','This space is reserved for a personal reel and shot breakdowns. Inspect the illustrative cover composition here. Finished shots will include credits and process notes.');
+    if(id==='gaussian')evidence=t('此交互用固定粒子演示二维高斯核的宽度。研究中的烟雾与水体涉及多机位外观，后续将加入同机位的 Unreal 对照镜头。','This illustration varies a 2D Gaussian kernel over fixed particles. The ongoing study examines smoke and water across viewpoints. Matched-view Unreal comparisons are planned.');
+  }
+  document.title=current.title+' · ALSc001';
+  const relatedIds=({ocean:['reconstruction','houdini','inverse','gaussian','reel'],houdini:['inverse','ocean','reconstruction','gaussian','reel'],reel:['ocean','gaussian'],reconstruction:['inverse','gaussian','ocean'],inverse:['reconstruction','gaussian','houdini'],gaussian:['reconstruction','inverse','reel']})[id];
+  const related=relatedIds.map(k=>all.find(p=>p.id===k));
+  const content=id==='ocean'?oceanCase():id==='houdini'?houdiniCase():id==='reconstruction'?reconstructionCase(current):'<header class="case-head"><p class="folio-kind">'+current.label+'</p><h1>'+current.title+'</h1><p>'+ (note?note.question:current.summary)+'</p></header>'+
+    '<aside class="try-demo"><h2>'+t('试一试','Try the demo')+'</h2><p>'+demoHint(id)+'</p></aside>'+
+    '<div class="case-demo" style="view-transition-name:project-'+id+'">'+demo+'</div>'+
+    '<section class="case-grid case-writeup"><h2>'+t('项目笔记','Project notes')+'</h2><div><p>'+evidence+'</p></div></section>';
+  return back+content+
+    '<nav class="case-related" aria-label="'+t('相关项目','More projects')+'"><h2>'+t('相关项目','More projects')+inkDot+'</h2><a class="all-projects" href="'+routes('projects')+'">'+t('全部项目','All projects')+' →</a><div class="related-grid">'+related.map(p=>'<a href="'+p.href+'"><strong>'+compactTitle(p)+'</strong><span>'+p.summary+'</span></a>').join('')+'</div></nav>';
+}
+
+function folioWall(){
+  const entries=wallProjects();
+  const showGroup=group=>category==='all'||category===group?'':' hidden';
+  const open=(url,label)=>'<a class="folio-link" tabindex="-1" href="'+url+'">'+label+' <span aria-hidden="true">→</span></a>';
+  const mast=(kind,record,project)=>{
+    const entry=project?'<a class="plate-route" tabindex="-1" href="'+project.href+'" aria-label="'+compactTitle(project)+'">'+record+' <b aria-hidden="true">→</b></a>':'<span>'+record+'</span>';
+    return '<div class="plate-mast"><span class="folio-kind">'+kind+'</span>'+entry+'</div>';
+  };
+  const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
+  const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
+  const ocean='<article class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
+    mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
+    intro(entries[0],'OceanScope',t('探索海面高度场，逐帧查看参考与重建水面。','Explore a moving height field and compare reference and reconstructed surfaces, frame by frame.'))+
+    viewer(folioMeasured)+footer(folioModes(),open(entries[0].href,t('进入项目','View project')))+'</article>';
+  const model='<figure class="folio-model"><canvas id="folio-model" role="img" aria-label="'+t('海面高度场原理示意','Schematic ocean height field')+'"></canvas>'+
+    '<figcaption><em>h(x, y)</em><span>'+t('网格的纵向起伏表示各处的水面高度。','The mesh rises and falls with the height of the water surface.')+'</span></figcaption></figure>';
+  const tool='<article class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
+    mast(entries[1].label,t('候选回放','Candidate replays'))+
+    intro(entries[1],'Ocean Parameter Lab',entries[1].summary)+
+    '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+model+
+    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入工具','View tool')))+'</article>';
+  const recordsById={reel:t('示意封面','Cover study'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
+  const captions={reel:t('切换全幅与局部，查看封面的构图。','Inspect the cover composition in full frame or in close-up.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
+  const small=entries.slice(2).map(p=>{
+    const frame=p.id==='reconstruction'?'<p class="frame-imprint"><span>'+t('采样帧','Sample frame')+'</span><strong>1049</strong></p>':'';
+    const title=p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
+    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'" style="view-transition-name:project-'+p.id+'" data-section="'+p.group+'"'+showGroup(p.group)+'>'+
+      mast(p.label,recordsById[p.id],p)+intro(p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+'</article>';
+  }).join('');
+  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
+    Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'">'+label+'</button>').join('')+
+    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+profileTiles();
+}
+
+function wireFolio(){
+  // The ocean card uses the same player and frame data as the project page.
+  wireViewer();
+  const stopViewer=release;
+  const model=root.querySelector('#folio-model');
+  const draw=()=>window.drawSurface(model,{mode:'diagram'});
+  const observer=new ResizeObserver(draw);
+  observer.observe(model.parentElement);
+  draw();
+  wireFolioModes();
+  root.querySelectorAll('[data-folio-filter]').forEach(button=>button.onclick=()=>{
+    category=button.dataset.folioFilter;
+    if(state.playing&&category!=='all'&&category!=='tools')root.querySelector('#play').click();
+    let count=0;
+    root.querySelectorAll('[data-section]').forEach(c=>{
+      c.hidden=category!=='all'&&c.dataset.section!==category;
+      if(!c.hidden)count++;
+    });
+    root.querySelectorAll('[data-folio-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
+    updateAddress();
+  });
+  return ()=>{stopViewer();observer.disconnect()};
+}
+
+;
+'use strict';
+
+const paperState={frame:4,column:57,difference:false};
+const sectionRow=22;
+
+function reconstructionCase(project){
+  const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
+    '<button type="button" data-sample="'+i+'" aria-label="'+t('帧 ','Frame ')+frame.id+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span></button>'
+  ).join('');
+  return `<header class="case-head ocean-head research-head">
+    <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
+    <h1>${project.title}</h1>
+    <p>${t('从几个机位观察同一片海，能恢复出哪些波峰？在 Gentle 海况中，把重建水面叠回参考水面，再沿同一条剖线检查局部高度。','Which crests can we recover from several views of a moving sea? Overlay the reconstruction on the Gentle reference surface, then follow one cross-section through both.')}</p>
+  </header>
+  <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
+    <li>${t('在第 1049 帧拖动水面上的分隔线，再切到「高度差」，找出波峰偏离参考的位置。','Drag the divider across frame 1049, then switch to Height difference to locate the displaced crest.')}</li>
+    <li>${t('沿剖面曲线移动读数点。指向下方帧带可暂看其他帧，点选可固定。','Move the probe along the profile. Hover over a frame below to preview it, or select it to keep it.')}</li>
+  </ol></aside>
+  <section class="case-demo paper-lab" data-reconstruction-lab style="view-transition-name:project-reconstruction" aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
+    <div class="paper-tools"><h2>${t('水面高度图','Surface height map')}</h2><div class="folio-modes" role="group" aria-label="${t('水面图层','Surface layer')}"><button type="button" data-map="split">${t('拖动对照','Compare')}</button><button type="button" data-map="delta">${t('高度差','Height difference')}</button></div></div>
+    <figure class="paper-plate">
+      <figcaption><span>Gentle / Best_1027</span><strong data-frame-label></strong></figcaption>
+      <div class="paper-map" role="group" aria-label="${t('俯视高度图','Overhead height map')}">
+        <canvas data-main-map aria-hidden="true"></canvas><canvas data-reference-map aria-hidden="true"></canvas>
+        <span class="paper-cross" aria-hidden="true"></span><i class="paper-point" aria-hidden="true"></i>
+        <span class="split-mark" aria-hidden="true"></span>
+        <input class="split-input" type="range" min="0" max="100" aria-label="${t('参考水面占比','Reference surface share')}">
+      </div>
+      <div class="paper-map-key"><span data-map-names></span><span><i data-color-scale></i><span data-map-scale></span></span></div>
+    </figure>
+    <div class="paper-section">
+      <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
+      <div class="paper-trace-layout"><div><div class="paper-profile">
+        <canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('剖线格点列号','Column along the transect')}">
+      </div><div class="paper-profile-key"><span>${t('参考','Reference')}</span><span>${t('重建','Reconstruction')}</span></div></div>
+      <div class="paper-reading"><p data-col-label></p><dl><div><dt>${t('参考','Reference')}</dt><dd data-read-a></dd></div><div><dt>${t('重建','Reconstruction')}</dt><dd data-read-b></dd></div><div><dt>${t('高度差','Difference')}</dt><dd data-read-d></dd></div></dl></div></div>
+    </div>
+    <div class="paper-strip-head"><h3>${t('采样帧','Sample frames')}</h3><span data-mean></span></div>
+    <div class="paper-strip" role="group" aria-label="${t('选择采样帧','Select a sample frame')}">${sampleButtons}</div>
+  </section>
+  <section class="ocean-notes paper-notes"><div>
+    <h2>${t('这条剖线穿过了什么？','What does this transect cross?')}</h2>
+    <p>${t('第 1049 帧的第 23 行、第 58 列，参考水面略低于零，重建却出现一个凸起。高度差图给出它的位置，剖面图给出它的高度。切换采样帧时，剖线和读数点留在同一格。','At row 23, column 58 in frame 1049, the reference dips just below zero while the reconstruction rises. The difference map locates the discrepancy. The transect measures its height. The probe stays on the same grid cell as you change frames.')}</p>
+    <h3>${t('从重建到预测','From reconstruction to forecasting')}</h3>
+    <p>${t('当前展示的是同一时刻的重建。下一步研究先检查低机位下被浪峰遮挡的水面能否补全，再评估对后续帧的预测。','This comparison evaluates reconstruction at a single instant. The next research questions are how to recover water hidden by crests at low camera angles and how to evaluate predictions on later frames.')}</p></div>
+    <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
+    <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
+  </section>`;
+}
+
+// Colors share fixed limits across frames. Only the display interpolates between grid cells.
+const heightStops=[[12,35,55],[15,65,87],[23,108,128],[61,153,159],[151,201,180],[235,220,165]];
+const deltaStops=[[38,92,163],[108,164,205],[231,232,217],[214,151,112],[158,66,57]];
+function paperTexture(canvas,index,layer,thumbnail=false){
+  const {width:nx,height:nz}=window.oceanSamples;
+  const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
+  const scale=thumbnail?1:8, diff=layer==='delta';
+  const w=canvas.width=(nx-1)*scale+1,h=canvas.height=(nz-1)*scale+1;
+  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(w,h);
+  const stops=diff?deltaStops:heightStops;
+  const values=a.map((v,i)=>!Number.isFinite(b[i])||!Number.isFinite(v)?NaN:diff?b[i]-v:layer==='a'?v:b[i]);
+  for(let y=0;y<h;y++){
+    const row=Math.min(nz-2,Math.floor(y/scale)),fy=y/scale-row;
+    for(let x=0;x<w;x++){
+      const col=Math.min(nx-2,Math.floor(x/scale)),fx=x/scale-col;
+      const at=row*nx+col,v0=values[at],v1=values[at+1],v2=values[at+nx],v3=values[at+nx+1];
+      const k=(y*w+x)*4;
+      const near=values[Math.round(y/scale)*nx+Math.round(x/scale)];
+      if(!Number.isFinite(near)){
+        const hatch=(x+y)%(scale*2)<Math.max(1,scale/4)?8:0;
+        pixels.data.set([17+hatch,34+hatch,48+hatch,255],k);continue;
+      }
+      const value=(1-fy)*(v0+(v1-v0)*fx)+fy*(v2+(v3-v2)*fx);
+      const v=Number.isFinite(value)?value:near;
+      const t=Math.min(1,Math.max(0,diff?(v+.12)/.24:(v+.45)/1.21))*(stops.length-1);
+      const n=Math.min(stops.length-2,Math.floor(t)),mix=t-n;
+      const interval=diff?.02:.04,iso=Math.abs(v/interval-Math.round(v/interval));
+      const light=!thumbnail&&iso<.075?(1-iso/.075)*(diff?-18:17):0;
+      for(let c=0;c<3;c++)pixels.data[k+c]=stops[n][c]+(stops[n+1][c]-stops[n][c])*mix+light;
+      pixels.data[k+3]=255;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+}
+
+function wireReconstructionCase(lab){
+  const find=selector=>lab.querySelector(selector);
+  const {width:nx,height:nz,frames}=window.oceanSamples;
+  const map=find('.paper-map'),split=find('.split-input'),marker=find('.split-mark');
+  const base=find('[data-main-map]'),overlay=find('[data-reference-map]');
+  const chart=find('.paper-profile canvas'),probe=find('.paper-profile input');
+  const buttons=Array.from(lab.querySelectorAll('[data-sample]'));
+  const modes=Array.from(lab.querySelectorAll('[data-map]'));
+  const errors=window.oceanFrameErrors(),textureCache=new Map();
+  let preview=null,probePreview=null;
+  const current=()=>preview??paperState.frame;
+  const number=value=>Number.isFinite(value)?(value>0?'+':'')+value.toFixed(3).replace('-','−'):'—';
+  function paint(target,index,layer){
+    const key=layer+index;
+    if(target.dataset.texture===key)return;
+    let cached=textureCache.get(key);
+    if(!cached){
+      cached=document.createElement('canvas');paperTexture(cached,index,layer);textureCache.set(key,cached);
+    }
+    target.width=cached.width;target.height=cached.height;target.getContext('2d').drawImage(cached,0,0);
+    target.dataset.texture=key;
+  }
+  function updateSplit(){
+    const cut=miniState.reconstruction;
+    map.style.setProperty('--cut',cut+'%');split.value=cut;split.setAttribute('aria-valuetext',cut+'%');
+  }
+  function drawTransect(){
+    const index=current(),col=probePreview??paperState.column;
+    const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
+    const offset=sectionRow*nx,va=a[offset+col],vb=b[offset+col],valid=Number.isFinite(va)&&Number.isFinite(vb);
+    const label=t('第 '+(col+1)+' 列','Column '+(col+1));
+    probe.value=col+1;probe.setAttribute('aria-valuetext',label+' · '+t('高度差 ','difference ')+(valid?number(vb-va):t('无配对数据','no paired data')));
+    map.style.setProperty('--probe',100*col/(nx-1)+'%');
+    map.style.setProperty('--row',100*sectionRow/(nz-1)+'%');
+    find('[data-col-label]').textContent=label;
+    for(const [selector,value] of [['a',va],['b',vb],['d',vb-va]])find('[data-read-'+selector+']').textContent=valid?number(value):'—';
+    const w=chart.clientWidth,h=chart.clientHeight,dpr=Math.min(devicePixelRatio,2);
+    if(!w||!h)return;
+    chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
+    const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+    const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(.8-v)/1.3;
+    c.font='10px monospace';c.textBaseline='middle';
+    for(const level of [.8,0,-.5]){
+      const y=py(level);c.strokeStyle=level?'#dddcd4':'#a8aaa4';c.lineWidth=1;
+      c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#484d55';c.fillText(String(level).replace('-','−'),2,y-1);
+    }
+    c.strokeStyle='#697371';c.setLineDash([3,4]);c.beginPath();c.moveTo(px(col),0);c.lineTo(px(col),h);c.stroke();c.setLineDash([]);
+    for(const [data,color,dashed] of [[a,'#195650',false],[b,'#2147b8',true]]){
+      c.lineWidth=2;c.strokeStyle=color;c.setLineDash(dashed?[5,3]:[]);c.beginPath();let pen=false;
+      for(let i=0;i<nx;i++){
+        if(!Number.isFinite(a[offset+i])||!Number.isFinite(b[offset+i])){pen=false;continue}
+        if(pen)c.lineTo(px(i),py(data[offset+i]));else c.moveTo(px(i),py(data[offset+i]));
+        pen=true;
+      }
+      c.stroke();c.setLineDash([]);
+      if(valid){c.beginPath();c.arc(px(col),py(data[offset+col]),3.6,0,2*Math.PI);c.fillStyle=color;c.fill()}
+    }
+  }
+  function draw(){
+    const i=current(),delta=paperState.difference;
+    paint(base,i,delta?'delta':'b');
+    if(!delta)paint(overlay,i,'a');
+    overlay.hidden=split.hidden=marker.hidden=delta;updateSplit();
+    find('[data-frame-label]').textContent=t('帧 ','Frame ')+frames[i].id;
+    find('[data-mean]').textContent=t('整帧平均绝对高度差 ','Frame mean absolute difference ')+errors[i].mean.toFixed(4);
+    find('[data-map-names]').textContent=delta?t('重建 − 参考 · 蓝低红高','Reconstruction − reference · blue lower, red higher'):t('左为参考 · 右为重建','Reference left · reconstruction right');
+    find('[data-color-scale]').classList.toggle('delta',delta);
+    find('[data-map-scale]').textContent=delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
+    modes.forEach((button,j)=>button.setAttribute('aria-pressed',String(Boolean(j)===delta)));
+    buttons.forEach((button,j)=>{
+      button.setAttribute('aria-pressed',String(j===paperState.frame));
+      button.classList.toggle('shown',j===i);
+    });
+    drawTransect();
+  }
+  split.oninput=()=>{miniState.reconstruction=Number(split.value);updateSplit()};
+  probe.onpointermove=e=>{
+    if(e.pointerType!=='mouse'||e.buttons)return;
+    const box=probe.getBoundingClientRect();
+    const next=Math.max(0,Math.min(nx-1,Math.round((e.clientX-box.left)/box.width*(nx-1))));
+    if(next!==probePreview){probePreview=next;drawTransect()}
+  };
+  probe.onpointerleave=()=>{if(probePreview!==null){probePreview=null;drawTransect()}};
+  const pinColumn=()=>{paperState.column=Number(probe.value)-1;probePreview=null;drawTransect()};
+  probe.oninput=pinColumn;
+  probe.onclick=()=>{pinColumn();updateAddress()};
+  probe.onkeydown=()=>{if(probePreview!==null){probePreview=null;drawTransect()}};
+  modes.forEach(button=>button.onclick=()=>{paperState.difference=button.dataset.map==='delta';draw();updateAddress()});
+  function show(i){if(preview!==i){preview=i;draw()}}
+  buttons.forEach((button,i)=>{
+    paperTexture(button.querySelector('canvas'),i,'a',true);
+    button.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)};
+    button.onclick=()=>{paperState.frame=i;preview=null;draw();updateAddress()};
+    button.onkeydown=e=>{
+      const next={ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(buttons.length-1,i+1),Home:0,End:buttons.length-1}[e.key];
+      if(next!==undefined){e.preventDefault();buttons[next].focus();show(next)}
+      else if(e.key==='Escape')show(null);
+    };
+  });
+  const strip=find('.paper-strip');
+  strip.onpointerleave=e=>{if(e.pointerType==='mouse')show(null)};
+  strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
+  const resize=new ResizeObserver(drawTransect);resize.observe(chart);
+  draw();return ()=>{resize.disconnect();textureCache.clear()};
+}
+
+;
+'use strict';
+
+// Canonical links remain ordinary anchors. Only unoccupied card surfaces
+// forward a click; form controls, selectable text and demo gestures stay local.
+const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
+const miniState={reel:0,reconstruction:50,inverse:0,gaussian:3};
+const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',
+  reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
+
+function compactTitle(project){
+  if(project.id==='inverse')return t('海浪参数反演','Inverse wave parameters');
+  if(project.id==='gaussian')return t('烟雾与水体的高斯表示','Gaussian smoke & water');
+  if(project.id==='reconstruction')return t('海洋重建与预测','Ocean reconstruction');
+  return project.title;
+}
+function demoHint(id){
+  return ({
+    ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到公开采样可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to samples to compare reference and reconstruction.'),
+    houdini:t('选择 P05 的候选 1 和候选 3，比较风向与频谱误差。','Compare P05 candidates 1 and 3 to inspect the wind angle and spectral error.'),
+    reel:t('切换全幅与局部，检查封面的画面细节。个人片单正在整理。','Switch between the full frame and a detail of the cover. The personal reel is in preparation.'),
+    reconstruction:t('拖动分隔线，对照第 1049 帧的参考和重建。','Move the divider to compare reference and reconstruction at frame 1049.'),
+    inverse:t('指向或点选数据点，或用方向键比较五组回放评分。','Point to a sample, tap it, or use the arrow keys to compare five replay scores.'),
+    gaussian:t('调整二维高斯核宽度，观察同一组粒子从点变成连续密度。','Change the 2D Gaussian kernel width to see a fixed set of points blend into a continuous density.')
+  })[id];
+}
+function miniDemo(id,plate=false){
+  const n=miniState[id];
+  if(id==='reel'){
+    const thumb=plate?'<span class="crop-thumb" aria-hidden="true"><img src="'+siteAsset('reel-cover.webp')+'" alt=""></span>':'';
+    const buttons=[t('全幅','Full frame'),t('局部','Detail')].map((s,i)=>'<button type="button" data-crop="'+i+'" aria-pressed="'+(n===i)+'">'+thumb+s+'</button>').join('');
+    return '<div class="mini-demo" data-mini="reel"><div class="mini-picture fx-crop" data-zoom="'+n+'"><img src="'+siteAsset('reel-cover.webp')+'" alt="'+t('FX 视觉示意封面','Illustrative FX reel cover')+'"></div><div class="mini-buttons">'+buttons+'</div></div>';
+  }
+  if(id==='reconstruction'){
+    return '<div class="mini-demo" data-mini="'+id+'"><div class="mini-picture water-split" style="--cut:'+n+'%" data-tile-interactive>'+
+      '<img src="'+siteAsset('reconstruction-1049.webp')+'" alt=""><img class="reference" src="'+siteAsset('reference-1049.webp')+'" alt="">'+
+      '<span class="split-mark" aria-hidden="true">↔</span><input class="split-input" type="range" min="0" max="100" value="'+n+'" aria-label="'+t('参考水面占比','Reference surface share')+'" aria-valuetext="'+n+'%"></div>'+
+      '<div class="mini-legend"><span>'+t('参考','Reference')+'</span><span>'+(plate?t('拖动分隔线','Drag the divider'):t('帧','Frame')+' 1049')+'</span><span>'+t('重建','Reconstruction')+'</span></div></div>';
+  }
+  if(id==='inverse'){
+    const readout=plate?'<div class="score-readout"><span>'+t('频谱误差','Spectral error')+'</span><output for="plate-candidate"></output><small data-choice></small></div>':'';
+    return '<div class="mini-demo" data-mini="'+id+'">'+readout+'<div class="mini-picture score-plot" data-tile-interactive>'+errorPlot()+'</div>'+
+      '<label class="mini-slider"><span>'+t('候选','Candidate')+'</span><input '+(plate?'id="plate-candidate" ':'')+'type="range" min="1" max="5" value="'+(n+1)+'">'+(plate?'':'<output></output>')+'</label></div>';
+  }
+  if(plate)return '<div class="mini-demo" data-mini="gaussian"><div class="kernel-pair">'+
+    '<figure><div class="mini-picture point-plate"><canvas role="img" aria-label="'+t('固定粒子位置','Fixed particle positions')+'"></canvas></div><figcaption>'+t('粒子位置','Particle positions')+'</figcaption></figure>'+
+    '<figure><div class="mini-picture density-plate"><canvas role="img" aria-label="'+t('二维高斯核叠加示意','Illustrative 2D Gaussian density')+'"></canvas></div><figcaption>'+t('核密度','Kernel density')+'</figcaption></figure></div>'+
+    '<label class="mini-slider"><span>'+t('核宽','Kernel width')+'</span><input type="range" min="1" max="12" value="'+n+'"><output>σ '+n+'</output></label></div>';
+  return '<div class="mini-demo" data-mini="gaussian"><div class="mini-picture density-plate"><canvas role="img" aria-label="'+t('二维高斯核叠加示意','Illustrative 2D Gaussian density')+'"></canvas></div>'+
+    '<label class="mini-slider"><span>'+t('核宽','Kernel width')+'</span><input type="range" min="1" max="12" value="'+n+'"><output>σ '+n+'</output></label></div>';
+}
+
+function paintDensity(canvas,sigma){
+  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),w=r.width,h=r.height;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const pointsOnly=sigma===0;
+  c.fillStyle=pointsOnly?'#eeede6':'#111c36';c.fillRect(0,0,w,h);
+  const scale=Math.min(w/280,h/96),radius=(1.2+sigma)*scale;
+  const stamp=document.createElement('canvas');stamp.width=stamp.height=60;
+  const pen=stamp.getContext('2d'),g=pen.createRadialGradient(30,30,0,30,30,30);
+  if(pointsOnly)c.fillStyle='#1b385bb3';
+  else{
+    for(const u of [0,.25,.5,.75,1])g.addColorStop(u,'rgba(155,186,255,'+(u===1?0:Math.exp(-4.5*u*u)*Math.min(.7,1.8/sigma))+')');
+    pen.fillStyle=g;pen.fillRect(0,0,60,60);c.globalCompositeOperation='lighter';
+  }
+  let seed=1049;
+  function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed+.5)/4294967296}
+  for(let i=0;i<900;i++){
+    const u=random(), a=random()*Math.PI*2,z=Math.sqrt(-2*Math.log(random())),spread=Math.sin(u*Math.PI)*.085+.022;
+    const x=w*(.13+.73*u+Math.cos(a)*z*spread);
+    const y=h*(.63-.23*u+.17*Math.sin(u*9.2)+Math.sin(a)*z*spread*1.8);
+    if(pointsOnly)c.fillRect(x,y,1.2*scale,1.2*scale);
+    else c.drawImage(stamp,x-radius,y-radius,radius*2,radius*2);
+  }
+  c.globalCompositeOperation='source-over';
+}
+
+function wireMiniDemos(){
+  const clean=[];
+  root.querySelectorAll('[data-mini]').forEach(el=>{
+    const id=el.dataset.mini,range=el.querySelector('input');
+    if(id==='reel'){
+      el.querySelectorAll('[data-crop]').forEach(b=>b.onclick=()=>{
+        miniState.reel=Number(b.dataset.crop);el.querySelector('.fx-crop').dataset.zoom=b.dataset.crop;
+        el.querySelectorAll('[data-crop]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+      });
+    }else if(id==='reconstruction'){
+      range.oninput=()=>{miniState[id]=Number(range.value);el.querySelector('.water-split').style.setProperty('--cut',range.value+'%');range.setAttribute('aria-valuetext',range.value+'%')};
+    }else if(id==='inverse'){
+      const svg=el.querySelector('svg'),choice=el.querySelector('[data-choice]');
+      function choose(n){
+        miniState[id]=n;range.value=n+1;
+        const error=records[n][3].toFixed(2)+'%',label='C'+(n+1)+' · '+error;
+        el.querySelector('output').textContent=choice?error:label;
+        if(choice)choice.textContent=t('候选 ','Candidate ')+(n+1)+' / 5';
+        range.setAttribute('aria-valuetext',label);
+        svg.querySelectorAll('circle').forEach((dot,i)=>{dot.classList.toggle('active',i===n);dot.setAttribute('r',i===n?'6':'3.5')});
+      }
+      const inspect=e=>{
+        const m=svg.getScreenCTM();if(!m)return;
+        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+        const next=Math.max(0,Math.min(4,Math.round((point.x-50)/64)));
+        if(miniState[id]!==next){choose(next);updateAddress()}
+      };
+      svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e)};svg.onclick=inspect;range.oninput=()=>choose(Number(range.value)-1);choose(miniState[id]);
+    }else{
+      const canvas=el.querySelector('.density-plate canvas'),points=el.querySelector('.point-plate canvas');
+      let visible=false;const draw=()=>{if(visible)paintDensity(canvas,miniState[id])};
+      const drawBoth=()=>{if(visible&&points)paintDensity(points,0);draw()};
+      const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;drawBoth()},{rootMargin:'200px'});io.observe(el);
+      const ro=new ResizeObserver(drawBoth);ro.observe(el);
+      range.oninput=()=>{miniState[id]=Number(range.value);el.querySelector('output').textContent='σ '+range.value;draw()};
+      clean.push(()=>{ro.disconnect();io.disconnect()});
+    }
+  });return ()=>clean.forEach(fn=>fn());
+}
+
+function loadFolioState(){
+  // A copied project URL starts at the exact interaction shown on its card.
+  const bounded=(key,lo,hi,fallback)=>{
+    if(!query.has(key))return fallback;
+    const value=Number(query.get(key));return Number.isInteger(value)&&value>=lo&&value<=hi?value:fallback;
+  };
+  folioMeasured=query.get('mode')==='samples';
+  state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
+  state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
+  const frame=bounded('p05Frame',1097,1287,1193);
+  state.p05Index=frame%2===1?(frame-1097)/2:48;
+  const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
+  paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
+  paperState.difference=query.get('map')==='delta';
+  miniState.reel=bounded('zoom',0,1,0);miniState.reconstruction=bounded('split',0,100,50);
+  miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
+}
+function visitURL(href){
+  const url=new URL(href,location.href);
+  if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
+  const pluginURL=siteBuild?url.pathname.endsWith('/ocean-parameter-lab.html'):url.searchParams.get('p')==='tools';
+  const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
+  const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
+    p05Frame:pluginURL&&state.p05Index!==48?1097+state.p05Index*2:null,
+    sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
+    column:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.difference?'delta':null,
+    time:state.time?Math.round(state.time*10):null,candidate:state.candidate?state.candidate+1:null,
+    layer:state.layer==='heightB'?'b':null,zoom:miniState.reel||null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
+    point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
+  Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
+  return url.href;
+}
+function wireFolioNavigation(){
+  const save=()=>{if(location.protocol!=='file:')updateAddress()};
+  const prepare=e=>{
+    const a=e.target.closest('a[href]');
+    if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
+    if((siteBuild&&a.search)||a.search.includes('layout=folio')){
+      save();a.href=visitURL(a.href);
+    }
+  };
+  function go(e){
+    const anchor=e.target.closest('a[href]');
+    if(anchor&&e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
+      anchor.origin===location.origin&&anchor.pathname===location.pathname&&anchor.search===location.search&&
+      (anchor.hash==='#work'||anchor.hash==='#contact')){
+      const target=document.getElementById(anchor.hash.slice(1));
+      if(target){
+        e.preventDefault();
+        if(location.protocol!=='file:')history.replaceState(history.state,'',anchor.href);
+        target.focus({preventScroll:true});
+        target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+        return;
+      }
+    }
+    if(e.type==='click'&&e.target.closest('[data-crop],[data-layer],#play')){save();return}
+    const tile=e.target.closest('[data-project-tile],[data-profile-link]');
+    if(!tile||e.defaultPrevented||e.target.closest(interactiveInTile)||window.getSelection()?.toString())return;
+    if(e.type==='click'&&e.button!==0||e.type==='auxclick'&&e.button!==1)return;
+    save();const link=tile.querySelector('.tile-link');
+    link.href=visitURL(link.href);
+    e.preventDefault();
+    if(e.button===1||e.ctrlKey||e.shiftKey||e.metaKey)window.open(link.href,'_blank','noopener');
+    else link.click();
+  }
+  function suppressAutoScroll(e){
+    if(e.button===1&&e.target.closest('[data-project-tile],[data-profile-link]')&&!e.target.closest(interactiveInTile))e.preventDefault();
+  }
+  // Capture native link activations too, including keyboard and middle click.
+  ['pointerdown','click','auxclick','contextmenu','keydown'].forEach(name=>root.addEventListener(name,prepare,true));
+  root.addEventListener('mousedown',suppressAutoScroll);
+  root.addEventListener('click',go);root.addEventListener('auxclick',go);
+  root.addEventListener('change',save);
+  return ()=>{['pointerdown','click','auxclick','contextmenu','keydown'].forEach(name=>root.removeEventListener(name,prepare,true));root.removeEventListener('mousedown',suppressAutoScroll);root.removeEventListener('click',go);root.removeEventListener('auxclick',go);root.removeEventListener('change',save)};
+}
+
+;
+'use strict';
+
+const root = document.querySelector('#app');
+const routeURL = new URL(root.dataset.routeUrl || location.href);
+const query = routeURL.searchParams;
+const siteBuild = document.body.dataset.site === 'portfolio';
+const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
+const siteAsset = file => (siteBuild ? siteBase : '') + file;
+const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
+const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects']:[])];
+const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
+let page = pages.includes(requestedPage) ? requestedPage : 'home';
+let storedLanguage;
+try { storedLanguage = localStorage.getItem('als-design-language'); } catch {}
+let lang = query.get('lang') || storedLanguage || 'zh';
+if (lang !== 'en') lang = 'zh';
+const t = (zh,en) => lang === 'zh' ? zh : en;
+const names = () => ({
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index')
+});
+const variantName = () => ({
+  a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
+})[edition];
+const actualDemo = () => 'https://alsc001.github.io/oceanscope-demo-v2/?lang='+lang;
+let category = ['tools','research','fx'].includes(query.get('filter')) ? query.get('filter') : 'all';
+const studyIds = ['reconstruction','inverse','gaussian'];
+const requestedStudy = siteBuild ? document.body.dataset.study : query.get('study');
+let study = studyIds.includes(requestedStudy) ? requestedStudy : studyIds[0];
+function routes(p, otherEdition=edition, paper=study) {
+  const params=new URLSearchParams({lang});
+  let path='view.html';
+  if(siteBuild){
+    const topPages={home:'index.html',cv:'cv.html',projects:'projects.html'};
+    path=siteBase+(topPages[p]||'projects/'+projectIds[p==='research'?paper:p]+'.html');
+  }else{
+    params.set('v',otherEdition);params.set('p',p);
+    if(p==='research')params.set('study',paper);
+    params.set('layout',layout||'classic');
+  }
+  if((p==='home'||layout==='folio')&&category!=='all')params.set('filter',category);
+  return path+'?'+params;
+}
+function updateAddress() {
+  if(location.protocol!=='file:') {
+    const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
+    history.replaceState(history.state,'',new URL(url).search+location.hash);
+  }
+}
+const records = [
+  [1.62896,4.99660,5.09478,12.73,1.005,.206],
+  [1.62341,4.97796,6.23260,13.16,1.007,.212],
+  [1.63451,5.01523,3.95696,12.31,.999,.200],
+  [1.66896,4.99660,5.09478,14.46,1.021,.231],
+  [1.62896,5.07660,5.09478,12.38,1.015,.200]
+];
+const state = {time:0,index:4,layer:'heightA',candidate:0,p05Index:48,playing:false,shot:0};
+let release = () => {};
+function header() {
+  if(layout==='folio')return folioHeader();
+  const role=t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher');
+  return '<header class="mast"><div class="identity"><a href="'+routes('home')+'">ALSc001</a><i>/</i><span>'+role+'</span></div>'+
+    '<nav aria-label="'+t('主导航','Main navigation')+'">'+(layout==='folio'?'<a href="'+(page==='home'?'':routes('home'))+'#work">'+t('作品','Work')+'</a><i>·</i>':'')+['fx','tools','research','cv'].map(p=>'<a '+(p===page?'aria-current="page" ':'')+'href="'+routes(p)+'">'+names()[p]+'</a>').join('<i>·</i>')+'</nav>'+
+    '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></header>';
+}
+function foot() {
+  const subtitles={fx:t('特效与镜头拆解','Effects & shot breakdowns'),research:t('图形学与在研论文','Graphics & ongoing studies'),cv:t('个人经历与项目','Experience & projects')};
+  return '<nav class="departments" aria-label="'+t('站点目录','Sections')+'">'+['fx','research','cv'].map(p=>'<a href="'+routes(p)+'"><span>'+({fx:'FX',research:t('研究','Research'),cv:'CV'})[p]+'</span><small>'+subtitles[p]+'</small><b>→</b></a>').join('')+'</nav>';
+}
+function viewer(measured=false) {
+  const value=measured?state.index:Math.round(state.time*10);
+  const inspect=layout==='folio'?' data-inspect-surface data-tile-interactive tabindex="0" role="slider" aria-label="'+t('在海面上预览时间','Preview time across the surface')+'" aria-valuemin="0" aria-valuemax="'+(measured?8:300)+'" aria-valuenow="'+value+'"':'';
+  return '<div class="viewer"><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('公开采样水面网格','Water-surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
+    (inspect?'<span class="surface-probe" aria-hidden="true" hidden><span></span></span>':'')+
+    '<div class="plot-title">'+(measured?t('水面高度 · 公开采样','Surface height · published sample'):t('海面高度（示意）','Ocean height (schematic)'))+'</div>'+
+    (!measured?'<div class="legend"><span>'+t('高度','Height')+'</span><div><i></i><small>+1.0<br>0.0<br>−1.0</small></div></div>':'')+'</div>'+
+    '<div class="transport"><button id="play" aria-label="'+t('播放','Play')+'">▶</button><output id="clock"></output>'+
+    '<input type="range" aria-label="'+t('时间轴','Timeline')+'" id="timeline" min="0" max="'+(measured?'8':'300')+'" value="'+value+'">'+
+    '<span class="duration">'+(measured?t('9 个采样帧','9 samples'):'0:30')+'</span><button id="expand" aria-label="'+t('放大画面','Expand viewer')+'">⛶</button></div>'+
+    (measured?'<div class="switch-layer">'+['heightA','heightB'].map((key,i)=>'<button data-layer="'+key+'" aria-pressed="'+(state.layer===key)+'">'+[t('参考水面','Reference'),t('重建水面','Reconstruction')][i]+'</button>').join('')+'</div>':'')+'</div>';
+}
+function projectLinks() {
+  return '<div class="project-links"><a href="'+actualDemo()+'">'+t('打开实测 Demo','Open measured demo')+' ↗</a><a href="'+routes('tools')+'">Ocean Parameter Lab →</a></div>';
+}
+const descriptor=()=>t('海面高度场的交互式研究。','An interactive study of ocean height fields.');
+function oceanPage() {
+  if(edition==='a') return '<div class="nameplate"><h1>OceanScope</h1><p>'+descriptor()+'</p></div>'+
+    '<p class="lead">'+t('ALSc001 的流体与图形学实验。','Fluid and graphics experiments by ALSc001.')+'<br>'+t('拖动时间轴，观察示意海面的波峰和波谷。','Scrub the timeline to follow the crests and troughs of a schematic sea.')+'</p>'+viewer()+projectLinks();
+  if(edition==='b') return '<div class="folio-kicker">'+t('研究图版','Research plates')+' <span> / </span> OceanScope</div><div class="plate-layout"><aside><h1>OceanScope</h1><p>'+descriptor()+'</p>'+
+    '<section class="margin-note"><h3>'+t('读图方法','Reading the plate')+'</h3><p>'+t('选定一帧，切换参考与重建。网格取自同一片有效水域，两幅图共用视角。','Choose a frame and switch between reference and reconstruction. Both use the same valid region and viewpoint.')+'</p></section>'+
+    '<dl class="specs"><dt>'+t('工况','Case')+'</dt><dd>Gentle</dd><dt>'+t('重建','Model')+'</dt><dd>Best_1027</dd></dl></aside><figure>'+viewer(true)+'<figcaption>'+t('图 1　公开水面高度网格。为便于观察，垂直方向已放大。','Fig. 1　Published surface-height grids. The vertical scale is exaggerated for visibility.')+'</figcaption></figure></div>'+projectLinks();
+  return '<div class="cinema-title"><h1>OceanScope</h1><p>'+t('动态海面习作','A moving ocean study')+'</p></div>'+viewer()+
+    '<div class="programme"><div><h2>'+t('本场作品','In the programme')+'</h2><p>'+t('拖动时间轴观察波形。画面为风格示意；完整 Demo 可检查公开的重建数据。','Scrub to study the moving surface. The film is schematic; the full demo opens the published reconstruction data.')+'</p></div><div class="programme-links"><a href="'+actualDemo()+'">'+t('体验 OceanScope','Explore OceanScope')+' ↗</a><a href="'+routes('tools')+'">'+t('下一项：Houdini 插件','Up next: Houdini tool')+' →</a></div></div>';
+}
+function candidateSelector(){
+  if(layout==='folio'){
+    const options=records.map((_,i)=>'<label><input type="radio" name="candidate" value="'+i+'" '+(i===state.candidate?'checked ':'')+'aria-label="'+t('候选 ','Candidate ')+(i+1)+'"><span>'+(i+1)+'</span></label>').join('');
+    return '<fieldset class="candidate-options"><legend>P05 · '+t('候选方案','Candidate')+'</legend><div>'+options+'</div></fieldset>';
+  }
+  return '<label class="candidate">'+t('候选方案','Candidate')+'<select id="candidate">'+records.map((_,i)=>'<option '+(i===state.candidate?'selected ':'')+'value="'+i+'">P05 / '+t('候选 ','Candidate ')+(i+1)+'</option>').join('')+'</select></label>';
+}
+function readings(){
+  const row=records[state.candidate];
+  return '<div class="readings"><h3>'+t('当前读数','Current readings')+'</h3><dl>'+[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind angle')].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+row[i].toFixed(2)+(i===2?'°':'')+'</dd></div>').join('')+'</dl></div>';
+}
+function resultNote(){
+  const row=records[state.candidate];
+  return '<p class="result-note">'+t('已记录的 P05 回放','Recorded P05 replay')+' · '+t('频谱误差 ','Spectral error ')+row[3].toFixed(2)+'% · '+t('振幅比 ','Amplitude ratio ')+row[4].toFixed(3)+'</p>';
+}
+function toolPage(){
+  const title='<p class="crumb"><a href="'+routes('home')+'">'+names().home+'</a> / '+names().tools+'</p><h1>Ocean Parameter Lab</h1><p class="lead">'+t('在 Houdini 中，从参考海浪寻找一组可回放的海况参数。','Explore replayable sea-state parameters for a reference wave in Houdini.')+'</p>';
+  const schematic='<div class="diagram-row"><canvas data-surface="diagram" role="img" aria-label="'+t('高度场示意图','Illustrative height field')+'"></canvas><aside><h3>'+t('示意模型','Schematic model')+'</h3><p>'+t('高度场 h(x,y) 用网格表示水面起伏。上方读数取自已完成的候选回放，示意网格仅用于说明。','The height field h(x,y) describes an undulating surface. The readings come from recorded candidates; this mesh illustrates the concept.')+'</p></aside></div>';
+  if(edition==='a')return title+'<div class="instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+schematic+'<div id="result">'+resultNote()+'</div>';
+  if(edition==='b')return '<div class="folio-kicker">'+names().tools+' / Houdini</div><div class="plate-layout tool-plate"><aside><h1>Ocean Parameter Lab</h1><p>'+t('从参考海况到可复查的回放。','From a reference sea to a verifiable replay.')+'</p>'+candidateSelector()+'</aside><div class="observation"><div id="values">'+readings()+'</div>'+schematic+'<div id="result">'+resultNote()+'</div></div></div>';
+  return title+'<figure class="native-shot" data-shot="'+state.shot+'"><img src="p05-native.jpg" alt="'+t('P05 原始推荐的 Houdini 原生窗口','Native Houdini window for the original P05 recommendation')+'"></figure>'+
+    '<div class="shot-bar">'+[t('完整窗口','Full window'),t('参数区域','Parameters'),t('回放区域','Replay')].map((s,i)=>'<button data-shot-button="'+i+'" aria-pressed="'+(i===state.shot)+'">'+s+'</button>').join('')+'</div><p class="native-caption">'+t('原始推荐的固定截图；下方可切换已记录的五组数值。','Fixed capture of the original recommendation. Select a recorded candidate below to inspect its values.')+'</p>'+
+    '<div class="instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div><div id="result">'+resultNote()+'</div>';
+}
+function sectionPage(){
+  const crumb='<a class="back-wall" href="'+routes('home')+'">← '+t('作品与研究','Work &amp; Research')+'</a>';
+  if(page==='research'){
+    const notes=studyNotes(), current=notes.find(p=>p.id===study);
+    const figure=current.artwork?'<img src="'+current.artwork+'" alt="'+t('课题示意图','Study illustration')+'">':errorPlot();
+    const more=study==='gaussian'?'':'<a href="'+(study==='inverse'?routes('tools','a'):routes('ocean','b'))+'">'+t('查看对应工具','Open related tool')+' →</a>';
+    return crumb+'<div class="section-split"><aside><h1>'+names().research+'</h1><p>'+t('三篇在研论文 · 工作题名','Three ongoing studies · working titles')+'</p><nav class="paper-index">'+notes.map(p=>'<a href="'+routes('research','b',p.id)+'" '+(p.id===study?'aria-current="page"':'')+'>'+p.title+'</a>').join('')+'</nav></aside>'+
+      '<article class="paper-article"><h2>'+current.title+'</h2><p class="question">'+current.question+'</p><figure class="paper-image">'+figure+'</figure><p>'+current.evidence+'</p>'+more+'</article></div>';
+  }
+  if(page==='cv')return crumb+'<div class="section-split"><aside><h1>'+t('个人履历','Curriculum Vitae')+'</h1><p>ALSc001 · '+t('FX 艺术家与图形学研究者','FX Artist &amp; Graphics Researcher')+'</p></aside><section><h2>'+t('项目与研究','Projects and research')+'</h2><div class="study-list"><a href="'+routes('tools','a')+'">Ocean Parameter Lab →</a><a href="'+routes('ocean','b')+'">OceanScope →</a><a href="'+routes('research','b')+'">'+t('在研课题','Ongoing research')+' →</a></div></section></div>';
+  return crumb+'<div class="section-split"><aside><h1>'+t('FX 作品集','FX Portfolio')+'</h1><p>'+t('个人 Reel 与镜头拆解','Personal reel and shot breakdowns')+'</p></aside><section><h2>'+t('镜头拆解预览','Shot breakdown preview')+'</h2><p class="lead">'+t('片单筹备中。先用示意海面体验镜头时间轴。','The reel is in preparation. Explore the shot timeline with a schematic ocean surface.')+'</p>'+viewer()+'</section></div>';
+}
+function render(){
+  release();release=()=>{};
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  document.body.dataset.edition=layout==='folio'?'a':edition;
+  document.body.dataset.page=page;
+  document.body.dataset.layout=layout;
+  document.title='ALSc001 · '+(page==='home'?t('作品与研究','Work & Research'):names()[page]);
+  const homeView = ()=>layout==='folio'?folioWall():layout?alternateWall():projectWall();
+  const mast=siteBuild?root.querySelector('.folio-mast:has([data-language])'):null;
+  const focused=mast?.contains(document.activeElement)?document.activeElement:null;
+  root.innerHTML='<a class="skip" href="#content">'+t('跳至正文','Skip to content')+'</a><div class="sheet">'+header()+'<main id="content" tabindex="-1">'+(page==='home'?homeView():layout==='folio'?folioDetail():page==='ocean'?oceanPage():page==='tools'?toolPage():sectionPage())+'</main>'+(layout==='folio'?folioFooter():page==='home'?'':foot())+'</div>'+
+    '<aside class="review-nav" aria-label="'+t('设计评审','Design review')+'"><a href="directions.html?lang='+lang+'">'+t('比较内页版式','Compare detail layouts')+' →</a>'+(page==='ocean'||page==='tools'?'<div>'+['a','b','c'].map(v=>'<a href="'+routes(page,v)+'" '+(v===edition?'aria-current="true"':'')+'>'+v.toUpperCase()+'</a>').join('')+'</div>':'')+'</aside>';
+  if(mast){
+    const incoming=root.querySelector('.folio-mast');
+    // Keep the header and focused controls alive across Astro page swaps.
+    const links=mast.querySelectorAll('a');
+    incoming.querySelectorAll('a').forEach((next,i)=>{
+      const link=links[i];
+      link.setAttribute('href',next.getAttribute('href'));
+      if(link.innerHTML!==next.innerHTML)link.innerHTML=next.innerHTML;
+      for(const name of ['aria-label','aria-current']){
+        if(next.hasAttribute(name))link.setAttribute(name,next.getAttribute(name));else link.removeAttribute(name);
+      }
+    });
+    mast.querySelector('nav').ariaLabel=incoming.querySelector('nav').ariaLabel;
+    const button=mast.querySelector('[data-language]'),next=incoming.querySelector('[data-language]');
+    button.ariaLabel=next.ariaLabel;button.innerHTML=next.innerHTML;
+    incoming.replaceWith(mast);
+    focused?.focus({preventScroll:true});
+  }
+  root.querySelector('[data-language]').onclick=()=>{
+    lang=lang==='zh'?'en':'zh';
+    try{localStorage.setItem('als-design-language',lang);}catch{}
+    updateAddress();
+    render();root.querySelector('[data-language]').focus({preventScroll:true});
+  };
+  const pluginLab=root.querySelector('[data-p05-lab]');
+  root.querySelectorAll('#candidate,.candidate-options input').forEach(control=>{
+    control.onchange=()=>{
+      state.candidate=Number(control.value);
+      root.querySelector('#values').innerHTML=readings();
+      root.querySelector('#result').innerHTML=pluginLab?p05Scores():resultNote();
+    };
+  });
+  root.querySelectorAll('[data-shot-button]').forEach(b=>b.onclick=()=>{
+    state.shot=Number(b.dataset.shotButton);document.querySelector('.native-shot').dataset.shot=state.shot;
+    root.querySelectorAll('[data-shot-button]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+  });
+  if(page==='home'){
+    const review=root.querySelector('.review-nav a');
+    review.href='home-options.html?lang='+lang;
+    review.textContent=t('比较首页方案 →','Compare homepage designs →');
+    release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
+  }else {
+    if(pluginLab)release=wireHoudiniCase(pluginLab);
+    else if(root.querySelector('[data-reconstruction-lab]'))release=wireReconstructionCase(root.querySelector('[data-reconstruction-lab]'));
+    else wireViewer();
+    if(layout==='folio')wireFolioModes();
+  }
+  if(layout==='folio'){
+    const previous=release,stopMini=wireMiniDemos(),stopLinks=wireFolioNavigation();
+    release=()=>{previous();stopMini();stopLinks()};
+    const printButton=root.querySelector('[data-print]');
+    if(printButton)printButton.onclick=()=>window.print();
+    if(page!=='home')root.querySelector('.review-nav').remove();
+  }
+  if(siteBuild)root.querySelector('.review-nav')?.remove();
+}
+function wireViewer(){
+  const canvas=root.querySelector('canvas[data-surface]');
+  if(!canvas)return;
+  const mode=canvas.dataset.surface;
+  const measured=mode==='measured';
+  const range=root.querySelector('#timeline'),play=root.querySelector('#play');
+  const wrap=root.querySelector('.viewer');
+  const plot=root.querySelector('[data-inspect-surface]'),marker=plot?.querySelector('.surface-probe');
+  const errors=root.querySelector('[data-inspect-errors]');
+  const errorValue=errors && root.querySelector('[data-error-value]');
+  const errorData=errors && window.oceanFrameErrors();
+  let inspected=null;
+  let animation=0, stamp=0, lastDraw=0, remainder=0;
+  function draw(){
+    const index=measured?(inspected??state.index):state.index;
+    const time=!measured&&inspected!==null?inspected/10:state.time;
+    window.drawSurface(canvas,{mode,index,layer:state.layer,phase:time*Math.PI/15});
+    if(!range)return;
+    const label=measured?t('帧 ','Frame ')+window.oceanSamples.frames[index].id:'0:'+String(Math.floor(time)).padStart(2,'0');
+    root.querySelector('#clock').textContent=label;
+    range.value=measured?index:Math.round(time*10);
+    range.setAttribute('aria-valuetext',label);
+    if(plot){
+      plot.setAttribute('aria-valuenow',range.value);plot.setAttribute('aria-valuetext',label);
+      marker.hidden=inspected===null;
+      if(inspected!==null){
+        marker.style.left=(inspected/Number(range.max)*100)+'%';
+        marker.classList.toggle('near-end',inspected/Number(range.max)>.8);
+        marker.firstElementChild.textContent=label;
+      }
+    }
+    if(errors){
+      const sample=errorData[index];
+      const value=sample.mean===null?'—':sample.mean.toFixed(4);
+      errorValue.textContent=value;
+      errors.setAttribute('aria-valuenow',index);
+      errors.setAttribute('aria-valuetext',label+' · '+value+' '+t('源数据单位','source units'));
+      Array.from(errors.children).forEach((bar,i)=>bar.classList.toggle('active',i===index));
+    }
+    play.textContent=state.playing?'Ⅱ':'▶';play.setAttribute('aria-label',state.playing?t('暂停','Pause'):t('播放','Play'));
+    if(measured)canvas.setAttribute('aria-label',(state.layer==='heightA'?t('参考水面','Reference surface'):t('重建水面','Reconstructed surface'))+' · '+label);
+  }
+  const observer=new ResizeObserver(draw);observer.observe(canvas.parentElement);
+  function tick(now){
+    if(!state.playing)return;
+    const elapsed=stamp?Math.min(now-stamp,100):0;stamp=now;
+    if(measured){
+      remainder+=elapsed;
+      if(remainder>=480){remainder-=480;state.index=(state.index+1)%9;draw();}
+    }else{
+      state.time=(state.time+elapsed/1000)%30;
+      if(now-lastDraw>=55){draw();lastDraw=now;}
+    }
+    animation=requestAnimationFrame(tick);
+  }
+  function setPlayback(on){state.playing=on;cancelAnimationFrame(animation);stamp=0;draw();if(on)animation=requestAnimationFrame(tick);}
+  for(const control of [plot,errors].filter(Boolean)){
+    const max=Number(range.max);
+    function inspect(value){
+      if(value===inspected)return;
+      inspected=value;draw();
+    }
+    function point(event){
+      const rect=control.getBoundingClientRect();
+      const slot=Math.floor((event.clientX-rect.left)/rect.width*(max+1));
+      if(rect.width)inspect(Math.max(0,Math.min(max,slot)));
+    }
+    function pinFrame(){
+      state.index=inspected??state.index;inspected=null;setPlayback(false);updateAddress();
+    }
+    control.onpointerdown=point;control.onpointermove=point;
+    control.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(null)};
+    control.onblur=()=>inspect(null);control.onpointercancel=()=>inspect(null);
+    if(control===errors)control.onclick=e=>{point(e);pinFrame()};
+    control.onkeydown=e=>{
+      if(e.key==='Escape'){inspect(null);return}
+      if(control===errors&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pinFrame();return}
+      const value=Number(control.getAttribute('aria-valuenow'));
+      const next={Home:0,End:max,ArrowLeft:value-1,ArrowRight:value+1,PageUp:value-4,PageDown:value+4}[e.key];
+      if(next!==undefined){e.preventDefault();inspect(Math.max(0,Math.min(max,next)))}
+    };
+  }
+  if(range){
+    range.oninput=()=>{inspected=null;if(measured)state.index=Number(range.value);else state.time=Number(range.value)/10;setPlayback(false);};
+    play.onclick=()=>{inspected=null;setPlayback(!state.playing)};
+    root.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{state.layer=b.dataset.layer;root.querySelectorAll('[data-layer]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));draw();});
+    const expand=root.querySelector('#expand');
+    expand.onclick=()=>{const on=wrap.classList.toggle('expanded');expand.setAttribute('aria-pressed',String(on));expand.setAttribute('aria-label',on?t('缩小画面','Collapse viewer'):t('放大画面','Expand viewer'));draw();};
+  }
+  function escape(e){if(e.key==='Escape'&&wrap?.classList.contains('expanded'))root.querySelector('#expand').click();}
+  function visibility(){if(document.hidden&&state.playing)setPlayback(false);}
+  document.addEventListener('keydown',escape);document.addEventListener('visibilitychange',visibility);
+  const inView=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&state.playing)setPlayback(false)});
+  if(wrap)inView.observe(wrap);
+  release=()=>{observer.disconnect();inView.disconnect();cancelAnimationFrame(animation);document.removeEventListener('keydown',escape);document.removeEventListener('visibilitychange',visibility);};
+  draw();if(state.playing&&range)animation=requestAnimationFrame(tick);
+}
+if(layout==='folio')loadFolioState();
+render();
+
+    return () => release();
+  }
+  // The classic script and the design review share the same demo code. Mount the
+// incoming demos during Astro's swap, before it measures the new transition
+// targets and restores the scroll position of a history entry.
+// The same stylesheet is retained when navigating between directory depths.
+const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
+stylesheet.href = stylesheet.href;
+let unmount = mountPortfolio();
+let anchorAfterSwap = '';
+document.addEventListener('astro:before-swap', event => {
+  // Resizing during a swap may cancel the native animation while the page loads normally.
+  event.viewTransition.ready.catch(error => {
+    if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') console.error(error);
+  });
+  const swap = event.swap;
+  event.swap = () => {
+    unmount();
+    swap();
+    document.querySelector('#app').dataset.routeUrl = event.to.href;
+    unmount = mountPortfolio();
+    anchorAfterSwap = event.navigationType === 'traverse' ? '' : event.to.hash;
+  };
+});
+document.addEventListener('astro:page-load', () => {
+  if (anchorAfterSwap === '#work' || anchorAfterSwap === '#contact') {
+    document.getElementById(anchorAfterSwap.slice(1))?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start'
+    });
+  }
+  anchorAfterSwap = '';
+});
+
+})();
