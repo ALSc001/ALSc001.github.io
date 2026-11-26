@@ -49,7 +49,7 @@ function miniDemo(id,plate=false){
     '<label class="mini-slider"><span>'+t('核宽','Kernel width')+'</span><input type="range" min="1" max="12" value="'+n+'"><output>σ '+n+'</output></label></div>';
 }
 
-function paintDensity(canvas,sigma){
+function paintDensity(canvas,sigma,cluster=null){
   const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
   const dpr=Math.min(window.devicePixelRatio||1,2),w=r.width,h=r.height;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -66,12 +66,21 @@ function paintDensity(canvas,sigma){
   }
   let seed=1049;
   function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed+.5)/4294967296}
+  function drawPoint(x,y){
+    if(pointsOnly)c.fillRect(x,y,1.2*scale,1.2*scale);
+    else c.drawImage(stamp,x-radius,y-radius,radius*2,radius*2);
+  }
   for(let i=0;i<900;i++){
     const u=random(), a=random()*Math.PI*2,z=Math.sqrt(-2*Math.log(random())),spread=Math.sin(u*Math.PI)*.085+.022;
     const x=w*(.13+.73*u+Math.cos(a)*z*spread);
     const y=h*(.63-.23*u+.17*Math.sin(u*9.2)+Math.sin(a)*z*spread*1.8);
-    if(pointsOnly)c.fillRect(x,y,1.2*scale,1.2*scale);
-    else c.drawImage(stamp,x-radius,y-radius,radius*2,radius*2);
+    drawPoint(x,y);
+  }
+  if(cluster){
+    for(let i=0;i<48;i++){
+      const angle=random()*2*Math.PI, dist=Math.sqrt(-2*Math.log(random()));
+      drawPoint(w*(cluster.x/100+.013*dist*Math.cos(angle)),h*(cluster.y/100+.026*dist*Math.sin(angle)));
+    }
   }
   c.globalCompositeOperation='source-over';
 }
@@ -114,8 +123,10 @@ function wireMiniDemos(showInverseCandidate){
       range.oninput=()=>{miniState[id]=Number(range.value)-1;display(miniState[id])};display(miniState[id]);
     }else{
       const canvas=el.querySelector('.density-plate canvas'),points=el.querySelector('.point-plate canvas');
-      let visible=false;const draw=()=>{if(visible)paintDensity(canvas,miniState[id])};
-      const drawBoth=()=>{if(visible&&points)paintDensity(points,0);draw()};
+      const kernel=el.closest('[data-gs-kernel]');
+      let visible=false;const draw=()=>{if(visible)paintDensity(canvas,miniState[id],kernel?gsState.cluster:null)};
+      const drawBoth=()=>{if(visible&&points)paintDensity(points,0,kernel?gsState.cluster:null);draw()};
+      if(kernel)clean.push(wireGaussianBrush(kernel,drawBoth));
       const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;drawBoth()},{rootMargin:'200px'});io.observe(el);
       const ro=new ResizeObserver(drawBoth);ro.observe(el);
       range.oninput=()=>{miniState[id]=Number(range.value);el.querySelector('output').textContent='σ '+range.value;draw()};
@@ -146,6 +157,10 @@ function loadFolioState(){
   gsState.smoke=['grade','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
   gsState.water=query.get('water')==='png'?'png':'gs';
   gsState.frame=bounded('waterFrame',1048,1095,1048)-1048;
+  gsState.view=query.get('compare')==='pair'?'pair':'wipe';
+  gsState.cut=bounded('wipe',0,100,50);
+  const cx=bounded('cx',0,100,-1),cy=bounded('cy',0,100,-1);
+  gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -160,6 +175,8 @@ function visitURL(href){
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
+    compare:gaussianURL&&gsState.view==='pair'?'pair':null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
+    cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
     p05Frame:(pluginURL||inverseURL)&&state.p05Index!==48?1097+state.p05Index*2:null,
     versus:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
     sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,

@@ -1,6 +1,6 @@
 'use strict';
 
-const gsState = {medium:'smoke', camera:'029', smoke:'raw', water:'gs', frame:0};
+const gsState = {medium:'smoke', camera:'029', smoke:'raw', water:'gs', frame:0, view:'wipe', cut:50, cluster:null};
 const gsCameras = ['027','029','030'];
 const gsFrameCount = 48;
 
@@ -12,14 +12,19 @@ function gaussianCase(project) {
     <p>${t('一缕烟的边缘、一道浪的反光，换一种表示还能留下多少？用 Unreal 的三个烟雾机位和一段两秒的水体回放，观察高斯表示如何呈现这些细节。','How much of a smoke plume’s edge or a wave’s reflection survives a change of representation? Examine Gaussian splats across three smoke views and a two-second water sequence captured in Unreal.')}</p>
   </header>
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
-    <li>${t('在烟雾机位上悬停预览，点按固定视角。把右图从原色切到调色，观察烟团边缘。','Hover over a smoke camera to preview it, or select it to hold the view. Switch the right plate from original to graded splats and inspect the plume’s edge.')}</li>
-    <li>${t('切到水体，把时间轴拖到一处浪峰；保持这一帧，比较高斯和贴片的反光。','Switch to water and scrub to a crest. Hold that frame and compare its glints in the splats and the billboard.')}</li>
+    <li>${t('把画面上的分隔线拖过烟团边缘，比较同一位置的 VDB 和高斯。换个机位，再看薄烟是否清晰。','Drag the divider across the plume’s edge to compare the VDB and splats at the same spot. Try another camera and look for the thin smoke.')}</li>
+    <li>${t('切到水体，暂停在一处浪峰，拖动分隔线检查反光。在「核宽示意」里，还可以亲手移动一簇粒子。','In Water, pause on a crest and slide the divider across its reflection. Open Kernel study to move a cluster of particles yourself.')}</li>
   </ol></aside>
-  <section class="case-demo gs-lab" data-gs-lab style="view-transition-name:project-gaussian" aria-label="${t('高斯表示实验','Gaussian representation study')}">
+  <section class="case-demo gs-lab" id="gs-compare" data-gs-lab style="view-transition-name:project-gaussian" aria-label="${t('高斯表示实验','Gaussian representation study')}">
     <header class="gs-toolbar"><h2>${t('表示对照','Representation study')}</h2>
       <div class="gs-modes" role="group" aria-label="${t('选择实验','Select experiment')}">${modes.map(([key,label])=>`<button type="button" data-gs-medium="${key}">${label}</button>`).join('')}</div></header>
     <div data-gs-evidence>
-      <div class="gs-plates">${['left','right'].map(side=>`<figure><figcaption data-gs-label="${side}"></figcaption><div class="gs-window"><img data-gs-image="${side}" alt="" draggable="false"></div></figure>`).join('')}</div>
+      <div class="gs-viewbar"><div class="gs-views" role="group" aria-label="${t('对照方式','Comparison layout')}">
+        <button type="button" data-gs-view="wipe">${t('拖动对照','Wipe')}</button><button type="button" data-gs-view="pair">${t('并排查看','Side by side')}</button>
+      </div><span class="gs-wipe-help" data-gs-help>${t('左右拖动 ↔','Drag to compare ↔')}</span></div>
+      <div class="gs-plates">${['left','right'].map(side=>`<figure><figcaption data-gs-label="${side}"></figcaption><div class="gs-window"><img data-gs-image="${side}" alt="" draggable="false"></div></figure>`).join('')}
+        <span class="split-mark" aria-hidden="true"></span><input class="split-input" data-gs-cut type="range" min="0" max="100" step="1" aria-label="${t('左侧参考画面占比','Share of image showing the reference')}">
+      </div>
       <div class="gs-settings"><div data-gs-cameras><span>${t('机位','Camera')}</span>
         <div class="gs-camera-options" role="group" aria-label="${t('烟雾机位','Smoke camera')}">${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
         <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
@@ -31,7 +36,8 @@ function gaussianCase(project) {
       <p class="gs-caption" data-gs-caption></p>
     </div>
     <div class="gs-kernel" data-gs-kernel hidden>${miniDemo('gaussian',true)}
-      <p class="gs-caption">${t('左图固定 900 个粒子的位置，右图把同一组粒子的二维高斯核相加。拖大核宽 σ，观察原本分开的点在哪里连成一片。','The left plate holds 900 points fixed. The right sums a 2D Gaussian kernel at each of those points. Increase the kernel width σ and watch where separate clusters begin to merge.')}</p>
+      <div class="gs-brush-bar"><p class="gs-caption" id="gs-brush-help">${t('点按左图放入一簇粒子，拖动它，观察右图的密度变化。键盘可用回车放置，方向键移动。','Tap the left plate to place a cluster. Drag it and watch the density change on the right. With a keyboard, press Enter to place and use the arrow keys to move.')}</p>
+        <button type="button" data-gs-clear>${t('清除粒子簇','Clear cluster')}</button></div>
     </div>
   </section>
   <section class="ocean-notes gs-notes"><div><h2>${t('同机位能比较什么？','What can a matched view tell us?')}</h2>
@@ -48,11 +54,25 @@ function wireGaussianCase(lab) {
   const find = selector => lab.querySelector(selector);
   const layer = find('[data-gs-layer]'), slider = find('[data-gs-frame]'), play = find('[data-gs-play]');
   const plates = find('.gs-plates');
+  const cut = find('[data-gs-cut]');
   const choices = {
     smoke:[['raw',t('原色高斯','Original splats')],['grade',t('调色高斯','Graded splats')],['png',t('PNG 贴片','PNG billboard')]],
     water:[['gs',t('高斯','Gaussian splats')],['png',t('PNG 贴片','PNG billboard')]]
   };
   let previewCamera = null, playback = null;
+  function paintCut() {
+    const n=gsState.cut;
+    cut.value=n;
+    cut.setAttribute('aria-valuetext',t('参考画面占 ','Reference covers ')+n+'%');
+    plates.style.setProperty('--cut',n+'%');
+  }
+  function paintView() {
+    const wipe=gsState.view==='wipe';
+    plates.dataset.view=gsState.view;
+    cut.hidden=plates.querySelector('.split-mark').hidden=find('[data-gs-help]').hidden=!wipe;
+    lab.querySelectorAll('[data-gs-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gsView===gsState.view)));
+    paintCut();
+  }
   function paintFrame() {
     const i=gsState.frame, source=1048+i;
     plates.style.setProperty('--gs-x', -(i%8)*12.5+'%');
@@ -103,8 +123,12 @@ function wireGaussianCase(lab) {
     find('[data-gs-caption]').textContent=smoke
       ?t('两幅画面取自同一机位，以相同范围裁切。VDB 为候选缓存 1049，高斯为静态样本 0001。','Both plates use the same camera and crop. The VDB is candidate cache 1049. The splats are static sample 0001.')
       :t('同一机位、同一源帧。以每秒 24 帧循环回放 Houdini 源帧 1048 至 1095。','Both plates show the same camera and source frame. The loop runs through Houdini frames 1048–1095 at 24 fps.');
-    paintPlates();paintFrame();playLabel();
+    paintPlates();paintFrame();paintView();playLabel();
   }
+  lab.querySelectorAll('[data-gs-view]').forEach(b=>b.onclick=()=>{
+    gsState.view=b.dataset.gsView;paintView();updateAddress();
+  });
+  cut.oninput=()=>{gsState.cut=Number(cut.value);paintCut()};
   lab.querySelectorAll('[data-gs-medium]').forEach(b=>b.onclick=()=>{
     stop();previewCamera=null;gsState.medium=b.dataset.gsMedium;sync();updateAddress();
   });
@@ -129,4 +153,51 @@ function wireGaussianCase(lab) {
   document.addEventListener('visibilitychange',visibility);
   sync();
   return ()=>{stop();document.removeEventListener('visibilitychange',visibility)};
+}
+
+function wireGaussianBrush(kernel, drawBoth) {
+  const pad=document.createElement('button'), clear=kernel.querySelector('[data-gs-clear]');
+  pad.type='button';
+  pad.setAttribute('aria-describedby','gs-brush-help');
+  kernel.querySelector('.point-plate canvas').setAttribute('aria-label',t('二维粒子位置','2D particle positions'));
+  kernel.querySelector('.point-plate').append(pad);
+  let raf=0, pointer=null;
+  function sync() {
+    const point=gsState.cluster;
+    pad.toggleAttribute('data-placed',Boolean(point));
+    clear.disabled=!point;
+    pad.setAttribute('aria-label',t('放置或移动粒子簇','Place or move particle cluster')+(point?` · x ${point.x}%, y ${point.y}%`:''));
+    if(point){
+      pad.style.setProperty('--cluster-x',point.x+'%');
+      pad.style.setProperty('--cluster-y',point.y+'%');
+    }
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawBoth()});
+  }
+  const bound=n=>Math.min(100,Math.max(0,Math.round(n)));
+  function move(x,y) {
+    gsState.cluster={x:bound(x),y:bound(y)};sync();
+  }
+  function placeAt(event) {
+    const rect=pad.getBoundingClientRect();
+    move(100*(event.clientX-rect.left)/rect.width,100*(event.clientY-rect.top)/rect.height);
+  }
+  pad.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    pointer=e.pointerId;pad.setPointerCapture(pointer);placeAt(e);
+  };
+  pad.onpointermove=e=>{if(e.pointerId===pointer)placeAt(e)};
+  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+    if(e.pointerId===pointer){pointer=null;updateAddress()}
+  };
+  pad.onclick=e=>{if(e.detail===0&&!gsState.cluster){move(50,50);updateAddress()}};
+  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  pad.onkeydown=e=>{
+    const step=directions[e.key];if(!step)return;
+    e.preventDefault();
+    const point=gsState.cluster||{x:50,y:50}, distance=e.shiftKey?5:1;
+    move(point.x+step[0]*distance,point.y+step[1]*distance);updateAddress();
+  };
+  clear.onclick=()=>{gsState.cluster=null;sync();updateAddress();pad.focus({preventScroll:true})};
+  sync();
+  return ()=>cancelAnimationFrame(raf);
 }
