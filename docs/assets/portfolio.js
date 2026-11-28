@@ -262,6 +262,9 @@ const portfolioArchive='https://www.scoutl.com/';
 const studioEmail='scoutalchemist001@gmail.com';
 const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
 const inkDot='<span class="ink-dot" aria-hidden="true">.</span>';
+function researchNext(href,label){
+  return `<nav class="case-path-links" aria-label="${t('研究演示路线','Research demo route')}"><a class="case-next" data-fixed-view href="${href}">${label} →</a></nav>`;
+}
 function folioHeader(){
   return '<header class="mast folio-mast" data-astro-transition-persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href="'+routes('home')+'" aria-label="'+t('ALSc001 首页','ALSc001 home')+'">als'+inkDot+'</a>'+
     '<nav aria-label="'+t('主导航','Main navigation')+'"><a href="'+homeAnchor('work')+'">'+t('作品','work')+'</a><a href="'+routes('cv')+'" '+(page==='cv'?'aria-current="page"':'')+'>'+t('关于','about')+'</a>'+
@@ -819,6 +822,7 @@ function generationSection(){
     <span>${t('从左至右 · 低 / 基准 / 高','Left to right · low / baseline / high')} <b data-gen-values>${levels}</b></span></div>
     ${movie(key,params[generationState.parameter][1])}
     <p>${t('三栏使用同一时间轴。暂停在一处波峰，再换参数，比较相同一帧的高度、宽度或前进方向。每条片长 10 秒，共 240 帧。','All three panels share a clock. Pause on a crest and select another parameter to compare its height, width or direction at the same instant. Each clip contains 240 frames over ten seconds.')}</p>
+    ${researchNext(routes('research',edition,'inverse')+'&amp;point=2&amp;versus=5&amp;p05Frame=1193#inverse-replay',t('接着看 C3 与 C5 的海浪参数反演','Compare the C3 and C5 inverse wave replays'))}
     <details><summary>${t('早期六机位同步回放','Early six-camera replay')}</summary>${movie('six-views',t('早期六机位','Early six-camera rig'))}</details></article>
     <article><h3>${t('新采集方案 · 相机与环境','New capture setup · cameras and environments')}</h3>
     <p>${t('2026 年 11 月 28 日的方案覆盖 20 个场景。每景固定一个 HDR 环境和 20 台相机，低位、中低位、中高位、远景各 8、6、4、2 台。采集规格为每景 10 秒、24 fps、688 × 384；训练、验证、测试按整景划分为 12 / 4 / 4。','The 28 November 2026 setup specifies 20 scenes. Each has one fixed HDR environment and 20 cameras across four bands: eight low, six lower-middle, four upper-middle and two distant. Each scene is specified at 10 seconds, 24 fps and 688 × 384. Whole scenes are split 12 / 4 / 4 for training, validation and testing.')}</p>
@@ -1117,7 +1121,7 @@ function inverseCase(project){
     <li>${t('从第 1193 帧的标记处看起。切到「高度差」，观察 C3 和 C5 在这个位置分别比参考偏低还是偏高。','Start at the marker in frame 1193. Switch to Height difference to see which replay falls below the reference there and which rises above it.')}</li>
     <li>${t('点图可把三个标记移到同一位置。沿频谱曲线拖动时间轴，再比较当前帧与整段回放的评分。','Click any map to move all three markers together. Scrub the spectral curves and compare the score at that frame with the mean across the replay.')}</li>
   </ol></aside>
-  <section class="case-demo inverse-lab" id="inverse-replay" data-inverse-lab aria-label="${t('参数反演的配对回放','Paired inverse simulation replays')}">
+  <section class="case-demo inverse-lab" id="inverse-replay" data-inverse-lab tabindex="-1" aria-label="${t('参数反演的配对回放','Paired inverse simulation replays')}">
     <div class="inv-head"><h2>${t('同帧水面对照','Surfaces at the same frame')}</h2><div class="folio-modes" role="group" aria-label="${t('候选图层','Candidate layers')}"><button type="button" data-inv-view="height">${t('水面高度','Surface height')}</button><button type="button" data-inv-view="delta">${t('高度差','Height difference')}</button></div></div>
     <figure class="inv-surfaces">
       <figcaption>P05 <small data-inv-scale></small></figcaption>
@@ -1138,6 +1142,7 @@ function inverseCase(project){
     <div class="inv-pick">${miniDemo('inverse',true)}</div>
     <div class="inv-compare-head"><h3>${t('两组参数的差别','Parameter comparison')}</h3><label>${t('对照候选','Compare with')} <select data-inv-compare>${options}</select></label></div>
     <table class="inv-table"><thead><tr><th scope="col">${t('参数','Setting')}</th><th scope="col" data-col-a></th><th scope="col" data-col-b></th></tr></thead><tbody>${names.map((name,i)=>'<tr><th scope="row">'+name+'</th><td data-va="'+i+'"></td><td data-vb="'+i+'"></td></tr>').join('')}</tbody></table>
+    ${researchNext(routes('research',edition,'gaussian')+'#gs-compare',t('接着看烟雾与水体的高斯表示','Explore Gaussian representations of smoke and water'))}
   </section>
   <section class="ocean-notes inv-notes"><div><h2>${t('相近的分数能说明什么？','What does a similar score tell us?')}</h2>
     <p>${t('C3 与 C5 的平均频谱误差分别为 12.31% 和 12.38%。看第 1193 帧、第 31 列、第 25 行的高度差：C3 偏低，C5 偏高。频谱幅值描述各尺度的波动有多强，波峰落在哪里还要回到水面图上看。','C3 and C5 have mean spectral errors of 12.31% and 12.38%. At column 31, row 25 in frame 1193, C3 sits below the reference and C5 above it. Spectral magnitudes describe wave strength at each scale. The maps show where those waves actually crest.')}</p>
@@ -1263,7 +1268,7 @@ function gaussianCase(project) {
     <li>${t('选「局部放大」，把取景框移到薄烟边缘。选「原色高斯 / 调色高斯」可以在相同几何上检查调色效果。','Choose Detail ×3 and move the crop to the thin edge of the plume. Select Original / graded splats to inspect the colour change on the same geometry.')}</li>
     <li>${t('切到水体，拖到一帧有反光的画面，再切换高斯和 PNG 贴片。取景框留在原位，下方列出对应表示的实测 GPU 耗时。','Switch to Water and scrub to a reflection. Change between splats and the PNG billboard. The crop stays in place and the GPU table follows the selected representation.')}</li>
   </ol></aside>
-  <section class="case-demo gs-lab" id="gs-compare" data-gs-lab style="view-transition-name:project-gaussian" aria-label="${t('高斯表示实验','Gaussian representation study')}">
+  <section class="case-demo gs-lab" id="gs-compare" data-gs-lab tabindex="-1" style="view-transition-name:project-gaussian" aria-label="${t('高斯表示实验','Gaussian representation study')}">
     <header class="gs-toolbar"><h2>${t('表示对照','Representation study')}</h2>
       <div class="gs-modes" role="group" aria-label="${t('选择实验','Select experiment')}">${modes.map(([key,label])=>`<button type="button" data-gs-medium="${key}">${label}</button>`).join('')}</div></header>
     <div data-gs-evidence>
@@ -1298,6 +1303,7 @@ function gaussianCase(project) {
         <button type="button" data-gs-clear>${t('清除粒子簇','Clear cluster')}</button></div>
     </div>
     <div class="view-share"><button type="button" data-share-gs>${t('复制此视图链接','Copy link to this view')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>
+    ${researchNext(routes('cv'),t('查看个人履历（CV）','View CV'))}
   </section>
   <section class="ocean-notes gs-notes"><div><h2>${t('同机位能比较什么？','What can a matched view tell us?')}</h2>
     <p>${t('烟雾以 VDB 体积为参照。两个高斯版本共用同一份几何，只改变固定的 RGB 调色。三个机位都能看到轮廓与明暗分布，用来检查调色怎样影响薄烟的可见度。高斯样本与 VDB 的源时间仍待核对。','The smoke reference is a VDB volume. Both splat versions share the same geometry and differ only by a fixed RGB grade. Use the three views to inspect how that grade affects the visibility of thin smoke. The source-time correspondence between the splats and the VDB remains open.')}</p>
@@ -2357,7 +2363,7 @@ function wireFolioNavigation(){
     if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
     if((siteBuild&&a.search)||a.search.includes('layout=folio')){
       save();
-      if(!a.hasAttribute('data-fixed-shot'))a.href=visitURL(a.href);
+      if(!a.matches('[data-fixed-shot], [data-fixed-view]'))a.href=visitURL(a.href);
       if(e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.closest('#fx-shot2')){
         history.replaceState(history.state,'',location.search+'#fx-shot2');
       }
@@ -2751,7 +2757,7 @@ document.addEventListener('astro:before-swap', event => {
 document.addEventListener('astro:page-load', () => {
   if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
-    if (anchorAfterSwap === '#fx-shot2' || anchorAfterSwap === '#parameter-comparison') target?.focus({preventScroll:true});
+    if (['#fx-shot2', '#parameter-comparison', '#inverse-replay', '#gs-compare'].includes(anchorAfterSwap)) target?.focus({preventScroll:true});
     target?.scrollIntoView({
       behavior: directAnchors.includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'

@@ -24,7 +24,7 @@ document.addEventListener('astro:before-swap', event => {
 document.addEventListener('astro:page-load', () => {
   if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
-    if (anchorAfterSwap === '#fx-shot2' || anchorAfterSwap === '#parameter-comparison') target?.focus({preventScroll:true});
+    if (['#fx-shot2', '#parameter-comparison', '#inverse-replay', '#gs-compare'].includes(anchorAfterSwap)) target?.focus({preventScroll:true});
     target?.scrollIntoView({
       behavior: directAnchors.includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'

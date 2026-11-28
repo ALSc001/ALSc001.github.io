@@ -21,6 +21,9 @@ const portfolioArchive='https://www.scoutl.com/';
 const studioEmail='scoutalchemist001@gmail.com';
 const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
 const inkDot='<span class="ink-dot" aria-hidden="true">.</span>';
+function researchNext(href,label){
+  return `<nav class="case-path-links" aria-label="${t('研究演示路线','Research demo route')}"><a class="case-next" data-fixed-view href="${href}">${label} →</a></nav>`;
+}
 function folioHeader(){
   return '<header class="mast folio-mast" data-astro-transition-persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href="'+routes('home')+'" aria-label="'+t('ALSc001 首页','ALSc001 home')+'">als'+inkDot+'</a>'+
     '<nav aria-label="'+t('主导航','Main navigation')+'"><a href="'+homeAnchor('work')+'">'+t('作品','work')+'</a><a href="'+routes('cv')+'" '+(page==='cv'?'aria-current="page"':'')+'>'+t('关于','about')+'</a>'+

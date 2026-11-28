@@ -123,6 +123,7 @@ function generationSection(){
     <span>${t('从左至右 · 低 / 基准 / 高','Left to right · low / baseline / high')} <b data-gen-values>${levels}</b></span></div>
     ${movie(key,params[generationState.parameter][1])}
     <p>${t('三栏使用同一时间轴。暂停在一处波峰，再换参数，比较相同一帧的高度、宽度或前进方向。每条片长 10 秒，共 240 帧。','All three panels share a clock. Pause on a crest and select another parameter to compare its height, width or direction at the same instant. Each clip contains 240 frames over ten seconds.')}</p>
+    ${researchNext(routes('research',edition,'inverse')+'&amp;point=2&amp;versus=5&amp;p05Frame=1193#inverse-replay',t('接着看 C3 与 C5 的海浪参数反演','Compare the C3 and C5 inverse wave replays'))}
     <details><summary>${t('早期六机位同步回放','Early six-camera replay')}</summary>${movie('six-views',t('早期六机位','Early six-camera rig'))}</details></article>
     <article><h3>${t('新采集方案 · 相机与环境','New capture setup · cameras and environments')}</h3>
     <p>${t('2026 年 11 月 28 日的方案覆盖 20 个场景。每景固定一个 HDR 环境和 20 台相机，低位、中低位、中高位、远景各 8、6、4、2 台。采集规格为每景 10 秒、24 fps、688 × 384；训练、验证、测试按整景划分为 12 / 4 / 4。','The 28 November 2026 setup specifies 20 scenes. Each has one fixed HDR environment and 20 cameras across four bands: eight low, six lower-middle, four upper-middle and two distant. Each scene is specified at 10 seconds, 24 fps and 688 × 384. Whole scenes are split 12 / 4 / 4 for training, validation and testing.')}</p>

@@ -252,7 +252,7 @@ function wireFolioNavigation(){
     if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
     if((siteBuild&&a.search)||a.search.includes('layout=folio')){
       save();
-      if(!a.hasAttribute('data-fixed-shot'))a.href=visitURL(a.href);
+      if(!a.matches('[data-fixed-shot], [data-fixed-view]'))a.href=visitURL(a.href);
       if(e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.closest('#fx-shot2')){
         history.replaceState(history.state,'',location.search+'#fx-shot2');
       }
