@@ -85,7 +85,7 @@
 .gen-plan {display:block;width:100%;height:auto;margin:8px 0 12px;border:1px solid var(--edge);background:#f8f9fc;cursor:crosshair}
 .gen-rig dl {margin:12px 0 0}.gen-rig dt {font-size:13px;color:var(--muted)}.gen-rig dd {margin:2px 0 8px}
 #native-walkthrough {padding:24px 0;border-top:1px solid var(--rule)}
-#native-walkthrough video {max-width:844px;aspect-ratio:844/800}
+#native-walkthrough video {height:auto;aspect-ratio:844/800;max-width:min(844px,calc((100svh - var(--mast-size,60px) - 16px) * 844 / 800))}
 @media(max-width:640px){.gen-rig {grid-template-columns:1fr}.gen-rig dl {display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.gen-rig dd {margin:0}}
 @media(max-width:640px){
   #parameter-comparison .gen-tools {display:grid;gap:8px;margin:12px 0 8px}

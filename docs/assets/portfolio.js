@@ -526,8 +526,36 @@ function houdiniCase(){
     <p>${t('高度差取候选减参考。选中一处波峰，看它在连续几帧中是否总偏高或偏低。五组回放共用色标，超出色标的数值显示为端点颜色。','Height difference is candidate minus reference. Follow one crest through a few frames and watch whether it stays too high or too low. All five replays share the same scales, with values outside the range shown in the endpoint colors.')}</p></div>
     <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="744" height="694" loading="lazy" alt="${t('Houdini 中 P05 原始推荐的参数、评分与水面对照','P05 original recommendation, scores and surface comparison in Houdini')}"></a><figcaption><span>${t('Houdini 原始推荐窗口','Original Houdini recommendation')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>
     <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
-    <video controls playsinline preload="none" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
+    <video controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
     <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav></section>`;
+}
+
+let walkthroughPlayback;
+function wireWalkthrough(video){
+  const mast=root.querySelector('.mast');
+  const visibleTop=()=>Math.max(0,mast?.getBoundingClientRect().bottom??0);
+  if(walkthroughPlayback){
+    const {time,playing,rate,top}=walkthroughPlayback;
+    video.playbackRate=rate;
+    if(time>0){
+      video.preload='auto';
+      // Before metadata arrives, currentTime sets the new clip's starting position.
+      video.currentTime=time;
+    }
+    if(playing)video.play().catch(()=>{});
+    if(top!==null){
+      const rect=video.getBoundingClientRect();
+      const target=Math.max(visibleTop()+8,Math.min(top,innerHeight-rect.height-8));
+      window.scrollBy({top:rect.top-target,behavior:'instant'});
+    }
+  }
+  return ()=>{
+    const rect=video.getBoundingClientRect();
+    const visible=rect.bottom>visibleTop()&&rect.top<innerHeight;
+    walkthroughPlayback={time:video.currentTime,playing:!video.paused&&!video.ended,
+      rate:video.playbackRate,top:visible?rect.top:null};
+    video.pause();
+  };
 }
 
 function wireHoudiniCase(lab){
@@ -598,7 +626,8 @@ function wireHoudiniCase(lab){
   const visibility=()=>{if(document.hidden&&timer!==null)pause()};
   const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&timer!==null)pause()});
   observer.observe(lab);document.addEventListener('visibilitychange',visibility);showPair();
-  return ()=>{stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  const stopWalkthrough=wireWalkthrough(root.querySelector('#native-walkthrough video'));
+  return ()=>{stopWalkthrough();stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function folioDetail(){
