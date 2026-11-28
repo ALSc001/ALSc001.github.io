@@ -178,7 +178,7 @@ function modelCase(){
   const views=[['full',t('全画面','Full frame')],['model',t('模型局部','Model detail')],['panel',t('参数局部','Parameter detail')]];
   return `<article class="model-case"><header class="case-head ocean-head"><p class="artist-role">${t('程序化建模','Procedural modeling')} · Houdini HDA</p><h1>Sci-Fi Gun</h1>
     <p>${t('拖动时间轴看材质显现。到 00:29，左边是模型，右边是同一帧的 HDA 参数。','Scrub to see the materials appear. From 00:29, the model is on the left and its HDA controls are on the right.')}</p></header>
-    <div class="pad-layout model-layout"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
+    <div class="pad-layout model-layout" id="hda-comparison"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
       <div class="model-toolbar"><div role="group" class="model-views" aria-label="${t('查看区域','Viewing area')}">${views.map(([view,label])=>`<button type="button" data-view="${view}">${label}</button>`).join('')}</div><span>24 fps</span></div>
       <div class="model-screen"><video playsinline preload="auto" width="1980" height="1080" poster="${base}cover.jpg" data-src="${base}excerpt.mp4" aria-label="${t('Houdini 模型与参数演示原片','Original Houdini model and parameter demonstration')}"></video></div>
       <div class="fx-viewer"><div class="fx-transport model-transport"><button type="button" data-play disabled>${t('播放','Play')}</button>
@@ -189,7 +189,7 @@ function modelCase(){
       <aside><h2>${t('镜头索引','Shot index')}</h2><nav class="model-marks" aria-label="${t('跳至原片时间','Jump to source time')}">${marks.map(([frame,label])=>`<button type="button" data-mark="${frame}"><time>${modelTime(frame)}</time>${label}</button>`).join('')}</nav>
         <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
         <a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></aside></div>
-    <nav class="case-path-links"><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
+    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
 }
 function wireModelCase(article){
   const video=article.querySelector('video'),screen=article.querySelector('.model-screen');

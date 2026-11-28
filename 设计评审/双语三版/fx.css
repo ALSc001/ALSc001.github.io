@@ -80,7 +80,7 @@
 .kia-choices button img {width:clamp(68px,7vw,112px);height:auto}
 .kia-layout aside {grid-area:credits;border-left:0;border-top:1px solid var(--rule);padding:14px 0 0}
 .kia-layout aside p {line-height:1.6}
-.model-layout {border-top:1px solid var(--rule);padding-top:18px;gap:clamp(20px,3vw,44px)}
+.model-layout {border-top:1px solid var(--rule);padding-top:18px;gap:clamp(20px,3vw,44px);scroll-margin-top:calc(var(--mast-size,60px) + 10px)}
 .model-player {min-width:0}
 .model-toolbar,.model-views {display:flex;gap:6px;align-items:center}
 .model-toolbar {justify-content:space-between;margin-bottom:10px}
