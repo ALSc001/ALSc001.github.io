@@ -10,6 +10,7 @@ import fx from '../../设计评审/双语三版/fx.js?raw';
 import cv from '../../设计评审/双语三版/cv.js?raw';
 import interactions from '../../设计评审/双语三版/project-interactions.js?raw';
 import app from '../../设计评审/双语三版/app.js?raw';
+import language from '../scripts/folio-language.js?raw';
 import navigation from '../scripts/folio-navigation.js?raw';
 import base from '../../设计评审/双语三版/review.css?raw';
 import cards from '../../设计评审/双语三版/wall.css?raw';
@@ -22,6 +23,7 @@ import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 
 const pageScript = [wall, folio, paper, spectrum, inverse, gaussian, fx, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
+  ${language}
   ${surface}
   function mountPortfolio() {
     ${pageScript}

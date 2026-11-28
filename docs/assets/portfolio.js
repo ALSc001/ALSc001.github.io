@@ -1,4 +1,21 @@
 (() => {
+  function portfolioLanguage(requested, entry, useBrowser) {
+  for (const language of [requested, entry]) {
+    if (language === 'en' || language === 'zh') return language;
+  }
+  try {
+    const saved = localStorage.getItem('als-design-language');
+    if (saved === 'en' || saved === 'zh') return saved;
+  } catch {}
+  if (!useBrowser) return 'zh';
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of preferences) {
+    const language = tag?.toLowerCase().split('-')[0];
+    if (language === 'en' || language === 'zh') return language;
+  }
+  return 'en';
+}
+
   'use strict';
 
 // Both scientific plates and the schematic use the same camera for a given view.
@@ -2457,10 +2474,13 @@ const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(q
 const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
-let storedLanguage;
-try { storedLanguage = localStorage.getItem('als-design-language'); } catch {}
-let lang = query.get('lang') || document.body.dataset.entryLanguage || storedLanguage || 'zh';
-if (lang !== 'en') lang = 'zh';
+function initialLanguage(){
+  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,page==='home');
+  let saved;
+  try{saved=localStorage.getItem('als-design-language')}catch{}
+  return (query.get('lang')||saved)==='en'?'en':'zh';
+}
+let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
   home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun'
