@@ -47,6 +47,19 @@ function fxShots(){
   ];
 }
 
+function portfolioReels(){
+  const reels=[
+    {id:'fx-reel',title:'FX Demo Reel',video:'1137568030',original:'studio-1',credit:'Scout Liao · Vimeo · 1:52',
+      poster:'2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280'},
+    {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · Vimeo · 2:24',
+      poster:'2083648550-8a38218db6ba655c3e5e0977da7e726f282faaf5367950dc8065b4e16847dfc6-d_1280'}
+  ];
+  return reels.map(reel=>`<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
+    <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
+    <button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>
+    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
+}
+
 function fxCase(){
   const shots=fxShots();
   return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
@@ -74,10 +87,7 @@ function fxCase(){
           <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p><a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
       </section>
     </div>
-    <section class="reel-case" id="fx-reel" aria-labelledby="fx-reel-title">
-      <header><p class="artist-role">Scout Liao · Vimeo · 1:52</p><h2 id="fx-reel-title">FX Demo Reel</h2></header>
-      <button type="button" class="reel-poster" data-open-reel aria-label="${t('播放 Scout Liao 的 FX Reel','Play Scout Liao’s FX reel')}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280"><span>▶  ${t('播放作品集','Play reel')}</span></button>
-      <nav class="case-path-links"><a href="https://vimeo.com/1137568030" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/studio-1" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`;
+    ${portfolioReels()}`;
 }
 
 const padState={selected:0,times:[0,0]};
@@ -184,13 +194,17 @@ function wireFxPreview(el){
 }
 
 function wireFxCase(desk){
-  const poster=document.querySelector('[data-open-reel]');
-  poster.onclick=()=>{
-    const player=document.createElement('iframe');
-    player.src='https://player.vimeo.com/video/1137568030?autoplay=1&dnt=1';
-    player.title='Scout Liao · FX Demo Reel';player.allow='autoplay; fullscreen; picture-in-picture';player.allowFullscreen=true;
-    poster.replaceWith(player);player.focus();
-  };
+  let activeReel;
+  for(const poster of document.querySelectorAll('[data-open-reel]')){
+    poster.onclick=()=>{
+      if(activeReel) activeReel.player.replaceWith(activeReel.poster);
+      const player=document.createElement('iframe');
+      player.src='https://player.vimeo.com/video/'+poster.dataset.openReel+'?autoplay=1&dnt=1';
+      player.title='Scout Liao · '+poster.closest('section').querySelector('h2').textContent;
+      player.allow='autoplay; fullscreen; picture-in-picture';player.allowFullscreen=true;
+      poster.replaceWith(player);player.focus();activeReel={poster,player};
+    };
+  }
   const shots=fxShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');

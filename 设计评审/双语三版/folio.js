@@ -39,7 +39,7 @@ function folioHero(){
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
-    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'"><a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('看工具与研究样本','Tools & research samples')+' →</span></a></nav>'+
+    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'"><a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('看工具与研究样本','Tools & research samples')+' →</span></a><a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -52,7 +52,7 @@ function archiveCard(){
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="https://www.scoutl.com/studio-2" target="_blank" rel="noopener">CG Generalist ↗</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
     <div id="archive-view" hidden></div>
     <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
       <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
