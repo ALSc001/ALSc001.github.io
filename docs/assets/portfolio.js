@@ -2055,7 +2055,7 @@ function cvPage(){
   ];
   const experience=[
     ['The Mill',t('动态图形设计师 · 上海','Motion Graphic Designer · Shanghai'),'2022.08–2023.08',
-      t('为 OnePlus Pad 广告制作产品灯光、材质外观、动画和渲染，为巴黎欧莱雅广告制作动态模拟、灯光、动画和渲染。','Created product lighting, look development, animation and renders for OnePlus Pad. Worked on dynamics, lighting, animation and rendering for L’Oréal Paris.')],
+      t('在动态设计团队中，负责 OnePlus Pad 案例所示两段镜头的灯光、动画与合成。为巴黎欧莱雅广告制作动态模拟、灯光、动画和渲染。','As part of the motion design team, handled lighting, animation and compositing on the two featured OnePlus Pad shots. Worked on dynamics, lighting, animation and rendering for L’Oréal Paris.')],
     [t('新华社','Xinhua News Agency'),t('后期制作实习生 · 北京','Post-production intern · Beijing'),'2021.07–2021.08',
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
@@ -2068,6 +2068,11 @@ function cvPage(){
       <p class="cv-role">${t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher')}</p>
       <p class="cv-bio">${t('我从广告的动态图形与灯光制作走向 Houdini 特效和图形学研究，现在用交互工具研究海面重建和体积烟雾。','My work spans motion design and lighting for commercials, Houdini effects and graphics research. I build interactive tools to study ocean reconstruction and volumetric smoke.')}</p>
       <p class="cv-contact"><a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a></p>
+      <nav class="cv-highlights" aria-label="${t('代表作品','Portfolio highlights')}">
+        <a data-fixed-view href="${routes('fx')}#cg-reel">CG Demo Reel <small>2:24</small></a>
+        <a data-fixed-view href="${routes('commercial')}">OnePlus Pad <small>${t('两段镜头','Two shots')}</small></a>
+        <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun <small>HDA · 00:29</small></a>
+      </nav>
     </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
       <a class="cv-github" href="${githubProfile}">GitHub ↗</a></div>

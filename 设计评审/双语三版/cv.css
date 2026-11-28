@@ -13,6 +13,9 @@
 .cv-print-links {display:none}
 .cv-contact {margin:8px 0 0;font:15px/1.45 var(--serif);overflow-wrap:anywhere}
 .cv-contact a {color:var(--blue);text-underline-offset:3px}
+.cv-highlights {display:flex;flex-wrap:wrap;column-gap:20px;margin-top:6px}
+.cv-highlights a {display:inline-flex;align-items:center;gap:.4em;min-height:44px;color:var(--blue);font:16px/1.3 var(--serif);text-decoration:underline;text-underline-offset:.2em}
+.cv-highlights small {color:var(--muted);font:12px/1.3 var(--folio-meta)}
 .cv-skills dl+h2,.cv-work {margin-top:28px}
 .cv-position {padding:12px 0;border-top:1px solid var(--edge)}
 .cv-position h3 {font:500 clamp(21px,1.9vw,30px)/1.2 var(--serif);margin:0}
@@ -80,6 +83,9 @@
   .cv-skills dl {display:block}
   .cv-skills dl+h2,.cv-work {margin-top:4mm}
   .cv-contact {font-size:10pt}
+  .cv-highlights {gap:4mm;margin-top:1.5mm}
+  .cv-highlights a {min-height:0;color:#1c3184;font-size:10pt}
+  .cv-highlights small {font-size:8pt}
   .cv-position {padding:1.5mm 0;break-inside:avoid}
   .cv-position h3 {font-size:12pt}
   .cv-position p {font-size:10.5pt;line-height:1.32;margin:.6mm 0}
