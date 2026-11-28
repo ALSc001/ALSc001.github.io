@@ -284,7 +284,7 @@ function folioHero(){
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
-    '<a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a>'+
+    '<a data-fixed-shot href="'+shot2BreakdownURL()+'"><strong>FX Artist</strong><span>'+t('看 F1160 · SHOT2 拆解','F1160 · SHOT2 breakdown')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
     '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div>'+
     '<a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
@@ -1520,6 +1520,16 @@ const fxState={shot:'water',pass:'mesh',frame:0};
 const homeFxShot='f1160-shot2';
 const homeFxFrame=51;
 
+function shot2BreakdownURL(){
+  const url=new URL(routes('fx'),routeURL);
+  if(siteBuild)url.pathname=new URL('projects/shot2-'+lang+'.html',siteBase).pathname;
+  url.searchParams.set('shot',homeFxShot);
+  url.searchParams.set('pass','final');
+  url.searchParams.set('shotFrame',String(homeFxFrame));
+  url.hash='breakdown';
+  return url.href;
+}
+
 function fxShots(){
   return [
     {id:'f1160-shot2',title:t('SHOT2 · 抬头','SHOT2 · Looking up'),project:'F1160',ratio:1920/818,start:1,count:101,fps:24,
@@ -1621,7 +1631,9 @@ function fxCase(){
           <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
         </div>
         <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p></div>
-          <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p><a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
+          <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p>
+            <a data-fx-cv href="${routes('cv')}" hidden>${t('查看 CV','View CV')} <span aria-hidden="true">→</span></a>
+            <a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
       </section>
     </div>
     ${portfolioReels()}`;
@@ -1925,6 +1937,7 @@ function wireFxCase(desk){
     find('[data-fx-spec]').textContent=shot.project+' · '+shotInfo+(moving?' · '+shot.fps+' fps':'');
     find('#fx-views-heading').textContent=shot.paired?t('对照视图','Comparison views'):t('制作层','Breakdown passes');
     find('[data-fx-note]').textContent=shot.context;find('[data-fx-credit]').textContent=shot.credit;
+    find('[data-fx-cv]').hidden=shot.project!=='F1160';
     const source=find('[data-fx-source]');
     source.hidden=!shot.source;
     if(shot.source)source.href=shot.source;else source.removeAttribute('href');
@@ -2070,7 +2083,7 @@ function cvPage(){
       <div class="cv-entries">${projects.map(([id,title,kind,description,detail])=>{
         const solo=id==='f1160',teamShot=id==='reel',shot=solo||teamShot;
         const project=byId[solo?'reel':id];
-        const href=solo?(siteBuild?siteAsset('projects/shot2-'+lang+'.html?lang='+lang):project.href)+'&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown':teamShot?project.href+'&amp;shot=water#breakdown':project.href;
+        const href=solo?shot2BreakdownURL():teamShot?project.href+'&amp;shot=water#breakdown':project.href;
         return `<details class="cv-entry" data-cv-id="${id}" data-cv-group="${project.group}" ${cvFocus!=='all'&&cvFocus!==project.group?'hidden':''} ${cvExpanded.has(id)?'open':''}>
           <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong><span class="cv-summary">${description}</span></summary>
           <div class="cv-detail"><p>${detail}</p><a href="${href}" ${shot?'data-fixed-shot':''} aria-label="${t('查看','View ')}${title}">${shot?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;

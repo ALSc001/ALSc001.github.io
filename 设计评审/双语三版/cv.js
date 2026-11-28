@@ -68,7 +68,7 @@ function cvPage(){
       <div class="cv-entries">${projects.map(([id,title,kind,description,detail])=>{
         const solo=id==='f1160',teamShot=id==='reel',shot=solo||teamShot;
         const project=byId[solo?'reel':id];
-        const href=solo?(siteBuild?siteAsset('projects/shot2-'+lang+'.html?lang='+lang):project.href)+'&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown':teamShot?project.href+'&amp;shot=water#breakdown':project.href;
+        const href=solo?shot2BreakdownURL():teamShot?project.href+'&amp;shot=water#breakdown':project.href;
         return `<details class="cv-entry" data-cv-id="${id}" data-cv-group="${project.group}" ${cvFocus!=='all'&&cvFocus!==project.group?'hidden':''} ${cvExpanded.has(id)?'open':''}>
           <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong><span class="cv-summary">${description}</span></summary>
           <div class="cv-detail"><p>${detail}</p><a href="${href}" ${shot?'data-fixed-shot':''} aria-label="${t('查看','View ')}${title}">${shot?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;

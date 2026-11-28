@@ -4,6 +4,16 @@ const fxState={shot:'water',pass:'mesh',frame:0};
 const homeFxShot='f1160-shot2';
 const homeFxFrame=51;
 
+function shot2BreakdownURL(){
+  const url=new URL(routes('fx'),routeURL);
+  if(siteBuild)url.pathname=new URL('projects/shot2-'+lang+'.html',siteBase).pathname;
+  url.searchParams.set('shot',homeFxShot);
+  url.searchParams.set('pass','final');
+  url.searchParams.set('shotFrame',String(homeFxFrame));
+  url.hash='breakdown';
+  return url.href;
+}
+
 function fxShots(){
   return [
     {id:'f1160-shot2',title:t('SHOT2 · 抬头','SHOT2 · Looking up'),project:'F1160',ratio:1920/818,start:1,count:101,fps:24,
@@ -105,7 +115,9 @@ function fxCase(){
           <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
         </div>
         <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p></div>
-          <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p><a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
+          <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p>
+            <a data-fx-cv href="${routes('cv')}" hidden>${t('查看 CV','View CV')} <span aria-hidden="true">→</span></a>
+            <a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
       </section>
     </div>
     ${portfolioReels()}`;
@@ -409,6 +421,7 @@ function wireFxCase(desk){
     find('[data-fx-spec]').textContent=shot.project+' · '+shotInfo+(moving?' · '+shot.fps+' fps':'');
     find('#fx-views-heading').textContent=shot.paired?t('对照视图','Comparison views'):t('制作层','Breakdown passes');
     find('[data-fx-note]').textContent=shot.context;find('[data-fx-credit]').textContent=shot.credit;
+    find('[data-fx-cv]').hidden=shot.project!=='F1160';
     const source=find('[data-fx-source]');
     source.hidden=!shot.source;
     if(shot.source)source.href=shot.source;else source.removeAttribute('href');
