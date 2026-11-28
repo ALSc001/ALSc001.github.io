@@ -80,6 +80,27 @@
 .kia-choices button img {width:clamp(68px,7vw,112px);height:auto}
 .kia-layout aside {grid-area:credits;border-left:0;border-top:1px solid var(--rule);padding:14px 0 0}
 .kia-layout aside p {line-height:1.6}
+.model-layout {border-top:1px solid var(--rule);padding-top:18px;gap:clamp(20px,3vw,44px)}
+.model-player {min-width:0}
+.model-toolbar,.model-views {display:flex;gap:6px;align-items:center}
+.model-toolbar {justify-content:space-between;margin-bottom:10px}
+.model-toolbar>span,.model-marks time {font:12px/1.4 var(--folio-meta);font-variant-numeric:tabular-nums;color:var(--muted)}
+.model-views button,.model-marks button {background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.model-views button {border:1px solid var(--edge);border-radius:3px;padding:6px 9px;font-size:14px;min-height:36px}
+.model-views button:disabled {color:var(--muted);opacity:.65;cursor:default}
+.model-views button:is(:enabled:hover,[aria-pressed=true]) {border-color:var(--blue);color:var(--blue)}
+.model-screen {position:relative;overflow:hidden;aspect-ratio:1980/1080;background:#656668}
+.model-screen video {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.model-screen:is([data-crop=model],[data-crop=panel]) {aspect-ratio:990/960}
+.model-screen:is([data-crop=model],[data-crop=panel]) video {width:200%;max-width:none;height:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+.model-screen[data-crop=panel] video {left:auto;right:0}
+.model-transport button {min-width:38px;min-height:40px}
+.model-transport input {height:32px}
+.model-transport output {min-width:7ch;text-align:end}
+.model-marks {display:grid;margin:0 0 25px;border-top:1px solid var(--edge)}
+.model-marks button {display:flex;align-items:baseline;gap:14px;border:0;border-bottom:1px solid var(--edge);text-align:start;padding:9px 3px}
+.model-marks button:is(:hover,[aria-current=true]),.model-marks button[aria-current=true] time {color:var(--blue)}
+.model-layout aside p {line-height:1.6}
 @media(max-width:680px){
   .kia-layout {grid-template-areas:"choices" "screen" "credits";grid-template-rows:auto;gap:18px}
   .kia-choices {grid-template-columns:repeat(2,minmax(0,1fr))}

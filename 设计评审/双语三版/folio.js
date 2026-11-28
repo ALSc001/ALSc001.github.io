@@ -52,7 +52,7 @@ function archiveCard(){
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
     <div id="archive-view" hidden></div>
     <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
       <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
@@ -349,12 +349,14 @@ function folioDetail(){
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
     all.push({label:t('商业广告','Commercial'),title:'KIA',href:routes('kia'),summary:t('城市与森林两段汽车广告镜头的贴图、灯光、动画与特效合成。','Texturing, lighting, animation and FX compositing for the City and Forest excerpts.')});
+    all.push({label:t('程序化建模','Procedural modeling'),title:'Sci-Fi Gun',href:routes('procedural'),summary:t('逐帧对照 Houdini HDA 参数与模型外观。','Scrub the Houdini HDA demonstration to compare its controls and the resulting model.')});
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
   }
   if(page==='cv')return back+cvPage();
   if(page==='commercial')return back+padCase();
   if(page==='kia')return back+kiaCase();
+  if(page==='procedural')return back+modelCase();
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
   document.title=current.title+' · ALSc001';

@@ -63,7 +63,7 @@ function portfolioReels(){
   return reels.map(reel=>`<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
     <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
     <button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>
-    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>${reel.id==='fx-reel'?`<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a>`:`<a href="${routes('kia')}">KIA →</a>`}<a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
+    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>${reel.id==='fx-reel'?`<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a>`:`<a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('kia')}">KIA →</a>`}<a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
 }
 
 function fxCase(){
@@ -164,6 +164,80 @@ function attachFxClip(media,src){
     request.abort();media.pause();media.removeAttribute('src');media.load();
     if(clipURL)URL.revokeObjectURL(clipURL);
   };
+}
+
+// Frame offsets refer to the approved 13-second excerpt, starting at source time 00:26.
+const modelClip={start:26,fps:24,count:312,cover:54,comparison:72};
+const modelState={frame:modelClip.cover,view:'full'};
+function modelTime(frame){
+  return '00:'+(modelClip.start+frame/modelClip.fps).toFixed(2);
+}
+function modelCase(){
+  const base=siteBuild?siteAsset('sci-fi-gun/'):'../../public/sci-fi-gun/';
+  const marks=[[0,t('灰白模型','Clay model')],[modelClip.cover,t('最终材质','Final look')],[modelClip.comparison,t('HDA 参数对照','HDA comparison')],[120,t('轮廓变化','Silhouette change')]];
+  const views=[['full',t('全画面','Full frame')],['model',t('模型局部','Model detail')],['panel',t('参数局部','Parameter detail')]];
+  return `<article class="model-case"><header class="case-head ocean-head"><p class="artist-role">${t('程序化建模','Procedural modeling')} · Houdini HDA</p><h1>Sci-Fi Gun</h1>
+    <p>${t('拖动时间轴看材质显现。到 00:29，左边是模型，右边是同一帧的 HDA 参数。','Scrub to see the materials appear. From 00:29, the model is on the left and its HDA controls are on the right.')}</p></header>
+    <div class="pad-layout model-layout"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
+      <div class="model-toolbar"><div role="group" class="model-views" aria-label="${t('查看区域','Viewing area')}">${views.map(([view,label])=>`<button type="button" data-view="${view}">${label}</button>`).join('')}</div><span>24 fps</span></div>
+      <div class="model-screen"><video playsinline preload="auto" width="1980" height="1080" poster="${base}cover.jpg" data-src="${base}excerpt.mp4" aria-label="${t('Houdini 模型与参数演示原片','Original Houdini model and parameter demonstration')}"></video></div>
+      <div class="fx-viewer"><div class="fx-transport model-transport"><button type="button" data-play disabled>${t('播放','Play')}</button>
+        <button type="button" data-step="-1" aria-label="${t('上一帧','Previous frame')}">‹</button>
+        <input type="range" min="0" max="${modelClip.count-1}" step="1" value="${modelState.frame}" aria-label="${t('原片时间轴','Source timeline')}">
+        <button type="button" data-step="1" aria-label="${t('下一帧','Next frame')}">›</button><output></output></div></div>
+      <p class="model-error" role="status" hidden>${t('视频未能载入。','The excerpt could not be loaded.')} <a href="https://vimeo.com/951901327#t=26s">${t('打开原片','Open original film')} ↗</a></p></section>
+      <aside><h2>${t('镜头索引','Shot index')}</h2><nav class="model-marks" aria-label="${t('跳至原片时间','Jump to source time')}">${marks.map(([frame,label])=>`<button type="button" data-mark="${frame}"><time>${modelTime(frame)}</time>${label}</button>`).join('')}</nav>
+        <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
+        <a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></aside></div>
+    <nav class="case-path-links"><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
+}
+function wireModelCase(article){
+  const video=article.querySelector('video'),screen=article.querySelector('.model-screen');
+  const slider=article.querySelector('input'),readout=article.querySelector('output'),play=article.querySelector('[data-play]');
+  const steps=[...article.querySelectorAll('[data-step]')],marks=[...article.querySelectorAll('[data-mark]')],views=[...article.querySelectorAll('[data-view]')];
+  let animation=0;
+  function draw(){
+    const frame=modelState.frame,stamp=modelTime(frame),compare=frame>=modelClip.comparison;
+    if(!compare)modelState.view='full';
+    slider.value=frame;slider.setAttribute('aria-valuetext',stamp);readout.value=stamp;
+    steps[0].disabled=frame===0;steps[1].disabled=frame===modelClip.count-1;
+    for(const mark of marks)mark.setAttribute('aria-current',String(Number(mark.dataset.mark)===frame));
+    for(const button of views){
+      button.disabled=button.dataset.view!=='full'&&!compare;
+      button.setAttribute('aria-pressed',String(button.dataset.view===modelState.view));
+    }
+    screen.dataset.crop=modelState.view;
+  }
+  function seek(frame){
+    video.pause();
+    modelState.frame=Math.max(0,Math.min(frame,modelClip.count-1));
+    if(video.readyState>=1)video.currentTime=(modelState.frame+.25)/modelClip.fps;
+    draw();
+  }
+  function track(){
+    if(video.paused)return;
+    const frame=Math.min(modelClip.count-1,Math.floor(video.currentTime*modelClip.fps));
+    if(frame!==modelState.frame){modelState.frame=frame;draw()}
+    animation=requestAnimationFrame(track);
+  }
+  function label(){play.textContent=video.paused?t('播放','Play'):t('暂停','Pause')}
+  video.onloadedmetadata=()=>{seek(modelState.frame);play.disabled=false};
+  video.onplay=()=>{cancelAnimationFrame(animation);label();track()};
+  video.onpause=()=>{cancelAnimationFrame(animation);label()};
+  video.onended=()=>{modelState.frame=modelClip.count-1;draw();updateAddress()};
+  video.onerror=()=>{play.disabled=true;article.querySelector('.model-error').hidden=false};
+  play.onclick=async()=>{
+    if(!video.paused){video.pause();updateAddress();return}
+    if(modelState.frame===modelClip.count-1)seek(0);
+    try{await video.play()}catch(error){if(error.name!=='AbortError')article.querySelector('.model-error').hidden=false}
+  };
+  slider.oninput=()=>seek(Number(slider.value));
+  for(const button of steps)button.onclick=()=>{seek(modelState.frame+Number(button.dataset.step));updateAddress()};
+  for(const button of marks)button.onclick=()=>{seek(Number(button.dataset.mark));updateAddress()};
+  for(const button of views)button.onclick=()=>{modelState.view=button.dataset.view;seek(modelState.frame);updateAddress()};
+  draw();
+  const detach=attachFxClip(video,video.dataset.src);
+  return ()=>{cancelAnimationFrame(animation);video.onloadedmetadata=video.onplay=video.onpause=video.onended=video.onerror=null;detach()};
 }
 
 function fxPreview(shot){

@@ -4,7 +4,7 @@
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
 const miniState={reconstruction:50,inverse:0,gaussian:3};
-const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',
+const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
 function compactTitle(project){
@@ -138,6 +138,11 @@ function loadFolioState(){
     if(!query.has(key))return fallback;
     const value=Number(query.get(key));return Number.isInteger(value)&&value>=lo&&value<=hi?value:fallback;
   };
+  if(page==='procedural'){
+    modelState.frame=bounded('hdaFrame',0,modelClip.count-1,modelClip.cover);
+    const view=query.get('view');
+    modelState.view=modelState.frame>=modelClip.comparison&&['model','panel'].includes(view)?view:'full';
+  }
   oceanModeChosen=['samples','schematic'].includes(query.get('mode'));
   folioMeasured=query.get('mode')==='samples'||(page==='ocean'&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
@@ -231,6 +236,10 @@ function visitURL(href){
   if((url.pathname.endsWith('/oneplus-pad.html')||url.searchParams.get('p')==='commercial')&&padState.selected)url.searchParams.set('padClip','2');
   if(page==='kia'&&(url.pathname.endsWith('/kia.html')||url.searchParams.get('p')==='kia')){
     if(kiaState.selected===1)url.searchParams.set('cut','forest');else url.searchParams.delete('cut');
+  }
+  if(page==='procedural'&&(url.pathname.endsWith('/sci-fi-gun.html')||url.searchParams.get('p')==='procedural')){
+    if(modelState.frame!==modelClip.cover)url.searchParams.set('hdaFrame',modelState.frame);
+    if(modelState.view!=='full')url.searchParams.set('view',modelState.view);
   }
   if(paperURL&&paperState.camera!=='29')url.searchParams.set('inputCamera',paperState.camera);
   if(siteBuild&&fxURL)url.pathname=new URL(fxShot?.id===homeFxShot?'projects/shot2-'+lang+'.html':'projects/fx-work.html',siteBase).pathname;
