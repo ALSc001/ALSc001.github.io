@@ -11,6 +11,13 @@ function fxShots(){
         ['final',t('成片','Final render'),t('留意脸部的磨损、反光和背景，它们怎样勾出头部转动的弧线。','Follow the worn metal, highlights and background as the head turns.')],
         ['clay',t('白模','Clay render'),t('沿着眼窝和下颌观察模型轮廓。长按对照按钮查看成片，松开回到白模。','Trace the eye socket and jawline. Hold the comparison button to see the final render at this frame.')]
       ]},
+    {id:'f1160-shot5',title:t('SHOT5 · 肩甲与磨损','SHOT5 · Weathered armor'),project:'F1160',ratio:1920/818,start:1,count:66,fps:24,
+      context:t('拖到第 33 帧，看画面左侧的肩甲。白模能看清几块面板怎样叠在一起，成片里红漆磨损的位置则勾出了面板边缘。','Scrub to frame 33 and look at the shoulder on the left of the image. The clay render shows how the plates overlap. In the final render, worn red paint picks out their edges.'),
+      credit:t('Scout Liao · 个人毕业短片《F1160》，负责全流程制作。','Scout Liao · F1160, a graduation film. Responsible for all aspects of production.'),
+      passes:[
+        ['final',t('成片','Final render'),t('从红色肩甲沿外缘看向前臂，观察漆面的划痕和露出的金属。','Follow the outer edge of the red shoulder plate toward the forearm. Look for scratches in the paint and patches of exposed metal.')],
+        ['clay',t('白模','Clay render'),t('观察肩甲的轮廓和层间阴影。长按对照按钮查看同一帧的成片，松开回到白模。','Look at the shoulder silhouette and the shadows between the plates. Hold to compare the final render at this frame, then release to return to clay.')]
+      ]},
     {id:'water',title:t('浪尖反光','Crest reflections'),project:'OceanBox',camera:'048',start:1048,count:48,fps:24,
       context:t('固定机位下对齐三种水面表示。沿时间轴找到一处亮斑，再切换制作层，看反光的边界如何变化。','Three water representations share a fixed camera. Find a bright patch on the timeline, then switch passes to inspect its edge.'),
       credit:t('团队水体研究 · Houdini / Unreal Engine','Team water study · Houdini / Unreal Engine'),
@@ -32,7 +39,7 @@ function fxShots(){
 function fxCase(){
   const shots=fxShots();
   return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
-    <p>${t('从毕业短片《F1160》的角色镜头，到水体与烟雾的团队研究。选一个镜头，拖到想看的画面，再切换制作层。','Explore a character shot from my graduation film F1160 and team studies of water and smoke. Pick a shot, scrub to a frame and switch passes.')}</p></header>
+    <p>${t('从毕业短片《F1160》的角色镜头，到水体与烟雾的团队研究。选一个镜头，拖到想看的画面，再切换制作层。','Explore character shots from my graduation film F1160 and team studies of water and smoke. Pick a shot, scrub to a frame and switch passes.')}</p></header>
     <div class="fx-desk" id="breakdown" data-fx-desk>
       <aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
         <div class="fx-picks" role="group" aria-label="${t('选择镜头','Select a shot')}">${shots.map(s=>`<button type="button" data-fx-shot="${s.id}">
