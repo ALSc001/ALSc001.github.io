@@ -99,19 +99,19 @@ function reconstructionCase(project){
   </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
-const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:'all'};
+const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:null};
 const generationFile=name=>siteBuild?siteAsset('generation/'+name):'../../public/generation/'+name;
 function generationParameters(){
   return [
-    ['amplitude_scale',t('风浪振幅缩放','Wind-wave amplitude scale'),'0.4 / 2.0 / 3.5'],
-    ['wind_speed',t('风速','Wind speed'),'2 / 5 / 10'],
-    ['wave_amplitude',t('定向波振幅','Directed-wave amplitude'),'0.025 / 0.125 / 0.35'],
-    ['crest_width',t('波峰宽度','Crest width'),'1.12 / 4.48 / 8.96'],
-    ['wave_direction',t('来波方向','Wave direction'),'−30° / 0° / +30°']
+    ['amplitude_scale',t('风浪振幅缩放','Wind-wave amplitude scale'),['0.4','2.0','3.5']],
+    ['wind_speed',t('风速','Wind speed'),['2','5','10']],
+    ['wave_amplitude',t('定向波振幅','Directed-wave amplitude'),['0.025','0.125','0.35']],
+    ['crest_width',t('波峰宽度','Crest width'),['1.12','4.48','8.96']],
+    ['wave_direction',t('来波方向','Wave direction'),['−30°','0°','+30°']]
   ];
 }
 function generationSection(){
-  const params=generationParameters(),[key,,levels]=params[generationState.parameter];
+  const params=generationParameters(),[key]=params[generationState.parameter];
   const movie=(name,label)=>`<video controls playsinline preload="none" aria-label="${label}" poster="${generationFile(name+'.webp')}" src="${generationFile(name+'.mp4')}"></video>`;
   const sceneNames=[t('开阔海面','Open water'),t('无礁缓坡','Reef-free slope'),t('稀疏礁岸','Sparse reef'),t('密集礁岸','Dense reef')];
   return `<section id="data-generation" class="generation" aria-labelledby="gen-heading">
@@ -119,10 +119,12 @@ function generationSection(){
     <p>${t('早期实验固定 Gentle 海况，每次只改一个参数。新一轮采集把同一片运动水面放进多机位、带地形和环境光的场景。','The early experiments change one parameter at a time around the Gentle baseline. The new capture setup observes a moving surface from multiple cameras, with terrain and environment lighting.')}</p></header>
     <article id="parameter-comparison" aria-labelledby="parameter-comparison-title" tabindex="-1"><h3 id="parameter-comparison-title">${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
     <div class="gen-tools"><label>${t('海浪参数','Wave parameter')} <select data-gen-param>${params.map((p,i)=>`<option value="${i}" ${i===generationState.parameter?'selected':''}>${p[1]}</option>`).join('')}</select></label>
-    <label>${t('画面','View')} <select data-gen-view>${[['all',t('三栏并排','Side by side')],['left',t('低值','Low')],['center',t('基准','Baseline')],['right',t('高值','High')]].map(([id,label])=>`<option value="${id}" ${generationState.view===id?'selected':''}>${label}</option>`).join('')}</select></label>
-    <span>${t('从左至右 · 低 / 基准 / 高','Left to right · low / baseline / high')} <b data-gen-values>${levels}</b></span></div>
+    <div class="gen-views" role="group" aria-label="${t('选择对比画面','Select comparison view')}">
+      ${[['left',t('低值','Low')],['center',t('基准','Baseline')],['right',t('高值','High')]].map(([id,label])=>`<button type="button" data-gen-view="${id}">${label} <b></b></button>`).join('')}
+      <button type="button" data-gen-view="all">${t('三栏并排','All three')}</button>
+    </div></div>
     ${movie(key,params[generationState.parameter][1])}
-    <p>${t('三栏使用同一时间轴。暂停在一处波峰，再换参数，比较相同一帧的高度、宽度或前进方向。每条片长 10 秒，共 240 帧。','All three panels share a clock. Pause on a crest and select another parameter to compare its height, width or direction at the same instant. Each clip contains 240 frames over ten seconds.')}</p>
+    <p>${t('暂停在一处波峰，切换低值、基准和高值，比较同一帧的波形。也可以三栏并排观看。每段 10 秒，共 240 帧。','Pause on a crest and switch between low, baseline and high to compare the same frame. Select All three to see them side by side. Each clip is 10 seconds long at 24 fps.')}</p>
     ${researchNext(routes('research',edition,'inverse')+'&amp;point=2&amp;versus=5&amp;p05Frame=1193#inverse-replay',t('接着看 C3 与 C5 的海浪参数反演','Compare the C3 and C5 inverse wave replays'))}
     <details><summary>${t('早期六机位同步回放','Early six-camera replay')}</summary>${movie('six-views',t('早期六机位','Early six-camera rig'))}</details></article>
     <article><h3>${t('新采集方案 · 相机与环境','New capture setup · cameras and environments')}</h3>
@@ -139,9 +141,24 @@ function generationSection(){
 function wireGeneration(section){
   const params=generationParameters(),selector=section.querySelector('[data-gen-param]');
   const video=section.querySelector('video');
-  const view=section.querySelector('[data-gen-view]');
-  function crop(){generationState.view=view.value;video.classList.toggle('gen-single',view.value!=='all');video.style.objectPosition=view.value==='all'?'center':view.value}
-  view.onchange=crop;crop();
+  const views=[...section.querySelectorAll('[data-gen-view]')];
+  const narrow=matchMedia('(max-width:640px)');
+  function showView(){
+    const view=generationState.view??(narrow.matches?'center':'all');
+    const [,title,levels]=params[generationState.parameter];
+    video.classList.toggle('gen-single',view!=='all');
+    video.style.objectPosition=view==='all'?'center':view;
+    views.forEach((button,index)=>{
+      const value=button.querySelector('b');
+      if(value)value.textContent=levels[index];
+      const selected=button.dataset.genView===view;
+      button.setAttribute('aria-pressed',String(selected));
+      if(selected)video.setAttribute('aria-label',title+' · '+button.textContent.trim());
+    });
+  }
+  views.forEach(button=>button.onclick=()=>{generationState.view=button.dataset.genView;showView()});
+  narrow.addEventListener('change',showView);
+  showView();
   let pendingTime=generationState.time>0?generationState.time:null;
   let resume=false;
   video.onloadedmetadata=()=>{
@@ -160,9 +177,8 @@ function wireGeneration(section){
     pendingTime=pendingTime??(video.readyState>=1||video.seeking?video.currentTime:generationState.time);
     generationState.time=pendingTime;
     generationState.parameter=Number(selector.value);
-    const [key,title,levels]=params[generationState.parameter];
-    section.querySelector('[data-gen-values]').textContent=levels;
-    video.setAttribute('aria-label',title);video.poster=generationFile(key+'.webp');
+    const [key]=params[generationState.parameter];
+    showView();video.poster=generationFile(key+'.webp');
     video.preload='auto';video.src=generationFile(key+'.mp4');video.load();
   };
   const scene=section.querySelector('[data-gen-scene]'),camera=section.querySelector('[data-gen-camera]');
@@ -202,6 +218,7 @@ function wireGeneration(section){
     generationState.playing=!video.paused||(pendingTime!==null&&resume);
     generationState.time=pendingTime??video.currentTime;
     video.pause();
+    narrow.removeEventListener('change',showView);
     controller.abort();
   };
 }
