@@ -200,8 +200,9 @@ function render(){
   }
   if(layout==='folio'){
     const inverseLab=root.querySelector('[data-inverse-lab]');
-    const previous=release,stopMini=wireMiniDemos(inverseLab?wireInverseCase(inverseLab):null),stopLinks=wireFolioNavigation();
-    release=()=>{previous();stopMini();stopLinks()};
+    const inverse=inverseLab?wireInverseCase(inverseLab):null;
+    const previous=release,stopMini=wireMiniDemos(inverse?.showCandidate),stopLinks=wireFolioNavigation();
+    release=()=>{previous();stopMini();inverse?.dispose();stopLinks()};
     const printButton=root.querySelector('[data-print]');
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();

@@ -139,10 +139,11 @@ function loadFolioState(){
   folioMeasured=query.get('mode')==='samples'||(page==='ocean'&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
+  const inversePage=page==='research'&&study==='inverse';
+  if(page==='tools'||inversePage)p05Pair.difference=query.get('p05Map')==='delta';
   if(page==='tools'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
-    p05Pair.difference=query.get('p05Map')==='delta';
     p05Pair.side=query.get('p05Side')==='b'?'b':'a';
   }
   const frame=bounded('p05Frame',1097,1287,1193);
@@ -156,8 +157,9 @@ function loadFolioState(){
   paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reconstruction=bounded('split',0,100,50);
-  miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
-  inverseComparison=bounded('versus',1,5,4)-1;
+  miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
+  inverseComparison=bounded('versus',1,5,5)-1;
+  inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
   gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
   gsState.camera=gsCameras.includes(query.get('cam'))?query.get('cam'):'029';
   gsState.smoke=['grade','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
@@ -188,8 +190,12 @@ function visitURL(href){
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
   const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
-  const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
-  const otherCandidate=page==='research'&&study==='inverse'?inverseComparison:p05Pair.other;
+  const onInverse=page==='research'&&study==='inverse';
+  let paperCandidate=2;
+  if(onInverse||page==='home')paperCandidate=miniState.inverse;
+  if(page==='tools')paperCandidate=state.candidate;
+  const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
+  const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
   const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0);
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
@@ -201,15 +207,17 @@ function visitURL(href){
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
     compare:gaussianURL&&gsState.view==='pair'?'pair':null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    p05Frame:pluginURL||(inverseURL&&state.p05Index!==48)?1097+state.p05Index*2:null,
-    versus:pluginURL?pluginOther+1:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
-    p05Map:pluginURL&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    p05Frame:pluginURL||inverseURL?1097+state.p05Index*2:null,
+    versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
+    p05Map:(pluginURL||inverseURL)&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
     column:oceanURL&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
-    point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
+    point:inverseURL?paperCandidate:miniState.inverse||null,
+    sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
   return url.href;
 }

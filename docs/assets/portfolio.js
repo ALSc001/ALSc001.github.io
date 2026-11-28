@@ -458,6 +458,14 @@ function oceanCase(){
 
 const p05Pair={other:4,difference:false,side:'a'};
 
+function positionP05Maps(images,index,difference){
+  const row=Math.floor(index/12),column=index%12;
+  images.forEach((img,plane)=>{
+    img.style.left=(-100*column)+'%';
+    img.style.top=(-100*(plane?2*row+Number(difference):row))+'%';
+  });
+}
+
 function p05Tables(){
   const a=records[state.candidate],b=records[p05Pair.other];
   const labels=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind direction'),t('频谱误差','Spectral error'),t('起伏强度比','Amplitude ratio'),t('居中逐点误差','Centered pointwise error')];
@@ -507,12 +515,9 @@ function wireHoudiniCase(lab){
   const sides=lab.querySelectorAll('[data-p05-side]'),views=lab.querySelectorAll('[data-p05-view]');
   let timer=null;
   function drawFrame(){
-    const i=state.p05Index,row=Math.floor(i/12),column=i%12;
+    const i=state.p05Index;
     const stamp=(1097+i*2)+' / '+(4+i/12).toFixed(2)+' s';
-    images.forEach((img,plane)=>{
-      img.style.left=(-100*column)+'%';
-      img.style.top=(-100*(plane?2*row+Number(p05Pair.difference):row))+'%';
-    });
+    positionP05Maps(images,i,p05Pair.difference);
     slider.value=i;slider.setAttribute('aria-valuetext',t('帧 ','Frame ')+stamp);clock.textContent=stamp;
     score.textContent=[state.candidate,p05Pair.other].map(n=>'C'+(n+1)+'　'+(inverseSpectrum[n][i]/100).toFixed(2)+'%').join('　·　');
     play.textContent=timer?'Ⅱ':'▶';play.setAttribute('aria-label',timer?t('暂停回放','Pause replay'):t('播放回放','Play replay'));
@@ -954,10 +959,12 @@ const inverseSpectrum = [
 ;
 'use strict';
 
-let inverseComparison=3;
+let inverseComparison=4;
+// One-based coordinates in the published 96 × 48 replay images.
+const inverseProbe={column:31,row:25};
 
 function inverseCase(project){
-  const names=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind angle'),t('平均频谱误差','Mean spectral error')];
+  const names=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind angle')];
   const options=records.map((_,i)=>'<option value="'+i+'">C'+(i+1)+'</option>').join('');
   return `<header class="case-head ocean-head research-head inv-intro">
     <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
@@ -965,29 +972,36 @@ function inverseCase(project){
     <p>${t('给定一段海浪，哪些振幅、风速和风向能重现它的起伏？在 P05 实验中，五组参数各自生成一段水面，逐帧与同一参考比较。','Which amplitude, wind speed and wind angle reproduce a reference wave? In experiment P05, five parameter sets generate five surfaces. Each replay is compared with the same reference, frame by frame.')}</p>
   </header>
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
-    <li>${t('从 C1 和 C4 开始。两者只改了振幅，先看这个变化怎样影响八秒的平均评分。','Start with C1 and C4. Only the amplitude changes. Compare their mean errors over eight seconds.')}</li>
-    <li>${t('在上图点选 C3，再把对照设为 C5。沿下方曲线横移预览，点按或拖动时间轴，锁定两组水面的同一帧。','Select C3 in the first chart and set the comparison to C5. Move along the lower chart to preview a frame. Tap or scrub to hold both surfaces at that instant.')}</li>
+    <li>${t('从第 1193 帧的标记处看起。切到「高度差」，观察 C3 和 C5 在这个位置分别比参考偏低还是偏高。','Start at the marker in frame 1193. Switch to Height difference to see which replay falls below the reference there and which rises above it.')}</li>
+    <li>${t('点图可把三个标记移到同一位置。沿频谱曲线拖动时间轴，再比较当前帧与整段回放的评分。','Click any map to move all three markers together. Scrub the spectral curves and compare the score at that frame with the mean across the replay.')}</li>
   </ol></aside>
-  <section class="case-demo inverse-lab" data-inverse-lab aria-label="${t('参数反演的配对回放','Paired inverse simulation replays')}">
-    <div class="inv-head"><h2>${t('候选参数','Candidate parameters')}</h2><small>P05 · ${t('96 帧均值','96-frame means')}</small></div>
-    <div class="inv-pick">${miniDemo('inverse',true)}</div>
-    <div class="inv-compare-head"><h3>${t('两组参数的差别','Parameter comparison')}</h3><label>${t('对照候选','Compare with')} <select data-inv-compare>${options}</select></label></div>
-    <table class="inv-table"><thead><tr><th scope="col">${t('参数与评分','Settings and score')}</th><th scope="col" data-col-a></th><th scope="col" data-col-b></th></tr></thead><tbody>${names.map((name,i)=>'<tr><th scope="row">'+name+'</th><td data-va="'+i+'"></td><td data-vb="'+i+'"></td></tr>').join('')}</tbody></table>
-    <div class="inv-head inv-time-head"><h2>${t('逐帧频谱误差','Spectral error over time')}</h2><span data-inv-clock></span></div>
+  <section class="case-demo inverse-lab" id="inverse-replay" data-inverse-lab aria-label="${t('参数反演的配对回放','Paired inverse simulation replays')}">
+    <div class="inv-head"><h2>${t('同帧水面对照','Surfaces at the same frame')}</h2><div class="folio-modes" role="group" aria-label="${t('候选图层','Candidate layers')}"><button type="button" data-inv-view="height">${t('水面高度','Surface height')}</button><button type="button" data-inv-view="delta">${t('高度差','Height difference')}</button></div></div>
+    <figure class="inv-surfaces">
+      <figcaption>P05 <small data-inv-scale></small></figcaption>
+      <div class="inv-maps">${['reference','a','b'].map((key,i)=>'<div><span data-map-name="'+i+'"></span><div class="p05-map" data-inv-map="'+key+'"><img data-inv-plane="'+i+'" alt="" draggable="false"><i aria-hidden="true"></i></div></div>').join('')}</div>
+    </figure>
+    <div class="inv-probe"><span>${t('点图定位 · 三图同步','Click a map to place all three markers')}</span>
+      <div><label>${t('列','Column')} <input type="number" min="1" max="96" data-inv-column></label>
+      <label>${t('行','Row')} <input type="number" min="1" max="48" data-inv-row></label></div></div>
+    <div class="inv-head inv-time-head"><h3>${t('逐帧频谱误差','Spectral error over time')}</h3><div class="inv-transport"><button type="button" data-inv-play></button><span data-inv-clock></span></div></div>
     <div class="inv-trace"><div class="inv-axis" aria-hidden="true"><span>50%</span><span>25%</span><span>0%</span></div><div class="inv-plot">
       <svg viewBox="0 0 950 150" preserveAspectRatio="none" aria-hidden="true"><path class="inv-grid" d="M0 1H950 M0 75H950 M0 149H950"/><polyline data-line-b class="inv-line-b"/><polyline data-line-a class="inv-line-a"/><line class="inv-marker" y1="0" y2="150" data-inv-mark/></svg>
       <input type="range" min="0" max="95" step="1" data-inv-frame aria-label="${t('选择配对回放帧','Select paired replay frame')}">
     </div><div class="inv-ticks" aria-hidden="true"><span>4.00 s</span><span>8.00 s</span><span>11.92 s</span></div></div>
-    <div class="inv-keys"><span data-key-a></span><span data-key-b></span></div>
-    <figure class="inv-surfaces"><figcaption>${t('同帧水面高度','Matched surface heights')} <small>${t('蓝低 · 白零 · 红高　±0.30','Blue low · white zero · red high　±0.30')}</small></figcaption>
-      <div class="inv-maps">${[t('参考水面','Reference surface'),'',''].map((label,i)=>'<div><span data-map-name="'+i+'">'+label+'</span><div class="p05-map"><img data-inv-plane="'+i+'" alt="" draggable="false"></div></div>').join('')}</div>
-    </figure>
+    <table class="inv-scores"><thead><tr><th scope="col">${t('候选','Candidate')}</th><th scope="col">${t('当前帧','Current frame')}</th><th scope="col">${t('96 帧均值','96-frame mean')}</th></tr></thead><tbody>
+      ${['a','b'].map(key=>'<tr><th scope="row" data-score-candidate="'+key+'"></th><td data-key-'+key+'></td><td data-mean-'+key+'></td></tr>').join('')}</tbody></table>
+    <div class="view-share"><button type="button" data-share-inverse>${t('复制对照链接','Copy comparison link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('对照链接','Comparison link')}"></div>
+    <div class="inv-head inv-settings"><h3>${t('候选参数','Candidate parameters')}</h3><small>P05 · ${t('96 帧均值','96-frame means')}</small></div>
+    <div class="inv-pick">${miniDemo('inverse',true)}</div>
+    <div class="inv-compare-head"><h3>${t('两组参数的差别','Parameter comparison')}</h3><label>${t('对照候选','Compare with')} <select data-inv-compare>${options}</select></label></div>
+    <table class="inv-table"><thead><tr><th scope="col">${t('参数','Setting')}</th><th scope="col" data-col-a></th><th scope="col" data-col-b></th></tr></thead><tbody>${names.map((name,i)=>'<tr><th scope="row">'+name+'</th><td data-va="'+i+'"></td><td data-vb="'+i+'"></td></tr>').join('')}</tbody></table>
   </section>
   <section class="ocean-notes inv-notes"><div><h2>${t('相近的分数能说明什么？','What does a similar score tell us?')}</h2>
-    <p>${t('C3 和 C5 的风向分别为 3.96° 和 5.09°，平均频谱误差分别为 12.31% 和 12.38%。频谱幅值描述不同尺度的波动有多强。两组回放即使在这些尺度上接近，波峰仍可能出现在不同位置。','C3 and C5 use wind angles of 3.96° and 5.09°. Their mean spectral errors are 12.31% and 12.38%. Spectral magnitudes describe the strength of waves at different scales. Similar magnitudes can coexist with crests at different positions.')}</p>
+    <p>${t('C3 与 C5 的平均频谱误差分别为 12.31% 和 12.38%。看第 1193 帧、第 31 列、第 25 行的高度差：C3 偏低，C5 偏高。频谱幅值描述各尺度的波动有多强，波峰落在哪里还要回到水面图上看。','C3 and C5 have mean spectral errors of 12.31% and 12.38%. At column 31, row 25 in frame 1193, C3 sits below the reference and C5 above it. Spectral magnitudes describe wave strength at each scale. The maps show where those waves actually crest.')}</p>
     <p>${t('两组候选同时改变了多个参数。要单独观察振幅或风速，可分别比较 C1 与 C4、C1 与 C5。','Several settings differ between C3 and C5. To isolate an amplitude change, compare C1 with C4. To isolate wind speed, compare C1 with C5.')}</p>
   </div><aside><h3>${t('回放条件','Replay conditions')}</h3>
-    <p>${t('五组回放均取 P05 的同一参考和固定种子。评测窗口为第 4 至 12 秒（不含终点），每秒 12 帧。表格按 96 帧取平均，曲线显示单帧评分。结果仅描述这一工况。','All five runs use the P05 reference and a fixed seed. The scoring window runs from 4 to 12 seconds, excluding the endpoint, at 12 frames per second. The table averages all 96 frames. The curves show individual scores for this case.')}</p>
+    <p>${t('五组回放使用同一份 P05 参考和固定种子。从第 4 秒起每秒采样 12 次，共 96 帧，最后一次采样在 11.92 秒。曲线显示各帧的频谱误差，右侧均值列取同一候选全部 96 次评分的算术平均。','All five runs use the same P05 reference and a fixed seed. Sampling starts at 4 seconds and runs at 12 samples per second for 96 frames, ending at 11.92 seconds. Each curve shows one score per frame. The mean column averages all 96 scores for that candidate.')}</p>
     <a href="${routes('tools')}">${t('在 Houdini 插件页查看当前候选','Inspect this candidate on the Houdini plugin page')} →</a></aside></section>`;
 }
 
@@ -995,49 +1009,94 @@ function wireInverseCase(lab){
   const find=selector=>lab.querySelector(selector);
   const compare=find('[data-inv-compare]'),slider=find('[data-inv-frame]');
   const images=Array.from(lab.querySelectorAll('[data-inv-plane]'));
-  let first=miniState.inverse,preview=null;
+  const play=find('[data-inv-play]'),column=find('[data-inv-column]'),row=find('[data-inv-row]');
+  let first=miniState.inverse,preview=null,timer=null;
   const curve=values=>values.map((value,i)=>(i*10)+','+(150-value*.03).toFixed(2)).join(' ');
+  function drawProbe(x=inverseProbe.column,y=inverseProbe.row){
+    lab.style.setProperty('--inv-x',(x-.5)/96*100+'%');
+    lab.style.setProperty('--inv-y',(y-.5)/48*100+'%');
+    column.value=x;row.value=y;
+  }
+  function pinProbe(x,y){
+    inverseProbe.column=x;inverseProbe.row=y;drawProbe();updateAddress();
+  }
+  for(const map of lab.querySelectorAll('[data-inv-map]')){
+    function locate(e,pin){
+      const rect=map.getBoundingClientRect();
+      const x=Math.max(1,Math.min(96,1+Math.floor(96*(e.clientX-rect.left)/rect.width)));
+      const y=Math.max(1,Math.min(48,1+Math.floor(48*(e.clientY-rect.top)/rect.height)));
+      if(pin)pinProbe(x,y);else drawProbe(x,y);
+    }
+    map.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)locate(e,false)};
+    map.onpointerleave=map.onpointercancel=()=>drawProbe();
+    map.onclick=e=>locate(e,true);
+  }
+  column.onchange=row.onchange=()=>{
+    if(column.validity.valid&&row.validity.valid&&Number.isInteger(column.valueAsNumber)&&Number.isInteger(row.valueAsNumber))
+      pinProbe(column.valueAsNumber,row.valueAsNumber);
+    else drawProbe();
+  };
   function drawFrame(){
     const i=preview??state.p05Index,frame=1097+2*i;
     const stamp=t('帧 ','Frame ')+frame+' · '+(4+i/12).toFixed(2)+' s';
     find('[data-inv-clock]').textContent=stamp;slider.value=i;slider.setAttribute('aria-valuetext',stamp);
     const marker=find('[data-inv-mark]');marker.setAttribute('x1',i*10);marker.setAttribute('x2',i*10);
     for(const [key,candidate] of [['a',first],['b',inverseComparison]]){
-      find('[data-key-'+key+']').textContent='C'+(candidate+1)+'　'+(inverseSpectrum[candidate][i]/100).toFixed(2)+'%';
+      find('[data-key-'+key+']').textContent=(inverseSpectrum[candidate][i]/100).toFixed(2)+'%';
     }
-    const row=Math.floor(i/12),column=i%12;
-    images.forEach((img,plane)=>{
-      img.style.left=-100*column+'%';img.style.top=-100*(plane?2*row:row)+'%';
-    });
+    positionP05Maps(images,i,p05Pair.difference);
+    play.textContent=timer?'Ⅱ':'▶';play.setAttribute('aria-label',timer?t('暂停回放','Pause replay'):t('播放回放','Play replay'));
   }
   function showCandidate(n){
     first=n;compare.value=inverseComparison;
     for(const [key,candidate] of [['a',first],['b',inverseComparison]]){
       const code='C'+(candidate+1),index=key==='a'?1:2;
       find('[data-col-'+key+']').textContent=code;
-      find('[data-map-name="'+index+'"]').textContent=t('回放 ','Replay ')+code;
+      find('[data-score-candidate="'+key+'"]').textContent=code;
+      find('[data-mean-'+key+']').textContent=records[candidate][3].toFixed(2)+'%';
+      find('[data-map-name="'+index+'"]').textContent=code+' · '+(p05Pair.difference?t('候选 − 参考','candidate − reference'):t('水面高度','surface height'));
       const src=siteAsset('p05/candidate-'+(candidate+1)+'.png');
       if(images[index].getAttribute('src')!==src)images[index].src=src;
       find('[data-line-'+key+']').setAttribute('points',curve(inverseSpectrum[candidate]));
-      records[candidate].slice(0,4).forEach((val,j)=>{
-        find('[data-v'+key+'="'+j+'"]').textContent=val.toFixed(j<2?3:2)+(j===2?'°':j===3?'%':'');
+      records[candidate].slice(0,3).forEach((val,j)=>{
+        find('[data-v'+key+'="'+j+'"]').textContent=val.toFixed(j<2?3:2)+(j===2?'°':'');
       });
     }
     drawFrame();
   }
   images[0].src=siteAsset('p05/reference.png');
+  find('[data-map-name="0"]').textContent=t('参考水面高度','Reference height');
+  function stop(){clearInterval(timer);timer=null}
+  function pause(){stop();preview=null;drawFrame();updateAddress()}
+  function showLayer(){
+    lab.querySelectorAll('[data-inv-view]').forEach(btn=>btn.setAttribute('aria-pressed',String((btn.dataset.invView==='delta')===p05Pair.difference)));
+    const scales=p05Pair.difference?t('参考 ±0.30 · 高度差 ±0.10','reference ±0.30 · differences ±0.10'):t('水面高度 ±0.30','height ±0.30');
+    find('[data-inv-scale]').textContent=t('蓝负 · 白零 · 红正','Blue − · white 0 · red +')+'　'+scales;
+    showCandidate(first);
+  }
+  lab.querySelectorAll('[data-inv-view]').forEach(btn=>btn.onclick=()=>{
+    stop();preview=null;p05Pair.difference=btn.dataset.invView==='delta';showLayer();updateAddress();
+  });
+  play.onclick=()=>{
+    if(timer){pause();return}
+    preview=null;timer=setInterval(()=>{state.p05Index=(state.p05Index+1)%96;drawFrame()},1000/12);drawFrame();
+  };
   compare.onchange=()=>{inverseComparison=Number(compare.value);showCandidate(first);updateAddress()};
   slider.onpointermove=e=>{
-    if(e.pointerType!=='mouse'||e.buttons)return;
+    if(e.pointerType!=='mouse'||e.buttons||timer)return;
     const rect=slider.getBoundingClientRect();
     preview=Math.max(0,Math.min(95,Math.round((e.clientX-rect.left)/rect.width*95)));drawFrame();
   };
   const restore=()=>{if(preview!==null){preview=null;drawFrame()}};
   slider.onpointerleave=slider.onpointercancel=slider.onblur=slider.onkeydown=restore;
-  const pin=()=>{state.p05Index=Number(slider.value);preview=null;drawFrame();updateAddress()};
+  const pin=()=>{stop();state.p05Index=Number(slider.value);preview=null;drawFrame();updateAddress()};
   slider.oninput=slider.onclick=pin;
-  showCandidate(first);
-  return showCandidate;
+  const disposeShare=wireViewCopy(lab,find('[data-share-inverse]'),'inverse-replay',()=>{pause();drawProbe()});
+  const visibility=()=>{if(document.hidden&&timer)pause()};
+  const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&timer)pause()});
+  observer.observe(lab);document.addEventListener('visibilitychange',visibility);
+  drawProbe();showLayer();
+  return {showCandidate,dispose(){stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);disposeShare()}};
 }
 
 ;
@@ -1771,10 +1830,11 @@ function loadFolioState(){
   folioMeasured=query.get('mode')==='samples'||(page==='ocean'&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
+  const inversePage=page==='research'&&study==='inverse';
+  if(page==='tools'||inversePage)p05Pair.difference=query.get('p05Map')==='delta';
   if(page==='tools'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
-    p05Pair.difference=query.get('p05Map')==='delta';
     p05Pair.side=query.get('p05Side')==='b'?'b':'a';
   }
   const frame=bounded('p05Frame',1097,1287,1193);
@@ -1788,8 +1848,9 @@ function loadFolioState(){
   paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reconstruction=bounded('split',0,100,50);
-  miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
-  inverseComparison=bounded('versus',1,5,4)-1;
+  miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
+  inverseComparison=bounded('versus',1,5,5)-1;
+  inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
   gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
   gsState.camera=gsCameras.includes(query.get('cam'))?query.get('cam'):'029';
   gsState.smoke=['grade','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
@@ -1820,8 +1881,12 @@ function visitURL(href){
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
   const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
-  const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
-  const otherCandidate=page==='research'&&study==='inverse'?inverseComparison:p05Pair.other;
+  const onInverse=page==='research'&&study==='inverse';
+  let paperCandidate=2;
+  if(onInverse||page==='home')paperCandidate=miniState.inverse;
+  if(page==='tools')paperCandidate=state.candidate;
+  const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
+  const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
   const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0);
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
@@ -1833,15 +1898,17 @@ function visitURL(href){
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
     compare:gaussianURL&&gsState.view==='pair'?'pair':null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    p05Frame:pluginURL||(inverseURL&&state.p05Index!==48)?1097+state.p05Index*2:null,
-    versus:pluginURL?pluginOther+1:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
-    p05Map:pluginURL&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    p05Frame:pluginURL||inverseURL?1097+state.p05Index*2:null,
+    versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
+    p05Map:(pluginURL||inverseURL)&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
     column:oceanURL&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
-    point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
+    point:inverseURL?paperCandidate:miniState.inverse||null,
+    sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
   return url.href;
 }
@@ -2096,8 +2163,9 @@ function render(){
   }
   if(layout==='folio'){
     const inverseLab=root.querySelector('[data-inverse-lab]');
-    const previous=release,stopMini=wireMiniDemos(inverseLab?wireInverseCase(inverseLab):null),stopLinks=wireFolioNavigation();
-    release=()=>{previous();stopMini();stopLinks()};
+    const inverse=inverseLab?wireInverseCase(inverseLab):null;
+    const previous=release,stopMini=wireMiniDemos(inverse?.showCandidate),stopLinks=wireFolioNavigation();
+    release=()=>{previous();stopMini();inverse?.dispose();stopLinks()};
     const printButton=root.querySelector('[data-print]');
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();
@@ -2217,7 +2285,7 @@ render();
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence'];
+const directAnchors = ['#fx-shot2', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#inverse-replay'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

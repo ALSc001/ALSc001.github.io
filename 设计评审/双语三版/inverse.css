@@ -1,5 +1,9 @@
 .inv-head,.inv-compare-head,.inv-surfaces figcaption {display:flex;align-items:baseline;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
 .inverse-lab h2,.inverse-lab h3 {font:500 clamp(20px,2.1vw,29px)/1.22 var(--serif);margin:0}
+.inverse-lab {scroll-margin-top:80px}
+.inverse-lab .inv-head .folio-modes {margin:0;flex-wrap:wrap}
+.inv-head .folio-modes button,.inv-transport button {min-height:36px}
+.inv-settings {border-top:1px solid var(--rule);margin-top:22px;padding-top:18px}
 .inv-head small,.inv-head>span,.inv-surfaces small {font:12px/1.5 var(--folio-meta);font-variant-numeric:tabular-nums;color:var(--muted)}
 .inv-pick [data-mini=inverse] {display:grid;grid-template-columns:minmax(95px,.34fr) minmax(0,1fr);gap:0 18px;align-items:center;padding:8px 0 13px}
 .inv-pick .score-readout {padding:8px clamp(8px,1.4vw,24px) 8px 0;display:grid;align-content:center}
@@ -16,7 +20,6 @@
 .inv-table thead th {font:12px/1.4 var(--folio-meta);color:var(--muted)}
 .inv-table tbody th {font-size:14px;color:var(--muted)}
 .inv-table td {width:26%;font:14px/1.5 var(--folio-meta)}
-.inv-table tr:last-child td {font:500 clamp(22px,2.2vw,32px)/1.2 var(--serif);color:var(--blue)}
 .inv-time-head {margin:22px 0 10px}
 .inv-trace {display:grid;grid-template-columns:4ch minmax(0,1fr);column-gap:7px;color:var(--muted);font:11px var(--folio-meta)}
 .inv-axis {display:flex;flex-direction:column;justify-content:space-between;text-align:right}
@@ -30,14 +33,28 @@
 .inv-plot input {opacity:0;cursor:crosshair;touch-action:pan-y}
 .inv-plot:focus-within {outline:2px solid var(--blue);outline-offset:2px}
 .inv-ticks {grid-column:2;display:flex;justify-content:space-between;padding-top:4px}
-.inv-keys {display:flex;gap:6px 20px;flex-wrap:wrap;margin:10px 0 16px;font:13px var(--folio-meta)}
-.inv-keys span:before {content:'';display:inline-block;width:22px;vertical-align:middle;border-top:2px solid var(--blue);margin-right:6px}
-.inv-keys span+span:before {border-top:2px dashed #474c59}
-.inv-surfaces {background:var(--night);color:#f6f5f4;padding:clamp(12px,1.4vw,20px);border-radius:3px}
+.inv-transport,.inv-probe,.inv-probe>div {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inv-transport,.inv-probe {color:var(--muted);font:12px/1.5 var(--folio-meta);font-variant-numeric:tabular-nums}
+.inv-transport button,.inv-probe input {border:1px solid var(--edge);background:var(--paper);border-radius:3px}
+.inv-transport button {width:42px;color:var(--blue);cursor:pointer}
+.inv-probe {justify-content:space-between;border-bottom:1px solid var(--edge);padding:9px 0 13px}
+.inv-probe input {width:5ch;min-height:32px;color:var(--ink);font:inherit;padding:2px 3px}
+.inv-scores {width:100%;margin-top:12px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+.inv-scores :is(th,td) {padding:6px 2px;border-bottom:1px solid var(--edge);font-weight:400}
+.inv-scores thead {color:var(--muted);font:12px/1.5 var(--folio-meta)}
+.inv-scores th:first-child {text-align:left}
+.inv-scores tbody th {font:14px var(--folio-meta)}
+.inv-scores tbody th:before {content:'';display:inline-block;width:20px;vertical-align:middle;border-top:2px solid var(--blue);margin-right:7px}
+.inv-scores tbody tr+tr th:before {border-top:2px dashed #474c59}
+.inv-scores td {font:500 clamp(20px,2.1vw,29px)/1.2 var(--serif)}
+.inv-scores td:nth-child(2) {color:var(--blue)}
+.inv-surfaces {margin:12px 0 0;border-top:1px solid var(--rule);padding-top:10px}
 .inv-surfaces figcaption {font:500 19px/1.35 var(--serif);margin-bottom:9px}
-.inv-surfaces small {color:#d5dbe6}
+.inv-surfaces small {color:var(--muted)}
 .inv-maps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.1vw,15px)}
-.inv-maps>div>span {display:block;margin-bottom:4px;font-size:13px;color:#dde3eb}
+.inv-maps>div>span {display:block;margin-bottom:4px;font-size:14px;color:var(--ink)}
+.inv-maps .p05-map {cursor:crosshair}
+.inv-maps i {position:absolute;left:var(--inv-x);top:var(--inv-y);width:14px;height:14px;border:1px solid white;box-shadow:0 0 0 1.5px #17253b,inset 0 0 0 1px #17253b;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .inv-maps [data-inv-plane="0"] {height:800%}
 .inv-notes aside p {font-size:15px}
 @media(max-width:640px){
@@ -45,14 +62,14 @@
   .inv-pick .score-readout {display:flex;align-items:baseline;gap:8px;border:0;flex-wrap:wrap}
   .inv-pick .mini-slider {width:100%}
   .inv-head small,.inv-head>span,.inv-surfaces small {font-size:11px}
-  .inv-maps {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .inv-maps>div:first-child {grid-column:1/-1;width:calc(50% - 3px);justify-self:center}
+  .inv-maps {grid-template-columns:minmax(0,1fr);gap:9px}
+  .inv-head .folio-modes button,.inv-transport button {min-height:44px}
   .inv-compare-head {align-items:center}
 }
 .folio-grid [data-project-tile=inverse] .score-plot,.inv-pick .score-plot {view-transition-name:project-inverse}
 .inv-intro h1:has(span) {max-width:none}
 .inv-intro h1 span {display:inline-block;white-space:nowrap}
-.inv-surfaces figcaption {color:#f2f4fa}
+.inv-surfaces figcaption {color:var(--ink)}
 @media(max-width:640px){
   .inv-intro h1:has(span) {font-size:clamp(30px,9.8vw,48px)}
   .inv-pick .score-readout small {margin-left:auto}

@@ -217,6 +217,14 @@ function oceanCase(){
 
 const p05Pair={other:4,difference:false,side:'a'};
 
+function positionP05Maps(images,index,difference){
+  const row=Math.floor(index/12),column=index%12;
+  images.forEach((img,plane)=>{
+    img.style.left=(-100*column)+'%';
+    img.style.top=(-100*(plane?2*row+Number(difference):row))+'%';
+  });
+}
+
 function p05Tables(){
   const a=records[state.candidate],b=records[p05Pair.other];
   const labels=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind direction'),t('频谱误差','Spectral error'),t('起伏强度比','Amplitude ratio'),t('居中逐点误差','Centered pointwise error')];
@@ -266,12 +274,9 @@ function wireHoudiniCase(lab){
   const sides=lab.querySelectorAll('[data-p05-side]'),views=lab.querySelectorAll('[data-p05-view]');
   let timer=null;
   function drawFrame(){
-    const i=state.p05Index,row=Math.floor(i/12),column=i%12;
+    const i=state.p05Index;
     const stamp=(1097+i*2)+' / '+(4+i/12).toFixed(2)+' s';
-    images.forEach((img,plane)=>{
-      img.style.left=(-100*column)+'%';
-      img.style.top=(-100*(plane?2*row+Number(p05Pair.difference):row))+'%';
-    });
+    positionP05Maps(images,i,p05Pair.difference);
     slider.value=i;slider.setAttribute('aria-valuetext',t('帧 ','Frame ')+stamp);clock.textContent=stamp;
     score.textContent=[state.candidate,p05Pair.other].map(n=>'C'+(n+1)+'　'+(inverseSpectrum[n][i]/100).toFixed(2)+'%').join('　·　');
     play.textContent=timer?'Ⅱ':'▶';play.setAttribute('aria-label',timer?t('暂停回放','Pause replay'):t('播放回放','Play replay'));
