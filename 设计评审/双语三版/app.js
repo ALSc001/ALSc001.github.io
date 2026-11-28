@@ -16,7 +16,7 @@ const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
-  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,page==='home');
+  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,page==='home'?'en':'zh');
   let saved;
   try{saved=localStorage.getItem('als-design-language')}catch{}
   return (query.get('lang')||saved)==='en'?'en':'zh';

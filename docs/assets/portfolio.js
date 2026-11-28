@@ -1,5 +1,5 @@
 (() => {
-  function portfolioLanguage(requested, entry, useBrowser) {
+  function portfolioLanguage(requested, entry, defaultLanguage) {
   for (const language of [requested, entry]) {
     if (language === 'en' || language === 'zh') return language;
   }
@@ -7,13 +7,7 @@
     const saved = localStorage.getItem('als-design-language');
     if (saved === 'en' || saved === 'zh') return saved;
   } catch {}
-  if (!useBrowser) return 'zh';
-  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
-  for (const tag of preferences) {
-    const language = tag?.toLowerCase().split('-')[0];
-    if (language === 'en' || language === 'zh') return language;
-  }
-  return 'en';
+  return defaultLanguage;
 }
 
   'use strict';
@@ -2475,7 +2469,7 @@ const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
-  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,page==='home');
+  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,page==='home'?'en':'zh');
   let saved;
   try{saved=localStorage.getItem('als-design-language')}catch{}
   return (query.get('lang')||saved)==='en'?'en':'zh';

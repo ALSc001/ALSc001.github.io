@@ -5,14 +5,14 @@ import { ClientRouter } from 'astro:transitions';
 import EntryText from './EntryText.astro';
 import languageResolver from '../scripts/folio-language.js?raw';
 const { page='home', study='', base='./', entryLanguage='', entryShot='' } = Astro.props;
-const en=entryLanguage==='en';
+const en=entryLanguage==='en'||(page==='home'&&!entryLanguage);
 const tr=(zh:string,eng:string)=>en?eng:zh;
 const project = projects.find(p => p.page===page && (!study || p.study===study));
 const title = entryShot?tr('F1160 · SHOT2 镜头拆解','F1160 · SHOT2 breakdown'):project?.title || (page==='cv' ? '关于与履历' : page==='projects' ? '项目目录' : tr('Scout Liao · 作品与研究','Scout Liao · FX & graphics research'));
 const description = entryShot?tr('Scout Liao 独立完成的毕业短片。逐帧切换成片和白模，观察机器人抬头时的轮廓与金属反光。','A solo graduation film by Scout Liao. Scrub the robot shot and compare final and clay passes on the same frame.'):en&&page==='ocean'?'Explore sampled ocean surfaces with Scout Liao. Compare reference and reconstruction along the same transect.':project?.description || (page==='cv' ? 'Scout Liao 的双语履历、教育、工作经历与 FX 项目。支持 A4 打印和 PDF 下载。' : tr('Scout Liao（ALSc001）的 FX 作品、动态图形、Houdini 工具与图形学研究。','Interactive FX breakdowns, Houdini tools and ocean graphics research by Scout Liao.'));
 const card=entryShot?'shot2':page==='home'?'home':page==='ocean'?'ocean':'';
 const shareImage=new URL('share/'+card+'.jpg',Astro.site).href;
-const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(en?'en.html':''):('projects/oceanscope'+(en?'-en':'')+'.html');
+const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(entryLanguage==='en'?'en.html':''):('projects/oceanscope'+(en?'-en':'')+'.html');
 ---
 <!doctype html>
 <html lang={en?'en':'zh-CN'}>
@@ -22,7 +22,7 @@ const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(
     <meta name="theme-color" content="#ffffff" />
     {page==='home' && <script is:inline set:html={`(() => {
       ${languageResolver}
-      const selected = portfolioLanguage(new URL(location.href).searchParams.get('lang'), ${JSON.stringify(entryLanguage)}, true);
+      const selected = portfolioLanguage(new URL(location.href).searchParams.get('lang'), ${JSON.stringify(entryLanguage)}, 'en');
       document.documentElement.lang = selected === 'zh' ? 'zh-CN' : 'en';
     })();`} />}
     <meta name="description" content={description} />
@@ -51,11 +51,11 @@ const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(
         <a class="scroll-cue" href="#work"><EntryText zh="向下浏览 ↓" en="Scroll ↓" /></a></section> : <><h1>{title}</h1><p>{description}</p></>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
-        <nav id="work" class="case-list" aria-label="项目目录">
+        <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>
           {projects.map(entry => <a href={base+'projects/'+entry.slug+'.html'}>{entry.titleEn ? <EntryText zh={entry.title} en={entry.titleEn} /> : entry.title}</a>)}
           <a href={base+'cv.html'}>CV</a>
         </nav>
-        <noscript>启用 JavaScript 可操作演示及切换语言。</noscript>
+        <noscript><EntryText zh="启用 JavaScript 可操作演示及切换语言。" en="Enable JavaScript to use interactive demos and switch languages." /></noscript>
       </main>
     </div></div>
   </body>
