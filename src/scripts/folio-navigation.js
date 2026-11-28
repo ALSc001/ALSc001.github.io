@@ -5,7 +5,8 @@
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-let anchorAfterSwap = ['#fx-shot2', '#archive-rbd'].includes(location.hash) ? location.hash : '';
+const directAnchors = ['#fx-shot2', '#archive-rbd', '#ocean-viewer'];
+let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
   event.viewTransition.ready.catch(error => {
@@ -21,11 +22,11 @@ document.addEventListener('astro:before-swap', event => {
   };
 });
 document.addEventListener('astro:page-load', () => {
-  if (['#work', '#contact', '#archive', '#archive-rbd', '#fx-shot2'].includes(anchorAfterSwap)) {
+  if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
     if (anchorAfterSwap === '#fx-shot2') target?.focus({preventScroll:true});
     target?.scrollIntoView({
-      behavior: ['#fx-shot2', '#archive-rbd'].includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: directAnchors.includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }

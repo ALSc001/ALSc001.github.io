@@ -442,6 +442,17 @@ body[data-layout=folio][data-page=tools] main {max-width:976px;padding-top:clamp
 .ocean-hint ol {margin:0;padding-left:1.45em;font-size:15px;line-height:1.65}
 .ocean-hint li::marker {color:var(--blue);font:12px var(--folio-meta)}
 .ocean-demo {padding:clamp(10px,1.6vw,22px)}
+#ocean-viewer {scroll-margin-top:76px}
+.ocean-frame .ocean-transect-overlay {position:absolute;inset:0;cursor:ns-resize;touch-action:none}
+.ocean-frame:has(.ocean-transect-overlay) .plot-title {pointer-events:none}
+.ocean-profile .paper-profile input {touch-action:none}
+.ocean-row-control,.ocean-profile-foot {display:flex;align-items:center;gap:9px;color:var(--muted);font:12px/1.5 var(--folio-meta)}
+.ocean-row-control input {width:clamp(65px,13vw,144px);accent-color:var(--blue)}
+.ocean-row-control output {min-width:5ch;font-variant-numeric:tabular-nums}
+.ocean-profile-foot {margin-top:16px;flex-wrap:wrap}
+.ocean-profile-foot button {margin-left:auto;padding:5px 8px;cursor:pointer;color:var(--blue);background:var(--paper);border:1px solid var(--edge);border-radius:3px;font:inherit}
+.ocean-profile-foot [role=status]:empty {display:none}
+.ocean-profile-foot input {width:100%;font:inherit}
 .ocean-demo:has(.viewer.expanded) {view-transition-name:none!important}
 .ocean-toolbar {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
 .ocean-toolbar .folio-modes {gap:15px;margin:0}

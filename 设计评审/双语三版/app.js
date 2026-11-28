@@ -70,8 +70,10 @@ function foot() {
 }
 function viewer(measured=false) {
   const value=measured?state.index:Math.round(state.time*10);
-  const inspect=layout==='folio'?' data-inspect-surface data-tile-interactive tabindex="0" role="slider" aria-label="'+t('在海面上预览时间','Preview time across the surface')+'" aria-valuemin="0" aria-valuemax="'+(measured?8:300)+'" aria-valuenow="'+value+'"':'';
+  const transect=measured&&page==='ocean'&&layout==='folio';
+  const inspect=layout==='folio'&&!transect?' data-inspect-surface data-tile-interactive tabindex="0" role="slider" aria-label="'+t('在海面上预览时间','Preview time across the surface')+'" aria-valuemin="0" aria-valuemax="'+(measured?8:300)+'" aria-valuenow="'+value+'"':'';
   return '<div class="viewer"><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('公开采样水面网格','Water-surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
+    (transect?'<canvas class="ocean-transect-overlay" aria-hidden="true"></canvas>':'')+
     (inspect?'<span class="surface-probe" aria-hidden="true" hidden><span></span></span>':'')+
     '<div class="plot-title">'+(measured?t('水面高度 · 公开采样','Surface height · published sample'):t('海面高度（示意）','Ocean height (schematic)'))+'</div>'+
     (!measured?'<div class="legend"><span>'+t('高度','Height')+'</span><div><i></i><small>+1.0<br>0.0<br>−1.0</small></div></div>':'')+'</div>'+
@@ -219,10 +221,13 @@ function wireViewer(){
   const errorData=errors && window.oceanFrameErrors();
   let inspected=null;
   let animation=0, stamp=0, lastDraw=0, remainder=0;
+  const section=root.querySelector('[data-ocean-transect]');
+  const transect=section?wireOceanTransect(section,canvas,draw,()=>{inspected=null;setPlayback(false)}):null;
   function draw(){
     const index=measured?(inspected??state.index):state.index;
     const time=!measured&&inspected!==null?inspected/10:state.time;
-    window.drawSurface(canvas,{mode,index,layer:state.layer,phase:time*Math.PI/15});
+    if(transect)transect.draw(index,state.layer);
+    else window.drawSurface(canvas,{mode,index,layer:state.layer,phase:time*Math.PI/15});
     if(!range)return;
     const label=measured?t('帧 ','Frame ')+window.oceanSamples.frames[index].id:'0:'+String(Math.floor(time)).padStart(2,'0');
     root.querySelector('#clock').textContent=label;
@@ -249,6 +254,7 @@ function wireViewer(){
     if(measured)canvas.setAttribute('aria-label',(state.layer==='heightA'?t('参考水面','Reference surface'):t('重建水面','Reconstructed surface'))+' · '+label);
   }
   const observer=new ResizeObserver(draw);observer.observe(canvas.parentElement);
+  if(section)observer.observe(section.querySelector('.paper-profile'));
   function tick(now){
     if(!state.playing)return;
     const elapsed=stamp?Math.min(now-stamp,100):0;stamp=now;
@@ -290,7 +296,7 @@ function wireViewer(){
   }
   if(range){
     range.oninput=()=>{inspected=null;if(measured)state.index=Number(range.value);else state.time=Number(range.value)/10;setPlayback(false);};
-    play.onclick=()=>{inspected=null;setPlayback(!state.playing)};
+    play.onclick=()=>{inspected=null;setPlayback(!state.playing);if(transect)updateAddress()};
     root.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{state.layer=b.dataset.layer;root.querySelectorAll('[data-layer]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));draw();});
     const expand=root.querySelector('#expand');
     expand.onclick=()=>{const on=wrap.classList.toggle('expanded');expand.setAttribute('aria-pressed',String(on));expand.setAttribute('aria-label',on?t('缩小画面','Collapse viewer'):t('放大画面','Expand viewer'));draw();};
@@ -300,7 +306,7 @@ function wireViewer(){
   document.addEventListener('keydown',escape);document.addEventListener('visibilitychange',visibility);
   const inView=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&state.playing)setPlayback(false)});
   if(wrap)inView.observe(wrap);
-  release=()=>{observer.disconnect();inView.disconnect();cancelAnimationFrame(animation);document.removeEventListener('keydown',escape);document.removeEventListener('visibilitychange',visibility);};
+  release=()=>{observer.disconnect();inView.disconnect();transect?.dispose();cancelAnimationFrame(animation);document.removeEventListener('keydown',escape);document.removeEventListener('visibilitychange',visibility);};
   draw();if(state.playing&&range)animation=requestAnimationFrame(tick);
 }
 if(layout==='folio')loadFolioState();

@@ -74,6 +74,9 @@ window.drawSurface = (() => {
         if(!Number.isFinite(v)){points.push(null);continue;}
         if(diagram){
           points.push({x:w*(.13+.56*x+.23*(1-z)),y:h*(.47+.34*z-.20*x-v*.16),v});
+        }else if(options.fitGrid){
+          points.push({x:w*(.50+(x-.5)*(.70+.19*z)+.032*(z-.5)),
+            y:h*(.24+.56*z*z+.01*x-v*.32*depth),v});
         }else{
           points.push({x:w*(.50+(x-.5)*(1.12+.38*z)+.07*(z-.5)),
             y:h*(.33+.78*z*z+.025*x - v*(measured?.45:.23)*depth),v});
@@ -120,5 +123,6 @@ window.drawSurface = (() => {
         ctx.lineWidth=diagram?.85:.56+shade*.065;ctx.stroke(path);
       });
     }
+    if(options.fitGrid)return points;
   };
 })();

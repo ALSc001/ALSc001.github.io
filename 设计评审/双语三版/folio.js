@@ -1,6 +1,7 @@
 'use strict';
 
 let folioMeasured=false;
+let oceanModeChosen=false;
 let introSeen=false;
 function folioModes(){
   return '<div class="folio-modes" role="group" aria-label="'+t('海面来源','Surface source')+'">'+
@@ -8,7 +9,8 @@ function folioModes(){
 }
 function wireFolioModes(){
   root.querySelectorAll('[data-folio-mode]').forEach(b=>b.onclick=()=>{
-    const measured=b.dataset.folioMode==='1';if(measured===folioMeasured)return;
+    const measured=b.dataset.folioMode==='1';oceanModeChosen=true;
+    if(measured===folioMeasured){updateAddress();return}
     state.playing=false;folioMeasured=measured;updateAddress();render();
     root.querySelector('[data-folio-mode="'+Number(measured)+'"]').focus({preventScroll:true});
   });
@@ -77,19 +79,129 @@ function oceanErrorChart(){
     '<div class="error-bars" data-inspect-errors tabindex="0" role="slider" aria-label="'+t('按采样帧查看高度差','Inspect height difference by frame')+'" aria-valuemin="0" aria-valuemax="'+(samples.length-1)+'">'+bars+'</div></div></figure>';
 }
 
+const oceanProbe={row:22,column:57};
+
+function oceanTransectSection(){
+  return `<section class="paper-section ocean-profile" data-ocean-transect aria-labelledby="transect-title">
+    <div class="paper-section-title"><h3 id="transect-title">${t('沿剖线读数','Height along the transect')}</h3>
+      <label class="ocean-row-control"><span>${t('剖线行','Transect row')}</span>
+        <input data-ocean-row type="range" min="1" max="${window.oceanSamples.height}" value="${oceanProbe.row+1}"><output></output>
+      </label>
+    </div>
+    ${transectChart()}
+    <div class="ocean-profile-foot"><span>${t('源高度单位 · 高度差 = 重建 − 参考','Source height units · difference = reconstruction − reference')}</span>
+      <button type="button" data-share-transect>${t('复制此视图链接','Copy link to this view')}</button>
+      <span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}">
+    </div></section>`;
+}
+
+function wireOceanTransect(section,canvas,redraw,pause){
+  const overlay=canvas.parentElement.querySelector('.ocean-transect-overlay');
+  const rowControl=section.querySelector('[data-ocean-row]'),rowLabel=section.querySelector('output');
+  const chart=section.querySelector('.paper-profile canvas'),probe=section.querySelector('.paper-profile input');
+  const label=section.querySelector('[data-col-label]');
+  const reads=['a','b','d'].map(key=>section.querySelector('[data-read-'+key+']'));
+  const share=section.querySelector('[data-share-transect]'),status=section.querySelector('[data-share-status]'),link=section.querySelector('[data-share-url]');
+  const {width:nx,height:nz}=window.oceanSamples;
+  let points=[],surfaceKey='',hoverColumn=null,notice=0;
+  function draw(index,layer){
+    const box=canvas.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    const key=[box.width,box.height,devicePixelRatio,index,layer].join('/');
+    if(key!==surfaceKey){
+      points=window.drawSurface(canvas,{mode:'measured',index,layer,fitGrid:true});
+      overlay.width=canvas.width;overlay.height=canvas.height;surfaceKey=key;
+    }
+    const row=oceanProbe.row,col=hoverColumn??oceanProbe.column,offset=row*nx;
+    const ctx=overlay.getContext('2d');
+    ctx.setTransform(overlay.width/box.width,0,0,overlay.height/box.height,0,0);
+    ctx.clearRect(0,0,box.width,box.height);ctx.beginPath();
+    for(let i=0;i<nx;i++){
+      const point=points[offset+i];if(!point)continue;
+      if(i&&points[offset+i-1])ctx.lineTo(point.x,point.y);else ctx.moveTo(point.x,point.y);
+    }
+    ctx.strokeStyle='#102b4a';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle='#98edff';ctx.lineWidth=2;ctx.stroke();
+    const point=points[offset+col];
+    if(point){
+      ctx.beginPath();ctx.arc(point.x,point.y,5,0,2*Math.PI);
+      ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#164bc4';ctx.lineWidth=2;ctx.stroke();
+    }
+    const a=window.oceanHeightGrid(index,'heightA')[offset+col],b=window.oceanHeightGrid(index,'heightB')[offset+col];
+    const valid=Number.isFinite(a)&&Number.isFinite(b);
+    [a,b,b-a].forEach((v,i)=>{reads[i].textContent=valid?(v>0?'+':'')+v.toFixed(3).replace('-','−'):'—'});
+    const position=t('第 '+(row+1)+' 行 · 第 '+(col+1)+' 列','Row '+(row+1)+' · column '+(col+1));
+    label.textContent=position+(valid?'':t(' · 无配对数据',' · No paired data'));
+    rowControl.value=row+1;rowLabel.textContent=(row+1)+' / '+nz;
+    probe.value=col+1;probe.setAttribute('aria-valuetext',label.textContent);
+    drawHeightProfile(chart,index,row,col);
+  }
+  // Pick on the projected mesh, including perspective and the active layer's height.
+  function pickRow(e){
+    const rect=overlay.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+    let best=Infinity,row=oceanProbe.row;
+    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+      const p=points[j*nx+i];if(!p)continue;
+      const q=(i+1<nx&&points[j*nx+i+1])||p;
+      const dx=q.x-p.x,dy=q.y-p.y;
+      const along=Math.max(0,Math.min(1,((x-p.x)*dx+(y-p.y)*dy)/(dx*dx+dy*dy||1)));
+      const distance=(p.x+along*dx-x)**2+(p.y+along*dy-y)**2;
+      if(distance<best){best=distance;row=j}
+    }
+    if(row!==oceanProbe.row){oceanProbe.row=row;redraw()}
+  }
+  function columnAt(e){
+    const box=probe.getBoundingClientRect();
+    return Math.max(0,Math.min(nx-1,Math.round((e.clientX-box.left)/box.width*(nx-1))));
+  }
+  function pinColumn(e){hoverColumn=null;oceanProbe.column=columnAt(e);redraw()}
+  for(const control of [overlay,probe]){
+    const move=control===overlay?pickRow:pinColumn;
+    control.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      e.preventDefault();control.setPointerCapture(e.pointerId);if(control===probe)probe.focus({preventScroll:true});
+      pause();hoverColumn=null;move(e);
+    };
+    control.onpointermove=e=>{
+      if(control.hasPointerCapture(e.pointerId)){move(e);return}
+      if(control===probe&&e.pointerType==='mouse'&&!e.buttons){
+        const col=columnAt(e);if(hoverColumn!==col){hoverColumn=col;redraw()}
+      }
+    };
+    control.onlostpointercapture=()=>updateAddress();
+  }
+  probe.onpointerleave=probe.onblur=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
+  probe.onkeydown=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
+  probe.oninput=()=>{oceanProbe.column=Number(probe.value)-1;hoverColumn=null;pause()};
+  rowControl.oninput=()=>{oceanProbe.row=Number(rowControl.value)-1;hoverColumn=null;pause()};
+  share.onclick=async()=>{
+    pause();updateAddress();
+    const viewURL=new URL(location.href);viewURL.hash='ocean-viewer';
+    const url=viewURL.href;
+    clearTimeout(notice);link.hidden=true;
+    try{await navigator.clipboard.writeText(url);status.textContent=t('已复制','Copied')}
+    catch{link.value=url;link.hidden=false;link.select();status.textContent=t('请选择并复制链接','Select and copy the link')}
+    if(section.isConnected)notice=setTimeout(()=>{status.textContent=''},2400);
+  };
+  return {draw,dispose:()=>clearTimeout(notice)};
+}
+
 function oceanCase(){
   const status=t('公开演示','Public demo');
   const lead=t('同一片海面，重建保留了哪些波峰？逐帧对照参考水面与重建结果。','Which crests survive reconstruction? Compare the reference and reconstructed surfaces, one frame at a time.');
-  const steps=[
+  const steps=folioMeasured?[
+    t('在水面上拖动亮线，选择一行。下方两条曲线显示这条剖线上的参考高度和重建高度。','Drag the highlighted line on the water to choose a row. The two curves below trace the reference and reconstructed heights along that row.'),
+    t('沿曲线移动可预览，点按固定读数点。换一帧，观察同一格的高度差。','Hover over the curves to preview a point. Click or tap to pin it, then change frames to compare the same grid cell.')
+  ]:[
     t('在水面上左右移动或轻触预览，拖动时间轴锁定一帧。','Move across the surface or tap to preview. Scrub the timeline to hold a frame.'),
     t('在「公开采样」中点选一根误差柱，再切换「参考水面」与「重建水面」看同一处波峰。','In Samples, select an error bar, then switch between Reference and Reconstruction to inspect the same crest.')
   ];
   return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span><a href="'+oceanRepo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
     '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><ul class="ocean-stack" aria-label="'+t('演示技术','Demo technology')+'"><li>JavaScript</li><li>Canvas 2D</li></ul></header>'+
     '<aside class="try-demo ocean-hint"><h2><span aria-hidden="true">▸</span> '+t('试一试','Try the demo')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></aside>'+
-    '<section class="case-demo ocean-demo" aria-label="'+t('交互式水面查看器','Interactive surface viewer')+'" style="view-transition-name:project-ocean">'+
+    '<section id="ocean-viewer" class="case-demo ocean-demo" aria-label="'+t('交互式水面查看器','Interactive surface viewer')+'" style="view-transition-name:project-ocean">'+
     '<div class="ocean-toolbar">'+folioModes()+'<span>'+(folioMeasured?'Gentle / Best_1027':t('30 秒循环','30 s loop'))+'</span></div>'+
-    viewer(folioMeasured)+(folioMeasured?oceanErrorChart():'')+'</section>'+
+    viewer(folioMeasured)+(folioMeasured?oceanTransectSection()+oceanErrorChart():'')+'</section>'+
     '<section class="ocean-notes"><div><h2>'+t('如何读这片海面','Reading the surface')+'</h2>'+
     '<p>'+t('先记住一处波峰，再切换图层。两幅网格共用机位与垂直比例，波峰的位置和宽度可以直接对照。高度经过纵向放大，方便观察细小起伏。','Pick a crest before switching layers. Both grids share a camera and vertical scale, so you can compare the position and width of that crest. Height is exaggerated to reveal subtle changes.')+'</p>'+
     '<p>'+t('每根柱代表一个公开采样帧。柱高是该帧两幅水面在共同有效格点上的平均绝对高度差，按采样网格计算。','Each bar represents one published sample. Its height is the mean absolute difference between the two sampled surfaces, using only grid points valid in both.')+'</p>'+

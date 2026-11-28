@@ -59,10 +59,7 @@ function reconstructionCase(project){
     </figure>
     <div class="paper-section">
       <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
-      <div class="paper-trace-layout"><div><div class="paper-profile">
-        <canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('剖线格点列号','Column along the transect')}">
-      </div><div class="paper-profile-key"><span>${t('参考','Reference')}</span><span>${t('重建','Reconstruction')}</span></div></div>
-      <div class="paper-reading"><p data-col-label></p><dl><div><dt>${t('参考','Reference')}</dt><dd data-read-a></dd></div><div><dt>${t('重建','Reconstruction')}</dt><dd data-read-b></dd></div><div><dt>${t('高度差','Difference')}</dt><dd data-read-d></dd></div></dl></div></div>
+      ${transectChart()}
     </div>
     <div class="paper-strip-head"><h3>${t('采样帧','Sample frames')}</h3><span data-mean></span></div>
     <div class="paper-strip" role="group" aria-label="${t('选择采样帧','Select a sample frame')}">${sampleButtons}</div>
@@ -112,6 +109,40 @@ function paperTexture(canvas,index,layer,thumbnail=false){
   ctx.putImageData(pixels,0,0);
 }
 
+function transectChart(){
+  return `<div class="paper-trace-layout"><div><div class="paper-profile">
+        <canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('剖线格点列号','Column along the transect')}">
+      </div><div class="paper-profile-key"><span>${t('参考','Reference')}</span><span>${t('重建','Reconstruction')}</span></div></div>
+      <div class="paper-reading"><p data-col-label></p><dl><div><dt>${t('参考','Reference')}</dt><dd data-read-a></dd></div><div><dt>${t('重建','Reconstruction')}</dt><dd data-read-b></dd></div><div><dt>${t('高度差','Difference')}</dt><dd data-read-d></dd></div></dl></div></div>`;
+}
+
+function drawHeightProfile(chart,index,row,col){
+  const nx=window.oceanSamples.width,offset=row*nx;
+  const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
+  const valid=Number.isFinite(a[offset+col])&&Number.isFinite(b[offset+col]);
+  const w=chart.clientWidth,h=chart.clientHeight,dpr=Math.min(devicePixelRatio,2);
+  if(!w||!h)return;
+  chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
+  const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(.8-v)/1.3;
+  c.font='10px monospace';c.textBaseline='middle';
+  for(const level of [.8,0,-.5]){
+    const y=py(level);c.strokeStyle=level?'#dddcd4':'#a8aaa4';c.lineWidth=1;
+    c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#484d55';c.fillText(String(level).replace('-','−'),2,y-1);
+  }
+  c.strokeStyle='#697371';c.setLineDash([3,4]);c.beginPath();c.moveTo(px(col),0);c.lineTo(px(col),h);c.stroke();c.setLineDash([]);
+  for(const [data,color,dashed] of [[a,'#303746',false],[b,'#2836df',true]]){
+    c.lineWidth=2;c.strokeStyle=color;c.setLineDash(dashed?[5,3]:[]);c.beginPath();let pen=false;
+    for(let i=0;i<nx;i++){
+      if(!Number.isFinite(a[offset+i])||!Number.isFinite(b[offset+i])){pen=false;continue}
+      if(pen)c.lineTo(px(i),py(data[offset+i]));else c.moveTo(px(i),py(data[offset+i]));
+      pen=true;
+    }
+    c.stroke();c.setLineDash([]);
+    if(valid){c.beginPath();c.arc(px(col),py(data[offset+col]),3.6,0,2*Math.PI);c.fillStyle=color;c.fill()}
+  }
+}
+
 function wireReconstructionCase(lab){
   const find=selector=>lab.querySelector(selector);
   const {width:nx,height:nz,frames}=window.oceanSamples;
@@ -145,27 +176,7 @@ function wireReconstructionCase(lab){
     map.style.setProperty('--row',100*sectionRow/(nz-1)+'%');
     find('[data-col-label]').textContent=label;
     for(const [selector,value] of [['a',va],['b',vb],['d',vb-va]])find('[data-read-'+selector+']').textContent=valid?number(value):'—';
-    const w=chart.clientWidth,h=chart.clientHeight,dpr=Math.min(devicePixelRatio,2);
-    if(!w||!h)return;
-    chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
-    const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-    const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(.8-v)/1.3;
-    c.font='10px monospace';c.textBaseline='middle';
-    for(const level of [.8,0,-.5]){
-      const y=py(level);c.strokeStyle=level?'#dddcd4':'#a8aaa4';c.lineWidth=1;
-      c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#484d55';c.fillText(String(level).replace('-','−'),2,y-1);
-    }
-    c.strokeStyle='#697371';c.setLineDash([3,4]);c.beginPath();c.moveTo(px(col),0);c.lineTo(px(col),h);c.stroke();c.setLineDash([]);
-    for(const [data,color,dashed] of [[a,'#303746',false],[b,'#2836df',true]]){
-      c.lineWidth=2;c.strokeStyle=color;c.setLineDash(dashed?[5,3]:[]);c.beginPath();let pen=false;
-      for(let i=0;i<nx;i++){
-        if(!Number.isFinite(a[offset+i])||!Number.isFinite(b[offset+i])){pen=false;continue}
-        if(pen)c.lineTo(px(i),py(data[offset+i]));else c.moveTo(px(i),py(data[offset+i]));
-        pen=true;
-      }
-      c.stroke();c.setLineDash([]);
-      if(valid){c.beginPath();c.arc(px(col),py(data[offset+col]),3.6,0,2*Math.PI);c.fillStyle=color;c.fill()}
-    }
+    drawHeightProfile(chart,index,sectionRow,col);
   }
   function draw(){
     const i=current(),delta=paperState.mode==='delta',wireframe=paperState.mode==='split';
