@@ -53,18 +53,22 @@ function fxShots(){
   ];
 }
 
+let cgPlayback;
+
 function portfolioReels(){
+  const cgMedia=siteBuild?siteAsset('cg-reel/'):'../../public/cg-reel/';
   const reels=[
     {id:'fx-reel',title:'FX Demo Reel',video:'1137568030',original:'studio-1',credit:'Scout Liao · Vimeo · 1:52',
       poster:'2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280'},
-    {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · Vimeo · 2:24',
-      poster:'2083648550-8a38218db6ba655c3e5e0977da7e726f282faaf5367950dc8065b4e16847dfc6-d_1280'}
+    {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · 2:24'}
   ];
   return reels.map(reel=>{
     const isCG=reel.id==='cg-reel';
     return `<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
     <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
-    <button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>
+    ${isCG
+      ? `<video data-cg-reel controls playsinline preload="none" width="1280" height="720" aria-labelledby="cg-reel-title" poster="${cgMedia}cover.webp" src="${cgMedia}reel.mp4"></video>`
+      : `<button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>`}
     <nav class="case-path-links" aria-label="${reel.title}">
       ${isCG?`<a class="case-next" href="${routes('commercial')}">${t('接着看 OnePlus Pad 镜头','View OnePlus Pad shots')} →</a>`:''}
       <a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a>
@@ -305,9 +309,31 @@ function wireFxPreview(el){
 }
 
 function wireFxCase(desk){
+  const cgVideo=root.querySelector('[data-cg-reel]');
   let activeReel;
+  cgVideo.onplay=()=>{
+    if(activeReel){
+      activeReel.player.replaceWith(activeReel.poster);
+      activeReel=null;
+    }
+  };
+  if(cgPlayback){
+    cgVideo.muted=cgPlayback.muted;
+    cgVideo.volume=cgPlayback.volume;
+    cgVideo.currentTime=cgPlayback.time;
+    if(cgPlayback.time>0)cgVideo.preload='metadata';
+  }
+  if(cgPlayback?cgPlayback.playing:routeURL.hash==='#cg-reel'){
+    cgVideo.play().catch(error=>{
+      if(error.name==='NotAllowedError'&&cgVideo.isConnected){
+        cgVideo.muted=true;
+        cgVideo.play().catch(()=>{}); // Native controls remain available if autoplay is disabled.
+      }
+    });
+  }
   for(const poster of document.querySelectorAll('[data-open-reel]')){
     poster.onclick=()=>{
+      cgVideo.pause();
       if(activeReel) activeReel.player.replaceWith(activeReel.poster);
       const player=document.createElement('iframe');
       player.src='https://player.vimeo.com/video/'+poster.dataset.openReel+'?autoplay=1&dnt=1';
@@ -450,5 +476,9 @@ function wireFxCase(desk){
   const visibility=()=>{if(document.hidden&&video&&!video.paused){video.pause();updateAddress()}};
   document.addEventListener('visibilitychange',visibility);
   selectShot();
-  return ()=>{detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close()};
+  return ()=>{
+    cgPlayback={time:cgVideo.currentTime,playing:!cgVideo.paused,muted:cgVideo.muted,volume:cgVideo.volume};
+    cgVideo.pause();
+    detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();
+  };
 }
