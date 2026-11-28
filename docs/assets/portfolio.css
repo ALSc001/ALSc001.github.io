@@ -671,11 +671,13 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 
 .research-head h1 {text-wrap:balance;max-width:21ch;line-height:1.08}
 .research-head>p {margin-top:13px}
-.paper-lab {padding:clamp(13px,2.1vw,28px)}
+.paper-lab {padding:clamp(13px,2.1vw,28px);scroll-margin-top:80px}
 .paper-tools,.paper-section-title,.paper-strip-head,.paper-plate figcaption,.paper-map-key {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
 .paper-tools {padding-bottom:12px}
 .paper-tools h2,.paper-section-title h3,.paper-strip-head h3 {font:500 clamp(19px,2vw,27px)/1.2 var(--serif);margin:0}
-.paper-tools .folio-modes {margin:0}
+.paper-view-tools {display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}
+.paper-tools .folio-modes {margin:0;flex-wrap:wrap}
+.paper-view-tools .folio-modes+.folio-modes {border-inline-start:1px solid var(--edge);padding-inline-start:16px}
 .paper-tools .folio-modes button {min-height:36px;font-size:15px}
 .paper-plate {margin:0;background:var(--night);color:#edf1ff;border-radius:3px;padding:clamp(10px,1.4vw,18px)}
 .folio-grid .water-split {view-transition-name:project-reconstruction}
@@ -716,6 +718,8 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .paper-strip {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
 .paper-strip button {padding:3px 3px 5px;display:grid;gap:5px;border:1px solid var(--edge);border-radius:3px;min-width:0;color:var(--muted);font:12px var(--folio-meta)}
 .paper-strip canvas {width:100%;height:27px;display:block;border-radius:1px;background:#102332}
+.paper-strip small {font:inherit;font-size:11px;font-variant-numeric:tabular-nums}
+.paper-share {border-top:1px solid var(--edge);padding-top:12px}
 .paper-strip .shown {color:var(--blue);border-color:var(--blue)}
 .paper-strip [aria-pressed=true] {box-shadow:inset 0 -2px var(--blue)}
 .paper-notes div h3 {margin:23px 0 6px}
@@ -723,8 +727,10 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .paper-notes aside p {font-size:15px}
 @media(max-width:640px){
   .paper-map {aspect-ratio:1.75}
+  .paper-view-tools {width:100%;gap:0 12px}
+  .paper-view-tools .folio-modes+.folio-modes {padding-inline-start:0;border:0}
   .paper-tools .folio-modes {gap:10px}
-  .paper-tools .folio-modes button {font-size:13px}
+  .paper-tools .folio-modes button {font-size:13px;min-height:44px}
   .paper-map-key {font-size:10px}
   .paper-map-key i {width:34px}
   .paper-trace-layout {grid-template-columns:minmax(0,1fr);gap:12px}

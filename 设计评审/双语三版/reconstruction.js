@@ -34,7 +34,7 @@ function wireSurfaceDivider(stage){
 
 function reconstructionCase(project){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
-    '<button type="button" data-sample="'+i+'" aria-label="'+t('帧 ','Frame ')+frame.id+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span></button>'
+    '<button type="button" data-sample="'+i+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span><small data-cell-delta></small></button>'
   ).join('');
   return `<header class="case-head ocean-head research-head">
     <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
@@ -42,11 +42,23 @@ function reconstructionCase(project){
     <p>${t('从几个机位观察同一片海，能恢复出哪些波峰？在 Gentle 海况中，把重建水面叠回参考水面，再沿同一条剖线检查局部高度。','Which crests can we recover from several views of a moving sea? Overlay the reconstruction on the Gentle reference surface, then follow one cross-section through both.')}</p>
   </header>
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
-    <li>${t('在第 1049 帧横移预览，点按或拖动固定分隔线。切到「高度差」，看波峰偏离参考的位置。','Move across frame 1049 to preview the split. Click or drag to hold it, then select Height difference to locate the displaced crest.')}</li>
-    <li>${t('沿剖面曲线移动读数点。指向下方帧带可暂看其他帧，点选可固定。','Move the probe along the profile. Hover over a frame below to preview it, or select it to keep it.')}</li>
+    <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
+    <li>${t('沿剖线拖动读数点，下方九帧会一起更新。指向一帧可预览，点选可固定并分享。','Drag the probe along the transect to read the same cell across nine frames. Hover to preview a frame, or select it to keep and share the view.')}</li>
   </ol></aside>
-  <section class="case-demo paper-lab" data-reconstruction-lab aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
-    <div class="paper-tools"><h2>${t('水面对照','Surface comparison')}</h2><div class="folio-modes" role="group" aria-label="${t('水面图层','Surface layer')}"><button type="button" data-map="split">${t('线框','Wireframe')}</button><button type="button" data-map="plan">${t('俯视','Plan view')}</button><button type="button" data-map="delta">${t('高度差','Height difference')}</button></div></div>
+  <section class="case-demo paper-lab" id="paper-evidence" data-reconstruction-lab aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
+    <div class="paper-tools"><h2>${t('水面对照','Surface comparison')}</h2>
+      <div class="paper-view-tools">
+        <div class="folio-modes" role="group" aria-label="${t('单张高度图','Single maps')}">
+          <button type="button" data-map="reference">${t('参考','Reference')}</button>
+          <button type="button" data-map="reconstruction">${t('重建','Reconstruction')}</button>
+          <button type="button" data-map="delta">${t('高度差','Height difference')}</button>
+        </div>
+        <div class="folio-modes" role="group" aria-label="${t('滑动对照','Wipe comparisons')}">
+          <button type="button" data-map="plan">${t('俯视对照','Plan wipe')}</button>
+          <button type="button" data-map="split">${t('线框对照','Wireframe wipe')}</button>
+        </div>
+      </div>
+    </div>
     <figure class="paper-plate">
       <figcaption><span>Gentle / Best_1027</span><strong data-frame-label></strong></figcaption>
       <div class="paper-map" style="view-transition-name:project-reconstruction" role="group" aria-label="${t('水面高度对照','Matched surface heights')}">
@@ -61,14 +73,18 @@ function reconstructionCase(project){
       <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
       ${transectChart()}
     </div>
-    <div class="paper-strip-head"><h3>${t('采样帧','Sample frames')}</h3><span data-mean></span></div>
+    <div class="paper-strip-head"><h3>${t('同一格，九帧高度差','One cell across nine frames')}</h3><span data-strip-location></span></div>
     <div class="paper-strip" role="group" aria-label="${t('选择采样帧','Select a sample frame')}">${sampleButtons}</div>
+    <div class="view-share paper-share"><span data-mean></span>
+      <button type="button" data-share-paper>${t('复制此视图链接','Copy link to this view')}</button>
+      <span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}">
+    </div>
   </section>
   <section class="ocean-notes paper-notes"><div>
     <h2>${t('这条剖线穿过了什么？','What does this transect cross?')}</h2>
-    <p>${t('第 1049 帧的第 23 行、第 58 列，参考水面略低于零，重建却出现一个凸起。高度差图给出它的位置，剖面图给出它的高度。切换采样帧时，剖线和读数点留在同一格。','At row 23, column 58 in frame 1049, the reference dips just below zero while the reconstruction rises. The difference map locates the discrepancy. The transect measures its height. The probe stays on the same grid cell as you change frames.')}</p>
+    <p>${t('在第 23 行、第 58 列，第 1049 帧的参考高度为 −0.060，重建高度为 +0.362。重建多出一个凸起。选中第 1061 帧再看，同一格的高度差已从 +0.422 降到 +0.006。','At row 23, column 58 in frame 1049, the reference sits at −0.060 and the reconstruction reaches +0.362. A crest appears in the reconstruction. Select frame 1061 and the difference at that cell falls from +0.422 to +0.006.')}</p>
     <h3>${t('从重建到预测','From reconstruction to forecasting')}</h3>
-    <p>${t('当前展示的是同一时刻的重建。下一步研究先检查低机位下被浪峰遮挡的水面能否补全，再评估对后续帧的预测。','This comparison evaluates reconstruction at a single instant. The next research questions are how to recover water hidden by crests at low camera angles and how to evaluate predictions on later frames.')}</p></div>
+    <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
   </section>`;
@@ -150,9 +166,10 @@ function wireReconstructionCase(lab){
   const base=find('[data-main-map]'),overlay=find('[data-reference-map]');
   const chart=find('.paper-profile canvas'),probe=find('.paper-profile input');
   const buttons=Array.from(lab.querySelectorAll('[data-sample]'));
+  const readings=buttons.map(button=>button.querySelector('[data-cell-delta]'));
   const modes=Array.from(lab.querySelectorAll('[data-map]'));
   const errors=window.oceanFrameErrors(),textureCache=new Map();
-  let preview=null,probePreview=null;
+  let preview=null,probePreview=null,stripColumn=null;
   const current=()=>preview??paperState.frame;
   const number=value=>Number.isFinite(value)?(value>0?'+':'')+value.toFixed(3).replace('-','−'):'—';
   function paint(target,index,layer){
@@ -166,6 +183,19 @@ function wireReconstructionCase(lab){
     target.dataset.texture=key;
   }
   const updateSplit=wireSurfaceDivider(map);
+  function drawStripReadings(col){
+    if(col===stripColumn)return;
+    stripColumn=col;
+    const at=sectionRow*nx+col;
+    find('[data-strip-location]').textContent=t('第 23 行 · 第 '+(col+1)+' 列 · 重建 − 参考','Row 23 · Column '+(col+1)+' · reconstruction − reference');
+    buttons.forEach((button,i)=>{
+      const difference=window.oceanHeightGrid(i,'heightB')[at]-window.oceanHeightGrid(i,'heightA')[at];
+      const reading=number(difference);
+      readings[i].textContent=reading;
+      const value=Number.isFinite(difference)?reading:t('无配对数据','no paired data');
+      button.setAttribute('aria-label',t('帧 '+frames[i].id+'，高度差 '+value,'Frame '+frames[i].id+', height difference '+value));
+    });
+  }
   function drawTransect(){
     const index=current(),col=probePreview??paperState.column;
     const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
@@ -177,19 +207,24 @@ function wireReconstructionCase(lab){
     find('[data-col-label]').textContent=label;
     for(const [selector,value] of [['a',va],['b',vb],['d',vb-va]])find('[data-read-'+selector+']').textContent=valid?number(value):'—';
     drawHeightProfile(chart,index,sectionRow,col);
+    drawStripReadings(col);
   }
   function draw(){
-    const i=current(),delta=paperState.mode==='delta',wireframe=paperState.mode==='split';
-    overlay.hidden=split.hidden=marker.hidden=delta;updateSplit();
-    map.dataset.mode=paperState.mode;
+    const i=current(),mode=paperState.mode,delta=mode==='delta',wireframe=mode==='split',wipe=wireframe||mode==='plan';
+    overlay.hidden=split.hidden=marker.hidden=!wipe;
+    if(wipe)updateSplit();
+    map.dataset.mode=mode;
     if(wireframe)drawPaperSurfaces(map,i);
     else {
-      paint(base,i,delta?'delta':'b');
-      if(!delta)paint(overlay,i,'a');
+      const layer=mode==='reference'?'a':delta?'delta':'b';
+      paint(base,i,layer);
+      if(wipe)paint(overlay,i,'a');
     }
     find('[data-frame-label]').textContent=t('帧 ','Frame ')+frames[i].id;
-    find('[data-mean]').textContent=t('整帧平均绝对高度差 ','Frame mean absolute difference ')+errors[i].mean.toFixed(4);
-    find('[data-map-names]').textContent=delta?t('重建 − 参考 · 蓝低红高','Reconstruction − reference · blue lower, red higher'):t('左为参考 · 右为重建','Reference left · reconstruction right');
+    const {mean,count}=errors[i];
+    find('[data-mean]').textContent=t('本帧 '+count+' 个有效配对格点 · 平均绝对高度差 ','This frame · '+count+' paired cells · mean absolute difference ')+(mean===null?'—':mean.toFixed(4));
+    const names=wipe?t('左为参考 · 右为重建','Reference left · reconstruction right'):mode==='reference'?t('参考水面高度','Reference surface height'):t('重建水面高度','Reconstructed surface height');
+    find('[data-map-names]').textContent=delta?t('重建 − 参考 · 蓝低红高','Reconstruction − reference · blue lower, red higher'):names;
     find('[data-color-scale]').classList.toggle('delta',delta);
     find('[data-color-scale]').hidden=wireframe;
     find('[data-map-scale]').textContent=wireframe?t('高度纵向放大','Height exaggerated'):delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
@@ -227,5 +262,6 @@ function wireReconstructionCase(lab){
   strip.onpointerleave=e=>{if(e.pointerType==='mouse')show(null)};
   strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
   const resize=new ResizeObserver(draw);resize.observe(chart);resize.observe(map);
-  draw();return ()=>{resize.disconnect();textureCache.clear()};
+  const disposeShare=wireViewCopy(lab,find('[data-share-paper]'),'paper-evidence',()=>{preview=null;probePreview=null;draw()});
+  draw();return ()=>{disposeShare();resize.disconnect();textureCache.clear()};
 }

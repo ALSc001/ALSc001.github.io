@@ -154,7 +154,7 @@ function loadFolioState(){
     oceanProbe.column=bounded('column',1,window.oceanSamples.width,58)-1;
   }
   paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
-  paperState.mode=['delta','plan'].includes(query.get('map'))?query.get('map'):'split';
+  paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,4)-1;
