@@ -61,7 +61,7 @@
 .gentle-input figcaption,.gentle-input [data-gentle-calibration] {font:12px/1.5 var(--folio-meta);color:var(--muted)}
 .gentle-picture {width:100%;aspect-ratio:16/9;background-color:var(--night);background-size:300% 300%}
 @media(max-width:640px){.gentle-input {grid-template-columns:1fr}}
-.generation,#native-walkthrough {scroll-margin-top:80px}
+.generation,#parameter-comparison,#native-walkthrough {scroll-margin-top:80px}
 .generation {margin:clamp(32px,6vw,84px) 0}
 .generation header,.generation article {border-top:1px solid var(--rule);padding:clamp(15px,2.2vw,30px) 0}
 .generation h2 {font:500 clamp(30px,4vw,52px)/1.12 var(--serif);margin:0}

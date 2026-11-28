@@ -5,7 +5,7 @@
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
@@ -24,7 +24,7 @@ document.addEventListener('astro:before-swap', event => {
 document.addEventListener('astro:page-load', () => {
   if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
-    if (anchorAfterSwap === '#fx-shot2') target?.focus({preventScroll:true});
+    if (anchorAfterSwap === '#fx-shot2' || anchorAfterSwap === '#parameter-comparison') target?.focus({preventScroll:true});
     target?.scrollIntoView({
       behavior: directAnchors.includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'

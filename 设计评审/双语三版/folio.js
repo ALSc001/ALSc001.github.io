@@ -39,7 +39,11 @@ function folioHero(){
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
-    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'"><a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a><a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
+    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
+    '<a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a>'+
+    '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
+    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div>'+
+    '<a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 

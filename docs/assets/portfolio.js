@@ -280,7 +280,11 @@ function folioHero(){
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
-    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'"><a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a><a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
+    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
+    '<a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a>'+
+    '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
+    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div>'+
+    '<a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -791,7 +795,7 @@ function reconstructionCase(project){
   </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
-const generationState={parameter:1,time:0,scene:'A02',camera:0,view:'all'};
+const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:'all'};
 const generationFile=name=>siteBuild?siteAsset('generation/'+name):'../../public/generation/'+name;
 function generationParameters(){
   return [
@@ -809,7 +813,7 @@ function generationSection(){
   return `<section id="data-generation" class="generation" aria-labelledby="gen-heading">
     <header><h2 id="gen-heading">${t('海面数据如何生成','How we generate ocean data')}</h2>
     <p>${t('早期实验固定 Gentle 海况，每次只改一个参数。新一轮采集把同一片运动水面放进多机位、带地形和环境光的场景。','The early experiments change one parameter at a time around the Gentle baseline. The new capture setup observes a moving surface from multiple cameras, with terrain and environment lighting.')}</p></header>
-    <article><h3>${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
+    <article id="parameter-comparison" aria-labelledby="parameter-comparison-title" tabindex="-1"><h3 id="parameter-comparison-title">${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
     <div class="gen-tools"><label>${t('海浪参数','Wave parameter')} <select data-gen-param>${params.map((p,i)=>`<option value="${i}" ${i===generationState.parameter?'selected':''}>${p[1]}</option>`).join('')}</select></label>
     <label>${t('画面','View')} <select data-gen-view>${[['all',t('三栏并排','Side by side')],['left',t('低值','Low')],['center',t('基准','Baseline')],['right',t('高值','High')]].map(([id,label])=>`<option value="${id}" ${generationState.view===id?'selected':''}>${label}</option>`).join('')}</select></label>
     <span>${t('从左至右 · 低 / 基准 / 高','Left to right · low / baseline / high')} <b data-gen-values>${levels}</b></span></div>
@@ -841,6 +845,10 @@ function wireGeneration(section){
   };
   video.onseeked=()=>{pendingTime=null;generationState.time=video.currentTime};
   if(pendingTime!==null)video.preload='metadata';
+  if(generationState.playing??(routeURL.hash==='#parameter-comparison')){
+    video.muted=true;
+    video.play().catch(()=>{}); // The native play control also works when autoplay is restricted.
+  }
   video.ontimeupdate=()=>{if(pendingTime===null&&video.readyState>=1)generationState.time=video.currentTime};
   selector.onchange=()=>{
     resume=!video.paused||(pendingTime!==null&&resume);
@@ -885,7 +893,12 @@ function wireGeneration(section){
   }
   scene.onchange=camera.onchange=show;show();
   fetch(generationFile('rigs.json'),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{rigs=data;show()}).catch(()=>{if(section.isConnected)out.textContent=t('机位读数暂不可用','Camera readings unavailable')});
-  return ()=>controller.abort();
+  return ()=>{
+    generationState.playing=!video.paused||(pendingTime!==null&&resume);
+    generationState.time=pendingTime??video.currentTime;
+    video.pause();
+    controller.abort();
+  };
 }
 // Colors share fixed limits across frames. Only the display interpolates between grid cells.
 const heightStops=[[13,22,38],[25,44,82],[36,65,126],[62,101,197],[123,160,247],[218,233,255]];
@@ -2719,7 +2732,7 @@ render();
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
@@ -2738,7 +2751,7 @@ document.addEventListener('astro:before-swap', event => {
 document.addEventListener('astro:page-load', () => {
   if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
-    if (anchorAfterSwap === '#fx-shot2') target?.focus({preventScroll:true});
+    if (anchorAfterSwap === '#fx-shot2' || anchorAfterSwap === '#parameter-comparison') target?.focus({preventScroll:true});
     target?.scrollIntoView({
       behavior: directAnchors.includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
