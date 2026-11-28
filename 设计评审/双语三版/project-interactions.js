@@ -160,7 +160,7 @@ function loadFolioState(){
   const shots=fxShots(),selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
-  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,page==='home'?homeFxFrame:selected.start)-selected.start;
+  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,page==='home'?homeFxFrame:(selected.entryFrame??selected.start))-selected.start;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -201,7 +201,8 @@ function wireFolioNavigation(){
     const a=e.target.closest('a[href]');
     if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
     if((siteBuild&&a.search)||a.search.includes('layout=folio')){
-      save();a.href=visitURL(a.href);
+      save();
+      if(!a.hasAttribute('data-fixed-shot'))a.href=visitURL(a.href);
       if(e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.closest('#fx-shot2')){
         history.replaceState(history.state,'',location.search+'#fx-shot2');
       }

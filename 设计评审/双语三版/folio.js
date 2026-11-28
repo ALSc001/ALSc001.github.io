@@ -55,7 +55,7 @@ function archiveCard(){
       <h3 id="archive-rbd-title">${t('《失控玩家》镜头复现','Free Guy shot recreation')}</h3>
       <p>${t('59 帧左右对照。第 30 帧附近，留意红车周围碎片的轮廓。','A 59-frame side-by-side study. Around frame 30, look at the shapes of the fragments around the red car.')}</p></div>
       <div class="archive-actions">
-        <a href="https://video.wixstatic.com/video/7eb336_6f168a54d6e54fce8b70b51c322cd9f1/720p/mp4/file.mp4#t=1.21" target="_blank" rel="noopener">${t('从第 30 帧看对照','Watch from frame 30')} ↗</a>
+        <a data-fixed-shot href="${routes('fx')}&amp;shot=free-guy-rbd&amp;shotFrame=30#breakdown">${t('从第 30 帧看对照','Compare from frame 30')} →</a>
         <a href="https://www.scoutl.com/raylux-2-1" target="_blank" rel="noopener">${t('看旧站制作过程','See the original breakdown')} ↗</a>
       </div>
     </article></section>`;
