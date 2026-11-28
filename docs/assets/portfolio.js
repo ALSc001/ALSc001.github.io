@@ -286,7 +286,16 @@ function archiveCard(){
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div></div></div>
-    <div id="archive-view" hidden></div></section>`;
+    <div id="archive-view" hidden></div>
+    <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
+      <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
+      <h3 id="archive-rbd-title">${t('《失控玩家》镜头复现','Free Guy shot recreation')}</h3>
+      <p>${t('59 帧左右对照。第 30 帧附近，留意红车周围碎片的轮廓。','A 59-frame side-by-side study. Around frame 30, look at the shapes of the fragments around the red car.')}</p></div>
+      <div class="archive-actions">
+        <a href="https://video.wixstatic.com/video/7eb336_6f168a54d6e54fce8b70b51c322cd9f1/720p/mp4/file.mp4#t=1.21" target="_blank" rel="noopener">${t('从第 30 帧看对照','Watch from frame 30')} ↗</a>
+        <a href="https://www.scoutl.com/raylux-2-1" target="_blank" rel="noopener">${t('看旧站制作过程','See the original breakdown')} ↗</a>
+      </div>
+    </article></section>`;
 }
 
 function profileTiles(){
@@ -1953,7 +1962,7 @@ render();
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-let anchorAfterSwap = location.hash === '#fx-shot2' ? location.hash : '';
+let anchorAfterSwap = ['#fx-shot2', '#archive-rbd'].includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
   event.viewTransition.ready.catch(error => {
@@ -1969,11 +1978,11 @@ document.addEventListener('astro:before-swap', event => {
   };
 });
 document.addEventListener('astro:page-load', () => {
-  if (['#work', '#contact', '#archive', '#fx-shot2'].includes(anchorAfterSwap)) {
+  if (['#work', '#contact', '#archive', '#archive-rbd', '#fx-shot2'].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
     if (anchorAfterSwap === '#fx-shot2') target?.focus({preventScroll:true});
     target?.scrollIntoView({
-      behavior: anchorAfterSwap === '#fx-shot2' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: ['#fx-shot2', '#archive-rbd'].includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }

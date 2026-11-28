@@ -509,6 +509,10 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-actions button,.archive-actions a {font:16px/1.4 var(--serif)}
 .archive-actions button {padding:7px 13px;background:var(--blue);border:1px solid var(--blue);border-radius:3px;color:white;cursor:pointer}
 .archive-actions a {color:var(--blue);text-underline-offset:3px}
+.archive-project {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px 36px;padding:clamp(22px,3vw,48px);border-top:1px solid var(--edge);scroll-margin-top:85px}
+.archive-project h3 {margin:6px 0;font:500 clamp(24px,2.6vw,38px)/1.16 var(--serif)}
+.archive-project h3+p {margin:0;font:17px/1.5 var(--serif);max-width:51ch}
+.archive-project .archive-actions {margin:0}
 #archive-view iframe {width:100%;height:clamp(360px,75svh,780px);display:block;border:0;border-top:1px solid var(--edge);background:white}
 @media(max-width:650px){
   .archive-lead {grid-template-columns:1fr}
