@@ -4,7 +4,7 @@
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
 const miniState={reconstruction:50,inverse:0,gaussian:3};
-const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
+const projectIds={cg:'cg-demo-reel',ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
 function compactTitle(project){

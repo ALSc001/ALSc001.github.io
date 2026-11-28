@@ -54,7 +54,7 @@ function cvPage(){
       <p class="cv-bio">${t('我从广告的动态图形与灯光制作走向 Houdini 特效和图形学研究，现在用交互工具研究海面重建和体积烟雾。','My work spans motion design and lighting for commercials, Houdini effects and graphics research. I build interactive tools to study ocean reconstruction and volumetric smoke.')}</p>
       <p class="cv-contact"><a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a></p>
       <nav class="cv-highlights" aria-label="${t('代表作品','Portfolio highlights')}">
-        <a data-fixed-view href="${routes('fx')}#cg-reel">CG Demo Reel <small>2:24</small></a>
+        <a data-fixed-view href="${cgReelURL()}">CG Demo Reel <small>2:24</small></a>
         <a data-fixed-view href="${routes('commercial')}">OnePlus Pad <small>${t('两段镜头','Two shots')}</small></a>
         <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun <small>HDA · 00:29</small></a>
       </nav>

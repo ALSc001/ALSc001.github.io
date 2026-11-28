@@ -46,7 +46,7 @@ function folioHero(){
     '<a data-fixed-shot href="'+shot2BreakdownURL()+'"><strong>FX Artist</strong><span>'+t('看 F1160 · SHOT2 拆解','F1160 · SHOT2 breakdown')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
     '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div>'+
-    '<a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
+    '<a data-fixed-shot href="'+cgReelURL()+'"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -59,7 +59,7 @@ function archiveCard(){
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
     <div id="archive-view" hidden></div>
     <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
       <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
@@ -189,7 +189,7 @@ function wireViewCopy(section,share,anchor,pause){
   const status=section.querySelector('[data-share-status]'),link=section.querySelector('[data-share-url]');
   let notice=0;
   share.onclick=async()=>{
-    pause();updateAddress();
+    pause?.();updateAddress();
     const viewURL=new URL(location.href);viewURL.hash=anchor;
     const url=viewURL.href;
     clearTimeout(notice);link.hidden=true;
@@ -389,6 +389,7 @@ function folioDetail(){
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
   }
+  if(page==='cg')return back+portfolioReels();
   if(page==='cv')return back+cvPage();
   if(page==='commercial')return back+padCase();
   if(page==='kia')return back+kiaCase();

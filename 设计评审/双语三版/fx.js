@@ -65,6 +65,13 @@ function fxShots(){
 
 let cgPlayback;
 
+function cgReelURL(time=0){
+  const url=new URL(routes('cg'),routeURL);
+  if(Number.isFinite(time)&&time>0)url.searchParams.set('t',String(Math.round(time*1000)/1000));
+  url.hash='cg-reel';
+  return url.href;
+}
+
 function portfolioReels(){
   const cgMedia=siteBuild?siteAsset('cg-reel/'):'../../public/cg-reel/';
   const reels=[
@@ -72,13 +79,17 @@ function portfolioReels(){
       poster:'2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280'},
     {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · 2:24'}
   ];
-  return reels.map(reel=>{
+  const standalone=page==='cg';
+  return (standalone?reels.filter(reel=>reel.id==='cg-reel'):reels).map(reel=>{
     const isCG=reel.id==='cg-reel';
+    const heading=standalone?'h1':'h2';
     return `<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
-    <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
-    ${isCG
+    <header><p class="artist-role">${reel.credit}</p><${heading} id="${reel.id}-title" lang="en">${reel.title}</${heading}></header>
+    ${standalone
       ? `<video data-cg-reel controls playsinline preload="none" width="1280" height="720" aria-labelledby="cg-reel-title" poster="${cgMedia}cover.webp" src="${cgMedia}reel.mp4"></video>`
+      : isCG ? `<a class="reel-poster" data-fixed-view href="${cgReelURL()}" aria-label="${t('播放 CG 综合作品集','Play CG Generalist Demo Reel')}"><img src="${cgMedia}cover.webp" alt="" loading="lazy" width="1280" height="720"><span>▶  ${t('播放作品集','Play reel')}</span></a>`
       : `<button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>`}
+    ${standalone?`<div class="view-share"><button type="button" data-cg-copy>${t('复制当前时间的链接','Copy link to this time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('当前时间的分享链接','Link to this time')}"></div>`:''}
     <nav class="case-path-links" aria-label="${reel.title}">
       ${isCG?`<a class="case-next" href="${routes('commercial')}">${t('接着看 OnePlus Pad 镜头','View OnePlus Pad shots')} →</a>`:''}
       <a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a>
@@ -152,7 +163,7 @@ function kiaCase(){
       <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="none" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}</figcaption></figure>`).join('')}</div>
       <aside><h2>${t('制作署名','Production credits')}</h2><p>${t('Scout Liao 负责所示镜头的贴图、灯光、动画与特效合成。城市篇使用 Cinema 4D 制作三维画面，在 After Effects 中合成。森林篇使用 Octane 渲染。','Scout Liao handled texturing, lighting, animation and FX compositing for the shots shown. The city excerpt was created in Cinema 4D and composited in After Effects. The forest excerpt was rendered with Octane.')}</p>
         <a href="https://www.scoutl.com/raylux-1-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a></aside>
-    </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
+    </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
 }
 
 function wireExcerptCase(article,state){
@@ -215,7 +226,7 @@ function modelCase(){
       <aside><h2>${t('镜头索引','Shot index')}</h2><nav class="model-marks" aria-label="${t('跳至原片时间','Jump to source time')}">${marks.map(([frame,label])=>`<button type="button" data-mark="${frame}"><time>${modelTime(frame)}</time>${label}</button>`).join('')}</nav>
         <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
         <a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></aside></div>
-    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
+    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
 }
 function wireModelCase(article){
   const video=article.querySelector('video'),screen=article.querySelector('.model-screen');
@@ -320,22 +331,16 @@ function wireFxPreview(el){
   return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
 
-function wireFxCase(desk){
-  const cgVideo=root.querySelector('[data-cg-reel]');
-  let activeReel;
-  cgVideo.onplay=()=>{
-    if(activeReel){
-      activeReel.player.replaceWith(activeReel.poster);
-      activeReel=null;
-    }
-  };
+function wireCGReel(section){
+  const cgVideo=section.querySelector('[data-cg-reel]');
+  const requested=Number(query.get('t'));
+  const time=cgPlayback?.time??(Number.isFinite(requested)&&requested>0?requested:0);
   if(cgPlayback){
     cgVideo.muted=cgPlayback.muted;
     cgVideo.volume=cgPlayback.volume;
-    cgVideo.currentTime=cgPlayback.time;
-    if(cgPlayback.time>0)cgVideo.preload='metadata';
   }
-  if(cgPlayback?cgPlayback.playing:routeURL.hash==='#cg-reel'){
+  if(time>0){cgVideo.preload='auto';cgVideo.currentTime=time}
+  if(cgPlayback?cgPlayback.playing:time===0){
     cgVideo.play().catch(error=>{
       if(error.name==='NotAllowedError'&&cgVideo.isConnected){
         cgVideo.muted=true;
@@ -343,9 +348,20 @@ function wireFxCase(desk){
       }
     });
   }
+  cgVideo.onseeked=cgVideo.onpause=updateAddress;
+  const releaseCopy=wireViewCopy(section,section.querySelector('[data-cg-copy]'),'cg-reel');
+  return ()=>{
+    releaseCopy();
+    cgVideo.onseeked=cgVideo.onpause=null;
+    cgPlayback={time:cgVideo.currentTime,playing:!cgVideo.paused&&!cgVideo.ended,muted:cgVideo.muted,volume:cgVideo.volume};
+    cgVideo.pause();
+  };
+}
+
+function wireFxCase(desk){
+  let activeReel;
   for(const poster of document.querySelectorAll('[data-open-reel]')){
     poster.onclick=()=>{
-      cgVideo.pause();
       if(activeReel) activeReel.player.replaceWith(activeReel.poster);
       const player=document.createElement('iframe');
       player.src='https://player.vimeo.com/video/'+poster.dataset.openReel+'?autoplay=1&dnt=1';
@@ -490,8 +506,6 @@ function wireFxCase(desk){
   document.addEventListener('visibilitychange',visibility);
   selectShot();
   return ()=>{
-    cgPlayback={time:cgVideo.currentTime,playing:!cgVideo.paused,muted:cgVideo.muted,volume:cgVideo.volume};
-    cgVideo.pause();
     detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();
   };
 }

@@ -5,14 +5,15 @@ import { ClientRouter } from 'astro:transitions';
 import EntryText from './EntryText.astro';
 import languageResolver from '../scripts/folio-language.js?raw';
 const { page='home', study='', base='./', entryLanguage='', entryShot='' } = Astro.props;
-const en=entryLanguage==='en'||(page==='home'&&!entryLanguage);
+const cgReel=page==='cg';
+const en=entryLanguage==='en'||((page==='home'||cgReel)&&!entryLanguage);
 const tr=(zh:string,eng:string)=>en?eng:zh;
 const project = projects.find(p => p.page===page && (!study || p.study===study));
 const title = entryShot?tr('F1160 · SHOT2 镜头拆解','F1160 · SHOT2 breakdown'):project?.title || (page==='cv' ? '关于与履历' : page==='projects' ? '项目目录' : tr('Scout Liao · 作品与研究','Scout Liao · FX & graphics research'));
 const description = entryShot?tr('Scout Liao 独立完成的毕业短片。逐帧切换成片和白模，观察机器人抬头时的轮廓与金属反光。','A solo graduation film by Scout Liao. Scrub the robot shot and compare final and clay passes on the same frame.'):en&&page==='ocean'?'Explore sampled ocean surfaces with Scout Liao. Compare reference and reconstruction along the same transect.':project?.description || (page==='cv' ? 'Scout Liao 的双语履历、教育、工作经历与 FX 项目。支持 A4 打印和 PDF 下载。' : tr('Scout Liao（ALSc001）的 FX 作品、动态图形、Houdini 工具与图形学研究。','Interactive FX breakdowns, Houdini tools and ocean graphics research by Scout Liao.'));
-const card=entryShot?'shot2':page==='home'?'home':page==='ocean'?'ocean':'';
+const card=cgReel?'cg-reel':entryShot?'shot2':page==='home'?'home':page==='ocean'?'ocean':'';
 const shareImage=new URL('share/'+card+'.jpg',Astro.site).href;
-const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(entryLanguage==='en'?'en.html':''):('projects/oceanscope'+(en?'-en':'')+'.html');
+const cardPath=cgReel?'projects/'+project!.slug+'.html':entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(entryLanguage==='en'?'en.html':''):('projects/oceanscope'+(en?'-en':'')+'.html');
 ---
 <!doctype html>
 <html lang={en?'en':'zh-CN'}>
@@ -20,9 +21,20 @@ const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    {page==='home' && <script is:inline set:html={`(() => {
+    {(page==='home'||cgReel||page==='fx') && <script is:inline set:html={`(() => {
       ${languageResolver}
-      const selected = portfolioLanguage(new URL(location.href).searchParams.get('lang'), ${JSON.stringify(entryLanguage)}, 'en');
+      const url = new URL(location.href);
+      const selected = portfolioLanguage(url.searchParams.get('lang'), ${JSON.stringify(entryLanguage)}, ${JSON.stringify(page==='fx'?'zh':'en')});
+      if (${page==='fx'}) {
+        if (url.hash==='#cg-reel') {
+          const reel = new URL('cg-demo-reel.html',url);
+          reel.searchParams.set('lang',selected);
+          if(url.searchParams.has('t'))reel.searchParams.set('t',url.searchParams.get('t'));
+          reel.hash='cg-reel';
+          location.replace(reel.href);
+        }
+        return;
+      }
       document.documentElement.lang = selected === 'zh' ? 'zh-CN' : 'en';
     })();`} />}
     <meta name="description" content={description} />
@@ -30,7 +42,7 @@ const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(
     {card && <><meta property="og:type" content="website"/><meta property="og:site_name" content="Scout Liao · ALSc001"/>
       <meta property="og:locale" content={en?'en_US':'zh_CN'}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/>
       <meta property="og:url" content={new URL(cardPath,Astro.site).href}/><meta property="og:image" content={shareImage}/>
-      <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content={title}/>
+      <meta property="og:image:width" content={cgReel?'1280':'1200'}/><meta property="og:image:height" content={cgReel?'720':'630'}/><meta property="og:image:alt" content={title}/>
       <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={shareImage}/></>}
     <ClientRouter />
     <link rel="icon" href="data:," />
@@ -49,6 +61,7 @@ const cardPath=entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(
       <main>{page==='home' ? <section class="artist-intro"><p class="artist-role"><EntryText zh="FX 艺术家 · 图形学研究者" en="FX artist · graphics researcher" /></p><h1>ALSc001</h1><p class="artist-bio"><EntryText zh="我是 Scout Liao。我用 Houdini 做特效，也做动态图形设计，现在研究海浪的重建与控制。" en="I’m Scout Liao. I make effects in Houdini, design motion graphics and study how ocean surfaces can be reconstructed and controlled." /></p>
         <div class="artist-actions"><span class="artist-status"><i></i><EntryText zh="三项研究进行中" en="Three studies in progress" /></span><a href="mailto:scoutalchemist001@gmail.com"><EntryText zh="项目交流" en="Get in touch" /></a><a href={base+'cv.html'}><EntryText zh="个人履历 →" en="View CV →" /></a><a href="https://github.com/ALSc001">GitHub ↗</a><a href="https://www.scoutl.com/"><EntryText zh="往期作品 ↗" en="Portfolio archive ↗" /></a></div>
         <a class="scroll-cue" href="#work"><EntryText zh="向下浏览 ↓" en="Scroll ↓" /></a></section> : <><h1>{title}</h1><p>{description}</p></>}
+        {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
         <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>

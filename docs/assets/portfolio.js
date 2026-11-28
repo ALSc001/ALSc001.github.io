@@ -298,7 +298,7 @@ function folioHero(){
     '<a data-fixed-shot href="'+shot2BreakdownURL()+'"><strong>FX Artist</strong><span>'+t('看 F1160 · SHOT2 拆解','F1160 · SHOT2 breakdown')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
     '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div>'+
-    '<a data-fixed-shot href="'+routes('fx')+'#cg-reel"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
+    '<a data-fixed-shot href="'+cgReelURL()+'"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -311,7 +311,7 @@ function archiveCard(){
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
     <div id="archive-view" hidden></div>
     <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
       <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
@@ -441,7 +441,7 @@ function wireViewCopy(section,share,anchor,pause){
   const status=section.querySelector('[data-share-status]'),link=section.querySelector('[data-share-url]');
   let notice=0;
   share.onclick=async()=>{
-    pause();updateAddress();
+    pause?.();updateAddress();
     const viewURL=new URL(location.href);viewURL.hash=anchor;
     const url=viewURL.href;
     clearTimeout(notice);link.hidden=true;
@@ -641,6 +641,7 @@ function folioDetail(){
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
   }
+  if(page==='cg')return back+portfolioReels();
   if(page==='cv')return back+cvPage();
   if(page==='commercial')return back+padCase();
   if(page==='kia')return back+kiaCase();
@@ -1638,6 +1639,13 @@ function fxShots(){
 
 let cgPlayback;
 
+function cgReelURL(time=0){
+  const url=new URL(routes('cg'),routeURL);
+  if(Number.isFinite(time)&&time>0)url.searchParams.set('t',String(Math.round(time*1000)/1000));
+  url.hash='cg-reel';
+  return url.href;
+}
+
 function portfolioReels(){
   const cgMedia=siteBuild?siteAsset('cg-reel/'):'../../public/cg-reel/';
   const reels=[
@@ -1645,13 +1653,17 @@ function portfolioReels(){
       poster:'2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280'},
     {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · 2:24'}
   ];
-  return reels.map(reel=>{
+  const standalone=page==='cg';
+  return (standalone?reels.filter(reel=>reel.id==='cg-reel'):reels).map(reel=>{
     const isCG=reel.id==='cg-reel';
+    const heading=standalone?'h1':'h2';
     return `<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
-    <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
-    ${isCG
+    <header><p class="artist-role">${reel.credit}</p><${heading} id="${reel.id}-title" lang="en">${reel.title}</${heading}></header>
+    ${standalone
       ? `<video data-cg-reel controls playsinline preload="none" width="1280" height="720" aria-labelledby="cg-reel-title" poster="${cgMedia}cover.webp" src="${cgMedia}reel.mp4"></video>`
+      : isCG ? `<a class="reel-poster" data-fixed-view href="${cgReelURL()}" aria-label="${t('播放 CG 综合作品集','Play CG Generalist Demo Reel')}"><img src="${cgMedia}cover.webp" alt="" loading="lazy" width="1280" height="720"><span>▶  ${t('播放作品集','Play reel')}</span></a>`
       : `<button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>`}
+    ${standalone?`<div class="view-share"><button type="button" data-cg-copy>${t('复制当前时间的链接','Copy link to this time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('当前时间的分享链接','Link to this time')}"></div>`:''}
     <nav class="case-path-links" aria-label="${reel.title}">
       ${isCG?`<a class="case-next" href="${routes('commercial')}">${t('接着看 OnePlus Pad 镜头','View OnePlus Pad shots')} →</a>`:''}
       <a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a>
@@ -1725,7 +1737,7 @@ function kiaCase(){
       <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="none" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}</figcaption></figure>`).join('')}</div>
       <aside><h2>${t('制作署名','Production credits')}</h2><p>${t('Scout Liao 负责所示镜头的贴图、灯光、动画与特效合成。城市篇使用 Cinema 4D 制作三维画面，在 After Effects 中合成。森林篇使用 Octane 渲染。','Scout Liao handled texturing, lighting, animation and FX compositing for the shots shown. The city excerpt was created in Cinema 4D and composited in After Effects. The forest excerpt was rendered with Octane.')}</p>
         <a href="https://www.scoutl.com/raylux-1-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a></aside>
-    </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
+    </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
 }
 
 function wireExcerptCase(article,state){
@@ -1788,7 +1800,7 @@ function modelCase(){
       <aside><h2>${t('镜头索引','Shot index')}</h2><nav class="model-marks" aria-label="${t('跳至原片时间','Jump to source time')}">${marks.map(([frame,label])=>`<button type="button" data-mark="${frame}"><time>${modelTime(frame)}</time>${label}</button>`).join('')}</nav>
         <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
         <a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></aside></div>
-    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
+    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
 }
 function wireModelCase(article){
   const video=article.querySelector('video'),screen=article.querySelector('.model-screen');
@@ -1893,22 +1905,16 @@ function wireFxPreview(el){
   return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
 
-function wireFxCase(desk){
-  const cgVideo=root.querySelector('[data-cg-reel]');
-  let activeReel;
-  cgVideo.onplay=()=>{
-    if(activeReel){
-      activeReel.player.replaceWith(activeReel.poster);
-      activeReel=null;
-    }
-  };
+function wireCGReel(section){
+  const cgVideo=section.querySelector('[data-cg-reel]');
+  const requested=Number(query.get('t'));
+  const time=cgPlayback?.time??(Number.isFinite(requested)&&requested>0?requested:0);
   if(cgPlayback){
     cgVideo.muted=cgPlayback.muted;
     cgVideo.volume=cgPlayback.volume;
-    cgVideo.currentTime=cgPlayback.time;
-    if(cgPlayback.time>0)cgVideo.preload='metadata';
   }
-  if(cgPlayback?cgPlayback.playing:routeURL.hash==='#cg-reel'){
+  if(time>0){cgVideo.preload='auto';cgVideo.currentTime=time}
+  if(cgPlayback?cgPlayback.playing:time===0){
     cgVideo.play().catch(error=>{
       if(error.name==='NotAllowedError'&&cgVideo.isConnected){
         cgVideo.muted=true;
@@ -1916,9 +1922,20 @@ function wireFxCase(desk){
       }
     });
   }
+  cgVideo.onseeked=cgVideo.onpause=updateAddress;
+  const releaseCopy=wireViewCopy(section,section.querySelector('[data-cg-copy]'),'cg-reel');
+  return ()=>{
+    releaseCopy();
+    cgVideo.onseeked=cgVideo.onpause=null;
+    cgPlayback={time:cgVideo.currentTime,playing:!cgVideo.paused&&!cgVideo.ended,muted:cgVideo.muted,volume:cgVideo.volume};
+    cgVideo.pause();
+  };
+}
+
+function wireFxCase(desk){
+  let activeReel;
   for(const poster of document.querySelectorAll('[data-open-reel]')){
     poster.onclick=()=>{
-      cgVideo.pause();
       if(activeReel) activeReel.player.replaceWith(activeReel.poster);
       const player=document.createElement('iframe');
       player.src='https://player.vimeo.com/video/'+poster.dataset.openReel+'?autoplay=1&dnt=1';
@@ -2063,8 +2080,6 @@ function wireFxCase(desk){
   document.addEventListener('visibilitychange',visibility);
   selectShot();
   return ()=>{
-    cgPlayback={time:cgVideo.currentTime,playing:!cgVideo.paused,muted:cgVideo.muted,volume:cgVideo.volume};
-    cgVideo.pause();
     detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();
   };
 }
@@ -2126,7 +2141,7 @@ function cvPage(){
       <p class="cv-bio">${t('我从广告的动态图形与灯光制作走向 Houdini 特效和图形学研究，现在用交互工具研究海面重建和体积烟雾。','My work spans motion design and lighting for commercials, Houdini effects and graphics research. I build interactive tools to study ocean reconstruction and volumetric smoke.')}</p>
       <p class="cv-contact"><a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a></p>
       <nav class="cv-highlights" aria-label="${t('代表作品','Portfolio highlights')}">
-        <a data-fixed-view href="${routes('fx')}#cg-reel">CG Demo Reel <small>2:24</small></a>
+        <a data-fixed-view href="${cgReelURL()}">CG Demo Reel <small>2:24</small></a>
         <a data-fixed-view href="${routes('commercial')}">OnePlus Pad <small>${t('两段镜头','Two shots')}</small></a>
         <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun <small>HDA · 00:29</small></a>
       </nav>
@@ -2190,7 +2205,7 @@ function wireCV(sheet){
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
 const miniState={reconstruction:50,inverse:0,gaussian:3};
-const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
+const projectIds={cg:'cg-demo-reel',ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
 function compactTitle(project){
@@ -2494,11 +2509,11 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
-  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,page==='home'?'en':'zh');
+  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,(page==='home'||page==='cg')?'en':'zh');
   let saved;
   try{saved=localStorage.getItem('als-design-language')}catch{}
   return (query.get('lang')||saved)==='en'?'en':'zh';
@@ -2506,7 +2521,7 @@ function initialLanguage(){
 let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun'
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun'
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -2533,6 +2548,10 @@ function routes(p, otherEdition=edition, paper=study) {
 }
 function updateAddress() {
   if(location.protocol!=='file:') {
+    if(page==='cg'){
+      history.replaceState(history.state,'',cgReelURL(root.querySelector('[data-cg-reel]')?.currentTime));
+      return;
+    }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
     const target=new URL(url);
     const useSharePath=siteBuild && ['home','fx','ocean'].includes(page);
@@ -2683,6 +2702,7 @@ function render(){
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
     else if(page==='commercial')release=wireExcerptCase(root.querySelector('[data-pad-case]'),padState);
+    else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
     else if(page==='kia')release=wireExcerptCase(root.querySelector('.kia-case'),kiaState);
     else if(page==='procedural')release=wireModelCase(root.querySelector('.model-case'));
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));
