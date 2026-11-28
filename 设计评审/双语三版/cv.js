@@ -53,7 +53,7 @@ function cvPage(){
     </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
       <a class="cv-github" href="${githubProfile}">GitHub ↗</a></div>
-      <p class="cv-print-links"><a href="https://alsc001.github.io/">alsc001.github.io</a> · <a href="${githubProfile}">github.com/ALSc001</a></p>
+      <p class="cv-print-links"><a href="https://alsc001.github.io/?lang=${lang}">alsc001.github.io</a> · <a href="${githubProfile}">github.com/ALSc001</a></p>
     </header>
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
@@ -64,9 +64,11 @@ function cvPage(){
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
       <div class="cv-entries">${projects.map(([id,title,kind,description,detail])=>{
         const project=byId[id];
+        const teamShot=id==='reel';
+        const href=teamShot?project.href+'&amp;shot=water#breakdown':project.href;
         return `<details class="cv-entry" data-cv-id="${id}" data-cv-group="${project.group}" ${cvFocus!=='all'&&cvFocus!==project.group?'hidden':''} ${cvExpanded.has(id)?'open':''}>
           <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong><span class="cv-summary">${description}</span></summary>
-          <div class="cv-detail"><p>${detail}</p><a href="${project.href}" aria-label="${t('查看','View ')}${title}">${id==='reel'?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;
+          <div class="cv-detail"><p>${detail}</p><a href="${href}" ${teamShot?'data-fixed-shot':''} aria-label="${t('查看','View ')}${title}">${teamShot?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;
       }).join('')}</div><span class="visually-hidden" data-cv-status role="status"></span>
     </section></div></div></article>`;
 }
