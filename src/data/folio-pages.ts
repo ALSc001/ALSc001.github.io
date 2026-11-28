@@ -1,7 +1,7 @@
 export const projects = [
   {slug:'oceanscope', page:'ocean', title:'OceanScope', description:'逐帧检查海面高度，对照参考水面与重建结果。'},
   {slug:'ocean-parameter-lab', page:'tools', title:'Ocean Parameter Lab', description:'Houdini AI 插件，比较五组已记录的 P05 候选海况。'},
-  {slug:'fx-work', page:'fx', title:'FX 作品集', description:'逐帧对照《F1160》的成片与白模、《失控玩家》镜头复现的左右画面，以及水体与烟雾的制作层。'},
+  {slug:'fx-work', page:'fx', title:'FX 作品集', description:'逐帧看《F1160》的成片与白模、《Explosion》的 Houdini Pyro 模拟、《失控玩家》的刚体复现，以及水体与烟雾的制作层。'},
   {slug:'oneplus-pad', page:'commercial', title:'OnePlus Pad', description:'Scout Liao 在 The Mill 动态设计团队制作的两段 OnePlus Pad 产品镜头。'},
   {slug:'ocean-reconstruction', page:'research', study:'reconstruction', title:'海洋重建与预测', description:'在九个公开采样帧上比较参考与重建水面，沿同一条剖线检查波峰与局部高度差。'},
   {slug:'inverse-waves', page:'research', study:'inverse', title:'从参考海浪反推 Houdini 参数', description:'从五组候选参数中任选两组，在同一帧比较水面高度与频谱误差。'},

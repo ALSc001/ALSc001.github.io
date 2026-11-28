@@ -20,6 +20,12 @@ function fxShots(){
         ['final',t('成片','Final render'),t('从红色肩甲沿外缘看向前臂，观察漆面的划痕和露出的金属。','Follow the outer edge of the red shoulder plate toward the forearm. Look for scratches in the paint and patches of exposed metal.')],
         ['clay',t('白模','Clay render'),t('观察肩甲的轮廓和层间阴影。长按对照按钮查看同一帧的成片，松开回到白模。','Look at the shoulder silhouette and the shadows between the plates. Hold to compare the final render at this frame, then release to return to clay.')]
       ]},
+    {id:'explosion',title:'Explosion',project:'Houdini Pyro',start:1130,entryFrame:1199,count:89,fps:24,
+      context:t('第 1140 帧，火光贴近地面。拖到第 1160 帧，看火球怎样向上翻卷。第 1199 帧，火光照亮了前景的尘土和两侧岩面。','At frame 1140 the fire sits close to the ground. Scrub to frame 1160 to see it roll upward. By frame 1199 the glow catches the dust in the foreground and the rock faces on both sides.'),
+      credit:t('《Explosion》｜Scout Liao 个人项目。负责 Houdini Pyro 模拟，在 Solaris 中使用 Karma 渲染。场景素材来自 Quixel。','Explosion — a personal project by Scout Liao. Pyro simulation in Houdini, rendered with Karma in Solaris. Environment assets by Quixel.'),
+      source:'https://www.scoutl.com/raylux-1',
+      moments:[[1140,t('起火','Ignition')],[1160,t('扩张','Expansion')],[1199,t('火球与尘土','Fireball and dust')]],
+      passes:[['final',t('成片','Final render'),'']]},
     {id:'free-guy-rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),project:'Houdini RBD',paired:true,ratio:2560/544,start:1,entryFrame:30,count:59,fps:24,
       context:t('从第 30 帧拖到第 45 帧，看红车逐渐露出。以车头或前轮为准，对照碎片越过它的时刻，再看尘雾遮住了多少车身。','Scrub from frame 30 to 45 as the red car emerges. Pick the nose or the front wheel and compare when fragments cross it and how much of the body the dust obscures.'),
       credit:t('《失控玩家》个人镜头复现练习。Scout Liao 独立完成复现中的背景清理、场景建模、相机投影与 Houdini 刚体模拟。','Personal shot recreation study based on Free Guy. Scout Liao independently completed the background cleanup, environment modeling, camera projection and Houdini rigid-body simulation for the recreation.'),
@@ -57,17 +63,17 @@ function portfolioReels(){
   return reels.map(reel=>`<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
     <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
     <button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>
-    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
+    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>${reel.id==='fx-reel'?`<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a>`:''}<a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
 }
 
 function fxCase(){
   const shots=fxShots();
   return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
-    <p>${t('逐帧查看《F1160》的成片与白模、《失控玩家》刚体复现的左右对照，以及水体与烟雾的团队研究。','Explore F1160 in final and clay renders, compare my Free Guy rigid-body study side by side, or inspect the passes from our water and smoke studies.')}</p></header>
+    <p>${t('逐帧看《F1160》的成片与白模、《Explosion》的火球扩张和《失控玩家》的刚体复现。镜头目录也收录了团队研究中的水体与烟雾。','Compare the final and clay renders of F1160, follow the fireball in Explosion, or inspect my Free Guy rigid-body recreation. The shot list also includes water and smoke from our team studies.')}</p></header>
     <div class="fx-desk" id="breakdown" data-fx-desk>
       <aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
         <div class="fx-picks" role="group" aria-label="${t('选择镜头','Select a shot')}">${shots.map(s=>`<button type="button" data-fx-shot="${s.id}">
-          <img src="${siteAsset('fx/'+s.id+'-thumb.webp')}" alt="" width="160" height="90">
+          <img src="${fxMedia(s.id+'-thumb.webp')}" alt="" width="160" height="90">
           <span><small>${s.project}</small><strong>${s.title}</strong></span></button>`).join('')}</div>
       </aside>
       <section class="fx-shot" aria-labelledby="fx-title"><header class="fx-shot-head"><h2 id="fx-title" data-fx-title></h2><span data-fx-spec></span></header>
@@ -81,6 +87,7 @@ function fxCase(){
             <output data-fx-readout></output><button type="button" data-fx-expand>${t('放大','Expand')}</button>
           </div>
           <div class="fx-passbar"><h3 id="fx-views-heading"></h3><div class="fx-passes" data-fx-passes role="group" aria-labelledby="fx-views-heading"></div><button type="button" data-fx-hold></button></div>
+          <div class="fx-passbar" data-fx-moments hidden><h3 id="fx-moments-heading">${t('关键帧','Key frames')}</h3><div class="fx-passes" data-fx-moment-list role="group" aria-labelledby="fx-moments-heading"></div></div>
           <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
         </div>
         <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p></div>
@@ -217,6 +224,9 @@ function wireFxCase(desk){
     find('[data-fx-readout]').textContent=shot.count===1?t('静帧','Still'):stamp;
     range.setAttribute('aria-valuetext',stamp);
     prev.disabled=fxState.frame===0;next.disabled=fxState.frame===shot.count-1;
+    for(const button of momentList.children){
+      button.setAttribute('aria-current',String(Number(button.dataset.frame)===shot.start+fxState.frame));
+    }
   }
   function playLabel(){
     const playing=Boolean(video&&!video.paused);
@@ -247,6 +257,7 @@ function wireFxCase(desk){
     find('[data-fx-corner]').hidden=shot.paired&&!singlePanel;
     screen.setAttribute('aria-label',shot.title+' · '+pass[1]);
     find('[data-fx-pass-note]').textContent=pass[2];
+    find('[data-fx-pass-note]').hidden=!pass[2];
     hold.disabled=selected===0;hold.setAttribute('aria-pressed',String(holding));
     hold.textContent=shot.paired?t('按住看双幅','Hold to see both'):t('按住看','Hold for ')+shot.passes[0][1];
     desk.querySelectorAll('[data-fx-pass]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxPass===pass[0])));
@@ -287,7 +298,10 @@ function wireFxCase(desk){
       video.onerror=()=>{find('[data-fx-readout]').textContent=t('录像载入失败','Clip unavailable')};
       detach=attachFxClip(video,stem+'.mp4');
     }else{media.src=stem+'-passes.webp';media.alt=''}
+    find('[data-fx-passes]').closest('.fx-passbar').hidden=shot.passes.length<2;
     find('[data-fx-passes]').innerHTML=shot.passes.map(([key,label])=>`<button type="button" data-fx-pass="${key}">${label}</button>`).join('');
+    find('[data-fx-moments]').hidden=!shot.moments;
+    momentList.innerHTML=(shot.moments||[]).map(([frame,label])=>`<button type="button" data-frame="${frame}">F${frame} · ${label}</button>`).join('');
     drawFrame();playLabel();showPass();
   }
   desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.onclick=()=>{
@@ -310,6 +324,11 @@ function wireFxCase(desk){
     try{await video.play()}catch(error){if(error.name!=='AbortError')find('[data-fx-readout]').textContent=t('录像无法播放','Playback unavailable')}
   };
   range.oninput=()=>seek(Number(range.value));
+  const momentList=find('[data-fx-moment-list]');
+  momentList.onclick=event=>{
+    const button=event.target.closest('[data-frame]');
+    if(button){seek(Number(button.dataset.frame)-shot.start);updateAddress()}
+  };
   for(const b of [prev,next])b.onclick=()=>{seek(Math.max(0,Math.min(shot.count-1,fxState.frame+Number(b.dataset.fxStep))));updateAddress()};
   const dialog=document.createElement('dialog');dialog.className='fx-lightbox';dialog.setAttribute('aria-labelledby','fx-dialog-title');
   dialog.innerHTML='<h2 id="fx-dialog-title" class="visually-hidden">'+t('放大镜头拆解','Expanded shot breakdown')+'</h2>';

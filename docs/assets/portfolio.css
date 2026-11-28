@@ -987,7 +987,7 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .fx-transport output {margin-left:auto;white-space:nowrap}
 .fx-passbar {align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:14px 0 8px}
 .fx-passes {display:flex;flex-wrap:wrap;gap:5px}
-.fx-passes button[aria-pressed=true] {border-color:var(--blue);box-shadow:inset 0 -2px var(--blue)}
+.fx-passes button[aria-pressed=true],.fx-passes button[aria-current=true] {color:var(--blue);border-color:var(--blue);box-shadow:inset 0 -2px var(--blue)}
 .fx-pass-note,.fx-notes p {font-size:15px;color:var(--muted);line-height:1.6}
 .fx-notes {display:grid;grid-template-columns:1.6fr 1fr;gap:24px;border-top:1px solid var(--rule);padding-top:18px;margin:23px 0 8px}
 .fx-notes p {margin-top:6px}
