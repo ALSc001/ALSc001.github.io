@@ -1027,6 +1027,13 @@ const fxState={shot:'water',pass:'mesh',frame:0};
 
 function fxShots(){
   return [
+    {id:'f1160-shot2',title:t('SHOT2 · 抬头','SHOT2 · Looking up'),project:'F1160',ratio:1920/818,start:1,count:101,fps:24,
+      context:t('前景的机器人移开后，后方角色抬起头。把时间轴拖到抬头的中段，切换成片和白模，对照眼窝的轮廓与金属表面的反光。','As the foreground robot moves away, the figure behind it lifts its head. Scrub to the middle of the movement and switch passes to compare the eye socket’s silhouette with the reflections on the metal.'),
+      credit:t('Scout Liao · 个人毕业短片《F1160》，负责全流程制作。','Scout Liao · F1160, a graduation film. Responsible for all aspects of production.'),
+      passes:[
+        ['final',t('成片','Final render'),t('留意脸部的磨损、反光和背景，它们怎样勾出头部转动的弧线。','Follow the worn metal, highlights and background as the head turns.')],
+        ['clay',t('白模','Clay render'),t('沿着眼窝和下颌观察模型轮廓。长按对照按钮查看成片，松开回到白模。','Trace the eye socket and jawline. Hold the comparison button to see the final render at this frame.')]
+      ]},
     {id:'water',title:t('浪尖反光','Crest reflections'),project:'OceanBox',camera:'048',start:1048,count:48,fps:24,
       context:t('固定机位下对齐三种水面表示。沿时间轴找到一处亮斑，再切换制作层，看反光的边界如何变化。','Three water representations share a fixed camera. Find a bright patch on the timeline, then switch passes to inspect its edge.'),
       credit:t('团队水体研究 · Houdini / Unreal Engine','Team water study · Houdini / Unreal Engine'),
@@ -1048,7 +1055,7 @@ function fxShots(){
 function fxCase(){
   const shots=fxShots();
   return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
-    <p>${t('这组团队技术镜头记录了水面的反光与烟羽的轮廓。选一个镜头，切换制作层，看看画面是怎样形成的。','These team FX studies follow reflections on water and the silhouette of a smoke plume. Pick a shot and switch passes to see how its image was made.')}</p></header>
+    <p>${t('从毕业短片《F1160》的角色镜头，到水体与烟雾的团队研究。选一个镜头，拖到想看的画面，再切换制作层。','Explore a character shot from my graduation film F1160 and team studies of water and smoke. Pick a shot, scrub to a frame and switch passes.')}</p></header>
     <div class="fx-desk" id="breakdown" data-fx-desk>
       <aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
         <div class="fx-picks" role="group" aria-label="${t('选择镜头','Select a shot')}">${shots.map(s=>`<button type="button" data-fx-shot="${s.id}">
@@ -1142,7 +1149,10 @@ function wireFxCase(desk){
     const moving=shot.count>1;
     desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxShot===shot.id)));
     find('[data-fx-title]').textContent=shot.title;
-    find('[data-fx-spec]').textContent=shot.project+' · '+t('机位 ','CAM ')+shot.camera+(moving?' · '+shot.fps+' fps':'');
+    const shotInfo=shot.camera?t('机位 ','CAM ')+shot.camera:shot.count+t(' 帧',' frames');
+    find('[data-fx-spec]').textContent=shot.project+' · '+shotInfo+(moving?' · '+shot.fps+' fps':'');
+    viewer.style.setProperty('--fx-aspect',shot.ratio||16/9);
+    viewer.style.setProperty('--fx-ratio',shot.ratio||16/9);
     find('[data-fx-note]').textContent=shot.context;find('[data-fx-credit]').textContent=shot.credit;
     for(const control of [play,prev,next,range])control.hidden=!moving;
     range.max=shot.count-1;
@@ -1472,6 +1482,8 @@ function loadFolioState(){
   gsState.cut=bounded('wipe',0,100,50);
   const cx=bounded('cx',0,100,-1),cy=bounded('cy',0,100,-1);
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
+  // The team studies entry on the CV opens its original OceanBox breakdown.
+  if(page==='cv'&&!query.has('shot'))return;
   const shots=fxShots(),selected=shots.find(s=>s.id===query.get('shot'))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];

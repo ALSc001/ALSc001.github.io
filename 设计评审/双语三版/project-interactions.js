@@ -162,6 +162,8 @@ function loadFolioState(){
   gsState.cut=bounded('wipe',0,100,50);
   const cx=bounded('cx',0,100,-1),cy=bounded('cy',0,100,-1);
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
+  // The team studies entry on the CV opens its original OceanBox breakdown.
+  if(page==='cv'&&!query.has('shot'))return;
   const shots=fxShots(),selected=shots.find(s=>s.id===query.get('shot'))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
