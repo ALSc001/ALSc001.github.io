@@ -233,7 +233,6 @@ function visitURL(href){
     point:inverseURL?paperCandidate:miniState.inverse||null,
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
-  if((url.pathname.endsWith('/oneplus-pad.html')||url.searchParams.get('p')==='commercial')&&padState.selected)url.searchParams.set('padClip','2');
   if(page==='kia'&&(url.pathname.endsWith('/kia.html')||url.searchParams.get('p')==='kia')){
     if(kiaState.selected===1)url.searchParams.set('cut','forest');else url.searchParams.delete('cut');
   }

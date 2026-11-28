@@ -1708,20 +1708,29 @@ function fxCase(){
     ${portfolioReels()}`;
 }
 
-const padState={selected:0,times:[0,0]};
+const padState={selected:0,players:[],playing:false};
+function padShotURL(){
+  const url=new URL(routes('commercial'),routeURL);
+  const time=padState.players[padState.selected].currentTime;
+  url.searchParams.set('padClip',String(padState.selected+1));
+  url.searchParams.set('t',String(Math.round(time*1000)/1000));
+  url.hash='pad-shots';
+  return url.href;
+}
 function padCase(){
   const labels=[t('机身边缘与刻字','Chassis edge and engraving'),t('笔尖与屏幕反射','Stylus and screen reflection')];
   const notes=[t('机身沿画面转动时，看掠过金属边缘的高光如何带出刻字。三维制作使用 Cinema 4D，合成使用 After Effects。','Follow the highlight along the metal edge as the engraving comes into view. The 3D work was done in Cinema 4D and composited in After Effects.'),t('观察笔尖落向屏幕时的倒影，以及接触位置的亮线。此段使用 Octane 渲染。','Watch the reflection as the stylus approaches the screen and the bright line at the contact point. This excerpt was rendered in Octane.')];
   const file=n=>(siteBuild?siteAsset('oneplus-pad/'):'../../public/oneplus-pad/')+'clip-'+n;
   return `<article class="pad-case" data-pad-case><header class="case-head ocean-head"><p class="artist-role">The Mill · 2023</p><h1>OnePlus Pad</h1>
     <p>${t('Scout Liao · The Mill 动态设计团队。所示两段镜头负责灯光、动画与合成。','Scout Liao · Motion design team at The Mill. Lighting, animation and compositing on the two excerpts shown here.')}</p></header>
-    <div class="pad-layout"><div><div class="pad-choices" role="group" aria-label="${t('选择镜头','Select an excerpt')}">${labels.map((label,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===padState.selected}">${label}</button>`).join('')}</div>
-    ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}</div>
+    <div class="pad-layout"><div id="pad-shots"><div class="pad-choices" role="group" aria-label="${t('选择镜头','Select an excerpt')}">${labels.map((label,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===padState.selected}">${label}</button>`).join('')}</div>
+    ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}
+    <div class="view-share"><button type="button" data-pad-share>${t('复制镜头与当前时间','Copy shot at current time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('镜头分享链接','Shot sharing link')}"></div></div>
     <aside><h2>${t('制作署名','Production credits')}</h2><dl><dt>${t('客户','Client')}</dt><dd>OnePlus</dd><dt>${t('导演 / 动态设计指导','Director / Motion lead')}</dt><dd>Neo Chu</dd><dt>${t('所示镜头','Featured excerpts')}</dt><dd>Scout Liao</dd></dl>
     <a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a><a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('全片与团队署名','Campaign and full credits')} ↗</a></aside></div>
     <nav class="case-path-links"><a class="case-next" href="${routes('kia')}">${t('接着看 KIA 城市篇与森林篇','Watch KIA City and Forest')} →</a><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
 }
-const kiaState={selected:0,times:[0,0]};
+const kiaState={selected:0,players:[]};
 function kiaCase(){
   const media=siteBuild?siteAsset('kia/'):'../../public/kia/';
   const clips=[
@@ -1742,18 +1751,39 @@ function kiaCase(){
 
 function wireExcerptCase(article,state){
   const buttons=[...article.querySelectorAll('.pad-choices button')],figures=[...article.querySelectorAll('.pad-layout figure')];
+  const share=article.querySelector('[data-pad-share]');
   figures.forEach((fig,i)=>{
-    const video=fig.querySelector('video');
-    const savedTime=state.times[i];
-    if(savedTime>0){video.onloadedmetadata=()=>{video.currentTime=Math.min(savedTime,video.duration)};video.preload='metadata'}
+    const placeholder=fig.querySelector('video');
+    // Reuse the native player and its buffered frames when rendering translated captions.
+    const video=state.players[i]??placeholder;
+    if(video!==placeholder){
+      video.setAttribute('aria-label',placeholder.getAttribute('aria-label'));
+      placeholder.replaceWith(video);
+    }else if(share&&i===state.selected&&query.has('t')){
+      const seconds=Number(query.get('t'));
+      if(Number.isFinite(seconds)&&seconds>=0){
+        video.preload='auto';
+        video.currentTime=seconds;
+        video.addEventListener('loadedmetadata',()=>{video.currentTime=Math.min(seconds,video.duration)},{once:true});
+      }
+    }
+    state.players[i]=video;
+    if(share)video.onpause=video.onseeked=()=>{if(i===state.selected)updateAddress()};
   });
+  if(share&&state.playing)state.players[state.selected].play().catch(()=>{});
+  const releaseCopy=share&&wireViewCopy(article,share,'pad-shots');
   buttons.forEach((button,index)=>button.onclick=()=>{
     if(index===state.selected)return;
-    figures[state.selected].querySelector('video').pause();state.selected=index;
+    state.players[state.selected].pause();state.selected=index;
     figures.forEach((fig,i)=>{fig.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index))});
     updateAddress();
   });
-  return ()=>figures.forEach((fig,i)=>{const video=fig.querySelector('video');if(video.readyState>=2)state.times[i]=video.currentTime;video.pause()});
+  return ()=>{
+    releaseCopy?.();
+    const current=state.players[state.selected];
+    if(share)state.playing=!current.paused&&!current.ended;
+    for(const video of state.players){video.onpause=video.onseeked=null;video.pause()}
+  };
 }
 
 // A blob keeps short clips seekable even on a host without byte-range support.
@@ -2434,7 +2464,6 @@ function visitURL(href){
     point:inverseURL?paperCandidate:miniState.inverse||null,
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
-  if((url.pathname.endsWith('/oneplus-pad.html')||url.searchParams.get('p')==='commercial')&&padState.selected)url.searchParams.set('padClip','2');
   if(page==='kia'&&(url.pathname.endsWith('/kia.html')||url.searchParams.get('p')==='kia')){
     if(kiaState.selected===1)url.searchParams.set('cut','forest');else url.searchParams.delete('cut');
   }
@@ -2550,6 +2579,10 @@ function updateAddress() {
   if(location.protocol!=='file:') {
     if(page==='cg'){
       history.replaceState(history.state,'',cgReelURL(root.querySelector('[data-cg-reel]')?.currentTime));
+      return;
+    }
+    if(page==='commercial'){
+      history.replaceState(history.state,'',padShotURL());
       return;
     }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
@@ -2836,7 +2869,7 @@ render();
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
