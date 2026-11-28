@@ -136,6 +136,7 @@ function wireMiniDemos(showInverseCandidate){
 }
 
 function loadFolioState(){
+  cvFocus=['fx','tools','research'].includes(query.get('cvFocus'))?query.get('cvFocus'):'all';
   // A copied project URL starts at the exact interaction shown on its card.
   const bounded=(key,lo,hi,fallback)=>{
     if(!query.has(key))return fallback;
@@ -174,10 +175,12 @@ function visitURL(href){
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
   const fxURL=siteBuild?url.pathname.endsWith('/fx-work.html'):url.searchParams.get('p')==='fx';
+  const cvURL=siteBuild?url.pathname.endsWith('/cv.html'):url.searchParams.get('p')==='cv';
   const fxShot=fxURL?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
   const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
+    cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot&&fxState.frame?fxShot.start+fxState.frame:null,
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,

@@ -153,13 +153,7 @@ function folioDetail(){
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
   }
-  if(page==='cv'){
-    document.title='ALSc001 · CV';
-    return back+'<div class="case-head about-head"><p class="artist-role">'+t('关于 · 个人履历','About · Curriculum vitae')+'</p><h1>ALSc001</h1><p>'+t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher')+'</p>'+
-      '<div class="artist-actions"><a href="'+githubProfile+'">GitHub ↗</a><button type="button" data-print>'+t('打印项目履历','Print project CV')+'</button></div></div>'+
-      '<div class="case-grid cv-grid"><aside class="case-notes"><h2>'+t('专业方向','Practice')+'</h2><p>'+t('FX 艺术家与图形学研究者。使用 Houdini 制作特效，研究海浪的重建与参数控制。','FX artist and graphics researcher working with Houdini, ocean reconstruction and wave parameter control.')+'</p><a href="https://github.com/ALSc001">GitHub ↗</a></aside>'+
-      '<section><h2>'+t('项目与研究','Projects and research')+'</h2><div class="case-list">'+all.filter(p=>p.id!=='reel').map(p=>'<a href="'+p.href+'">'+compactTitle(p)+' <span>→</span></a>').join('')+'</div></section></div>';
-  }
+  if(page==='cv')return back+cvPage();
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
   document.title=current.title+' · ALSc001';

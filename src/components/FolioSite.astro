@@ -5,7 +5,7 @@ import { ClientRouter } from 'astro:transitions';
 const { page='home', study='', base='./' } = Astro.props;
 const project = projects.find(p => p.page===page && (!study || p.study===study));
 const title = project?.title || (page==='cv' ? '关于与履历' : page==='projects' ? '项目目录' : '作品与研究');
-const description = project?.description || 'ALSc001 的 FX 作品、Houdini 工具与图形学研究。';
+const description = project?.description || (page==='cv' ? 'ALSc001 的双语履历、FX 作品、Houdini 工具与图形研究。支持 A4 打印和 PDF 下载。' : 'ALSc001 的 FX 作品、Houdini 工具与图形学研究。');
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -33,6 +33,7 @@ const description = project?.description || 'ALSc001 的 FX 作品、Houdini 工
         <div class="artist-actions"><span class="artist-status"><i></i>三项研究进行中</span><a href="https://github.com/ALSc001/oceanscope-demo-v2/issues">项目交流</a><a href={base+'cv.html'}>个人履历 →</a><a href="https://github.com/ALSc001">GitHub ↗</a></div>
         <a class="scroll-cue" href="#work">向下浏览 ↓</a></section> : <><h1>{title}</h1><p>{description}</p></>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
+        {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
         <nav id="work" class="case-list" aria-label="项目目录">
           {projects.map(entry => <a href={base+'projects/'+entry.slug+'.html'}>{entry.title}</a>)}
           <a href={base+'cv.html'}>CV</a>
