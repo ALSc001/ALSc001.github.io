@@ -1557,10 +1557,20 @@ function portfolioReels(){
     {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · Vimeo · 2:24',
       poster:'2083648550-8a38218db6ba655c3e5e0977da7e726f282faaf5367950dc8065b4e16847dfc6-d_1280'}
   ];
-  return reels.map(reel=>`<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
+  return reels.map(reel=>{
+    const isCG=reel.id==='cg-reel';
+    return `<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
     <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
     <button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>
-    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>${reel.id==='fx-reel'?`<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a>`:`<a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('kia')}">KIA →</a>`}<a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
+    <nav class="case-path-links" aria-label="${reel.title}">
+      ${isCG?`<a class="case-next" href="${routes('commercial')}">${t('接着看 OnePlus Pad 镜头','View OnePlus Pad shots')} →</a>`:''}
+      <a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a>
+      <a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a>
+      <a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>
+      ${isCG?`<a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('kia')}">KIA →</a>`:
+        `<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a><a href="${routes('commercial')}">OnePlus Pad →</a>`}
+      <a href="${routes('cv')}">CV →</a></nav></section>`;
+  }).join('');
 }
 
 function fxCase(){
@@ -1605,7 +1615,7 @@ function padCase(){
     ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}</div>
     <aside><h2>${t('制作署名','Production credits')}</h2><dl><dt>${t('客户','Client')}</dt><dd>OnePlus</dd><dt>${t('导演 / 动态设计指导','Director / Motion lead')}</dt><dd>Neo Chu</dd><dt>${t('所示镜头','Featured excerpts')}</dt><dd>Scout Liao</dd></dl>
     <a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a><a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('全片与团队署名','Campaign and full credits')} ↗</a></aside></div>
-    <nav class="case-path-links"><a href="${routes('kia')}">KIA →</a><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+    <nav class="case-path-links"><a class="case-next" href="${routes('kia')}">${t('接着看 KIA 城市篇与森林篇','Watch KIA City and Forest')} →</a><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
 }
 const kiaState={selected:0,times:[0,0]};
 function kiaCase(){
@@ -1623,7 +1633,7 @@ function kiaCase(){
       <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="none" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}</figcaption></figure>`).join('')}</div>
       <aside><h2>${t('制作署名','Production credits')}</h2><p>${t('Scout Liao 负责所示镜头的贴图、灯光、动画与特效合成。城市篇使用 Cinema 4D 制作三维画面，在 After Effects 中合成。森林篇使用 Octane 渲染。','Scout Liao handled texturing, lighting, animation and FX compositing for the shots shown. The city excerpt was created in Cinema 4D and composited in After Effects. The forest excerpt was rendered with Octane.')}</p>
         <a href="https://www.scoutl.com/raylux-1-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a></aside>
-    </div><nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+    </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
 }
 
 function wireExcerptCase(article,state){
