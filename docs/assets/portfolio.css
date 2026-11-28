@@ -279,8 +279,6 @@ body[data-layout=folio][data-paper=ivory] {--paper:#fbf6f1;--sheet-fill:linear-g
 .mini-demo {min-width:0}
 .mini-picture {height:clamp(90px,8.8vw,146px);position:relative;overflow:hidden;background:#ede9e1}
 .mini-picture img {width:100%;height:100%;display:block;object-fit:cover}
-.fx-crop img {object-position:50% 55%}
-.fx-crop[data-zoom="1"] img {transform:scale(1.9);transform-origin:63% 55%}
 .mini-buttons,.mini-legend,.mini-slider {height:34px;display:flex;align-items:center;gap:8px;font:12px var(--serif);font-variant-numeric:tabular-nums;line-height:1.15}
 .mini-buttons button {border:0;border-radius:0;border-bottom:2px solid transparent;padding:5px 2px}
 .mini-buttons button[aria-pressed=true] {color:var(--blue);border-bottom-color:var(--blue)}
@@ -391,7 +389,6 @@ body[data-layout=folio][data-page] .folio-mast {
   .folio-grid .folio-small .water-split {height:clamp(200px,23vw,344px)}
   .folio-grid [data-project-tile=reel] .folio-small-info {flex:0}
   .folio-grid [data-mini=reel] {display:flex;flex-direction:column;flex:1}
-  .folio-grid [data-mini=reel] .fx-crop {flex:1;min-height:clamp(152px,17vw,255px)}
 }
 .profile-tiles {margin-top:clamp(14px,1.5vw,24px)}
 .profile-tiles article,.folio-index article,.related-grid a {
@@ -462,18 +459,18 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .folio-grid .folio-model canvas {width:58%;flex:none}
 .folio-grid .folio-foot {padding-top:10px}
 .folio-grid .folio-foot .folio-link {border-left:1px solid var(--rule);padding-left:14px}
-.folio-grid [data-project-tile=reel] {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(140px,1fr) auto;align-items:stretch}
+.folio-grid [data-project-tile=reel] {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(140px,1fr) auto auto;align-items:stretch;scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
 .folio-grid [data-project-tile=reel] .plate-mast {grid-column:1/-1;grid-row:1}
 .folio-grid [data-mini=reel] {display:contents}
-.folio-grid [data-mini=reel] .fx-crop {grid-column:1/-1;grid-row:2;height:auto;min-height:clamp(156px,17vw,255px);position:relative}
-.folio-grid .fx-crop>img {position:absolute;inset:0}
-.folio-grid .fx-crop[data-zoom="0"]::after {content:"";position:absolute;inset:26% 17.5% 21.4% 29.8%;color:#fff9;pointer-events:none;background:linear-gradient(currentColor,currentColor) left top/12px 1px,linear-gradient(currentColor,currentColor) left top/1px 12px,linear-gradient(currentColor,currentColor) right top/12px 1px,linear-gradient(currentColor,currentColor) right top/1px 12px,linear-gradient(currentColor,currentColor) left bottom/12px 1px,linear-gradient(currentColor,currentColor) left bottom/1px 12px,linear-gradient(currentColor,currentColor) right bottom/12px 1px,linear-gradient(currentColor,currentColor) right bottom/1px 12px;background-repeat:no-repeat}
+.shot-stage {grid-column:1/-1;grid-row:2;min-height:clamp(156px,17vw,255px);display:grid;place-items:center;container-type:size;background:#080b10;position:relative}
+.shot-status:not(:empty) {position:absolute;inset:auto 8px 8px;color:white;font:13px/1.4 var(--serif)}
+.shot-stage .fx-screen {--fx-aspect:1920/818;width:min(100cqw,calc(100cqh * 1920 / 818))}
+.shot-timeline {grid-column:1/-1;grid-row:4;cursor:auto}
+.shot-timeline input {min-width:0;flex:1;accent-color:var(--blue)}
+.shot-timeline output {min-width:8ch;text-align:end;font-variant-numeric:tabular-nums}
 .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1;grid-row:3;margin:14px 12px 0 0}
 .folio-grid [data-mini=reel] .mini-buttons {grid-column:2;grid-row:3;align-self:start;display:flex;align-items:start;gap:7px;height:auto;margin-top:15px;border-left:1px solid var(--edge);padding-left:12px}
-.folio-grid .mini-buttons button {display:grid;justify-items:center;gap:5px;padding:0 0 4px;font-size:12px}
-.crop-thumb {display:block;width:clamp(38px,7.5cqw,59px);aspect-ratio:1.65;overflow:hidden}
-.crop-thumb img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-[data-crop="1"] .crop-thumb img {transform:scale(1.9);transform-origin:63% 55%}
+.folio-grid .mini-buttons button {min-height:32px;padding:4px 6px;font-size:14px}
 .folio-grid [data-project-tile=reconstruction] {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,2fr);column-gap:clamp(15px,3vw,52px)}
 .folio-grid [data-project-tile=reconstruction] .plate-mast {grid-column:1/-1}
 .folio-grid [data-project-tile=reconstruction] .folio-intro {display:flex;flex-direction:column;align-items:flex-start;margin:0;border-right:1px solid var(--edge);padding-right:clamp(10px,2vw,28px)}
@@ -527,9 +524,14 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
   .folio-grid [data-project-tile=reconstruction] .mini-caption {grid-column:1}
   .frame-imprint {grid-column:2;grid-row:1/3;align-self:center;justify-items:end;margin:0;padding:0 0 0 10px;border-left:1px solid var(--edge)}
 }
+@container (max-width:450px){
+  .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1/-1;margin-right:0}
+  .folio-grid [data-mini=reel] .mini-buttons {grid-row:4;align-self:center;margin-top:8px;padding-left:8px;gap:3px}
+  .folio-grid .shot-timeline {grid-column:1;margin:8px 8px 0 0;border:0}
+  .shot-timeline output {min-width:5ch}
+}
 @container (max-width:350px){
   .folio-grid [data-mini=reel] .mini-buttons {padding-left:6px;gap:5px}
-  .crop-thumb {width:32px}
   .folio-grid [data-mini=inverse] {grid-template-columns:minmax(0,1fr);gap:5px}
   .score-readout {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 9px;border:0}
   .score-readout small {margin-left:auto}

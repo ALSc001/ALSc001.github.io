@@ -5,7 +5,7 @@
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-let anchorAfterSwap = '';
+let anchorAfterSwap = location.hash === '#fx-shot2' ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
   event.viewTransition.ready.catch(error => {
@@ -17,13 +17,15 @@ document.addEventListener('astro:before-swap', event => {
     swap();
     document.querySelector('#app').dataset.routeUrl = event.to.href;
     unmount = mountPortfolio();
-    anchorAfterSwap = event.navigationType === 'traverse' ? '' : event.to.hash;
+    anchorAfterSwap = event.navigationType === 'traverse' && event.to.hash !== '#fx-shot2' ? '' : event.to.hash;
   };
 });
 document.addEventListener('astro:page-load', () => {
-  if (['#work', '#contact', '#archive'].includes(anchorAfterSwap)) {
-    document.getElementById(anchorAfterSwap.slice(1))?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  if (['#work', '#contact', '#archive', '#fx-shot2'].includes(anchorAfterSwap)) {
+    const target = document.getElementById(anchorAfterSwap.slice(1));
+    if (anchorAfterSwap === '#fx-shot2') target?.focus({preventScroll:true});
+    target?.scrollIntoView({
+      behavior: anchorAfterSwap === '#fx-shot2' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }

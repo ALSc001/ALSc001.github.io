@@ -399,7 +399,8 @@ function wireHoudiniCase(lab){
 
 function folioDetail(){
   const all=wallProjects();
-  const back='<a class="back-wall" href="'+routes('home')+'#work">← '+t('返回作品墙','Back to all projects')+'</a>';
+  const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
+  const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
   if(page==='projects'){
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
@@ -437,13 +438,15 @@ function folioWall(){
     intro(entries[1],'Ocean Parameter Lab',entries[1].summary)+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+model+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入工具','View tool')))+'</article>';
-  const recordsById={reel:t('示意封面','Cover study'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
-  const captions={reel:t('切换全幅与局部，查看封面的构图。','Inspect the cover composition in full frame or in close-up.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
+  const recordsById={reel:t('看拆解','View breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
+  const captions={reel:t('沿时间轴看机器人抬头，切换成片与白模。','Scrub the head turn and compare the final and clay renders.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
   const small=entries.slice(2).map(p=>{
+    const reel=p.id==='reel';
+    if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
     const frame=p.id==='reconstruction'?'<p class="frame-imprint"><span>'+t('采样帧','Sample frame')+'</span><strong>1049</strong></p>':'';
-    const title=p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
+    const title=reel?'F1160 · SHOT2':p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
     const transition=['reconstruction','inverse'].includes(p.id)?'':' style="view-transition-name:project-'+p.id+'"';
-    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
+    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
       mast(p.label,recordsById[p.id],p)+intro(p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
@@ -1024,6 +1027,8 @@ function wireGaussianBrush(kernel, drawBoth) {
 'use strict';
 
 const fxState={shot:'water',pass:'mesh',frame:0};
+const homeFxShot='f1160-shot2';
+const homeFxFrame=51;
 
 function fxShots(){
   return [
@@ -1088,13 +1093,88 @@ function fxCase(){
     </div>`;
 }
 
+// A blob keeps short clips seekable even on a host without byte-range support.
+function attachFxClip(media,src){
+  const request=new AbortController();
+  let clipURL='';
+  async function load(){
+    if(location.protocol==='file:'){media.src=src;return}
+    try{
+      const response=await fetch(src,{signal:request.signal});
+      if(!response.ok)throw new Error('Clip unavailable');
+      const blob=await response.blob();
+      if(request.signal.aborted)return;
+      clipURL=URL.createObjectURL(blob);media.src=clipURL;
+    }catch(error){if(!request.signal.aborted)media.src=src}
+  }
+  load();
+  return ()=>{
+    request.abort();media.pause();media.removeAttribute('src');media.load();
+    if(clipURL)URL.revokeObjectURL(clipURL);
+  };
+}
+
+function fxPreview(shot){
+  const buttons=shot.passes.map(([key,label])=>`<button type="button" data-preview-pass="${key}" aria-label="${label}" aria-pressed="${fxState.pass===key}">${t(label,key==='final'?'Final':'Clay')}</button>`).join('');
+  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage"><div class="fx-screen" role="img"><div class="fx-film" style="--fx-rows:${shot.passes.length}"><video muted playsinline preload="none" poster="${fxMedia(shot.id+'-frame51.webp')}"></video></div></div><span class="shot-status" role="status"></span></div>
+    <div class="mini-buttons" role="group" aria-label="${t('制作层','Breakdown passes')}">${buttons}</div>
+    <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('SHOT2 时间轴','SHOT2 timeline')}"><output></output></label></div>`;
+}
+
+function fxMedia(name){return siteBuild?siteAsset('fx/'+name):'../../public/fx/'+name}
+
+function wireFxPreview(el){
+  const shot=fxShots().find(s=>s.id===homeFxShot);
+  const video=el.querySelector('video'), film=el.querySelector('.fx-film'), range=el.querySelector('input');
+  const links=el.closest('article').querySelectorAll('a[href]');
+  const status=el.querySelector('.shot-status');
+  let detach=null;
+  function seek(){
+    if(video.readyState>=1)video.currentTime=(fxState.frame+.25)/shot.fps;
+  }
+  function draw(){
+    const frame=shot.start+fxState.frame;
+    const passIndex=shot.passes.findIndex(p=>p[0]===fxState.pass);
+    range.value=frame;
+    range.setAttribute('aria-valuetext',t('第 '+frame+' 帧','Frame '+frame));
+    el.querySelector('output').textContent=frame+' / '+shot.count;
+    film.style.setProperty('--fx-offset',(-100*passIndex/shot.passes.length)+'%');
+    el.querySelector('.fx-screen').setAttribute('aria-label',shot.title+' · '+shot.passes[passIndex][1]+' · '+range.getAttribute('aria-valuetext'));
+    el.querySelectorAll('[data-preview-pass]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.previewPass===fxState.pass)));
+    links.forEach(a=>a.href=visitURL(a.href));
+  }
+  function showFrame(){
+    if(!detach&&shot.start+fxState.frame!==homeFxFrame){
+      video.style.visibility='hidden';
+      status.textContent=t('正在载入镜头…','Loading shot…');
+      video.onloadedmetadata=seek;
+      video.onseeked=()=>{video.style.visibility='';status.textContent=''};
+      video.onerror=()=>{
+        status.textContent=t('载入失败，拖动时间轴重试。','Clip unavailable. Scrub again to retry.');
+        detach?.();detach=null;
+      };
+      detach=attachFxClip(video,fxMedia(shot.id+'.mp4'));
+    }else if(!detach){
+      video.style.visibility='';status.textContent='';
+    }
+    seek();draw();
+  }
+  range.oninput=()=>{fxState.frame=Number(range.value)-shot.start;showFrame()};
+  el.querySelector('.mini-buttons').onclick=e=>{
+    const b=e.target.closest('[data-preview-pass]');if(!b)return;
+    fxState.pass=b.dataset.previewPass;draw();updateAddress();
+  };
+  showFrame();
+  return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
+}
+
 function wireFxCase(desk){
   const shots=fxShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');
   const hold=find('[data-fx-hold]');
   const prev=find('[data-fx-step="-1"]'),next=find('[data-fx-step="1"]');
-  let shot,video,animation=0,expanded=false,clipRequest=null,clipURL='';
+  let shot,video,animation=0,expanded=false,detach=null;
   function drawFrame(){
     range.value=fxState.frame;
     const stamp=t('帧 ','Frame ')+(shot.start+fxState.frame);
@@ -1131,24 +1211,10 @@ function wireFxCase(desk){
   }
   function detachVideo(){
     cancelAnimationFrame(animation);
-    clipRequest?.abort();clipRequest=null;
     if(video){
       video.onloadedmetadata=video.onplay=video.onpause=video.onerror=null;
-      video.pause();video.removeAttribute('src');video.load();video=null;
+      detach?.();detach=null;video=null;
     }
-    if(clipURL){URL.revokeObjectURL(clipURL);clipURL=''}
-  }
-  async function loadClip(media,src){
-    // Keep these short excerpts seekable on static hosts with no byte-range support.
-    if(location.protocol==='file:'){media.src=src;return}
-    const request=new AbortController();clipRequest=request;
-    try{
-      const response=await fetch(src,{signal:request.signal});
-      if(!response.ok)throw new Error('Clip unavailable');
-      const blob=await response.blob();
-      if(request.signal.aborted)return;
-      clipURL=URL.createObjectURL(blob);media.src=clipURL;
-    }catch(error){if(!request.signal.aborted)media.src=src}
   }
   function selectShot(){
     detachVideo();
@@ -1163,7 +1229,7 @@ function wireFxCase(desk){
     find('[data-fx-note]').textContent=shot.context;find('[data-fx-credit]').textContent=shot.credit;
     for(const control of [play,prev,next,range])control.hidden=!moving;
     range.max=shot.count-1;
-    const stem=siteAsset('fx/'+shot.id);
+    const stem=fxMedia(shot.id);
     const media=document.createElement(moving?'video':'img');
     film.style.setProperty('--fx-rows',shot.passes.length);
     film.replaceChildren(media);
@@ -1175,7 +1241,7 @@ function wireFxCase(desk){
       video.onplay=()=>{cancelAnimationFrame(animation);trackFrame();playLabel()};
       video.onpause=()=>{cancelAnimationFrame(animation);playLabel()};
       video.onerror=()=>{find('[data-fx-readout]').textContent=t('录像载入失败','Clip unavailable')};
-      loadClip(video,stem+'.mp4');
+      detach=attachFxClip(video,stem+'.mp4');
     }else{media.src=stem+'-passes.webp';media.alt=''}
     find('[data-fx-passes]').innerHTML=shot.passes.map(([key,label])=>`<button type="button" data-fx-pass="${key}">${label}</button>`).join('');
     drawFrame();playLabel();showPass();
@@ -1330,7 +1396,7 @@ function wireCV(sheet){
 // Canonical links remain ordinary anchors. Only unoccupied card surfaces
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
-const miniState={reel:0,reconstruction:50,inverse:0,gaussian:3};
+const miniState={reconstruction:50,inverse:0,gaussian:3};
 const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
@@ -1344,7 +1410,7 @@ function demoHint(id){
   return ({
     ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到公开采样可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to samples to compare reference and reconstruction.'),
     houdini:t('选择 P05 的候选 1 和候选 3，比较风向与频谱误差。','Compare P05 candidates 1 and 3 to inspect the wind angle and spectral error.'),
-    reel:t('切换全幅与局部查看封面，进入作品集可选镜头、切换制作层。','Switch between the full cover and a detail. Open the portfolio to select a shot and explore its passes.'),
+    reel:t('拖动 SHOT2 时间轴，切换成片与白模；进入详情可以接着看这一帧。','Scrub SHOT2 and switch passes. Open the breakdown to continue at this frame.'),
     reconstruction:t('拖动分隔线，对照第 1049 帧的参考和重建。','Move the divider to compare reference and reconstruction at frame 1049.'),
     inverse:t('指向或点选数据点，或用方向键比较五组回放评分。','Point to a sample, tap it, or use the arrow keys to compare five replay scores.'),
     gaussian:t('调整二维高斯核宽度，观察同一组粒子从点变成连续密度。','Change the 2D Gaussian kernel width to see a fixed set of points blend into a continuous density.')
@@ -1352,11 +1418,7 @@ function demoHint(id){
 }
 function miniDemo(id,plate=false){
   const n=miniState[id];
-  if(id==='reel'){
-    const thumb=plate?'<span class="crop-thumb" aria-hidden="true"><img src="'+siteAsset('reel-cover.webp')+'" alt=""></span>':'';
-    const buttons=[t('全幅','Full frame'),t('局部','Detail')].map((s,i)=>'<button type="button" data-crop="'+i+'" aria-pressed="'+(n===i)+'">'+thumb+s+'</button>').join('');
-    return '<div class="mini-demo" data-mini="reel"><div class="mini-picture fx-crop" data-zoom="'+n+'"><img src="'+siteAsset('reel-cover.webp')+'" alt="'+t('FX 视觉示意封面','Illustrative FX reel cover')+'"></div><div class="mini-buttons">'+buttons+'</div></div>';
-  }
+  if(id==='reel')return fxPreview(fxShots().find(s=>s.id===homeFxShot));
   if(id==='reconstruction'){
     return '<div class="mini-demo" data-mini="'+id+'"><div class="mini-picture water-split" style="--cut:'+n+'%" data-tile-interactive>'+
       '<canvas data-main-map aria-hidden="true"></canvas><canvas class="reference" data-reference-map aria-hidden="true"></canvas>'+
@@ -1417,10 +1479,7 @@ function wireMiniDemos(showInverseCandidate){
   root.querySelectorAll('[data-mini]').forEach(el=>{
     const id=el.dataset.mini,range=el.querySelector('input');
     if(id==='reel'){
-      el.querySelectorAll('[data-crop]').forEach(b=>b.onclick=()=>{
-        miniState.reel=Number(b.dataset.crop);el.querySelector('.fx-crop').dataset.zoom=b.dataset.crop;
-        el.querySelectorAll('[data-crop]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
-      });
+      clean.push(wireFxPreview(el));
     }else if(id==='reconstruction'){
       const stage=el.querySelector('.water-split');
       const resize=new ResizeObserver(()=>drawPaperSurfaces(stage,4));
@@ -1477,7 +1536,7 @@ function loadFolioState(){
   const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
   paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['delta','plan'].includes(query.get('map'))?query.get('map'):'split';
-  miniState.reel=bounded('zoom',0,1,0);miniState.reconstruction=bounded('split',0,100,50);
+  miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,4)-1;
   gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
@@ -1491,10 +1550,10 @@ function loadFolioState(){
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
   // The team studies entry on the CV opens its original OceanBox breakdown.
   if(page==='cv'&&!query.has('shot'))return;
-  const shots=fxShots(),selected=shots.find(s=>s.id===query.get('shot'))||shots[0];
+  const shots=fxShots(),selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
-  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,selected.start)-selected.start;
+  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,page==='home'?homeFxFrame:selected.start)-selected.start;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -1505,12 +1564,15 @@ function visitURL(href){
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
   const fxURL=siteBuild?url.pathname.endsWith('/fx-work.html'):url.searchParams.get('p')==='fx';
   const cvURL=siteBuild?url.pathname.endsWith('/cv.html'):url.searchParams.get('p')==='cv';
-  const fxShot=fxURL?fxShots().find(s=>s.id===fxState.shot):null;
+  const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
+  const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
+  const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
   const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
   const values={mode:folioMeasured?'samples':null,frame:state.index!==4?state.index:null,
     cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
-    shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot&&fxState.frame?fxShot.start+fxState.frame:null,
+    shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
+    from:fxURL&&(url.searchParams.get('from')==='fx-card'||(page==='fx'&&query.get('from')==='fx-card'))?'fx-card':null,
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
@@ -1521,7 +1583,7 @@ function visitURL(href){
     sample:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     column:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginCandidate?pluginCandidate+1:null,
-    layer:state.layer==='heightB'?'b':null,zoom:miniState.reel||null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
+    layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
   return url.href;
@@ -1533,6 +1595,9 @@ function wireFolioNavigation(){
     if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
     if((siteBuild&&a.search)||a.search.includes('layout=folio')){
       save();a.href=visitURL(a.href);
+      if(e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.closest('#fx-shot2')){
+        history.replaceState(history.state,'',location.search+'#fx-shot2');
+      }
     }
   };
   function go(e){
@@ -1549,7 +1614,7 @@ function wireFolioNavigation(){
         return;
       }
     }
-    if(e.type==='click'&&e.target.closest('[data-crop],[data-layer],#play')){save();return}
+    if(e.type==='click'&&e.target.closest('[data-layer],#play')){save();return}
     const tile=e.target.closest('[data-project-tile],[data-profile-link]');
     if(!tile||e.defaultPrevented||e.target.closest(interactiveInTile)||window.getSelection()?.toString())return;
     if(e.type==='click'&&e.button!==0||e.type==='auxclick'&&e.button!==1)return;
@@ -1888,7 +1953,7 @@ render();
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-let anchorAfterSwap = '';
+let anchorAfterSwap = location.hash === '#fx-shot2' ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
   event.viewTransition.ready.catch(error => {
@@ -1900,13 +1965,15 @@ document.addEventListener('astro:before-swap', event => {
     swap();
     document.querySelector('#app').dataset.routeUrl = event.to.href;
     unmount = mountPortfolio();
-    anchorAfterSwap = event.navigationType === 'traverse' ? '' : event.to.hash;
+    anchorAfterSwap = event.navigationType === 'traverse' && event.to.hash !== '#fx-shot2' ? '' : event.to.hash;
   };
 });
 document.addEventListener('astro:page-load', () => {
-  if (['#work', '#contact', '#archive'].includes(anchorAfterSwap)) {
-    document.getElementById(anchorAfterSwap.slice(1))?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  if (['#work', '#contact', '#archive', '#fx-shot2'].includes(anchorAfterSwap)) {
+    const target = document.getElementById(anchorAfterSwap.slice(1));
+    if (anchorAfterSwap === '#fx-shot2') target?.focus({preventScroll:true});
+    target?.scrollIntoView({
+      behavior: anchorAfterSwap === '#fx-shot2' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }

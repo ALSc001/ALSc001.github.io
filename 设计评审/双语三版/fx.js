@@ -1,6 +1,8 @@
 'use strict';
 
 const fxState={shot:'water',pass:'mesh',frame:0};
+const homeFxShot='f1160-shot2';
+const homeFxFrame=51;
 
 function fxShots(){
   return [
@@ -65,13 +67,88 @@ function fxCase(){
     </div>`;
 }
 
+// A blob keeps short clips seekable even on a host without byte-range support.
+function attachFxClip(media,src){
+  const request=new AbortController();
+  let clipURL='';
+  async function load(){
+    if(location.protocol==='file:'){media.src=src;return}
+    try{
+      const response=await fetch(src,{signal:request.signal});
+      if(!response.ok)throw new Error('Clip unavailable');
+      const blob=await response.blob();
+      if(request.signal.aborted)return;
+      clipURL=URL.createObjectURL(blob);media.src=clipURL;
+    }catch(error){if(!request.signal.aborted)media.src=src}
+  }
+  load();
+  return ()=>{
+    request.abort();media.pause();media.removeAttribute('src');media.load();
+    if(clipURL)URL.revokeObjectURL(clipURL);
+  };
+}
+
+function fxPreview(shot){
+  const buttons=shot.passes.map(([key,label])=>`<button type="button" data-preview-pass="${key}" aria-label="${label}" aria-pressed="${fxState.pass===key}">${t(label,key==='final'?'Final':'Clay')}</button>`).join('');
+  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage"><div class="fx-screen" role="img"><div class="fx-film" style="--fx-rows:${shot.passes.length}"><video muted playsinline preload="none" poster="${fxMedia(shot.id+'-frame51.webp')}"></video></div></div><span class="shot-status" role="status"></span></div>
+    <div class="mini-buttons" role="group" aria-label="${t('制作层','Breakdown passes')}">${buttons}</div>
+    <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('SHOT2 时间轴','SHOT2 timeline')}"><output></output></label></div>`;
+}
+
+function fxMedia(name){return siteBuild?siteAsset('fx/'+name):'../../public/fx/'+name}
+
+function wireFxPreview(el){
+  const shot=fxShots().find(s=>s.id===homeFxShot);
+  const video=el.querySelector('video'), film=el.querySelector('.fx-film'), range=el.querySelector('input');
+  const links=el.closest('article').querySelectorAll('a[href]');
+  const status=el.querySelector('.shot-status');
+  let detach=null;
+  function seek(){
+    if(video.readyState>=1)video.currentTime=(fxState.frame+.25)/shot.fps;
+  }
+  function draw(){
+    const frame=shot.start+fxState.frame;
+    const passIndex=shot.passes.findIndex(p=>p[0]===fxState.pass);
+    range.value=frame;
+    range.setAttribute('aria-valuetext',t('第 '+frame+' 帧','Frame '+frame));
+    el.querySelector('output').textContent=frame+' / '+shot.count;
+    film.style.setProperty('--fx-offset',(-100*passIndex/shot.passes.length)+'%');
+    el.querySelector('.fx-screen').setAttribute('aria-label',shot.title+' · '+shot.passes[passIndex][1]+' · '+range.getAttribute('aria-valuetext'));
+    el.querySelectorAll('[data-preview-pass]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.previewPass===fxState.pass)));
+    links.forEach(a=>a.href=visitURL(a.href));
+  }
+  function showFrame(){
+    if(!detach&&shot.start+fxState.frame!==homeFxFrame){
+      video.style.visibility='hidden';
+      status.textContent=t('正在载入镜头…','Loading shot…');
+      video.onloadedmetadata=seek;
+      video.onseeked=()=>{video.style.visibility='';status.textContent=''};
+      video.onerror=()=>{
+        status.textContent=t('载入失败，拖动时间轴重试。','Clip unavailable. Scrub again to retry.');
+        detach?.();detach=null;
+      };
+      detach=attachFxClip(video,fxMedia(shot.id+'.mp4'));
+    }else if(!detach){
+      video.style.visibility='';status.textContent='';
+    }
+    seek();draw();
+  }
+  range.oninput=()=>{fxState.frame=Number(range.value)-shot.start;showFrame()};
+  el.querySelector('.mini-buttons').onclick=e=>{
+    const b=e.target.closest('[data-preview-pass]');if(!b)return;
+    fxState.pass=b.dataset.previewPass;draw();updateAddress();
+  };
+  showFrame();
+  return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
+}
+
 function wireFxCase(desk){
   const shots=fxShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');
   const hold=find('[data-fx-hold]');
   const prev=find('[data-fx-step="-1"]'),next=find('[data-fx-step="1"]');
-  let shot,video,animation=0,expanded=false,clipRequest=null,clipURL='';
+  let shot,video,animation=0,expanded=false,detach=null;
   function drawFrame(){
     range.value=fxState.frame;
     const stamp=t('帧 ','Frame ')+(shot.start+fxState.frame);
@@ -108,24 +185,10 @@ function wireFxCase(desk){
   }
   function detachVideo(){
     cancelAnimationFrame(animation);
-    clipRequest?.abort();clipRequest=null;
     if(video){
       video.onloadedmetadata=video.onplay=video.onpause=video.onerror=null;
-      video.pause();video.removeAttribute('src');video.load();video=null;
+      detach?.();detach=null;video=null;
     }
-    if(clipURL){URL.revokeObjectURL(clipURL);clipURL=''}
-  }
-  async function loadClip(media,src){
-    // Keep these short excerpts seekable on static hosts with no byte-range support.
-    if(location.protocol==='file:'){media.src=src;return}
-    const request=new AbortController();clipRequest=request;
-    try{
-      const response=await fetch(src,{signal:request.signal});
-      if(!response.ok)throw new Error('Clip unavailable');
-      const blob=await response.blob();
-      if(request.signal.aborted)return;
-      clipURL=URL.createObjectURL(blob);media.src=clipURL;
-    }catch(error){if(!request.signal.aborted)media.src=src}
   }
   function selectShot(){
     detachVideo();
@@ -140,7 +203,7 @@ function wireFxCase(desk){
     find('[data-fx-note]').textContent=shot.context;find('[data-fx-credit]').textContent=shot.credit;
     for(const control of [play,prev,next,range])control.hidden=!moving;
     range.max=shot.count-1;
-    const stem=siteAsset('fx/'+shot.id);
+    const stem=fxMedia(shot.id);
     const media=document.createElement(moving?'video':'img');
     film.style.setProperty('--fx-rows',shot.passes.length);
     film.replaceChildren(media);
@@ -152,7 +215,7 @@ function wireFxCase(desk){
       video.onplay=()=>{cancelAnimationFrame(animation);trackFrame();playLabel()};
       video.onpause=()=>{cancelAnimationFrame(animation);playLabel()};
       video.onerror=()=>{find('[data-fx-readout]').textContent=t('录像载入失败','Clip unavailable')};
-      loadClip(video,stem+'.mp4');
+      detach=attachFxClip(video,stem+'.mp4');
     }else{media.src=stem+'-passes.webp';media.alt=''}
     find('[data-fx-passes]').innerHTML=shot.passes.map(([key,label])=>`<button type="button" data-fx-pass="${key}">${label}</button>`).join('');
     drawFrame();playLabel();showPass();

@@ -162,7 +162,8 @@ function wireHoudiniCase(lab){
 
 function folioDetail(){
   const all=wallProjects();
-  const back='<a class="back-wall" href="'+routes('home')+'#work">← '+t('返回作品墙','Back to all projects')+'</a>';
+  const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
+  const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
   if(page==='projects'){
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
@@ -200,13 +201,15 @@ function folioWall(){
     intro(entries[1],'Ocean Parameter Lab',entries[1].summary)+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+model+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入工具','View tool')))+'</article>';
-  const recordsById={reel:t('示意封面','Cover study'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
-  const captions={reel:t('切换全幅与局部，查看封面的构图。','Inspect the cover composition in full frame or in close-up.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
+  const recordsById={reel:t('看拆解','View breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
+  const captions={reel:t('沿时间轴看机器人抬头，切换成片与白模。','Scrub the head turn and compare the final and clay renders.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
   const small=entries.slice(2).map(p=>{
+    const reel=p.id==='reel';
+    if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
     const frame=p.id==='reconstruction'?'<p class="frame-imprint"><span>'+t('采样帧','Sample frame')+'</span><strong>1049</strong></p>':'';
-    const title=p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
+    const title=reel?'F1160 · SHOT2':p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
     const transition=['reconstruction','inverse'].includes(p.id)?'':' style="view-transition-name:project-'+p.id+'"';
-    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
+    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
       mast(p.label,recordsById[p.id],p)+intro(p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
