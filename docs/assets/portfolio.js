@@ -293,7 +293,7 @@ function archiveCard(){
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
     <div id="archive-view" hidden></div>
     <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
       <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
@@ -589,11 +589,13 @@ function folioDetail(){
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
+    all.push({label:t('商业广告','Commercial'),title:'KIA',href:routes('kia'),summary:t('城市与森林两段汽车广告镜头的贴图、灯光、动画与特效合成。','Texturing, lighting, animation and FX compositing for the City and Forest excerpts.')});
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
   }
   if(page==='cv')return back+cvPage();
   if(page==='commercial')return back+padCase();
+  if(page==='kia')return back+kiaCase();
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
   document.title=current.title+' · ALSc001';
@@ -1556,7 +1558,7 @@ function portfolioReels(){
   return reels.map(reel=>`<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
     <header><p class="artist-role">${reel.credit}</p><h2 id="${reel.id}-title" lang="en">${reel.title}</h2></header>
     <button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>
-    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>${reel.id==='fx-reel'?`<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a>`:''}<a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
+    <nav class="case-path-links" aria-label="${reel.title}"><a href="https://vimeo.com/${reel.video}" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/${reel.original}" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a>${reel.id==='fx-reel'?`<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a>`:`<a href="${routes('kia')}">KIA →</a>`}<a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`).join('');
 }
 
 function fxCase(){
@@ -1601,21 +1603,41 @@ function padCase(){
     ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}</div>
     <aside><h2>${t('制作署名','Production credits')}</h2><dl><dt>${t('客户','Client')}</dt><dd>OnePlus</dd><dt>${t('导演 / 动态设计指导','Director / Motion lead')}</dt><dd>Neo Chu</dd><dt>${t('所示镜头','Featured excerpts')}</dt><dd>Scout Liao</dd></dl>
     <a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a><a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('全片与团队署名','Campaign and full credits')} ↗</a></aside></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+    <nav class="case-path-links"><a href="${routes('kia')}">KIA →</a><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
 }
-function wirePadCase(article){
-  const buttons=[...article.querySelectorAll('[data-pad-select]')],figures=[...article.querySelectorAll('[data-pad-clip]')];
+const kiaState={selected:0,times:[0,0]};
+function kiaCase(){
+  const media=siteBuild?siteAsset('kia/'):'../../public/kia/';
+  const clips=[
+    {id:'city',label:t('城市篇','City'),note:t('车身驶过蓝色路面反光，背景的楼宇灯带随镜头向后掠过。','Blue light runs beneath the car as the lit buildings slide past in the background.')},
+    {id:'forest',label:t('森林篇','Forest'),note:t('从隧道切入林间，车灯在树干之间短暂显现。','The cut moves from the tunnel into the woods, where the headlights appear between passing tree trunks.')}
+  ];
+  return `<article class="kia-case"><header class="case-head ocean-head"><p class="artist-role">${t('商业广告','Commercial')}</p>
+    <h1>KIA</h1><p>${t('一辆白色 SUV，从城市夜景驶入林间。','A white SUV, seen against city lights and through the trees.')}</p></header>
+    <div class="pad-layout kia-layout">
+      <div class="kia-chooser"><h2 id="kia-select-title">${t('选择镜头','Select an excerpt')}</h2><div class="pad-choices kia-choices" role="group" aria-labelledby="kia-select-title">
+        ${clips.map((clip,i)=>`<button type="button" aria-pressed="${kiaState.selected===i}" aria-controls="kia-${clip.id}"><img src="${media+clip.id}.webp" width="112" height="60" alt=""><span>${clip.label}</span></button>`).join('')}
+      </div></div>
+      <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="none" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}</figcaption></figure>`).join('')}</div>
+      <aside><h2>${t('制作署名','Production credits')}</h2><p>${t('Scout Liao 负责所示镜头的贴图、灯光、动画与特效合成。城市篇使用 Cinema 4D 制作三维画面，在 After Effects 中合成。森林篇使用 Octane 渲染。','Scout Liao handled texturing, lighting, animation and FX compositing for the shots shown. The city excerpt was created in Cinema 4D and composited in After Effects. The forest excerpt was rendered with Octane.')}</p>
+        <a href="https://www.scoutl.com/raylux-1-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a></aside>
+    </div><nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#cg-reel">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+}
+
+function wireExcerptCase(article,state){
+  const buttons=[...article.querySelectorAll('.pad-choices button')],figures=[...article.querySelectorAll('.pad-layout figure')];
   figures.forEach((fig,i)=>{
     const video=fig.querySelector('video');
-    if(padState.times[i]>0){video.onloadedmetadata=()=>{video.currentTime=Math.min(padState.times[i],video.duration)};video.preload='metadata'}
-    video.ontimeupdate=()=>{if(video.readyState>=2)padState.times[i]=video.currentTime};
+    const savedTime=state.times[i];
+    if(savedTime>0){video.onloadedmetadata=()=>{video.currentTime=Math.min(savedTime,video.duration)};video.preload='metadata'}
   });
   buttons.forEach((button,index)=>button.onclick=()=>{
-    figures[padState.selected].querySelector('video').pause();padState.selected=index;
+    if(index===state.selected)return;
+    figures[state.selected].querySelector('video').pause();state.selected=index;
     figures.forEach((fig,i)=>{fig.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index))});
     updateAddress();
   });
-  return ()=>figures.forEach((fig,i)=>{const video=fig.querySelector('video');if(video.readyState>=2)padState.times[i]=video.currentTime;video.pause()});
+  return ()=>figures.forEach((fig,i)=>{const video=fig.querySelector('video');if(video.readyState>=2)state.times[i]=video.currentTime;video.pause()});
 }
 
 // A blob keeps short clips seekable even on a host without byte-range support.
@@ -1958,7 +1980,7 @@ function wireCV(sheet){
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
 const miniState={reconstruction:50,inverse:0,gaussian:3};
-const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',
+const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
 function compactTitle(project){
@@ -2084,6 +2106,7 @@ function wireMiniDemos(showInverseCandidate){
 
 function loadFolioState(){
   if(page==='commercial')padState.selected=query.get('padClip')==='2'?1:0;
+  if(page==='kia')kiaState.selected=query.get('cut')==='forest'?1:0;
   if(page==='research'&&study==='reconstruction'&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
   cvFocus=['fx','tools','research'].includes(query.get('cvFocus'))?query.get('cvFocus'):'all';
   // A copied project URL starts at the exact interaction shown on its card.
@@ -2182,6 +2205,9 @@ function visitURL(href){
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
   if((url.pathname.endsWith('/oneplus-pad.html')||url.searchParams.get('p')==='commercial')&&padState.selected)url.searchParams.set('padClip','2');
+  if(page==='kia'&&(url.pathname.endsWith('/kia.html')||url.searchParams.get('p')==='kia')){
+    if(kiaState.selected===1)url.searchParams.set('cut','forest');else url.searchParams.delete('cut');
+  }
   if(paperURL&&paperState.camera!=='29')url.searchParams.set('inputCamera',paperState.camera);
   if(siteBuild&&fxURL)url.pathname=new URL(fxShot?.id===homeFxShot?'projects/shot2-'+lang+'.html':'projects/fx-work.html',siteBase).pathname;
   return url.href;
@@ -2249,7 +2275,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 let storedLanguage;
@@ -2258,7 +2284,7 @@ let lang = query.get('lang') || document.body.dataset.entryLanguage || storedLan
 if (lang !== 'en') lang = 'zh';
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),commercial:'OnePlus Pad'
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),commercial:'OnePlus Pad',kia:'KIA'
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -2434,7 +2460,8 @@ function render(){
     release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
-    else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
+    else if(page==='commercial')release=wireExcerptCase(root.querySelector('[data-pad-case]'),padState);
+    else if(page==='kia')release=wireExcerptCase(root.querySelector('.kia-case'),kiaState);
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));
     else if(root.querySelector('[data-fx-desk]'))release=wireFxCase(root.querySelector('[data-fx-desk]'));
     else if(root.querySelector('[data-gs-lab]'))release=wireGaussianCase(root.querySelector('[data-gs-lab]'));

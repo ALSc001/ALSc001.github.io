@@ -70,3 +70,19 @@
 .pad-choices {gap:4px 16px;margin:0 0 10px}.pad-choices button {min-height:44px;border:0;border-bottom:2px solid transparent;font:inherit;background:transparent;color:inherit;cursor:pointer}.pad-choices button[aria-pressed=true] {color:var(--blue);border-bottom-color:currentColor}
 .pad-layout figure {margin:0}.pad-layout video {display:block;width:100%;height:auto;background:#182324}.pad-layout figcaption {margin-top:10px;line-height:1.5}
 @media(max-width:680px){.pad-layout {grid-template-columns:1fr}.pad-layout aside {border-left:0;padding:14px 0 0;border-top:1px solid var(--rule)}.application-paths {gap:12px}}
+.kia-layout {grid-template-areas:"screen choices" "screen credits";grid-template-rows:auto 1fr;row-gap:24px;padding-top:18px;border-top:1px solid var(--rule)}
+.kia-screen {grid-area:screen;min-width:0}
+.kia-chooser {grid-area:choices}
+.kia-chooser h2 {font-size:24px}
+.kia-choices {display:grid;gap:4px;margin:0}
+.kia-choices button {display:flex;gap:14px;align-items:center;padding:6px;text-align:start;border:1px solid transparent;border-bottom-color:var(--edge)}
+.kia-choices button:is(:hover,:focus-visible,[aria-pressed=true]) {border-color:var(--blue);color:var(--blue)}
+.kia-choices button img {width:clamp(68px,7vw,112px);height:auto}
+.kia-layout aside {grid-area:credits;border-left:0;border-top:1px solid var(--rule);padding:14px 0 0}
+.kia-layout aside p {line-height:1.6}
+@media(max-width:680px){
+  .kia-layout {grid-template-areas:"choices" "screen" "credits";grid-template-rows:auto;gap:18px}
+  .kia-choices {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kia-choices button {gap:7px}
+  .kia-choices button img {width:44%}
+}
