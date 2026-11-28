@@ -73,7 +73,39 @@ function fxCase(){
         <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p></div>
           <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p><a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
       </section>
-    </div>`;
+    </div>
+    <section class="reel-case" id="fx-reel" aria-labelledby="fx-reel-title">
+      <header><p class="artist-role">Scout Liao · Vimeo · 1:52</p><h2 id="fx-reel-title">FX Demo Reel</h2></header>
+      <button type="button" class="reel-poster" data-open-reel aria-label="${t('播放 Scout Liao 的 FX Reel','Play Scout Liao’s FX reel')}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280"><span>▶  ${t('播放作品集','Play reel')}</span></button>
+      <nav class="case-path-links"><a href="https://vimeo.com/1137568030" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/studio-1" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`;
+}
+
+const padState={selected:0,times:[0,0]};
+function padCase(){
+  const labels=[t('机身边缘与刻字','Chassis edge and engraving'),t('笔尖与屏幕反射','Stylus and screen reflection')];
+  const notes=[t('机身沿画面转动时，看掠过金属边缘的高光如何带出刻字。三维制作使用 Cinema 4D，合成使用 After Effects。','Follow the highlight along the metal edge as the engraving comes into view. The 3D work was done in Cinema 4D and composited in After Effects.'),t('观察笔尖落向屏幕时的倒影，以及接触位置的亮线。此段使用 Octane 渲染。','Watch the reflection as the stylus approaches the screen and the bright line at the contact point. This excerpt was rendered in Octane.')];
+  const file=n=>(siteBuild?siteAsset('oneplus-pad/'):'../../public/oneplus-pad/')+'clip-'+n;
+  return `<article class="pad-case" data-pad-case><header class="case-head ocean-head"><p class="artist-role">The Mill · 2023</p><h1>OnePlus Pad</h1>
+    <p>${t('Scout Liao · The Mill 动态设计团队。所示两段镜头负责灯光、动画与合成。','Scout Liao · Motion design team at The Mill. Lighting, animation and compositing on the two excerpts shown here.')}</p></header>
+    <div class="pad-layout"><div><div class="pad-choices" role="group" aria-label="${t('选择镜头','Select an excerpt')}">${labels.map((label,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===padState.selected}">${label}</button>`).join('')}</div>
+    ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}</div>
+    <aside><h2>${t('制作署名','Production credits')}</h2><dl><dt>${t('客户','Client')}</dt><dd>OnePlus</dd><dt>${t('导演 / 动态设计指导','Director / Motion lead')}</dt><dd>Neo Chu</dd><dt>${t('所示镜头','Featured excerpts')}</dt><dd>Scout Liao</dd></dl>
+    <a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a><a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('全片与团队署名','Campaign and full credits')} ↗</a></aside></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+}
+function wirePadCase(article){
+  const buttons=[...article.querySelectorAll('[data-pad-select]')],figures=[...article.querySelectorAll('[data-pad-clip]')];
+  figures.forEach((fig,i)=>{
+    const video=fig.querySelector('video');
+    if(padState.times[i]>0){video.onloadedmetadata=()=>{video.currentTime=Math.min(padState.times[i],video.duration)};video.preload='metadata'}
+    video.ontimeupdate=()=>{if(video.readyState>=2)padState.times[i]=video.currentTime};
+  });
+  buttons.forEach((button,index)=>button.onclick=()=>{
+    figures[padState.selected].querySelector('video').pause();padState.selected=index;
+    figures.forEach((fig,i)=>{fig.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index))});
+    updateAddress();
+  });
+  return ()=>figures.forEach((fig,i)=>{const video=fig.querySelector('video');if(video.readyState>=2)padState.times[i]=video.currentTime;video.pause()});
 }
 
 // A blob keeps short clips seekable even on a host without byte-range support.
@@ -152,6 +184,13 @@ function wireFxPreview(el){
 }
 
 function wireFxCase(desk){
+  const poster=document.querySelector('[data-open-reel]');
+  poster.onclick=()=>{
+    const player=document.createElement('iframe');
+    player.src='https://player.vimeo.com/video/1137568030?autoplay=1&dnt=1';
+    player.title='Scout Liao · FX Demo Reel';player.allow='autoplay; fullscreen; picture-in-picture';player.allowFullscreen=true;
+    poster.replaceWith(player);player.focus();
+  };
   const shots=fxShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');

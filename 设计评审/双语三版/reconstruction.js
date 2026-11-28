@@ -1,6 +1,9 @@
 'use strict';
 
-const paperState={frame:4,column:57,mode:'split'};
+const paperState={frame:4,column:57,mode:'split',camera:'29'};
+// Calibrated camera centres in the Gentle capture's Y-up world (X, Z).
+// All twelve entries have the same height and focal length in the source rig.
+const gentleCameras=[['29',3.29,1.62],['32',1.65,5.14],['35',-1.53,7.36],['02',-5.40,7.70],['05',-8.92,6.06],['08',-11.15,2.88],['11',-11.49,-.99],['14',-9.85,-4.51],['17',-6.67,-6.73],['20',-2.80,-7.07],['23',.72,-5.43],['26',2.95,-2.25]];
 const sectionRow=22;
 
 function drawPaperSurfaces(stage,index){
@@ -70,6 +73,11 @@ function reconstructionCase(project){
       </div>
       <div class="paper-map-key"><span data-map-names></span><span><i data-color-scale></i><span data-map-scale></span></span></div>
     </figure>
+    <section class="gentle-input" aria-labelledby="gentle-input-title"><div><h3 id="gentle-input-title">${t('这一帧，从相机里看','This frame through the camera')}</h3>
+      <p>${t('这是 Gentle 实验的原始 RGB 输入。换机位可看同一帧的另一侧；换帧时，上方参考水面、重建结果和下方剖线一起更新。','These are the original RGB inputs for Gentle. Switch cameras to see the same instant from another angle. Changing the frame updates the reference surface, reconstruction and transect together.')}</p>
+      <div class="gen-tools"><label>${t('输入机位','Input camera')} <select data-gentle-camera>${gentleCameras.map(([id])=>`<option value="${id}" ${paperState.camera===id?'selected':''}>camera${id}</option>`).join('')}</select></label>
+      <label>${t('采样帧','Sample frame')} <select data-gentle-frame>${window.oceanSamples.frames.map((f,i)=>`<option value="${i}">${f.id}</option>`).join('')}</select></label></div>
+      <p data-gentle-calibration></p></div><figure><div class="gentle-picture" role="img" data-gentle-picture></div><figcaption data-gentle-caption></figcaption></figure></section>
     <div class="paper-section">
       <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
       ${transectChart()}
@@ -88,7 +96,7 @@ function reconstructionCase(project){
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
-  </section>${generationSection()}`;
+  </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 const generationState={parameter:1,time:0,scene:'A02',camera:0,view:'all'};
@@ -259,6 +267,9 @@ function drawHeightProfile(chart,index,row,col){
 function wireReconstructionCase(lab){
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
   const find=selector=>lab.querySelector(selector);
+  const inputCam=find('[data-gentle-camera]'),inputFrame=find('[data-gentle-frame]'),inputImage=find('[data-gentle-picture]');
+  inputCam.onchange=()=>{paperState.camera=inputCam.value;draw();updateAddress()};
+  inputFrame.onchange=()=>{paperState.frame=Number(inputFrame.value);preview=null;draw();updateAddress()};
   const {width:nx,height:nz,frames}=window.oceanSamples;
   const map=find('.paper-map'),split=find('.split-input'),marker=find('.split-mark');
   const base=find('[data-main-map]'),overlay=find('[data-reference-map]');
@@ -319,6 +330,14 @@ function wireReconstructionCase(lab){
       if(wipe)paint(overlay,i,'a');
     }
     find('[data-frame-label]').textContent=t('帧 ','Frame ')+frames[i].id;
+    inputFrame.value=String(i);
+    const [id,x,z]=gentleCameras.find(cam=>cam[0]===paperState.camera);
+    const caption='Gentle · camera'+id+' · F'+frames[i].id;
+    const photoDir=siteBuild?siteAsset('gentle-views/'):'../../public/gentle-views/';
+    inputImage.style.backgroundImage='url("'+photoDir+'camera'+id+'.webp")';
+    inputImage.style.backgroundPosition=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%';
+    inputImage.setAttribute('aria-label',caption);find('[data-gentle-caption]').textContent=caption;
+    find('[data-gentle-calibration]').textContent=t('相机位置','Camera position')+' (X / Y / Z)  '+x.toFixed(2)+' / 8.94 / '+z.toFixed(2)+' · 35 mm';
     const {mean,count}=errors[i];
     find('[data-mean]').textContent=t('本帧 '+count+' 个有效配对格点 · 平均绝对高度差 ','This frame · '+count+' paired cells · mean absolute difference ')+(mean===null?'—':mean.toFixed(4));
     const names=wipe?t('左为参考 · 右为重建','Reference left · reconstruction right'):mode==='reference'?t('参考水面高度','Reference surface height'):t('重建水面高度','Reconstructed surface height');

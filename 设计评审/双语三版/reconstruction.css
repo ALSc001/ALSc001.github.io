@@ -55,6 +55,12 @@
 .paper-notes aside a {display:table;font-size:14px}
 .paper-notes aside p {font-size:15px}
 .generation-jump {display:inline-block;margin-top:12px;color:var(--blue)}
+.gentle-input {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,44px);align-items:center;border-bottom:1px solid var(--edge);padding:22px 0}
+.gentle-input h3 {font:500 clamp(20px,2.2vw,30px)/1.2 var(--serif);margin:0}
+.gentle-input figure,.gentle-input p {margin:10px 0}.gentle-input .gen-tools {margin:12px 0}
+.gentle-input figcaption,.gentle-input [data-gentle-calibration] {font:12px/1.5 var(--folio-meta);color:var(--muted)}
+.gentle-picture {width:100%;aspect-ratio:16/9;background-color:var(--night);background-size:300% 300%}
+@media(max-width:640px){.gentle-input {grid-template-columns:1fr}}
 .generation,#native-walkthrough {scroll-margin-top:80px}
 .generation {margin:clamp(32px,6vw,84px) 0}
 .generation header,.generation article {border-top:1px solid var(--rule);padding:clamp(15px,2.2vw,30px) 0}

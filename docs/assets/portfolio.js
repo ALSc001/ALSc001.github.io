@@ -280,6 +280,7 @@ function folioHero(){
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
+    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'"><a data-fixed-shot href="'+routes('fx')+'#fx-reel"><strong>FX Artist</strong><span>'+t('看片集与镜头拆解','Reel & shot breakdowns')+' →</span></a><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('看工具与研究样本','Tools & research samples')+' →</span></a></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -291,7 +292,8 @@ function archiveCard(){
     <h2 id="archive-heading">${t('往期作品','Portfolio archive')}${inkDot}</h2>
     <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
-    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div></div></div>
+    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="https://www.scoutl.com/studio-2" target="_blank" rel="noopener">CG Generalist ↗</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
     <div id="archive-view" hidden></div>
     <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
       <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
@@ -506,7 +508,8 @@ function houdiniCase(){
     <p>${t('高度差取候选减参考。选中一处波峰，看它在连续几帧中是否总偏高或偏低。五组回放共用色标，超出色标的数值显示为端点颜色。','Height difference is candidate minus reference. Follow one crest through a few frames and watch whether it stays too high or too low. All five replays share the same scales, with values outside the range shown in the endpoint colors.')}</p></div>
     <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="744" height="694" loading="lazy" alt="${t('Houdini 中 P05 原始推荐的参数、评分与水面对照','P05 original recommendation, scores and surface comparison in Houdini')}"></a><figcaption><span>${t('Houdini 原始推荐窗口','Original Houdini recommendation')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>
     <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
-    <video controls playsinline preload="none" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video></section>`;
+    <video controls playsinline preload="none" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
+    <nav class="case-path-links"><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav></section>`;
 }
 
 function wireHoudiniCase(lab){
@@ -585,10 +588,12 @@ function folioDetail(){
   const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
   if(page==='projects'){
+    all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
   }
   if(page==='cv')return back+cvPage();
+  if(page==='commercial')return back+padCase();
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
   document.title=current.title+' · ALSc001';
@@ -683,7 +688,10 @@ function wireFolio(){
 ;
 'use strict';
 
-const paperState={frame:4,column:57,mode:'split'};
+const paperState={frame:4,column:57,mode:'split',camera:'29'};
+// Calibrated camera centres in the Gentle capture's Y-up world (X, Z).
+// All twelve entries have the same height and focal length in the source rig.
+const gentleCameras=[['29',3.29,1.62],['32',1.65,5.14],['35',-1.53,7.36],['02',-5.40,7.70],['05',-8.92,6.06],['08',-11.15,2.88],['11',-11.49,-.99],['14',-9.85,-4.51],['17',-6.67,-6.73],['20',-2.80,-7.07],['23',.72,-5.43],['26',2.95,-2.25]];
 const sectionRow=22;
 
 function drawPaperSurfaces(stage,index){
@@ -753,6 +761,11 @@ function reconstructionCase(project){
       </div>
       <div class="paper-map-key"><span data-map-names></span><span><i data-color-scale></i><span data-map-scale></span></span></div>
     </figure>
+    <section class="gentle-input" aria-labelledby="gentle-input-title"><div><h3 id="gentle-input-title">${t('这一帧，从相机里看','This frame through the camera')}</h3>
+      <p>${t('这是 Gentle 实验的原始 RGB 输入。换机位可看同一帧的另一侧；换帧时，上方参考水面、重建结果和下方剖线一起更新。','These are the original RGB inputs for Gentle. Switch cameras to see the same instant from another angle. Changing the frame updates the reference surface, reconstruction and transect together.')}</p>
+      <div class="gen-tools"><label>${t('输入机位','Input camera')} <select data-gentle-camera>${gentleCameras.map(([id])=>`<option value="${id}" ${paperState.camera===id?'selected':''}>camera${id}</option>`).join('')}</select></label>
+      <label>${t('采样帧','Sample frame')} <select data-gentle-frame>${window.oceanSamples.frames.map((f,i)=>`<option value="${i}">${f.id}</option>`).join('')}</select></label></div>
+      <p data-gentle-calibration></p></div><figure><div class="gentle-picture" role="img" data-gentle-picture></div><figcaption data-gentle-caption></figcaption></figure></section>
     <div class="paper-section">
       <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
       ${transectChart()}
@@ -771,7 +784,7 @@ function reconstructionCase(project){
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
-  </section>${generationSection()}`;
+  </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 const generationState={parameter:1,time:0,scene:'A02',camera:0,view:'all'};
@@ -942,6 +955,9 @@ function drawHeightProfile(chart,index,row,col){
 function wireReconstructionCase(lab){
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
   const find=selector=>lab.querySelector(selector);
+  const inputCam=find('[data-gentle-camera]'),inputFrame=find('[data-gentle-frame]'),inputImage=find('[data-gentle-picture]');
+  inputCam.onchange=()=>{paperState.camera=inputCam.value;draw();updateAddress()};
+  inputFrame.onchange=()=>{paperState.frame=Number(inputFrame.value);preview=null;draw();updateAddress()};
   const {width:nx,height:nz,frames}=window.oceanSamples;
   const map=find('.paper-map'),split=find('.split-input'),marker=find('.split-mark');
   const base=find('[data-main-map]'),overlay=find('[data-reference-map]');
@@ -1002,6 +1018,14 @@ function wireReconstructionCase(lab){
       if(wipe)paint(overlay,i,'a');
     }
     find('[data-frame-label]').textContent=t('帧 ','Frame ')+frames[i].id;
+    inputFrame.value=String(i);
+    const [id,x,z]=gentleCameras.find(cam=>cam[0]===paperState.camera);
+    const caption='Gentle · camera'+id+' · F'+frames[i].id;
+    const photoDir=siteBuild?siteAsset('gentle-views/'):'../../public/gentle-views/';
+    inputImage.style.backgroundImage='url("'+photoDir+'camera'+id+'.webp")';
+    inputImage.style.backgroundPosition=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%';
+    inputImage.setAttribute('aria-label',caption);find('[data-gentle-caption]').textContent=caption;
+    find('[data-gentle-calibration]').textContent=t('相机位置','Camera position')+' (X / Y / Z)  '+x.toFixed(2)+' / 8.94 / '+z.toFixed(2)+' · 35 mm';
     const {mean,count}=errors[i];
     find('[data-mean]').textContent=t('本帧 '+count+' 个有效配对格点 · 平均绝对高度差 ','This frame · '+count+' paired cells · mean absolute difference ')+(mean===null?'—':mean.toFixed(4));
     const names=wipe?t('左为参考 · 右为重建','Reference left · reconstruction right'):mode==='reference'?t('参考水面高度','Reference surface height'):t('重建水面高度','Reconstructed surface height');
@@ -1542,7 +1566,39 @@ function fxCase(){
         <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p></div>
           <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p><a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
       </section>
-    </div>`;
+    </div>
+    <section class="reel-case" id="fx-reel" aria-labelledby="fx-reel-title">
+      <header><p class="artist-role">Scout Liao · Vimeo · 1:52</p><h2 id="fx-reel-title">FX Demo Reel</h2></header>
+      <button type="button" class="reel-poster" data-open-reel aria-label="${t('播放 Scout Liao 的 FX Reel','Play Scout Liao’s FX reel')}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280"><span>▶  ${t('播放作品集','Play reel')}</span></button>
+      <nav class="case-path-links"><a href="https://vimeo.com/1137568030" target="_blank" rel="noopener">${t('在 Vimeo 观看','Watch on Vimeo')} ↗</a><a href="https://www.scoutl.com/studio-1" target="_blank" rel="noopener">${t('旧站 Reel 页','Original reel page')} ↗</a><a data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown">F1160 · SHOT2 →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('cv')}">CV →</a></nav></section>`;
+}
+
+const padState={selected:0,times:[0,0]};
+function padCase(){
+  const labels=[t('机身边缘与刻字','Chassis edge and engraving'),t('笔尖与屏幕反射','Stylus and screen reflection')];
+  const notes=[t('机身沿画面转动时，看掠过金属边缘的高光如何带出刻字。三维制作使用 Cinema 4D，合成使用 After Effects。','Follow the highlight along the metal edge as the engraving comes into view. The 3D work was done in Cinema 4D and composited in After Effects.'),t('观察笔尖落向屏幕时的倒影，以及接触位置的亮线。此段使用 Octane 渲染。','Watch the reflection as the stylus approaches the screen and the bright line at the contact point. This excerpt was rendered in Octane.')];
+  const file=n=>(siteBuild?siteAsset('oneplus-pad/'):'../../public/oneplus-pad/')+'clip-'+n;
+  return `<article class="pad-case" data-pad-case><header class="case-head ocean-head"><p class="artist-role">The Mill · 2023</p><h1>OnePlus Pad</h1>
+    <p>${t('Scout Liao · The Mill 动态设计团队。所示两段镜头负责灯光、动画与合成。','Scout Liao · Motion design team at The Mill. Lighting, animation and compositing on the two excerpts shown here.')}</p></header>
+    <div class="pad-layout"><div><div class="pad-choices" role="group" aria-label="${t('选择镜头','Select an excerpt')}">${labels.map((label,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===padState.selected}">${label}</button>`).join('')}</div>
+    ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}</div>
+    <aside><h2>${t('制作署名','Production credits')}</h2><dl><dt>${t('客户','Client')}</dt><dd>OnePlus</dd><dt>${t('导演 / 动态设计指导','Director / Motion lead')}</dt><dd>Neo Chu</dd><dt>${t('所示镜头','Featured excerpts')}</dt><dd>Scout Liao</dd></dl>
+    <a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a><a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('全片与团队署名','Campaign and full credits')} ↗</a></aside></div>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+}
+function wirePadCase(article){
+  const buttons=[...article.querySelectorAll('[data-pad-select]')],figures=[...article.querySelectorAll('[data-pad-clip]')];
+  figures.forEach((fig,i)=>{
+    const video=fig.querySelector('video');
+    if(padState.times[i]>0){video.onloadedmetadata=()=>{video.currentTime=Math.min(padState.times[i],video.duration)};video.preload='metadata'}
+    video.ontimeupdate=()=>{if(video.readyState>=2)padState.times[i]=video.currentTime};
+  });
+  buttons.forEach((button,index)=>button.onclick=()=>{
+    figures[padState.selected].querySelector('video').pause();padState.selected=index;
+    figures.forEach((fig,i)=>{fig.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index))});
+    updateAddress();
+  });
+  return ()=>figures.forEach((fig,i)=>{const video=fig.querySelector('video');if(video.readyState>=2)padState.times[i]=video.currentTime;video.pause()});
 }
 
 // A blob keeps short clips seekable even on a host without byte-range support.
@@ -1621,6 +1677,13 @@ function wireFxPreview(el){
 }
 
 function wireFxCase(desk){
+  const poster=document.querySelector('[data-open-reel]');
+  poster.onclick=()=>{
+    const player=document.createElement('iframe');
+    player.src='https://player.vimeo.com/video/1137568030?autoplay=1&dnt=1';
+    player.title='Scout Liao · FX Demo Reel';player.allow='autoplay; fullscreen; picture-in-picture';player.allowFullscreen=true;
+    poster.replaceWith(player);player.focus();
+  };
   const shots=fxShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');
@@ -1862,7 +1925,7 @@ function wireCV(sheet){
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
 const miniState={reconstruction:50,inverse:0,gaussian:3};
-const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',
+const projectIds={ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
 function compactTitle(project){
@@ -1987,6 +2050,8 @@ function wireMiniDemos(showInverseCandidate){
 }
 
 function loadFolioState(){
+  if(page==='commercial')padState.selected=query.get('padClip')==='2'?1:0;
+  if(page==='research'&&study==='reconstruction'&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
   cvFocus=['fx','tools','research'].includes(query.get('cvFocus'))?query.get('cvFocus'):'all';
   // A copied project URL starts at the exact interaction shown on its card.
   const bounded=(key,lo,hi,fallback)=>{
@@ -2083,6 +2148,8 @@ function visitURL(href){
     point:inverseURL?paperCandidate:miniState.inverse||null,
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
+  if((url.pathname.endsWith('/oneplus-pad.html')||url.searchParams.get('p')==='commercial')&&padState.selected)url.searchParams.set('padClip','2');
+  if(paperURL&&paperState.camera!=='29')url.searchParams.set('inputCamera',paperState.camera);
   if(siteBuild&&fxURL)url.pathname=new URL(fxShot?.id===homeFxShot?'projects/shot2-'+lang+'.html':'projects/fx-work.html',siteBase).pathname;
   return url.href;
 }
@@ -2149,7 +2216,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 let storedLanguage;
@@ -2158,7 +2225,7 @@ let lang = query.get('lang') || document.body.dataset.entryLanguage || storedLan
 if (lang !== 'en') lang = 'zh';
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index')
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),commercial:'OnePlus Pad'
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -2334,6 +2401,7 @@ function render(){
     release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
+    else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));
     else if(root.querySelector('[data-fx-desk]'))release=wireFxCase(root.querySelector('[data-fx-desk]'));
     else if(root.querySelector('[data-gs-lab]'))release=wireGaussianCase(root.querySelector('[data-gs-lab]'));
@@ -2465,7 +2533,7 @@ render();
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#native-walkthrough', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#native-walkthrough', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
