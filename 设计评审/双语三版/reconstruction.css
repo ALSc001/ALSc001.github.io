@@ -54,6 +54,29 @@
 .paper-notes div h3 {margin:23px 0 6px}
 .paper-notes aside a {display:table;font-size:14px}
 .paper-notes aside p {font-size:15px}
+.generation-jump {display:inline-block;margin-top:12px;color:var(--blue)}
+.generation,#native-walkthrough {scroll-margin-top:80px}
+.generation {margin:clamp(32px,6vw,84px) 0}
+.generation header,.generation article {border-top:1px solid var(--rule);padding:clamp(15px,2.2vw,30px) 0}
+.generation h2 {font:500 clamp(30px,4vw,52px)/1.12 var(--serif);margin:0}
+.generation h3,#native-walkthrough h2 {font:500 clamp(22px,2.5vw,32px)/1.2 var(--serif);margin:0}
+.generation p,#native-walkthrough p {max-width:78ch;line-height:1.55;margin:12px 0}
+.gen-tools {display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 26px;margin:16px 0}
+.gen-tools label,.gen-tools span {display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px}
+.gen-tools select {max-width:100%;min-height:44px;padding:5px 26px 5px 8px;border:1px solid var(--edge);background:white;color:inherit;font:inherit;border-radius:3px}
+.gen-tools b {font:500 15px var(--folio-meta);color:var(--blue)}
+.generation video,#native-walkthrough video {display:block;width:100%;background:#10151a;border-radius:3px}
+.generation video {height:auto}.generation article>video:first-of-type {min-height:72px}
+.generation video.gen-single {aspect-ratio:510/258;object-fit:cover}
+.generation details {margin:18px 0 0}.generation summary {cursor:pointer;padding:11px 0;color:var(--blue)}
+.gen-rig {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,46px);margin:0}
+.gen-rig img {display:block;width:100%;height:auto;background:#f0f1f3}
+.gen-rig small {display:block;margin-top:7px;color:var(--muted)}
+.gen-plan {display:block;width:100%;height:auto;margin:8px 0 12px;border:1px solid var(--edge);background:#f8f9fc;cursor:crosshair}
+.gen-rig dl {margin:12px 0 0}.gen-rig dt {font-size:13px;color:var(--muted)}.gen-rig dd {margin:2px 0 8px}
+#native-walkthrough {padding:24px 0;border-top:1px solid var(--rule)}
+#native-walkthrough video {max-width:844px;aspect-ratio:844/800}
+@media(max-width:640px){.gen-rig {grid-template-columns:1fr}.gen-rig dl {display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.gen-rig dd {margin:0}}
 @media(max-width:640px){
   .paper-map {aspect-ratio:1.75}
   .paper-view-tools {width:100%;gap:0 12px}

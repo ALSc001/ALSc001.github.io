@@ -40,6 +40,7 @@ function reconstructionCase(project){
     <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
     <h1>${project.title}</h1>
     <p>${t('从几个机位观察同一片海，能恢复出哪些波峰？在 Gentle 海况中，把重建水面叠回参考水面，再沿同一条剖线检查局部高度。','Which crests can we recover from several views of a moving sea? Overlay the reconstruction on the Gentle reference surface, then follow one cross-section through both.')}</p>
+    <a class="generation-jump" href="#data-generation">${t('观看数据生成与机位实验','Watch the data generation and camera studies')} ↓</a>
   </header>
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
@@ -87,9 +88,105 @@ function reconstructionCase(project){
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
-  </section>`;
+  </section>${generationSection()}`;
 }
 
+const generationState={parameter:1,time:0,scene:'A02',camera:0,view:'all'};
+const generationFile=name=>siteBuild?siteAsset('generation/'+name):'../../public/generation/'+name;
+function generationParameters(){
+  return [
+    ['amplitude_scale',t('风浪振幅缩放','Wind-wave amplitude scale'),'0.4 / 2.0 / 3.5'],
+    ['wind_speed',t('风速','Wind speed'),'2 / 5 / 10'],
+    ['wave_amplitude',t('定向波振幅','Directed-wave amplitude'),'0.025 / 0.125 / 0.35'],
+    ['crest_width',t('波峰宽度','Crest width'),'1.12 / 4.48 / 8.96'],
+    ['wave_direction',t('来波方向','Wave direction'),'−30° / 0° / +30°']
+  ];
+}
+function generationSection(){
+  const params=generationParameters(),[key,,levels]=params[generationState.parameter];
+  const movie=(name,label)=>`<video controls playsinline preload="none" aria-label="${label}" poster="${generationFile(name+'.webp')}" src="${generationFile(name+'.mp4')}"></video>`;
+  const sceneNames=[t('开阔海面','Open water'),t('无礁缓坡','Reef-free slope'),t('稀疏礁岸','Sparse reef'),t('密集礁岸','Dense reef')];
+  return `<section id="data-generation" class="generation" aria-labelledby="gen-heading">
+    <header><h2 id="gen-heading">${t('海面数据如何生成','How we generate ocean data')}</h2>
+    <p>${t('早期实验固定 Gentle 海况，每次只改一个参数。新一轮采集把同一片运动水面放进多机位、带地形和环境光的场景。','The early experiments change one parameter at a time around the Gentle baseline. The new capture setup observes a moving surface from multiple cameras, with terrain and environment lighting.')}</p></header>
+    <article><h3>${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
+    <div class="gen-tools"><label>${t('海浪参数','Wave parameter')} <select data-gen-param>${params.map((p,i)=>`<option value="${i}" ${i===generationState.parameter?'selected':''}>${p[1]}</option>`).join('')}</select></label>
+    <label>${t('画面','View')} <select data-gen-view>${[['all',t('三栏并排','Side by side')],['left',t('低值','Low')],['center',t('基准','Baseline')],['right',t('高值','High')]].map(([id,label])=>`<option value="${id}" ${generationState.view===id?'selected':''}>${label}</option>`).join('')}</select></label>
+    <span>${t('从左至右 · 低 / 基准 / 高','Left to right · low / baseline / high')} <b data-gen-values>${levels}</b></span></div>
+    ${movie(key,params[generationState.parameter][1])}
+    <p>${t('三栏使用同一时间轴。暂停在一处波峰，再换参数，比较相同一帧的高度、宽度或前进方向。每条片长 10 秒，共 240 帧。','All three panels share a clock. Pause on a crest and select another parameter to compare its height, width or direction at the same instant. Each clip contains 240 frames over ten seconds.')}</p>
+    <details><summary>${t('早期六机位同步回放','Early six-camera replay')}</summary>${movie('six-views',t('早期六机位','Early six-camera rig'))}</details></article>
+    <article><h3>${t('新采集方案 · 相机与环境','New capture setup · cameras and environments')}</h3>
+    <p>${t('2026 年 11 月 28 日的方案覆盖 20 个场景。每景固定一个 HDR 环境和 20 台相机，低位、中低位、中高位、远景各 8、6、4、2 台。采集规格为每景 10 秒、24 fps、688 × 384；训练、验证、测试按整景划分为 12 / 4 / 4。','The 28 November 2026 setup specifies 20 scenes. Each has one fixed HDR environment and 20 cameras across four bands: eight low, six lower-middle, four upper-middle and two distant. Each scene is specified at 10 seconds, 24 fps and 688 × 384. Whole scenes are split 12 / 4 / 4 for training, validation and testing.')}</p>
+    <div class="gen-tools"><label>${t('环境','Environment')} <select data-gen-scene>${['A02','B02','C02','D02'].map((id,i)=>`<option ${id===generationState.scene?'selected':''} value="${id}">${sceneNames[i]} · ${id}</option>`).join('')}</select></label>
+    <label>${t('相机','Camera')} <select data-gen-camera>${Array.from({length:20},(_,i)=>`<option value="${i}" ${i===generationState.camera?'selected':''}>K${String(i+1).padStart(2,'0')}</option>`).join('')}</select></label></div>
+    <figure class="gen-rig"><div><img loading="lazy" width="688" height="384" data-gen-image alt=""><small>${t('原生渲染 · 第 1003 帧','Native render · frame 1003')}</small></div><figcaption><strong>${t('20 台相机的俯视位置','Camera positions from above')}</strong>
+    <canvas class="gen-plan" width="600" height="270" data-gen-plan aria-hidden="true"></canvas><dl data-gen-readout></dl></figcaption></figure>
+    </article><article><h3>${t('密集礁岸 · RGB 与水面掩码','Dense reef · RGB and water masks')}</h3>
+    <p>${t('D01 原型的 K01 相机实测。左、中、右分别从第 1097、1213、1329 帧开始，每栏 8 帧，上排 RGB、下排几何掩码。三段同步慢放到每秒 2 个源帧。','Measured K01 footage from the D01 prototype. The columns start at frames 1097, 1213 and 1329. Each shows eight frames with RGB above and the geometry mask below, replayed together at two source frames per second.')}</p>
+    ${movie('d01-windows',t('三段实测窗口的 RGB 与几何掩码','RGB and geometry masks across three measured windows'))}</article></section>`;
+}
+
+function wireGeneration(section){
+  const params=generationParameters(),selector=section.querySelector('[data-gen-param]');
+  const video=section.querySelector('video');
+  const view=section.querySelector('[data-gen-view]');
+  function crop(){generationState.view=view.value;video.classList.toggle('gen-single',view.value!=='all');video.style.objectPosition=view.value==='all'?'center':view.value}
+  view.onchange=crop;crop();
+  let pendingTime=generationState.time>0?generationState.time:null;
+  let resume=false;
+  video.onloadedmetadata=()=>{
+    if(pendingTime!==null)video.currentTime=Math.min(pendingTime,video.duration);
+    if(resume)video.play().catch(()=>{});
+  };
+  video.onseeked=()=>{pendingTime=null;generationState.time=video.currentTime};
+  if(pendingTime!==null)video.preload='metadata';
+  video.ontimeupdate=()=>{if(pendingTime===null&&video.readyState>=1)generationState.time=video.currentTime};
+  selector.onchange=()=>{
+    resume=!video.paused||(pendingTime!==null&&resume);
+    pendingTime=pendingTime??(video.readyState>=1||video.seeking?video.currentTime:generationState.time);
+    generationState.time=pendingTime;
+    generationState.parameter=Number(selector.value);
+    const [key,title,levels]=params[generationState.parameter];
+    section.querySelector('[data-gen-values]').textContent=levels;
+    video.setAttribute('aria-label',title);video.poster=generationFile(key+'.webp');
+    video.preload='auto';video.src=generationFile(key+'.mp4');video.load();
+  };
+  const scene=section.querySelector('[data-gen-scene]'),camera=section.querySelector('[data-gen-camera]');
+  const frame=section.querySelector('[data-gen-image]'),out=section.querySelector('[data-gen-readout]');
+  const controller=new AbortController();let rigs;
+  const plan=section.querySelector('[data-gen-plan]'),ctx=plan.getContext('2d');
+  let positions=[];
+  function plot(cameras,index){
+    const xs=cameras.map(c=>c[1]),zs=cameras.map(c=>c[3]);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+    const scale=Math.min(492/(maxX-minX),207/(maxZ-minZ));
+    positions=cameras.map(([,x,,z])=>[300+(x-(maxX+minX)/2)*scale,135-(z-(maxZ+minZ)/2)*scale]);
+    ctx.clearRect(0,0,600,270);ctx.font='18px sans-serif';ctx.fillStyle='#666b78';
+    ctx.fillText('+Z ↑',12,27);ctx.fillText('+X →',535,252);
+    positions.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,i===index?9:5,0,Math.PI*2);ctx.fillStyle=i===index?'#163bda':'#777e8f';ctx.fill()});
+    const [x,y]=positions[index];ctx.fillStyle='#1235b3';ctx.fillText(cameras[index][0],x+13,y+5);
+  }
+  plan.onclick=e=>{
+    const rect=plan.getBoundingClientRect(),x=(e.clientX-rect.left)*600/rect.width,y=(e.clientY-rect.top)*270/rect.height;
+    const distances=positions.map(([px,py])=>Math.hypot(px-x,py-y)),nearest=Math.min(...distances);
+    if(nearest<24){camera.value=String(distances.indexOf(nearest));show()}
+  };
+  function show(){
+    const id=generationState.scene=scene.value,index=generationState.camera=Number(camera.value);
+    const key=camera.selectedOptions[0].textContent;
+    frame.src=generationFile(id+'-'+key+'.webp');frame.alt=scene.selectedOptions[0].textContent+' · '+key+' · F1003';
+    if(!rigs)return;
+    const rig=rigs[id],[,x,y,z,pitch,yaw,fov,cover]=rig.cameras[index];
+    plot(rig.cameras,index);
+    const band=index<8?t('低位','Low'):index<14?t('中低位','Lower-middle'):index<18?t('中高位','Upper-middle'):t('远景','Distant');
+    const metrics=[[key+' · '+band,[x,y,z].join(' / ')+' m (X / Y / Z)'],[t('俯角 / 方位 / 水平视场','Tilt / heading / horizontal FOV'),[pitch,yaw,fov].map(n=>n+'°').join(' / ')],[t('海面占画幅','Water in frame'),(cover*100).toFixed(1)+'%'],[t('环境光 / 旋转','HDR environment / rotation'),rig.hdri+' · '+rig.azimuth+'°']];
+    out.replaceChildren(...metrics.flatMap(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;return [dt,dd]}));
+  }
+  scene.onchange=camera.onchange=show;show();
+  fetch(generationFile('rigs.json'),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{rigs=data;show()}).catch(()=>{if(section.isConnected)out.textContent=t('机位读数暂不可用','Camera readings unavailable')});
+  return ()=>controller.abort();
+}
 // Colors share fixed limits across frames. Only the display interpolates between grid cells.
 const heightStops=[[13,22,38],[25,44,82],[36,65,126],[62,101,197],[123,160,247],[218,233,255]];
 const deltaStops=[[38,92,163],[108,164,205],[231,232,217],[214,151,112],[158,66,57]];
@@ -160,6 +257,7 @@ function drawHeightProfile(chart,index,row,col){
 }
 
 function wireReconstructionCase(lab){
+  const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
   const find=selector=>lab.querySelector(selector);
   const {width:nx,height:nz,frames}=window.oceanSamples;
   const map=find('.paper-map'),split=find('.split-input'),marker=find('.split-mark');
@@ -263,5 +361,5 @@ function wireReconstructionCase(lab){
   strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
   const resize=new ResizeObserver(draw);resize.observe(chart);resize.observe(map);
   const disposeShare=wireViewCopy(lab,find('[data-share-paper]'),'paper-evidence',()=>{preview=null;probePreview=null;draw()});
-  draw();return ()=>{disposeShare();resize.disconnect();textureCache.clear()};
+  draw();return ()=>{disposeGeneration();disposeShare();resize.disconnect();textureCache.clear()};
 }

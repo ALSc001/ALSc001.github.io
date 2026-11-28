@@ -1,11 +1,14 @@
 'use strict';
 
 let cvFocus='all';
-let cvExpanded=new Set(['reel']);
+let cvExpanded=new Set(['f1160']);
 
 function cvPage(){
   const byId=Object.fromEntries(wallProjects().map(p=>[p.id,p]));
   const projects=[
+    ['f1160','F1160 · SHOT2',t('独立作品','Solo project'),
+      t('独立完成毕业短片《F1160》。逐帧对照成片与白模。','Created F1160 as a solo graduation film. Compare the final render and clay pass frame by frame.'),
+      t('从第 51 帧观察机器人抬头时眼窝的轮廓和金属反光。','Start at frame 51 to inspect the eye socket and metal highlights as the robot looks up.')],
     ['reel',t('FX 镜头拆解','FX shot breakdowns'),t('团队技术镜头','Team FX studies'),
       t('在 Unreal Engine 中比较水体的表面反光，以及调色前后的烟羽边缘。','Compare water reflections and the thin edges of a smoke plume before and after grading in Unreal Engine.'),
       t('OceanBox 的 48 帧回放把网格、高斯和相机贴片对齐在同一时刻。烟雾案例保留同一机位与几何，便于单独观察颜色变化。','The 48-frame OceanBox sequence aligns mesh, splat and billboard renders in time. The smoke study holds camera and geometry fixed to isolate the colour change.')],
@@ -53,7 +56,7 @@ function cvPage(){
     </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
       <a class="cv-github" href="${githubProfile}">GitHub ↗</a></div>
-      <p class="cv-print-links"><a href="https://alsc001.github.io/?lang=${lang}">alsc001.github.io</a> · <a href="${githubProfile}">github.com/ALSc001</a></p>
+      <p class="cv-print-links"><a href="https://alsc001.github.io/${lang==='en'?'en.html':''}?lang=${lang}">alsc001.github.io</a> · <a href="${githubProfile}">github.com/ALSc001</a></p>
     </header>
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
@@ -63,12 +66,12 @@ function cvPage(){
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
       <div class="cv-entries">${projects.map(([id,title,kind,description,detail])=>{
-        const project=byId[id];
-        const teamShot=id==='reel';
-        const href=teamShot?project.href+'&amp;shot=water#breakdown':project.href;
+        const solo=id==='f1160',teamShot=id==='reel',shot=solo||teamShot;
+        const project=byId[solo?'reel':id];
+        const href=solo?(siteBuild?siteAsset('projects/shot2-'+lang+'.html?lang='+lang):project.href)+'&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown':teamShot?project.href+'&amp;shot=water#breakdown':project.href;
         return `<details class="cv-entry" data-cv-id="${id}" data-cv-group="${project.group}" ${cvFocus!=='all'&&cvFocus!==project.group?'hidden':''} ${cvExpanded.has(id)?'open':''}>
           <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong><span class="cv-summary">${description}</span></summary>
-          <div class="cv-detail"><p>${detail}</p><a href="${href}" ${teamShot?'data-fixed-shot':''} aria-label="${t('查看','View ')}${title}">${teamShot?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;
+          <div class="cv-detail"><p>${detail}</p><a href="${href}" ${shot?'data-fixed-shot':''} aria-label="${t('查看','View ')}${title}">${shot?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;
       }).join('')}</div><span class="visually-hidden" data-cv-status role="status"></span>
     </section></div></div></article>`;
 }

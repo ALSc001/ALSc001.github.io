@@ -2,7 +2,11 @@
 import FolioSite from '../../components/FolioSite.astro';
 import { projects } from '../../data/folio-pages';
 export function getStaticPaths() {
-  return projects.map(entry => ({params:{project:entry.slug},props:{page:entry.page,study:entry.study}}));
+  return [
+    ...projects.map(entry => ({params:{project:entry.slug},props:{page:entry.page,study:entry.study}})),
+    {params:{project:'oceanscope-en'},props:{page:'ocean',entryLanguage:'en'}},
+    ...['zh','en'].map(entryLanguage=>({params:{project:'shot2-'+entryLanguage},props:{page:'fx',entryLanguage,entryShot:'f1160-shot2'}}))
+  ];
 }
 ---
 <FolioSite {...Astro.props} base="../" />

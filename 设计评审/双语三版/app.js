@@ -3,6 +3,10 @@
 const root = document.querySelector('#app');
 const routeURL = new URL(root.dataset.routeUrl || location.href);
 const query = routeURL.searchParams;
+if(document.body.dataset.entryShot && !query.has('shot')){
+  query.set('shot',document.body.dataset.entryShot);
+  if(!query.has('shotFrame'))query.set('shotFrame','51');
+}
 const siteBuild = document.body.dataset.site === 'portfolio';
 const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
@@ -13,7 +17,7 @@ const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 let storedLanguage;
 try { storedLanguage = localStorage.getItem('als-design-language'); } catch {}
-let lang = query.get('lang') || storedLanguage || 'zh';
+let lang = query.get('lang') || document.body.dataset.entryLanguage || storedLanguage || 'zh';
 if (lang !== 'en') lang = 'zh';
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
@@ -33,7 +37,7 @@ function routes(p, otherEdition=edition, paper=study) {
   let path='view.html';
   if(siteBuild){
     const topPages={home:'index.html',cv:'cv.html',projects:'projects.html'};
-    path=siteBase+(topPages[p]||'projects/'+projectIds[p==='research'?paper:p]+'.html');
+    path=siteBase+(p==='home'&&lang==='en'?'en.html':p==='ocean'&&lang==='en'?'projects/oceanscope-en.html':topPages[p]||'projects/'+projectIds[p==='research'?paper:p]+'.html');
   }else{
     params.set('v',otherEdition);params.set('p',p);
     if(p==='research')params.set('study',paper);
@@ -45,7 +49,9 @@ function routes(p, otherEdition=edition, paper=study) {
 function updateAddress() {
   if(location.protocol!=='file:') {
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
-    history.replaceState(history.state,'',new URL(url).search+location.hash);
+    const target=new URL(url);
+    const useSharePath=siteBuild && ['home','fx','ocean'].includes(page);
+    history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+location.hash);
   }
 }
 const records = [
