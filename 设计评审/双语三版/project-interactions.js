@@ -162,10 +162,14 @@ function loadFolioState(){
   inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
   gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
   gsState.camera=gsCameras.includes(query.get('cam'))?query.get('cam'):'029';
-  gsState.smoke=['grade','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
+  gsState.smoke=['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
   gsState.water=query.get('water')==='png'?'png':'gs';
   gsState.frame=bounded('waterFrame',1048,1095,1048)-1048;
-  gsState.view=query.get('compare')==='pair'?'pair':'wipe';
+  gsState.view=['pair','detail'].includes(query.get('compare'))?query.get('compare'):'wipe';
+  if(gsState.medium!=='kernel'){
+    const start=gsFocusDefaults[gsState.medium];
+    gsFocus[gsState.medium]={x:bounded('gsX',0,100,start.x),y:bounded('gsY',0,100,start.y)};
+  }
   gsState.cut=bounded('wipe',0,100,50);
   const cx=bounded('cx',0,100,-1),cy=bounded('cy',0,100,-1);
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
@@ -205,7 +209,9 @@ function visitURL(href){
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
-    compare:gaussianURL&&gsState.view==='pair'?'pair':null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
+    compare:gaussianURL&&gsState.view!=='wipe'?gsState.view:null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
+    gsX:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
+    gsY:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
     p05Frame:pluginURL||inverseURL?1097+state.p05Index*2:null,
     versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,

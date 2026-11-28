@@ -827,6 +827,7 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .gs-toolbar h2 {font:500 clamp(23px,2.6vw,34px)/1.15 var(--serif);letter-spacing:-.035em}
 .gs-modes {border-bottom:1px solid var(--edge);gap:10px}
 .gs-lab button,.gs-settings select {background:var(--paper);color:var(--ink);cursor:pointer;font:14px/1.3 var(--serif)}
+.gs-lab :is(.gs-modes,.gs-views,.gs-camera-options,.gs-transport,.view-share) button {touch-action:manipulation}
 .gs-modes button {padding:7px 5px 8px;border:0;border-bottom:2px solid transparent;border-radius:0}
 .gs-modes button[aria-pressed=true] {color:var(--blue);border-bottom-color:var(--blue)}
 .gs-lab {scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
@@ -845,6 +846,14 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .gs-plates figcaption {color:#e9eaf0;padding:10px 12px 0;font:12px/1.4 var(--folio-meta)}
 .gs-window {aspect-ratio:16 / 9;position:relative;overflow:hidden}
 .gs-window img {display:block;width:100%;height:100%;max-width:none}
+.gs-crop-frame {position:absolute;inset:0;overflow:hidden}
+.gs-plates[data-view=detail] .gs-crop-frame {inset:auto;left:var(--gs-left);top:var(--gs-top);width:300%;height:300%}
+.gs-detail-nav {display:flex;align-items:center;gap:clamp(12px,2vw,28px);border-bottom:1px solid var(--edge);padding:12px 0}
+.gs-lab .gs-locator {width:clamp(112px,18vw,185px);aspect-ratio:16/9;position:relative;flex:none;overflow:hidden;margin:0;padding:0;border:0;border-radius:2px;background:#000;cursor:crosshair;touch-action:none}
+.gs-locator img {display:block;width:100%;height:100%;max-width:none;pointer-events:none}
+.gs-locator i {position:absolute;inset:auto;left:var(--gs-box-x);top:var(--gs-box-y);width:33.33333%;height:33.33333%;border:1.5px solid white;box-shadow:0 0 0 1px #30374b,0 0 0 250px #0b0c174d;pointer-events:none}
+.gs-detail-nav strong {font:500 17px/1.3 var(--serif)}
+.gs-detail-nav p,.gs-timing p {margin:4px 0 0;font:13px/1.5 var(--serif);color:var(--muted)}
 .gs-plates[data-view=wipe] {position:relative;grid-template-columns:minmax(0,1fr);gap:0;background:black}
 .gs-plates[data-view=wipe] figure {grid-area:1 / 1;background:transparent}
 .gs-plates[data-view=wipe] figure:first-of-type .gs-window {z-index:1;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
@@ -857,7 +866,7 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .gs-plates .split-input::-webkit-slider-thumb {appearance:none;width:1px;height:1px}
 .gs-plates .split-input::-moz-range-thumb {width:1px;height:1px;border:0}
 .gs-plates:has(.split-input:focus-visible) {outline:3px solid var(--blue);outline-offset:2px}
-.gs-lab[data-medium=water] .gs-window img {width:800%;height:600%;transform:translate(var(--gs-x),var(--gs-y))}
+.gs-lab[data-medium=water] :is(.gs-window,.gs-locator) img {width:800%;height:600%;transform:translate(var(--gs-x),var(--gs-y))}
 .gs-settings {justify-content:space-between;gap:10px 18px;padding:13px 0;border-bottom:1px solid var(--edge)}
 .gs-settings>div,.gs-settings label {gap:9px;font-size:15px}
 .gs-settings label {display:flex;align-items:center}
@@ -872,6 +881,15 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .gs-transport button {min-width:65px}
 .gs-transport output {text-align:right}
 .gs-caption,.gs-notes aside>p {margin:11px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
+.gs-timing {margin-top:18px}
+.gs-timing table {width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+.gs-timing caption {text-align:left;font:500 clamp(20px,2.2vw,28px)/1.2 var(--serif);margin-bottom:8px}
+.gs-timing th,.gs-timing td {padding:6px 2px;border-bottom:1px solid var(--edge);font-weight:400}
+.gs-timing th:first-child {text-align:left}
+.gs-timing th {font:13px/1.4 var(--serif);color:var(--muted)}
+.gs-timing td {font:500 clamp(17px,2vw,24px)/1.3 var(--serif)}
+.gs-timing td:last-child {color:var(--blue)}
+.gs-timing p {margin-top:8px}
 .gs-kernel .mini-picture {height:clamp(112px,18vw,235px)}
 .gs-kernel .mini-slider {display:flex;gap:12px;align-items:center}
 .gs-kernel .mini-slider input {flex:1;min-width:40px;accent-color:var(--blue)}
@@ -888,6 +906,10 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
   .gs-modes {gap:4px}
   .gs-plates figcaption {padding:7px 5px 0;font-size:10px}
   .gs-settings {align-items:start}
+  .gs-settings label {max-width:100%;flex-wrap:wrap}
+  .gs-settings select {max-width:100%;min-width:0}
+  .gs-views button {padding-inline:7px}
+  .gs-lab :is(.gs-modes,.gs-views,.gs-camera-options,.gs-transport,.view-share) button,.gs-settings select {min-height:44px}
   .gs-transport {column-gap:9px}
   .gs-transport output {font-size:11px}
 }
