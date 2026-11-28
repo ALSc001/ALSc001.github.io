@@ -139,6 +139,12 @@ function loadFolioState(){
   folioMeasured=query.get('mode')==='samples'||(page==='ocean'&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
+  if(page==='tools'){
+    p05Pair.other=bounded('versus',1,5,5)-1;
+    if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
+    p05Pair.difference=query.get('p05Map')==='delta';
+    p05Pair.side=query.get('p05Side')==='b'?'b':'a';
+  }
   const frame=bounded('p05Frame',1097,1287,1193);
   state.p05Index=frame%2===1?(frame-1097)/2:48;
   const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
@@ -183,6 +189,8 @@ function visitURL(href){
   const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
   const pluginCandidate=pluginURL&&page==='research'&&study==='inverse'?miniState.inverse:state.candidate;
+  const otherCandidate=page==='research'&&study==='inverse'?inverseComparison:p05Pair.other;
+  const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
   const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0);
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
     cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
@@ -193,12 +201,13 @@ function visitURL(href){
     waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
     compare:gaussianURL&&gsState.view==='pair'?'pair':null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    p05Frame:(pluginURL||inverseURL)&&state.p05Index!==48?1097+state.p05Index*2:null,
-    versus:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
+    p05Frame:pluginURL||(inverseURL&&state.p05Index!==48)?1097+state.p05Index*2:null,
+    versus:pluginURL?pluginOther+1:inverseURL&&inverseComparison!==3?inverseComparison+1:null,
+    p05Map:pluginURL&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
     column:oceanURL&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
-    time:state.time?Math.round(state.time*10):null,candidate:pluginCandidate?pluginCandidate+1:null,
+    time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:miniState.inverse||null,sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});

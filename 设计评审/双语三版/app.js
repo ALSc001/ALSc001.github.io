@@ -177,7 +177,7 @@ function render(){
     control.onchange=()=>{
       state.candidate=Number(control.value);
       root.querySelector('#values').innerHTML=readings();
-      root.querySelector('#result').innerHTML=pluginLab?p05Scores():resultNote();
+      root.querySelector('#result').innerHTML=resultNote();
     };
   });
   root.querySelectorAll('[data-shot-button]').forEach(b=>b.onclick=()=>{

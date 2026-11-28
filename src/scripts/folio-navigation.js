@@ -5,7 +5,7 @@
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#archive-rbd', '#ocean-viewer'];
+const directAnchors = ['#fx-shot2', '#archive-rbd', '#ocean-viewer', '#p05-replay'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
