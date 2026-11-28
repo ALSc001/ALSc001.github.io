@@ -11,6 +11,13 @@
 .cv-actions .cv-pdf:hover {background:#1424ae;color:white}
 .cv-actions .cv-github {border-color:transparent;color:var(--blue)}
 .cv-print-links {display:none}
+.cv-contact {margin:8px 0 0;font:15px/1.45 var(--serif);overflow-wrap:anywhere}
+.cv-contact a {color:var(--blue);text-underline-offset:3px}
+.cv-skills dl+h2,.cv-work {margin-top:28px}
+.cv-position {padding:12px 0;border-top:1px solid var(--edge)}
+.cv-position h3 {font:500 clamp(21px,1.9vw,30px)/1.2 var(--serif);margin:0}
+.cv-position p {font:15px/1.55 var(--serif);margin:5px 0 0}
+.cv-position .cv-position-role {color:var(--muted);font:12px/1.45 var(--folio-meta)}
 .cv-columns {display:grid;grid-template-columns:minmax(175px,.45fr) minmax(0,1fr);gap:clamp(28px,5vw,78px);margin:clamp(22px,3.5vw,44px) 0}
 .cv-sheet h2 {margin:0 0 16px;font:500 clamp(25px,2.6vw,38px)/1.15 var(--serif);letter-spacing:-.035em}
 .cv-skills dl {margin:0}
@@ -37,7 +44,7 @@
   .cv-actions {display:flex;flex-wrap:wrap;min-width:0}
   .cv-actions :is(a,button) {padding:7px 9px}
   .cv-columns {display:flex;flex-direction:column;gap:28px}
-  .cv-work {order:-1}
+  .cv-main {order:-1}
 }
 @page cvResume {size:A4;margin:14mm 16mm}
 @media print {
@@ -68,4 +75,18 @@
   .cv-detail {border:none;margin:0;padding:0}
   .cv-detail p,.cv-detail a {display:inline;margin:0}
   .cv-detail a {margin-inline-start:1mm;white-space:nowrap}
+  .cv-columns {display:grid;grid-template-columns:53mm minmax(0,1fr);gap:7mm;align-items:start}
+  .cv-main {order:initial}
+  .cv-skills dl {display:block}
+  .cv-skills dl+h2,.cv-work {margin-top:4mm}
+  .cv-contact {font-size:10pt}
+  .cv-position {padding:1.5mm 0;break-inside:avoid}
+  .cv-position h3 {font-size:12pt}
+  .cv-position p {font-size:10.5pt;line-height:1.32;margin:.6mm 0}
+  .cv-position .cv-position-role {font-size:8pt}
+  .cv-detail p {display:none}
+  .cv-entry summary {display:contents}
+  .cv-entry::details-content,.cv-summary,.cv-detail {display:inline}
+  .cv-detail a {margin-left:1mm;font-size:9pt}
+  .cv-entry,.cv-entry[hidden] {padding:1.45mm 0;line-height:1.2}
 }

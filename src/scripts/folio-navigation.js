@@ -21,7 +21,7 @@ document.addEventListener('astro:before-swap', event => {
   };
 });
 document.addEventListener('astro:page-load', () => {
-  if (anchorAfterSwap === '#work' || anchorAfterSwap === '#contact') {
+  if (['#work', '#contact', '#archive'].includes(anchorAfterSwap)) {
     document.getElementById(anchorAfterSwap.slice(1))?.scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'

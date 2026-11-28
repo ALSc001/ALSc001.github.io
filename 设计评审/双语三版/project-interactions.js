@@ -210,7 +210,7 @@ function wireFolioNavigation(){
     const anchor=e.target.closest('a[href]');
     if(anchor&&e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
       anchor.origin===location.origin&&anchor.pathname===location.pathname&&anchor.search===location.search&&
-      (anchor.hash==='#work'||anchor.hash==='#contact')){
+      ['#work','#contact','#archive'].includes(anchor.hash)){
       const target=document.getElementById(anchor.hash.slice(1));
       if(target){
         e.preventDefault();

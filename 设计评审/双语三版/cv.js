@@ -26,26 +26,41 @@ function cvPage(){
       t('烟雾采用三个静态机位，水体采用机位 048 的对齐序列。','The smoke comparison uses three static camera views. The water comparison uses a frame-aligned sequence at camera 048.')]
   ];
   const skills=[
-    [t('特效制作','FX production'),t('Houdini 海面参数、体积烟雾、Unreal Engine 镜头回放与制作层对照。','Houdini ocean parameters, volumetric smoke, Unreal Engine replays and render-pass comparison.')],
+    [t('特效制作','FX production'),t('Houdini / VEX、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini / VEX, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
     [t('图形研究','Graphics research'),t('多视角重建、高度场剖面、波谱分析与高斯表示。','Multi-view reconstruction, height-field profiles, wave spectra and Gaussian representations.')],
-    [t('交互工具','Interactive tools'),t('面向艺术家的参数比较、逐帧回放与浏览器可视化。','Artist-facing parameter comparison, frame inspection and browser-based visualisation.')]
+    [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')]
+  ];
+  const education=[
+    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士 · 预计 2027.05','MS, Visualization · expected May 2027')],
+    ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
+    [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
+  ];
+  const experience=[
+    ['The Mill',t('动态图形设计师 · 上海','Motion Graphic Designer · Shanghai'),'2022.08–2023.08',
+      t('为 OnePlus Pad 广告制作产品灯光、材质外观、动画和渲染，为巴黎欧莱雅广告制作动态模拟、灯光、动画和渲染。','Created product lighting, look development, animation and renders for OnePlus Pad. Worked on dynamics, lighting, animation and rendering for L’Oréal Paris.')],
+    [t('新华社','Xinhua News Agency'),t('后期制作实习生 · 北京','Post-production intern · Beijing'),'2021.07–2021.08',
+      t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
   const labels={all:t('全部','All'),fx:'FX',tools:t('工具','Tools'),research:t('研究','Research')};
   const pdf='cv/ALSc001-CV-'+lang+'.pdf';
   const pdfHref=siteBuild?siteAsset(pdf):'../../public/'+pdf;
-  document.title='ALSc001 · '+t('个人履历','Curriculum Vitae');
+  document.title='Scout Liao · '+t('个人履历','Curriculum Vitae');
   return `<article class="cv-sheet" data-cv-sheet>
-    <header class="cv-head"><div><p class="cv-kicker">${t('个人履历','Curriculum vitae')}</p><h1>ALSc001${inkDot}</h1>
+    <header class="cv-head"><div><p class="cv-kicker">${t('个人履历','Curriculum vitae')} / Xuefan Liao</p><h1>Scout Liao${inkDot}</h1>
       <p class="cv-role">${t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher')}</p>
-      <p class="cv-bio">${t('我用 Houdini 制作特效，研究海面和烟雾怎样从模拟变成画面，并用交互工具逐帧检查这些变化。','I work with Houdini to create effects and study how simulations become images of water and smoke. I use interactive tools to inspect those changes frame by frame.')}</p>
+      <p class="cv-bio">${t('我从广告的动态图形与灯光制作走向 Houdini 特效和图形学研究，现在用交互工具研究海面重建和体积烟雾。','My work spans motion design and lighting for commercials, Houdini effects and graphics research. I build interactive tools to study ocean reconstruction and volumetric smoke.')}</p>
+      <p class="cv-contact"><a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a></p>
     </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
       <a class="cv-github" href="${githubProfile}">GitHub ↗</a></div>
       <p class="cv-print-links"><a href="https://alsc001.github.io/">alsc001.github.io</a> · <a href="${githubProfile}">github.com/ALSc001</a></p>
     </header>
-    <div class="cv-columns"><aside class="cv-skills"><h2>${t('专业方向','Practice')}</h2>
-      <dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
-    <section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
+    <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
+      <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
+      <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
+    <div class="cv-main"><section class="cv-experience"><h2>${t('工作经历','Experience')}</h2>
+      ${experience.map(([employer,role,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role">${role} · ${dates}</p><p>${work}</p></div>`).join('')}
+    </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
       <div class="cv-entries">${projects.map(([id,title,kind,description,detail])=>{
         const project=byId[id];
@@ -53,7 +68,7 @@ function cvPage(){
           <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong><span class="cv-summary">${description}</span></summary>
           <div class="cv-detail"><p>${detail}</p><a href="${project.href}" aria-label="${t('查看','View ')}${title}">${id==='reel'?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;
       }).join('')}</div><span class="visually-hidden" data-cv-status role="status"></span>
-    </section></div></article>`;
+    </section></div></div></article>`;
 }
 
 function wireCV(sheet){

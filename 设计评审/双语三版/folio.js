@@ -15,6 +15,8 @@ function wireFolioModes(){
 }
 const githubProfile='https://github.com/ALSc001';
 const oceanRepo=githubProfile+'/oceanscope-demo-v2';
+const portfolioArchive='https://www.scoutl.com/';
+const studioEmail='scoutalchemist001@gmail.com';
 const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
 const inkDot='<span class="ink-dot" aria-hidden="true">.</span>';
 function folioHeader(){
@@ -31,18 +33,30 @@ function folioHero(){
   const entrance=introSeen?'':' enter';introSeen=true;
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role">'+t('FX 艺术家 · 图形学研究者','FX artist · graphics researcher')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
-    '<p class="artist-bio">'+t('我用 Houdini 制作特效，研究海浪的重建与控制。','I make effects in Houdini and study how ocean surfaces can be reconstructed and controlled.')+'</p>'+
+    '<p class="artist-bio">'+t('我是 Scout Liao。我用 Houdini 做特效，也做动态图形设计，现在研究海浪的重建与控制。','I’m Scout Liao. I make effects in Houdini, design motion graphics and study how ocean surfaces can be reconstructed and controlled.')+'</p>'+
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
-    '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
+    '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
+}
+
+function archiveCard(){
+  const cover=siteBuild?siteAsset('fx/f1160-cover.webp'):'../../public/fx/f1160-cover.webp';
+  return `<section id="archive" class="archive-card" tabindex="-1" aria-labelledby="archive-heading">
+    <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
+    <div class="archive-copy"><p class="artist-role">Scout Liao / scoutl.com</p>
+    <h2 id="archive-heading">${t('往期作品','Portfolio archive')}${inkDot}</h2>
+    <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
+    <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
+    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div></div></div>
+    <div id="archive-view" hidden></div></section>`;
 }
 
 function profileTiles(){
   return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
     '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Ocean Parameter Lab →</a></article>'+
     '<article><h2>GitHub'+inkDot+'</h2><p>'+t('OceanScope 的公开演示与水面样本。','The public OceanScope demo and sampled water surfaces.')+'</p><a href="'+oceanRepo+'" target="_blank" rel="noopener">oceanscope-demo-v2 ↗</a></article>'+
-    '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('对 OceanScope 的水面数据或演示有疑问？欢迎在项目的 GitHub Issues 中讨论。','Questions about the OceanScope demo or its surface data? Open a discussion in the project’s GitHub Issues.')+'</p><a href="'+oceanRepo+'/issues" target="_blank" rel="noopener">'+t('打开项目讨论','Open project issues')+' ↗</a></article></div>';
+    '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')+'</p><a href="mailto:'+studioEmail+'">'+studioEmail+'</a> <a href="'+oceanRepo+'/issues" target="_blank" rel="noopener">OceanScope Issues ↗</a></article></div>';
 }
 
 function oceanErrorChart(){
@@ -197,7 +211,7 @@ function folioWall(){
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'">'+label+'</button>').join('')+
-    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+profileTiles();
+    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard()+profileTiles();
 }
 
 function wireFolio(){
@@ -210,6 +224,24 @@ function wireFolio(){
   observer.observe(model.parentElement);
   draw();
   wireFolioModes();
+  const archiveToggle=root.querySelector('[data-archive-toggle]');
+  const archiveView=root.querySelector('#archive-view');
+  archiveToggle.onclick=()=>{
+    const open=archiveView.hidden;
+    archiveView.hidden=!open;
+    archiveToggle.setAttribute('aria-expanded',String(open));
+    archiveToggle.textContent=open?t('收起旧站 ↑','Close archive ↑'):t('在本页浏览 ↓','Browse here ↓');
+    if(open){
+      const frame=document.createElement('iframe');
+      frame.title=t('Scout Liao 旧版作品集','Scout Liao’s original portfolio');
+      frame.src=portfolioArchive;
+      frame.allowFullscreen=true;
+      frame.referrerPolicy='strict-origin-when-cross-origin';
+      archiveView.append(frame);
+    }else{
+      archiveView.replaceChildren();
+    }
+  };
   root.querySelectorAll('[data-folio-filter]').forEach(button=>button.onclick=()=>{
     category=button.dataset.folioFilter;
     if(state.playing&&category!=='all'&&category!=='tools')root.querySelector('#play').click();

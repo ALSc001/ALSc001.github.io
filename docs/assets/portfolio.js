@@ -252,6 +252,8 @@ function wireFolioModes(){
 }
 const githubProfile='https://github.com/ALSc001';
 const oceanRepo=githubProfile+'/oceanscope-demo-v2';
+const portfolioArchive='https://www.scoutl.com/';
+const studioEmail='scoutalchemist001@gmail.com';
 const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
 const inkDot='<span class="ink-dot" aria-hidden="true">.</span>';
 function folioHeader(){
@@ -268,18 +270,30 @@ function folioHero(){
   const entrance=introSeen?'':' enter';introSeen=true;
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role">'+t('FX 艺术家 · 图形学研究者','FX artist · graphics researcher')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
-    '<p class="artist-bio">'+t('我用 Houdini 制作特效，研究海浪的重建与控制。','I make effects in Houdini and study how ocean surfaces can be reconstructed and controlled.')+'</p>'+
+    '<p class="artist-bio">'+t('我是 Scout Liao。我用 Houdini 做特效，也做动态图形设计，现在研究海浪的重建与控制。','I’m Scout Liao. I make effects in Houdini, design motion graphics and study how ocean surfaces can be reconstructed and controlled.')+'</p>'+
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
-    '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
+    '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
+}
+
+function archiveCard(){
+  const cover=siteBuild?siteAsset('fx/f1160-cover.webp'):'../../public/fx/f1160-cover.webp';
+  return `<section id="archive" class="archive-card" tabindex="-1" aria-labelledby="archive-heading">
+    <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
+    <div class="archive-copy"><p class="artist-role">Scout Liao / scoutl.com</p>
+    <h2 id="archive-heading">${t('往期作品','Portfolio archive')}${inkDot}</h2>
+    <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
+    <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
+    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div></div></div>
+    <div id="archive-view" hidden></div></section>`;
 }
 
 function profileTiles(){
   return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
     '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Ocean Parameter Lab →</a></article>'+
     '<article><h2>GitHub'+inkDot+'</h2><p>'+t('OceanScope 的公开演示与水面样本。','The public OceanScope demo and sampled water surfaces.')+'</p><a href="'+oceanRepo+'" target="_blank" rel="noopener">oceanscope-demo-v2 ↗</a></article>'+
-    '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('对 OceanScope 的水面数据或演示有疑问？欢迎在项目的 GitHub Issues 中讨论。','Questions about the OceanScope demo or its surface data? Open a discussion in the project’s GitHub Issues.')+'</p><a href="'+oceanRepo+'/issues" target="_blank" rel="noopener">'+t('打开项目讨论','Open project issues')+' ↗</a></article></div>';
+    '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')+'</p><a href="mailto:'+studioEmail+'">'+studioEmail+'</a> <a href="'+oceanRepo+'/issues" target="_blank" rel="noopener">OceanScope Issues ↗</a></article></div>';
 }
 
 function oceanErrorChart(){
@@ -434,7 +448,7 @@ function folioWall(){
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'">'+label+'</button>').join('')+
-    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+profileTiles();
+    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard()+profileTiles();
 }
 
 function wireFolio(){
@@ -447,6 +461,24 @@ function wireFolio(){
   observer.observe(model.parentElement);
   draw();
   wireFolioModes();
+  const archiveToggle=root.querySelector('[data-archive-toggle]');
+  const archiveView=root.querySelector('#archive-view');
+  archiveToggle.onclick=()=>{
+    const open=archiveView.hidden;
+    archiveView.hidden=!open;
+    archiveToggle.setAttribute('aria-expanded',String(open));
+    archiveToggle.textContent=open?t('收起旧站 ↑','Close archive ↑'):t('在本页浏览 ↓','Browse here ↓');
+    if(open){
+      const frame=document.createElement('iframe');
+      frame.title=t('Scout Liao 旧版作品集','Scout Liao’s original portfolio');
+      frame.src=portfolioArchive;
+      frame.allowFullscreen=true;
+      frame.referrerPolicy='strict-origin-when-cross-origin';
+      archiveView.append(frame);
+    }else{
+      archiveView.replaceChildren();
+    }
+  };
   root.querySelectorAll('[data-folio-filter]').forEach(button=>button.onclick=()=>{
     category=button.dataset.folioFilter;
     if(state.playing&&category!=='all'&&category!=='tools')root.querySelector('#play').click();
@@ -1200,26 +1232,41 @@ function cvPage(){
       t('烟雾采用三个静态机位，水体采用机位 048 的对齐序列。','The smoke comparison uses three static camera views. The water comparison uses a frame-aligned sequence at camera 048.')]
   ];
   const skills=[
-    [t('特效制作','FX production'),t('Houdini 海面参数、体积烟雾、Unreal Engine 镜头回放与制作层对照。','Houdini ocean parameters, volumetric smoke, Unreal Engine replays and render-pass comparison.')],
+    [t('特效制作','FX production'),t('Houdini / VEX、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini / VEX, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
     [t('图形研究','Graphics research'),t('多视角重建、高度场剖面、波谱分析与高斯表示。','Multi-view reconstruction, height-field profiles, wave spectra and Gaussian representations.')],
-    [t('交互工具','Interactive tools'),t('面向艺术家的参数比较、逐帧回放与浏览器可视化。','Artist-facing parameter comparison, frame inspection and browser-based visualisation.')]
+    [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')]
+  ];
+  const education=[
+    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士 · 预计 2027.05','MS, Visualization · expected May 2027')],
+    ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
+    [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
+  ];
+  const experience=[
+    ['The Mill',t('动态图形设计师 · 上海','Motion Graphic Designer · Shanghai'),'2022.08–2023.08',
+      t('为 OnePlus Pad 广告制作产品灯光、材质外观、动画和渲染，为巴黎欧莱雅广告制作动态模拟、灯光、动画和渲染。','Created product lighting, look development, animation and renders for OnePlus Pad. Worked on dynamics, lighting, animation and rendering for L’Oréal Paris.')],
+    [t('新华社','Xinhua News Agency'),t('后期制作实习生 · 北京','Post-production intern · Beijing'),'2021.07–2021.08',
+      t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
   const labels={all:t('全部','All'),fx:'FX',tools:t('工具','Tools'),research:t('研究','Research')};
   const pdf='cv/ALSc001-CV-'+lang+'.pdf';
   const pdfHref=siteBuild?siteAsset(pdf):'../../public/'+pdf;
-  document.title='ALSc001 · '+t('个人履历','Curriculum Vitae');
+  document.title='Scout Liao · '+t('个人履历','Curriculum Vitae');
   return `<article class="cv-sheet" data-cv-sheet>
-    <header class="cv-head"><div><p class="cv-kicker">${t('个人履历','Curriculum vitae')}</p><h1>ALSc001${inkDot}</h1>
+    <header class="cv-head"><div><p class="cv-kicker">${t('个人履历','Curriculum vitae')} / Xuefan Liao</p><h1>Scout Liao${inkDot}</h1>
       <p class="cv-role">${t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher')}</p>
-      <p class="cv-bio">${t('我用 Houdini 制作特效，研究海面和烟雾怎样从模拟变成画面，并用交互工具逐帧检查这些变化。','I work with Houdini to create effects and study how simulations become images of water and smoke. I use interactive tools to inspect those changes frame by frame.')}</p>
+      <p class="cv-bio">${t('我从广告的动态图形与灯光制作走向 Houdini 特效和图形学研究，现在用交互工具研究海面重建和体积烟雾。','My work spans motion design and lighting for commercials, Houdini effects and graphics research. I build interactive tools to study ocean reconstruction and volumetric smoke.')}</p>
+      <p class="cv-contact"><a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a></p>
     </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
       <a class="cv-github" href="${githubProfile}">GitHub ↗</a></div>
       <p class="cv-print-links"><a href="https://alsc001.github.io/">alsc001.github.io</a> · <a href="${githubProfile}">github.com/ALSc001</a></p>
     </header>
-    <div class="cv-columns"><aside class="cv-skills"><h2>${t('专业方向','Practice')}</h2>
-      <dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
-    <section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
+    <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
+      <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
+      <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
+    <div class="cv-main"><section class="cv-experience"><h2>${t('工作经历','Experience')}</h2>
+      ${experience.map(([employer,role,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role">${role} · ${dates}</p><p>${work}</p></div>`).join('')}
+    </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
       <div class="cv-entries">${projects.map(([id,title,kind,description,detail])=>{
         const project=byId[id];
@@ -1227,7 +1274,7 @@ function cvPage(){
           <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong><span class="cv-summary">${description}</span></summary>
           <div class="cv-detail"><p>${detail}</p><a href="${project.href}" aria-label="${t('查看','View ')}${title}">${id==='reel'?t('看镜头拆解','View shot breakdowns'):t('查看项目','View project')} →</a></div></details>`;
       }).join('')}</div><span class="visually-hidden" data-cv-status role="status"></span>
-    </section></div></article>`;
+    </section></div></div></article>`;
 }
 
 function wireCV(sheet){
@@ -1473,7 +1520,7 @@ function wireFolioNavigation(){
     const anchor=e.target.closest('a[href]');
     if(anchor&&e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
       anchor.origin===location.origin&&anchor.pathname===location.pathname&&anchor.search===location.search&&
-      (anchor.hash==='#work'||anchor.hash==='#contact')){
+      ['#work','#contact','#archive'].includes(anchor.hash)){
       const target=document.getElementById(anchor.hash.slice(1));
       if(target){
         e.preventDefault();
@@ -1838,7 +1885,7 @@ document.addEventListener('astro:before-swap', event => {
   };
 });
 document.addEventListener('astro:page-load', () => {
-  if (anchorAfterSwap === '#work' || anchorAfterSwap === '#contact') {
+  if (['#work', '#contact', '#archive'].includes(anchorAfterSwap)) {
     document.getElementById(anchorAfterSwap.slice(1))?.scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
