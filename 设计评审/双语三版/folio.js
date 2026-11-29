@@ -66,7 +66,7 @@ function archiveCard(){
 function archiveProjects(){
   return [
     {id:'f1160',title:'F1160',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
-      note:t('左右拖动中线，对照 SHOT2 第 51 帧的白模和成片。沿着眼窝看到额头，观察金属反光和划痕怎样贴合模型。','Drag the divider across frame 51 of SHOT2 to compare the clay and final renders. Follow the eye socket up to the forehead to see how the reflections and scratches follow the model.'),
+      note:t('拖动中线，从机器人的眼窝移到额头，观察 SHOT2 第 51 帧的金属反光和表面划痕。','Drag the divider from the robot’s eye socket to its forehead to inspect the reflections and scratches in frame 51 of SHOT2.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final&shotFrame=51'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay&shotFrame=51'}]},
     {id:'rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),wipeLeft:0,kind:t('个人练习 · Houdini RBD','Personal study · Houdini RBD'),
@@ -100,8 +100,7 @@ function archiveWipe(project){
   return `<div class="archive-screen archive-wipe" style="--cut:${cut}%">
     ${plane(right)}${plane(left)}
     <span class="archive-divider" aria-hidden="true"></span>
-    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>
-    <div class="archive-legend"><span>${left.name}</span><span>${right.name}</span></div>`;
+    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>`;
 }
 function archiveTile(project){
   const {id,title,kind,note,views,video}=project;
@@ -120,19 +119,17 @@ function archiveTile(project){
   }
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a data-fixed-view href="${href}">${title}</a></h3></header>
-    ${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <a class="archive-open" data-fixed-view href="${href}">${t('看项目','View project')} <span aria-hidden="true">→</span></a></article>`;
+    <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
+    <a class="archive-open" data-fixed-view href="${href}">${t('看项目','View project')} <span aria-hidden="true">→</span></a></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
   const stage=tile.querySelector('.archive-wipe'),handle=stage.querySelector('.archive-handle');
-  const labels=tile.querySelectorAll('.archive-legend span'),left=project.wipeLeft,right=1-left;
+  const left=project.wipeLeft,right=1-left;
   function reveal(value){
     const cut=Math.max(0,Math.min(100,Math.round(value)));
     archiveCuts[project.id]=cut;
     stage.style.setProperty('--cut',cut+'%');
-    labels[0].classList.toggle('selected',cut>=50);
-    labels[1].classList.toggle('selected',cut<50);
     handle.setAttribute('aria-valuenow',String(cut));
     handle.setAttribute('aria-valuetext',project.views[left].name+' '+cut+'%, '+project.views[right].name+' '+(100-cut)+'%');
     const selected=cut===50?0:cut>50?left:right;
