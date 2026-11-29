@@ -410,10 +410,10 @@ function wireStudyReaders(){
   }
 }
 const guideMemory=new Map();
-function chapterPlayer(id,title,file,chapters){
+function chapterPlayer(id,title,file,chapters,poster=file+'.webp'){
   const memory=guideMemory.get(id),selected=memory?.index??0;
   return `<section class="chapter-player" id="${id}" data-guide aria-label="${title}">
-    <h2>${title}</h2><video controls playsinline preload="metadata" poster="${archiveAsset(file+'.webp')}" src="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
+    <h2>${title}</h2><video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" src="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
     <div class="chapter-steps" role="group" aria-label="${t('选择步骤','Select a step')}">${chapters.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===selected}"><small>${Math.floor(time/60)}:${String(time%60).padStart(2,'0')}</small>${label}</button>`).join('')}</div>
     ${chapters.map(([,label,body],i)=>`<div class="chapter-note" ${i===selected?'':'hidden'}><h3>${label}</h3><p>${body}</p></div>`).join('')}</section>`;
 }
@@ -446,14 +446,11 @@ function oceanCase(){
     t('在「公开采样」中点选一根误差柱，再切换「参考水面」与「重建水面」看同一处波峰。','In Samples, select an error bar, then switch between Reference and Reconstruction to inspect the same crest.')
   ];
   return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span><a href="'+oceanRepo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
-    '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('我为动态水面重建与预测研究开发了这个浏览器工具。它把参考和重建放进同一坐标系，用区域误差和高度剖面定位偏差。公开版已支持高度、ROI、场检查与报告导出。','I built this browser tool for our dynamic water reconstruction and forecasting research. It aligns reference and reconstruction in one coordinate system so we can trace a discrepancy from a region to a height profile. The public build supports height, ROI, field inspection and report export.')+'</p><div class="case-path-links"><a href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
-    chapterPlayer('ocean-workflow',t('跟着一次重建检查走一遍','Inspect a reconstruction from start to finish'),'studies/water-review',[
-      [0,t('选择一次重建','Choose a reconstruction'),t('打开 Gentle / Best_1027，把参考海面与重建海面对应到同一帧。','Start with Gentle / Best_1027 and align reference and reconstruction at the same frame.')],
-      [7,t('核对输入视角','Check the views'),t('从几个相机观察同一时刻。反光会随视角变化，几何比较则使用统一的高度网格。','Inspect the same instant from several cameras. Reflections change with the view, while geometry is compared on a common height grid.')],
-      [17,t('对齐波峰','Align the crests'),t('盯住同一个波峰，比较它的位置、宽度和振幅。在下方查看器中切换两层可复查同一位置。','Track one crest across the two surfaces. In the viewer below, switch the layers to inspect its position, width and amplitude.')],
-      [25,t('读取高度误差','Read height error'),t('先看两幅水面共同有效的区域，再读平均绝对高度误差。','Restrict the comparison to cells valid in both surfaces before reading mean absolute height error.')],
-      [33,t('沿剖面检查','Inspect a transect'),t('在下方选择公开采样，拖动剖线并固定一个格点。完整工具还可导出报告；反馈时附上工况、帧号和区域。','Choose Samples below, drag the transect and pin a cell. Export a report in the full tool and include the case, frame and region when sending feedback.')]
-    ])+
+    '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
+    (typeof oceanResearchFigures==='undefined'?'':'<section class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
+    chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),'oceanscope-guide/tool-demo',
+      typeof oceanCaseSteps==='undefined'?[[0,'Gentle · F1049',lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
+    (typeof oceanCaseSteps==='undefined'?'':'<section class="ocean-steps-entry"><h2>'+t('跟做一次波峰测量','Measure a crest')+'</h2><p>'+t('从第 0 步跟做，或点选一个节点。每一步都能查看案例截图、复查读数，并进入对应的工具板块。','Start at step 0 or pick a node to inspect its screen, check the result and open the corresponding workspace.')+'</p><nav aria-label="'+t('交互案例步骤','Interactive case steps')+'">'+oceanCaseSteps.map((s,i)=>'<a data-astro-reload href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-'+i+'"><small>'+String(i).padStart(2,'0')+'</small> '+t(...s.name)+' →</a>').join('')+'</nav></section>')+
     '<aside class="try-demo ocean-hint"><h2><span aria-hidden="true">▸</span> '+t('试一试','Try the demo')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></aside>'+
     '<section id="ocean-viewer" class="case-demo ocean-demo" aria-label="'+t('交互式水面查看器','Interactive surface viewer')+'" style="view-transition-name:project-ocean">'+
     '<div class="ocean-toolbar">'+folioModes()+'<span>'+(folioMeasured?'Gentle / Best_1027':t('30 秒循环','30 s loop'))+'</span></div>'+

@@ -1,0 +1,102 @@
+---
+import { modules, steps, researchFigures } from '../../data/oceanscope-guide';
+export function getStaticPaths(){ return ['zh','en'].map(lang=>({params:{lang}})); }
+const zh = Astro.params.lang === 'zh';
+const lang = zh ? 'zh' : 'en';
+const tr = (cn:string,en:string) => zh ? cn : en;
+const t = (copy:[string,string]) => copy[zh?0:1];
+const media = '../oceanscope-guide/';
+const app = 'https://alsc001.github.io/oceanscope-demo-v2/?lang='+lang;
+const study = '../projects/ocean-reconstruction'+(zh?'-zh':'')+'.html?lang='+lang;
+const home = (zh?'../index.html':'../en.html')+'?lang='+lang+'#work';
+const description = tr('OceanScope 是用于海洋重建与预测研究的浏览器分析工具。跟随 Gentle 第 1049 帧案例，从模拟参考和重建水面得到可复查的局部误差。','OceanScope is a browser analysis tool for ocean reconstruction and forecasting research. Follow Gentle frame 1049 from a paired surface comparison to a reproducible local error measurement.');
+const title = tr('OceanScope · 海面分析工具','OceanScope · Surface analysis');
+---
+<!doctype html>
+<html lang={zh?'zh-CN':'en'}>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} · Scout Liao</title><meta name="description" content={description}/>
+  <meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+  <meta property="og:image" content={new URL('oceanscope-guide/overlay.webp',Astro.site).href}/>
+  <link rel="alternate" hreflang={zh?'en':'zh'} href={zh?'./en.html':'./zh.html'}/>
+<style is:inline>
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+:root{color-scheme:light;--ink:#181b29;--blue:#303dc4;--line:#c6c8cd;--pale:#f4f6fb;--soft:#4c5265;font-family:Georgia,"Times New Roman","Noto Serif SC","Songti SC",SimSun,serif;color:var(--ink);background:#fff}
+*{box-sizing:border-box}body,figure,p,h1,h2,h3{margin:0}a{color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration:underline}button,input{font:inherit}button{color:var(--ink);background:#fff;border:0;cursor:pointer}button:disabled{opacity:.37;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}[hidden]{display:none!important}img,video{max-width:100%;display:block}header{border-bottom:1px solid var(--line)}.mast,main{max-width:1250px;margin:0 auto;padding-inline:clamp(18px,5.5vw,78px)}.mast,.mast nav,.section-heading,.index,.panel-heading,.panel-links,.step-footer,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}.mast{min-height:70px}.mast nav{gap:clamp(14px,3vw,32px)}.mast a,.index a,footer a,.section-heading a,.panel-links a,.atlas figcaption a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.mast a:hover,.index a:hover,footer a:hover,.panel-links a:hover,.section-heading a:hover,.atlas a:hover{text-decoration:underline}.mast nav a{color:var(--ink)}.mast nav [data-language]{color:var(--blue)}.signature{font-size:25px;letter-spacing:-.055em;color:var(--ink);font-weight:600}.signature span{color:var(--blue)}section{scroll-margin-top:18px}.hero{padding:clamp(46px,7.5vw,96px) 0 clamp(28px,4vw,54px)}.overline,.mono,.nodes b,.step-footer span,.panel-links button{font:13px/1.4 "Courier New",monospace;font-variant-numeric:tabular-nums}.overline{color:var(--soft);letter-spacing:.04em}.overline span{margin:0 8px;color:var(--blue)}.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);align-items:center;gap:5%;margin:22px 0 20px}.intro h1{font-size:clamp(60px,8.15vw,118px);line-height:1;letter-spacing:-.075em;font-weight:400}.lead{border-left:1px solid var(--line);padding-left:clamp(15px,2.5vw,32px);max-width:28ch;font-size:clamp(21px,2vw,30px);line-height:1.3;text-wrap:pretty}.abstract,.section-copy{max-width:80ch;line-height:1.7;font-size:clamp(16px,1.4vw,19px)}:lang(zh-CN) .abstract,:lang(zh-CN) .section-copy{max-width:52em}.index{justify-content:flex-start;gap:24px;flex-wrap:wrap;margin-top:14px}.research,#film,#walkthrough,#workspaces{border-top:1px solid var(--ink);padding-block:clamp(26px,4vw,50px)}.section-heading{align-items:baseline;flex-wrap:wrap;margin-bottom:19px}.section-heading h2{font-size:clamp(31px,4.25vw,58px);font-weight:400;letter-spacing:-.045em;line-height:1.15}.section-heading .mono{color:var(--soft)}.section-copy{margin-bottom:22px}.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,29px)}.figure-img{aspect-ratio:2.02;overflow:hidden;background:#f2f5f8;border:1px solid #dbe0e6}.figure-img img{width:100%;height:100%;object-fit:contain}.f0 img{object-fit:cover}.figures h3,.panel-heading h3{font-weight:400;letter-spacing:-.032em}.figures h3{font-size:clamp(20px,2vw,28px);margin:14px 0 6px}.figures figcaption p,.atlas figcaption,.section-copy{color:var(--soft)}.figures p,.atlas p,.panel-links,.action,.finding,.meter{font-size:16px;line-height:1.64}video{border:1px solid var(--line);background:#102837;width:100%;height:auto;aspect-ratio:16/9}
+.guide,.atlas{display:grid;grid-template-columns:175px minmax(0,1fr);gap:clamp(18px,3vw,42px);align-items:start}.nodes,.module-list{display:grid}.nodes button,.module-list button{text-align:left;min-height:46px;padding:7px 12px;border-left:1px solid var(--line);line-height:1.3}.nodes button{position:relative;display:flex;align-items:center;gap:14px}.nodes b{display:grid;place-items:center;width:29px;height:29px;border:1px solid var(--line);background:#fff;border-radius:50%;z-index:1}.nodes button:after{content:"";position:absolute;left:26px;top:calc(50% + 14px);height:calc(100% - 28px);border-left:1px solid var(--line)}.nodes button:last-child:after{display:none}.nodes [aria-current=step],.module-list [aria-pressed=true]{border-left:3px solid var(--blue);padding-left:10px;background:var(--pale);color:var(--blue)}.nodes [aria-current=step]:after{left:24px}.nodes [aria-current=step] b{background:var(--blue);color:#fff;border-color:var(--blue)}.nodes button:hover,.module-list button:hover{background:var(--pale)}.panel-heading{flex-wrap:wrap;gap:6px;align-items:baseline;margin:2px 0 12px}.panel-heading h3{font-size:clamp(23px,2.2vw,32px);line-height:1.3}.panel-heading span{color:var(--blue)}.frame,.atlas figure>a{display:block;border:1px solid var(--line);background:var(--pale)}.frame img,.atlas img{width:100%;height:auto}.action{margin:13px 0 7px}.finding,.meter{border-left:2px solid var(--blue);background:var(--pale);padding:9px 15px}.panel-links{flex-wrap:wrap;justify-content:flex-start;gap:5px 24px;margin-top:6px}.panel-links button{color:var(--blue);min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px}.step-footer{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}.step-footer button{font-size:16px;min-height:44px;padding:8px 12px;color:var(--blue)}.atlas figcaption{margin-top:12px}.atlas img{aspect-ratio:1.6}.meter fieldset{margin:0 0 4px;padding:0;border:0;display:flex;column-gap:16px}.meter legend{font-size:14px;color:var(--soft)}.meter label{min-height:44px;display:inline-flex;align-items:center;gap:4px}.meter output b{display:block;color:var(--blue);font:30px Georgia,serif}.meter input{accent-color:var(--blue)}footer{flex-wrap:wrap;border-top:1px solid var(--ink);padding:14px 0 42px}
+@media(max-width:740px){.mast{min-height:56px}.intro{grid-template-columns:1fr;gap:12px}.lead{border:0;padding:0;max-width:38ch}.index{gap:0 16px}.figures{grid-template-columns:1fr}.figures figure{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:start;gap:13px;padding-top:14px;border-top:1px solid var(--line)}.figures h3{margin:0 0 4px}.figures p{font-size:14px}.figure-img{aspect-ratio:1.48}.guide,.atlas{grid-template-columns:1fr;gap:14px}.nodes,.module-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.nodes button,.module-list button{text-align:center;justify-content:center;min-height:48px;border:1px solid var(--line);padding:5px;font-size:14px}.nodes [aria-current=step],.module-list [aria-pressed=true]{border:1px solid var(--blue);padding:5px}.nodes button{flex-direction:column;gap:2px}.nodes b{border:none;border-radius:0;width:auto;height:auto;background:transparent}.nodes [aria-current=step] b{background:transparent;color:var(--blue)}.nodes button:after{display:none}.nodes button span{line-height:1.08}.module-list{grid-template-columns:repeat(2,minmax(0,1fr))}.step-footer{margin-top:8px}.hero{padding-top:38px}.panel-heading{display:block}.section-heading{margin-bottom:15px}.section-heading h2{max-width:100%}.panel-links{gap:0 18px}footer{gap:6px}}
+@media(max-width:385px){.figures figure{grid-template-columns:1fr}.figure-img{aspect-ratio:2.35}.mast nav{gap:10px}}
+</style>
+</head>
+<body>
+<header><div class="mast"><a class="signature" href={home}>ALSc001<span>.</span></a><nav><a href={home}>{tr('作品','Work')}</a><a href={study}>{tr('研究','Research')}</a><a data-language href={zh?'./en.html':'./zh.html'} lang={zh?'en':'zh-CN'}>{tr('English','中文')}</a></nav></div></header>
+<main>
+  <section class="hero">
+    <div class="overline">{tr('研究工具','Research tool')} <span>/</span> {tr('海洋重建与预测','Ocean reconstruction & forecasting')}</div>
+    <div class="intro"><h1>OceanScope</h1><p class="lead">{tr('重建的波峰，比参考海面高了多少？','How far is the reconstructed crest from the reference surface?')}</p></div>
+    <p class="abstract">{tr('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们研究如何从同步的多视角图像恢复动态海面，并根据已有观测预测它接下来的变化。Houdini 模拟提供参考几何，OceanScope 用它来检验模型输出：在同一帧、同一坐标比较两张水面，量出波峰的高度差，并保存可复查的测点。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict how it will change. A Houdini simulation supplies reference geometry. OceanScope compares that reference with a model output at the same frame and coordinates, measures the difference at a crest and saves the probe for another reviewer.')}</p>
+    <div class="index"><a href="#film">{tr('看工具演示','Watch the tool demo')} ↓</a><a href="#walkthrough">{tr('跟做一个案例','Try the guided case')} ↓</a><a href={app} target="_blank" rel="noopener">{tr('打开 OceanScope','Open OceanScope')} ↗</a></div>
+  </section>
+  <section aria-labelledby="research-title" class="research">
+    <div class="section-heading"><h2 id="research-title">{tr('从观测到误差','From observation to error')}</h2><a href={study}>{tr('研究项目','Research project')} →</a></div>
+    <div class="figures">{researchFigures.map((fig,i)=><figure><div class={'figure-img f'+i}><img src={media+fig.img+'.webp'} alt={t(fig.title)} width="660" height="330"/></div><figcaption><h3>{t(fig.title)}</h3><p>{t(fig.text)}</p></figcaption></figure>)}</div>
+  </section>
+  <section id="film" aria-labelledby="film-title">
+    <div class="section-heading"><h2 id="film-title">{tr('工具演示','Tool demo')}</h2><span class="mono">01:34</span></div>
+    <p class="section-copy">{tr('这段原始录屏跟踪 Gentle 第 1049 帧上的一处波峰，从两张水面的叠合，一直看到测量结果的导出与恢复。英文旁白，画内中英字幕。','The original recording follows a crest on Gentle frame 1049 from the surface overlay through measurement, export and restore. English narration with Chinese and English captions in the picture.')}</p>
+    <video controls playsinline preload="metadata" poster={media+'start.webp'} width="1920" height="1080" aria-label={tr('OceanScope 工具原始演示','Original OceanScope tool demonstration')} src={media+'tool-demo.mp4'}></video>
+  </section>
+  <section id="walkthrough" aria-labelledby="case-title">
+    <div class="section-heading"><h2 id="case-title">{tr('跟做一次波峰测量','Measure a crest')}</h2><span class="mono">Gentle · F1049</span></div>
+    <p class="section-copy">{tr('从第 0 步开始，或直接点选一个节点。每一步都有原始案例画面，可以定位到对应录屏，也可以进入实际工具操作。','Start at step 0 or choose a node. Each step includes the recorded case, its moment in the demo and a link into the tool.')}</p>
+    <div class="guide">
+      <nav class="nodes" aria-label={tr('案例节点','Case steps')}>{steps.map((s,i)=><button type="button" data-step={i} aria-current={i===0?'step':undefined}><b>{String(i).padStart(2,'0')}</b><span>{t(s.name)}</span></button>)}</nav>
+      <div class="stage">{steps.map((s,i)=><article data-panel={i} hidden={i!==0}>
+        <div class="panel-heading"><h3>{t(s.title)}</h3><span class="mono">{s.value}</span></div>
+        <figure class="frame"><a href={media+s.image+'.webp'} target="_blank" rel="noopener" aria-label={tr('放大案例画面','Enlarge case image')}><img src={media+s.image+'.webp'} loading="lazy" width="1440" height="810" alt={t(s.title)}/></a></figure>
+        <p class="action">{t(s.action)}</p>
+        {i===5 ? <div class="meter"><fieldset><legend>{tr('选择测量范围','Select measurement scope')}</legend><label><input type="radio" name="metric" value="probe" checked/>{tr('测点','Probe')}</label><label><input type="radio" name="metric" value="profile"/>{tr('整条剖面','Profile')}</label></fieldset><output data-metric="probe"><b>+33.26 cm</b>{tr('此测点的高度差 B − A','Signed height difference at this probe, B − A')}</output><output data-metric="profile" hidden><b>2.24 cm</b>{tr('203 个配对样本的平均绝对误差','Mean absolute error across 203 paired profile samples')}</output></div> : <p class="finding">{t(s.finding)}</p>}
+        <div class="panel-links"><a href={app+'#'+modules.find(m=>m.key===s.module)!.hash} target="_blank" rel="noopener">{tr('在工具中操作','Open this workspace')} ↗</a><button type="button" data-time={s.time}>{tr('看这段录屏','See in recording')} · {Math.floor(s.time/60)}:{String(s.time%60).padStart(2,'0')}</button></div>
+      </article>)}</div>
+    </div>
+    <div class="step-footer"><button type="button" data-prev disabled>← {tr('上一步','Previous')}</button><span class="mono" data-progress aria-live="polite">0 / 7</span><button type="button" data-next>{tr('下一步','Next')} →</button></div>
+  </section>
+  <section id="workspaces" aria-labelledby="modules-title">
+    <div class="section-heading"><h2 id="modules-title">{tr('浏览工具板块','Explore the workspaces')}</h2></div>
+    <div class="atlas"><nav class="module-list" aria-label={tr('工具板块','Workspaces')}>{modules.map((m,i)=><button type="button" data-module={i} aria-pressed={i===0}>{t(m.title)}</button>)}</nav>
+    <div>{modules.map((m,i)=><figure data-sheet={i} hidden={i!==0}><a target="_blank" rel="noopener" aria-label={tr('放大工具截图','Enlarge workspace screenshot')} href={media+'ui-'+lang+'-'+m.key+'.webp'}><img width="1376" height="860" loading="lazy" alt={t(m.title)} src={media+'ui-'+lang+'-'+m.key+'.webp'}/></a><figcaption><p>{t(m.description)}</p><a href={app+'#'+m.hash} target="_blank" rel="noopener">{tr('打开这个板块','Open workspace')} ↗</a></figcaption></figure>)}</div></div>
+  </section>
+  <footer><a href={home}>← {tr('回作品首页','Back to work')}</a><a href={study}>{tr('海洋重建与预测','Ocean reconstruction & forecasting')} →</a></footer>
+</main>
+<script is:inline>
+(()=>{
+  const select = (query) => Array.from(document.querySelectorAll(query));
+  const nodes = select('[data-step]'), panels = select('[data-panel]'), tabs = select('[data-module]'), sheets = select('[data-sheet]');
+  const prev = document.querySelector('[data-prev]'), next = document.querySelector('[data-next]'), language = document.querySelector('[data-language]');
+  const film = document.querySelector('video');
+  const other = language.getAttribute('href'); let step = 0;
+  function syncLanguage(){ language.href = other + location.hash; }
+  function fragment(hash){history.replaceState(history.state,'','#'+hash);syncLanguage();}
+  function caseStep(n, update){
+    step=n;nodes.forEach((el,i)=>{if(i===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');panels[i].hidden=i!==n;});
+    prev.disabled=n===0;next.disabled=n===nodes.length-1;document.querySelector('[data-progress]').textContent=n+' / '+(nodes.length-1);if(update)fragment('step-'+n);
+  }
+  function workspace(n,update){tabs.forEach((el,i)=>{el.setAttribute('aria-pressed',String(n===i));sheets[i].hidden=n!==i;});if(update)fragment('module-'+n);}
+  function restore(scroll){
+    const match=/^#(step|module)-(\d+)$/.exec(location.hash);
+    if(match){const isStep=match[1]==='step';const n=Number(match[2]);if(n>=0 && n<(isStep?nodes:tabs).length){
+      if(isStep)caseStep(n,false);else workspace(n,false);
+      if(scroll)document.querySelector(isStep?'#walkthrough':'#workspaces').scrollIntoView();
+    }}
+    syncLanguage();
+  }
+  nodes.forEach((el,i)=>el.onclick=()=>caseStep(i,true));tabs.forEach((el,i)=>el.onclick=()=>workspace(i,true));
+  prev.onclick=()=>caseStep(Math.max(0,step-1),true);next.onclick=()=>caseStep(Math.min(nodes.length-1,step+1),true);
+  select('input[name="metric"]').forEach(el=>el.onchange=()=>select('[data-metric]').forEach(out=>out.hidden=out.dataset.metric!==el.value));
+  select('[data-time]').forEach(el=>el.onclick=()=>{const seek=()=>{film.currentTime=Number(el.dataset.time);film.play().catch(()=>{});};if(film.readyState>=1)seek();else{film.addEventListener('loadedmetadata',seek,{once:true});film.load();}document.querySelector('#film').scrollIntoView();});
+  language.addEventListener('click',()=>{try{localStorage.setItem('als-design-language',document.documentElement.lang==='en'?'zh':'en');}catch{}});
+  window.addEventListener('hashchange',()=>restore(true));restore(true);
+})();
+</script>
+</body></html>

@@ -842,6 +842,21 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .study-references a {display:inline-flex;align-items:center;min-height:44px;color:var(--blue)}
 .study-references small {color:var(--muted);white-space:nowrap}
 
+
+.ocean-research-figures,.ocean-steps-entry{border-top:1px solid var(--line,#c7c8cf);margin:2.5rem 0;padding-top:1.5rem}
+.ocean-research-figures h2,.ocean-steps-entry h2{margin:0 0 1rem}
+.ocean-research-figures>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
+.ocean-research-figures figure{margin:0;min-width:0}
+.ocean-research-figures img{display:block;width:100%;aspect-ratio:2.02;object-fit:contain;background:#f2f5f8;border:1px solid #dadde3}
+.ocean-research-figures figure:first-child img{object-fit:cover}
+.ocean-research-figures h3{font-size:1.25rem;font-weight:400;margin:.7rem 0 .3rem}
+.ocean-research-figures p,.ocean-steps-entry p{font-size:1rem;line-height:1.6;margin:0}
+.ocean-steps-entry nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1rem;border-top:1px solid #c7c8cf}
+.ocean-steps-entry nav a{display:flex;align-items:center;gap:10px;min-height:46px;text-decoration:none;border-bottom:1px solid #c7c8cf;padding:.5rem;color:#303dc4}
+.ocean-steps-entry nav a:hover,.ocean-steps-entry nav a:focus-visible{background:#f4f6fb}
+.ocean-steps-entry small{color:#596173;font-family:monospace}
+@media(max-width:680px){.ocean-research-figures>div{grid-template-columns:1fr}.ocean-research-figures figure{display:grid;grid-template-columns:minmax(90px,.65fr) 1.35fr;gap:.8rem}.ocean-research-figures h3{margin:0 0 .2rem}.ocean-research-figures img{aspect-ratio:1.5}.ocean-steps-entry nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .research-head h1 {text-wrap:balance;max-width:21ch;line-height:1.08}
 .research-head>p {margin-top:13px}
 .paper-lab {padding:clamp(13px,2.1vw,28px);scroll-margin-top:80px}

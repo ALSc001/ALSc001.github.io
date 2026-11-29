@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { sharePaths } from './folio-shares';
+import { researchFigures, steps as oceanSteps } from './oceanscope-guide';
 import surface from '../../设计评审/双语三版/surface.js?raw';
 import wall from '../../设计评审/双语三版/wall.js?raw';
 import folio from '../../设计评审/双语三版/folio.js?raw';
@@ -25,6 +26,8 @@ import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 const pageScript = [wall, folio, paper, spectrum, inverse, gaussian, fx, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
   const localizedSharePaths = ${JSON.stringify(sharePaths)};
+  const oceanResearchFigures = ${JSON.stringify(researchFigures)};
+  const oceanCaseSteps = ${JSON.stringify(oceanSteps)};
   ${language}
   ${surface}
   function mountPortfolio() {
