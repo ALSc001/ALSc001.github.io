@@ -21,3 +21,8 @@ class P05CaseFlow extends OceanCaseFlow {
 }
 if (!customElements.get('p05-case-flow')) customElements.define('p05-case-flow', P05CaseFlow);
 if (!customElements.get('ocean-case-flow')) customElements.define('ocean-case-flow', OceanCaseFlow);
+
+class MilkLabPart extends OceanCaseFlow {
+  static load = () => import('./milk-flow/Flow.jsx');
+}
+if (!customElements.get('milk-lab-part')) customElements.define('milk-lab-part', MilkLabPart);

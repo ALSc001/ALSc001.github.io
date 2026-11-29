@@ -63,3 +63,34 @@
 .p05-workflow {scroll-margin-top:calc(var(--mast-size,56px) + 12px);margin-block:46px}
 .p05-workflow>h2 {font:400 clamp(28px,3.4vw,48px)/1.12 var(--serif);margin:0 0 8px}
 .p05-workflow>p {max-width:75ch;margin:0 0 18px;font:17px/1.55 var(--serif)}
+
+milk-lab-part {display:block;min-width:0}
+.milk-section {border-top:1px solid var(--rule);padding-top:24px}
+.milk-gallery {max-width:1000px}
+.milk-gallery>p,.milk-field p {font:16px/1.55 var(--serif);max-width:76ch}
+.milk-toolbar,.milk-options {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.milk-toolbar {justify-content:space-between;margin:16px 0 8px}
+.milk-options button,.milk-field button,.milk-toolbar select {min-height:44px;padding:6px 10px;color:var(--ink);background:white;border:1px solid var(--edge);border-radius:4px;font:inherit;cursor:pointer}
+.milk-options button[aria-pressed=true] {color:var(--blue);border-color:var(--blue);box-shadow:inset 0 -2px var(--blue)}
+.milk-film-labels {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font:14px/1.7 var(--serif);font-variant-numeric:tabular-nums}
+.milk-film-labels.single {display:block;text-align:left}
+.milk-filmbox {background:#19212a}.milk-filmbox.single,.milk-film-labels.single {max-width:480px;margin-inline:auto}
+.milk-filmbox video {width:100%;display:block;aspect-ratio:3}.milk-filmbox.single video {aspect-ratio:1}
+.milk-gallery p.milk-note,.milk-field p.milk-note,.milk-note {font:14px/1.5 var(--serif);color:var(--muted);margin:8px 0}
+.milk-still {margin:9px 0}.milk-still>div {aspect-ratio:1;background-size:400% 400%;background-color:#20272b}
+.milk-still figcaption {font-size:13px;padding-top:4px}
+.milk-wipe {position:relative;overflow:hidden}.milk-wipe .milk-still {margin:0}.milk-wipe figcaption {display:none}
+.milk-wipe-layer {position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--wipe)) 0 0)}
+.milk-wipe::after {content:'';position:absolute;top:0;bottom:0;left:var(--wipe);border-left:2px solid white;pointer-events:none}
+.milk-wipe i {position:absolute;left:clamp(12px,var(--wipe),calc(100% - 12px));top:48%;transform:translateX(-50%);border-radius:20px;padding:2px 6px;background:white;color:var(--blue);font-style:normal}
+.milk-wipe input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.milk-wipe:focus-within {outline:2px solid var(--blue)}
+.milk-bars .lab-bar-row {display:grid;grid-template-columns:1fr 1fr auto}
+.milk-field {display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,48px);border-top:1px solid var(--edge);padding-top:16px}
+.milk-field h3 {font:400 clamp(22px,2vw,30px)/1.2 var(--serif);margin:4px 0}
+.milk-rig {display:block;background:#f4f6fa;width:100%;height:145px;margin-top:12px}
+.milk-picker {display:block;font:14px/1.5 var(--serif)}.milk-picker input {display:block;width:100%;min-height:44px;margin-top:6px;font:inherit}
+.milk-picker input::file-selector-button {min-height:44px;border:1px solid var(--edge);border-radius:3px;background:white;cursor:pointer}
+.milk-field video {display:block;width:100%;max-height:390px;background:#18212a;margin-top:12px}
+#houdini-card .folio-foot {flex-wrap:wrap}
+@media(max-width:680px){.milk-field {grid-template-columns:minmax(0,1fr)}.milk-toolbar {align-items:flex-start;gap:10px}.milk-bar-row {gap:4px}}

@@ -1,0 +1,10 @@
+{
+  "caseId": "p10",
+  "version": 1,
+  "source": "Studio B v005 · Camera D",
+  "positionMm": 0,
+  "frame": 1017,
+  "signedOffsetPx": -7.40949,
+  "medianAbsoluteOffsetPx": 7.40949,
+  "view": "https://alsc001.github.io/projects/parameter-lab-milk.html?lang=en&milkStep=7&milkPass=0&milkSample=3#milk-case"
+}

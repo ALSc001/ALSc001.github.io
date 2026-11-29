@@ -215,6 +215,11 @@ function visitURL(href){
       if (key.startsWith('labFlow')) url.searchParams.set(key, value);
     }
   }
+  if(page==='labMilk' && /parameter-lab-milk(?:-zh)?\.html$/.test(url.pathname)){
+    for(const [key,value] of new URL(location.href).searchParams){
+      if(key.startsWith('milk'))url.searchParams.set(key,value);
+    }
+  }
   const paperURL=siteBuild?/\/ocean-reconstruction(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
