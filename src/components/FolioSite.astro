@@ -1,5 +1,6 @@
 ---
 import { projects } from '../data/folio-pages';
+import kiaFrames from '../data/kia-frames.json';
 import { styleVersion, scriptVersion } from '../data/folio-assets';
 import { ClientRouter } from 'astro:transitions';
 import EntryText from './EntryText.astro';
@@ -56,6 +57,7 @@ const cardPath=cgReel?'projects/'+project!.slug+'.html':entryShot?'projects/shot
     <script src={base+'assets/portfolio.js?v='+scriptVersion} data-astro-transition-persist={'folio-script-'+scriptVersion} defer is:inline></script>
   </head>
   <body data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
+    {page==='kia' && <template id="kia-frame-samples" data-city={kiaFrames.city} data-forest={kiaFrames.forest}></template>}
     <div id="app"><div class="sheet">
       <header class="mast folio-mast" transition:persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href={base+'index.html'} aria-label="ALSc001">als<span class="ink-dot">.</span></a><nav><a href={base+'index.html#work'}><EntryText zh="作品" en="Work" /></a><a href={base+'cv.html'}><EntryText zh="关于" en="About" /></a><a href="https://github.com/ALSc001">GitHub</a></nav></div></header>
       <main>{page==='home' ? <section class="artist-intro"><p class="artist-role"><EntryText zh="FX 艺术家 · 图形学研究者" en="FX artist · graphics researcher" /></p><h1>ALSc001</h1><p class="artist-bio"><EntryText zh="我是 Scout Liao。我用 Houdini 做特效，也做动态图形设计，现在研究海浪的重建与控制。" en="I’m Scout Liao. I make effects in Houdini, design motion graphics and study how ocean surfaces can be reconstructed and controlled." /></p>

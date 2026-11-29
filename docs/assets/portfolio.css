@@ -1035,8 +1035,8 @@ a.reel-poster {display:block}
 .case-path-links {padding:15px 0;border-top:1px solid var(--rule);margin-top:15px}.case-path-links a,.pad-layout aside a {color:var(--blue)}
 .case-path-links .case-next {display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:.2em}
 .pad-layout {display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);align-items:start;gap:clamp(18px,4vw,64px);margin:16px 0 35px}
-#pad-shots {min-width:0;scroll-margin-top:calc(var(--mast-size,60px) + 10px)}
-#pad-shots .view-share button {min-height:44px}
+#pad-shots,#kia-shots {min-width:0;scroll-margin-top:calc(var(--mast-size,60px) + 10px)}
+.pad-layout .view-share button {min-height:44px}
 .pad-layout aside {border-left:1px solid var(--rule);padding-left:20px}.pad-layout aside h2 {font-size:24px}
 .pad-layout aside dt {font-size:13px;color:var(--muted);margin-top:12px}.pad-layout aside dd {margin:2px 0 8px}.pad-layout aside a {display:table;margin-top:8px}
 .pad-choices {gap:4px 16px;margin:0 0 10px}.pad-choices button {min-height:44px;border:0;border-bottom:2px solid transparent;font:inherit;background:transparent;color:inherit;cursor:pointer}.pad-choices button[aria-pressed=true] {color:var(--blue);border-bottom-color:currentColor}

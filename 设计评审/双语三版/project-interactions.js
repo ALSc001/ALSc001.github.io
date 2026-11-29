@@ -129,8 +129,10 @@ function wireMiniDemos(showInverseCandidate){
 }
 
 function loadFolioState(){
-  if(page==='commercial')padState.selected=query.get('padClip')==='2'?1:0;
-  if(page==='kia')kiaState.selected=query.get('cut')==='forest'?1:0;
+  if(page==='commercial'||page==='kia'){
+    const excerpts=page==='kia'?kiaState:padState;
+    excerpts.selected=Math.max(0,excerpts.cuts.indexOf(query.get(excerpts.param)));
+  }
   if(page==='research'&&study==='reconstruction'&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
   cvFocus=['fx','tools','research'].includes(query.get('cvFocus'))?query.get('cvFocus'):'all';
   // A copied project URL starts at the exact interaction shown on its card.
@@ -233,9 +235,6 @@ function visitURL(href){
     point:inverseURL?paperCandidate:miniState.inverse||null,
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
-  if(page==='kia'&&(url.pathname.endsWith('/kia.html')||url.searchParams.get('p')==='kia')){
-    if(kiaState.selected===1)url.searchParams.set('cut','forest');else url.searchParams.delete('cut');
-  }
   if(page==='procedural'&&(url.pathname.endsWith('/sci-fi-gun.html')||url.searchParams.get('p')==='procedural')){
     if(modelState.frame!==modelClip.cover)url.searchParams.set('hdaFrame',modelState.frame);
     if(modelState.view!=='full')url.searchParams.set('view',modelState.view);

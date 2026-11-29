@@ -55,8 +55,8 @@ function updateAddress() {
       history.replaceState(history.state,'',cgReelURL(root.querySelector('[data-cg-reel]')?.currentTime));
       return;
     }
-    if(page==='commercial'){
-      history.replaceState(history.state,'',padShotURL());
+    if(page==='commercial'||page==='kia'){
+      history.replaceState(history.state,'',excerptShotURL(page==='kia'?kiaState:padState));
       return;
     }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
