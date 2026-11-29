@@ -12,7 +12,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx','motion']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
@@ -27,7 +27,7 @@ function initialLanguage(){
 let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist'
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -217,6 +217,7 @@ function render(){
     if(pluginLab)release=wireHoudiniCase(pluginLab);
     else if(page==='commercial')release=wireExcerptCase(root.querySelector('[data-pad-case]'),padState);
     else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
+    else if(page==='motion')release=wireCaseVideo(root.querySelector('#title-animation video'));
     else if(page==='kia')release=wireExcerptCase(root.querySelector('.kia-case'),kiaState);
     else if(page==='procedural')release=wireModelCase(root.querySelector('.model-case'));
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));

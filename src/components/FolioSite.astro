@@ -70,7 +70,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
       <main>{page==='home' ? <section class="artist-intro"><p class="artist-role"><EntryText zh="VFX 艺术家 · 图形学学习者" en="VFX Artist · Computer Graphics Student" /></p><h1>ALSc001</h1><p class="artist-bio"><EntryText zh="我是 Scout Liao，一名 VFX Artist，目前在 Texas A&M University 攻读可视化硕士学位。" en="I’m Scout Liao, a VFX Artist currently pursuing a master’s in Visualization at Texas A&M University." /></p>
         <div class="artist-actions"><span class="artist-status"><i></i><EntryText zh="三项研究进行中" en="Three studies in progress" /></span><a href="mailto:scoutalchemist001@gmail.com"><EntryText zh="项目交流" en="Get in touch" /></a><a href={cvPath}><EntryText zh="个人履历 →" en="View CV →" /></a><a href="https://github.com/ALSc001">GitHub ↗</a><a href="https://www.scoutl.com/"><EntryText zh="往期作品 ↗" en="Portfolio archive ↗" /></a></div>
         <nav class="application-paths" aria-label={tr('按岗位浏览','Browse by role')}>
-          <a class="vfx-entry" href={base+sharePaths.vfx+suffix}><strong>VFX Artist</strong><span><EntryText zh="镜头拆解与 CG 作品集 →" en="Shot breakdowns & CG reel →" /></span></a>
+          <a class="vfx-entry" href={base+sharePaths.vfx+suffix}><strong>VFX Artist</strong><span><EntryText zh="CG、特效与动态图形 →" en="CG, FX & motion graphics →" /></span></a>
           <div class="application-research"><a href={base+sharePaths.tools+suffix+'#native-walkthrough'}><strong>Technical Artist / Research</strong><span><EntryText zh="Houdini AI 插件演示 →" en="Houdini AI plug-in demo →" /></span></a>
           <a class="research-demos" href={base+sharePaths.reconstruction+suffix+'#parameter-comparison'}><EntryText zh="看研究演示 →" en="Research demos →" /></a></div>
         </nav>
@@ -78,7 +78,14 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         {page==='vfx' && <nav class="application-paths" aria-label={tr('VFX 作品路线','VFX portfolio paths')}>
           <a href={base+'projects/cg-demo-reel.html?lang='+edition+'#cg-reel'}><strong>CG Generalist</strong><span>CG Demo Reel →</span></a>
           <a href={base+'projects/shot2-'+edition+'.html?lang='+edition+'&shot=f1160-shot2&pass=final&shotFrame=51#breakdown'}><strong>FX Artist</strong><span>F1160 · SHOT2 →</span></a>
+          <a href={base+sharePaths.motion+suffix}><strong>Motion Graphics</strong><span>{tr('作品集与片名设计','Showreel and title design')} →</span></a>
         </nav>}
+        {page==='motion' && <section class="reel-case">
+          <a href="https://vimeo.com/1137571589">{tr('在 Vimeo 观看完整作品集','Watch the full reel on Vimeo')} · 1:20 ↗</a>
+          <h2>{tr('《凸变英雄X》片名动态设计','To Be Hero X title motion design')}</h2>
+          <video controls playsinline preload="none" width="1280" height="720" aria-label={tr('《凸变英雄X》片名动画','To Be Hero X title animation')} poster={base+'motion-graphics/to-be-hero-x-title.webp'} src={base+'motion-graphics/to-be-hero-x-title.mp4'}></video>
+          <a href={base+'projects/oneplus-pad.html?lang='+edition}>OnePlus Pad →</a>
+        </section>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}

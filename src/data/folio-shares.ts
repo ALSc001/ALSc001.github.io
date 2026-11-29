@@ -1,8 +1,13 @@
 export const sharePages = [
   {
     id: 'vfx', path: 'vfx-artist',
-    en: {title: 'VFX Artist · Scout Liao', description: 'Explore the FX Artist shot breakdowns or watch the CG Generalist Demo Reel and commercial work for OnePlus Pad and KIA.'},
-    zh: {title: 'VFX Artist · Scout Liao', description: '选择 FX Artist 查看特效镜头拆解，或进入 CG Generalist 路线观看综合作品集、OnePlus Pad 和 KIA 广告镜头。'}
+    en: {title: 'VFX Artist · Scout Liao', description: 'Explore CG, FX and motion graphics by Scout Liao, from shot breakdowns to commercial work and animated titles.'},
+    zh: {title: 'VFX Artist · Scout Liao', description: '按 CG 综合制作、特效和动态图形三条路线，浏览 Scout Liao 的镜头拆解、商业广告与动画片名设计。'}
+  },
+  {
+    id: 'motion', path: 'projects/motion-graphics',
+    en: {title: 'Motion Graphics · Scout Liao', description: 'Watch Scout Liao’s motion graphics showreel, play the To Be Hero X title animation and explore two shots from the OnePlus Pad commercial.'},
+    zh: {title: '动态图形 · Scout Liao', description: '观看 Scout Liao 的动态图形作品集、《凸变英雄X》的片名动画与 OnePlus Pad 的两段广告镜头。'}
   },
   {
     id: 'cv', path: 'cv',

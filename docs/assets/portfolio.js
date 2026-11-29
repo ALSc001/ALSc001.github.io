@@ -1,5 +1,5 @@
 (() => {
-  const localizedSharePaths = {"vfx":"vfx-artist","cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab"};
+  const localizedSharePaths = {"vfx":"vfx-artist","motion":"projects/motion-graphics","cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab"};
   function portfolioLanguage(requested, entry, defaultLanguage) {
   for (const language of [requested, entry]) {
     if (language === 'en' || language === 'zh') return language;
@@ -296,7 +296,7 @@ function folioHero(){
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
-    '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('镜头拆解与 CG 作品集','Shot breakdowns &amp; CG reel')+' →</span></a>'+
+    '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('CG、特效与动态图形','CG, FX &amp; motion graphics')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
     '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
@@ -530,12 +530,12 @@ function houdiniCase(){
     <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav></section>`;
 }
 
-let walkthroughPlayback;
-function wireWalkthrough(video){
+let caseVideoPlayback;
+function wireCaseVideo(video){
   const mast=root.querySelector('.mast');
   const visibleTop=()=>Math.max(0,mast?.getBoundingClientRect().bottom??0);
-  if(walkthroughPlayback){
-    const {time,playing,rate,top}=walkthroughPlayback;
+  if(caseVideoPlayback?.src===video.src){
+    const {time,playing,rate,top}=caseVideoPlayback;
     video.playbackRate=rate;
     if(time>0){
       video.preload='auto';
@@ -552,7 +552,7 @@ function wireWalkthrough(video){
   return ()=>{
     const rect=video.getBoundingClientRect();
     const visible=rect.bottom>visibleTop()&&rect.top<innerHeight;
-    walkthroughPlayback={time:video.currentTime,playing:!video.paused&&!video.ended,
+    caseVideoPlayback={src:video.src,time:video.currentTime,playing:!video.paused&&!video.ended,
       rate:video.playbackRate,top:visible?rect.top:null};
     video.pause();
   };
@@ -626,7 +626,7 @@ function wireHoudiniCase(lab){
   const visibility=()=>{if(document.hidden&&timer!==null)pause()};
   const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&timer!==null)pause()});
   observer.observe(lab);document.addEventListener('visibilitychange',visibility);showPair();
-  const stopWalkthrough=wireWalkthrough(root.querySelector('#native-walkthrough video'));
+  const stopWalkthrough=wireCaseVideo(root.querySelector('#native-walkthrough video'));
   return ()=>{stopWalkthrough();stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
@@ -651,16 +651,43 @@ function vfxArtistRoutes(){
         <h2>FX Artist <span aria-hidden="true">→</span></h2>
         <p>${t('从《F1160》SHOT2 的第 51 帧开始，逐帧对照成片与白模。','Start at frame 51 of F1160 · SHOT2 and compare the final render with the clay pass.')}</p>
       </a>
+      <a class="vfx-motion-entry" href="${routes('motion')}">
+        <div class="vfx-route-preview">
+          <img src="${media}motion-graphics/showreel.webp" width="1280" height="720" alt="${t('动态图形作品集中的产品画面','Product imagery from the motion graphics showreel')}">
+          <img src="${media}motion-graphics/to-be-hero-x-title.webp" width="1280" height="720" alt="${t('《凸变英雄X》片名动画','To Be Hero X animated title')}">
+        </div>
+        <div><h2>Motion Graphics <span aria-hidden="true">→</span></h2>
+        <p>${t('观看动态图形 Showreel、《凸变英雄X》的片名动画和 OnePlus Pad 产品广告。','Explore the motion graphics showreel, title animation for To Be Hero X and product shots for OnePlus Pad.')}</p></div>
+      </a>
     </nav>`;
+}
+
+function motionGraphics(){
+  const media=(siteBuild?siteBase:'../../public/')+'motion-graphics/';
+  return `<a class="back-wall" href="${routes('vfx')}">← ${t('返回 VFX Artist','Back to VFX Artist')}</a>
+    <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1></header>
+    <div class="motion-works">
+      <section class="reel-case"><h2 lang="en">Motion Graphics Showreel</h2>
+        <p>Scout Liao · 2022–2025 · 1:20</p>
+        <a class="reel-poster" href="https://vimeo.com/1137571589" target="_blank" rel="noopener"><img src="${media}showreel.webp" width="1280" height="720" alt=""><span>${t('在 Vimeo 观看完整作品集','Watch the full reel on Vimeo')} ↗</span></a>
+      </section>
+      <section class="reel-case" id="title-animation"><h2>${t('《凸变英雄X》','To Be Hero X')}</h2>
+        <p>${t('片名动态设计 · Scout Liao','Title motion design · Scout Liao')}</p>
+        <video controls playsinline preload="metadata" width="1280" height="720" aria-label="${t('《凸变英雄X》片名动画','To Be Hero X title animation')}" poster="${media}to-be-hero-x-title.webp" src="${media}to-be-hero-x-title.mp4"></video>
+        <a class="motion-original" href="https://www.scoutl.com/raylux-1-1-2" target="_blank" rel="noopener">${t('旧站的二维动态设计项目','2D motion design projects on the original portfolio')} ↗</a>
+      </section>
+    </div><nav class="case-path-links" aria-label="${t('相关项目','Related work')}"><a class="case-next" href="${routes('commercial')}">${t('看 OnePlus Pad 的灯光、动画与合成','See lighting, animation and compositing for OnePlus Pad')} →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 function folioDetail(){
   if(page==='vfx')return vfxArtistRoutes();
+  if(page==='motion')return motionGraphics();
   const all=wallProjects();
   const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
+    all.push({label:t('动态图形','Motion design'),title:'Motion Graphics',href:routes('motion'),summary:t('个人 Showreel 与《凸变英雄X》片名动画。','The motion graphics showreel and title animation for To Be Hero X.')});
     all.push({label:t('商业广告','Commercial'),title:'KIA',href:routes('kia'),summary:t('城市与森林两段汽车广告镜头的贴图、灯光、动画与特效合成。','Texturing, lighting, animation and FX compositing for the City and Forest excerpts.')});
     all.push({label:t('程序化建模','Procedural modeling'),title:'Sci-Fi Gun',href:routes('procedural'),summary:t('逐帧对照 Houdini HDA 参数与模型外观。','Scrub the Houdini HDA demonstration to compare its controls and the resulting model.')});
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
@@ -2599,7 +2626,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx','motion']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
@@ -2614,7 +2641,7 @@ function initialLanguage(){
 let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist'
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -2804,6 +2831,7 @@ function render(){
     if(pluginLab)release=wireHoudiniCase(pluginLab);
     else if(page==='commercial')release=wireExcerptCase(root.querySelector('[data-pad-case]'),padState);
     else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
+    else if(page==='motion')release=wireCaseVideo(root.querySelector('#title-animation video'));
     else if(page==='kia')release=wireExcerptCase(root.querySelector('.kia-case'),kiaState);
     else if(page==='procedural')release=wireModelCase(root.querySelector('.model-case'));
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));
