@@ -12,7 +12,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx','motion']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
@@ -27,6 +27,7 @@ function initialLanguage(){
 let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
+  f1160:'F1160',rbd:t('《失控玩家》镜头复现','Free Guy shot recreation'),
   home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({

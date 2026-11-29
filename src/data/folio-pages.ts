@@ -1,4 +1,6 @@
 export const projects = [
+  {slug:'f1160', page:'f1160', title:'F1160', description:'Scout Liao 的个人毕业短片。观看完整短片，逐帧对照 SHOT2 和 SHOT5 的成片与白模。'},
+  {slug:'free-guy', page:'rbd', title:'《失控玩家》镜头复现', titleEn:'Free Guy shot recreation', description:'Scout Liao 的个人刚体模拟练习。逐帧比较红车冲出碎墙的 59 帧镜头。'},
   {slug:'cg-demo-reel', page:'cg', title:'CG Generalist Demo Reel', description:'Scout Liao · CG Generalist Demo Reel / CG 综合作品集 · 2022–2025 · 2:24'},
   {slug:'oceanscope', page:'ocean', title:'OceanScope', description:'逐帧检查海面高度，对照参考水面与重建结果。'},
   {slug:'ocean-parameter-lab', page:'tools', title:'Ocean Parameter Lab', description:'Houdini AI 插件，比较五组已记录的 P05 候选海况。'},

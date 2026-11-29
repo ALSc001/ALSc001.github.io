@@ -55,20 +55,89 @@ function archiveCard(){
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy"><p class="artist-role">Scout Liao / scoutl.com</p>
     <h2 id="archive-heading">${t('往期作品','Portfolio archive')}${inkDot}</h2>
-    <p>${t('从毕业短片《F1160》到商业广告与动画片头。旧站收录了我的特效、CG 综合制作和动态图形作品。','From my graduation film F1160 to commercials and animated titles. Explore my FX, CG generalist and motion design reels on the original portfolio.')}</p>
+      <p>${t('从我独立完成的毕业短片《F1160》，到产品广告和动画片名。选一支 Reel 连续观看，或在下方六个项目里挑一个镜头，细看它的制作过程。','From my solo graduation film F1160 to product commercials and animated titles. Watch a reel, or explore the shots and production notes in the six projects below.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('commercial')}">OnePlus Pad →</a><a href="${routes('kia')}">KIA →</a><a href="https://www.scoutl.com/studio-3" target="_blank" rel="noopener">Motion Graphics ↗</a></nav></div></div>
+      <nav class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
     <div id="archive-view" hidden></div>
-    <article id="archive-rbd" class="archive-project" aria-labelledby="archive-rbd-title">
-      <div><p class="artist-role" translate="no">Houdini RBD · 24 fps</p>
-      <h3 id="archive-rbd-title">${t('《失控玩家》镜头复现','Free Guy shot recreation')}</h3>
-      <p>${t('59 帧左右对照。第 30 帧附近，留意红车周围碎片的轮廓。','A 59-frame side-by-side study. Around frame 30, look at the shapes of the fragments around the red car.')}</p></div>
-      <div class="archive-actions">
-        <a data-fixed-shot href="${routes('fx')}&amp;shot=free-guy-rbd&amp;shotFrame=30#breakdown">${t('从第 30 帧看对照','Compare from frame 30')} →</a>
-        <a href="https://www.scoutl.com/raylux-2-1" target="_blank" rel="noopener">${t('看旧站制作过程','See the original breakdown')} ↗</a>
-      </div>
-    </article></section>`;
+      <div class="archive-grid">${archiveProjects().map(archiveTile).join('')}</div></section>`;
+}
+
+function archiveProjects(){
+  return [
+    {id:'f1160',title:'F1160',kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
+      note:t('眼窝的轮廓来自模型，额头的划痕和反光来自材质。在第 51 帧切换两层，看同一个机器人抬头。','At frame 51, switch between the clay and final renders. The eye socket holds its shape while the scratches and reflections appear across the forehead.'),
+      views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final&shotFrame=51'},
+        {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay&shotFrame=51'}]},
+    {id:'rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),kind:t('个人练习 · Houdini RBD','Personal study · Houdini RBD'),
+      note:t('红车冲破墙面。切换第 30 帧的左右两幅，沿着前轮看碎片落在哪里，再进项目逐帧拆解。','A red car breaks through a wall. Switch panels at frame 30 and track the fragments around the front wheel. The project includes all 59 frames.'),
+      views:[{name:t('左幅','Left panel'),image:'archive/free-guy-f30.webp',crop:'left',query:'&pass=left&shotFrame=30'},
+        {name:t('右幅','Right panel'),image:'archive/free-guy-f30.webp',crop:'right',query:'&pass=right&shotFrame=30'}]},
+    {id:'procedural',title:'Sci-Fi Gun',kind:t('程序化建模 · Houdini HDA','Procedural modeling · Houdini HDA'),
+      note:t('先看最终材质，再看 00:29 的 HDA 界面，对照参数和模型外观。工具、贴图与 Arnold 渲染均由我完成。','Start with the textured render, then inspect the model beside its HDA controls at 00:29. I built the tool, textured the model and rendered it in Arnold.'),
+      views:[{name:t('最终材质','Final look'),image:'sci-fi-gun/cover.jpg',query:'&hdaFrame=54'},
+        {name:t('参数对照','HDA comparison'),image:'archive/hda-29.webp',query:'&hdaFrame=72'}]},
+    {id:'commercial',title:'OnePlus Pad',kind:t('产品广告 · The Mill','Product film · The Mill'),
+      note:t('切换机身刻字和笔尖倒影，观察高光怎样描出产品边缘。我在 The Mill 动态设计团队负责这两段的灯光、动画与合成。','Switch between the engraved chassis and the stylus reflection. On The Mill’s motion design team, I handled lighting, animation and compositing for these two shots.'),
+      views:[{name:t('机身刻字','Engraving'),image:'oneplus-pad/clip-1.webp',query:'&padClip=1'},
+        {name:t('笔尖倒影','Stylus reflection'),image:'oneplus-pad/clip-2.webp',query:'&padClip=2'}]},
+    {id:'kia',title:'KIA',kind:t('汽车广告','Automotive campaign'),
+      note:t('从蓝色路面反光切到林间车灯。我负责所示镜头的贴图、灯光、动画与特效合成。','Switch from blue reflections on the road to headlights in the forest. My work on the featured shots included texturing, lighting, animation and FX compositing.'),
+      views:[{name:t('城市篇','City'),image:'kia/city.webp',query:'&cut=city'},
+        {name:t('森林篇','Forest'),image:'kia/forest.webp',query:'&cut=forest'}]},
+    {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('片名动态设计','Title motion design'),
+      note:t('直接播放我为《凸变英雄X》制作的片名动画，观察字形如何随节奏显现。项目页也收录了我的动态图形 Reel。','Play my title animation for To Be Hero X and follow the timing of the letterforms. The project also includes my motion graphics reel.'),
+      video:'motion-graphics/to-be-hero-x-title.mp4',views:[{name:t('《凸变英雄X》片名动画','To Be Hero X title animation'),image:'motion-graphics/to-be-hero-x-title.webp'}]}
+  ];
+}
+
+const archiveChoice={};
+function archiveAsset(file){return (siteBuild?siteBase:'../../public/')+file}
+function archiveTile(project){
+  const {id,title,kind,note,views,video}=project;
+  const selected=archiveChoice[id]||0;
+  const href=routes(id)+(views[selected].query||'');
+  const image=views[selected];
+  const media=video?`<video controls playsinline preload="none" poster="${archiveAsset(image.image)}" src="${archiveAsset(video)}" aria-label="${image.name}"></video>`:
+    `<a data-fixed-view href="${href}" tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}" data-crop="${image.crop||'full'}"></a>`;
+  return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
+    <header><p class="artist-role">${kind}</p><h3><a data-fixed-view href="${href}">${title}</a></h3></header>
+    <div class="archive-screen">${media}</div>
+    ${video?`<div class="archive-choices"><button type="button" data-archive-play aria-pressed="false">${t('播放片名动画','Play title animation')}</button></div>`:`<div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`}
+    <p class="archive-note">${note}</p>
+    <a class="archive-open" data-fixed-view href="${href}">${t('看项目','View project')} <span aria-hidden="true">→</span></a></article>`;
+}
+
+function wireArchiveTiles(){
+  for(const project of archiveProjects()){
+    const tile=root.querySelector('[data-archive-project="'+project.id+'"]');
+    if(project.video)continue;
+    const buttons=tile.querySelectorAll('[data-choice]'),img=tile.querySelector('.archive-screen img');
+    function show(index){
+      const view=project.views[index];
+      img.src=archiveAsset(view.image);img.alt=project.title+' · '+view.name;img.dataset.crop=view.crop||'full';
+    }
+    for(const [i,button] of buttons.entries()){
+      button.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)};
+      button.onpointerleave=()=>show(archiveChoice[project.id]||0);
+      button.onclick=()=>{
+        archiveChoice[project.id]=i;show(i);
+        for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+        for(const link of tile.querySelectorAll('[data-fixed-view]'))link.href=routes(project.id)+(project.views[i].query||'');
+      };
+    }
+  }
+  const player=root.querySelector('[data-archive-project=motion] video'),play=root.querySelector('[data-archive-play]');
+  function playLabel(){
+    play.textContent=player.paused?t('播放片名动画','Play title animation'):t('暂停片名动画','Pause title animation');
+    play.setAttribute('aria-pressed',String(!player.paused));
+  }
+  player.onplay=player.onpause=player.onended=playLabel;
+  play.onclick=()=>{
+    if(!player.paused){player.pause();return}
+    player.play().catch(e=>{if(e.name!=='AbortError')play.textContent=t('重新播放','Try playback again')});
+  };
+  return wireCaseVideo(player);
 }
 
 function profileTiles(){
@@ -492,7 +561,7 @@ function motionGraphics(){
   return `<a class="back-wall" href="${routes('vfx')}">← ${t('返回 VFX Artist','Back to VFX Artist')}</a>
     <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1></header>
     <div class="motion-works">
-      <section class="reel-case"><h2 lang="en">Motion Graphics Showreel</h2>
+      <section class="reel-case" id="motion-reel"><h2 lang="en">Motion Graphics Showreel</h2>
         <p>Scout Liao · 2022–2025 · 1:20</p>
         <a class="reel-poster" href="https://vimeo.com/1137571589" target="_blank" rel="noopener"><img src="${media}showreel.webp" width="1280" height="720" alt=""><span>${t('在 Vimeo 观看完整作品集','Watch the full reel on Vimeo')} ↗</span></a>
       </section>
@@ -505,6 +574,7 @@ function motionGraphics(){
 }
 
 function folioDetail(){
+  if(page==='f1160'||page==='rbd')return archiveFilmCase();
   if(page==='vfx')return vfxArtistRoutes();
   if(page==='motion')return motionGraphics();
   const all=wallProjects();
@@ -591,6 +661,7 @@ function wireFolio(){
   const stopViewer=release;
   const stopCard=wireP05Card(root.querySelector('#houdini-card'));
   const stopGaussian=wireGaussianCase(root.querySelector('[data-gs-card]'));
+  const stopArchive=wireArchiveTiles();
   wireFolioModes();
   const archiveToggle=root.querySelector('[data-archive-toggle]');
   const archiveView=root.querySelector('#archive-view');
@@ -622,5 +693,5 @@ function wireFolio(){
     root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
     updateAddress();
   });
-  return ()=>{stopViewer();stopCard();stopGaussian()};
+  return ()=>{stopViewer();stopCard();stopGaussian();stopArchive()};
 }

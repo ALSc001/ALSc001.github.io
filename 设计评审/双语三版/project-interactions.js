@@ -180,11 +180,11 @@ function loadFolioState(){
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
   // The team studies entry on the CV opens its original OceanBox breakdown.
   if(page==='cv'&&!query.has('shot'))return;
-  const shots=fxShots(),selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
+  const shots=projectShots(),selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
   if(page==='home'||query.get('from')==='fx-card')miniState.reel=bounded('fxWipe',0,100,fxState.pass==='clay'?100:50);
-  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,page==='home'?homeFxFrame:(selected.entryFrame??selected.start))-selected.start;
+  fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,page==='home'||(page==='f1160'&&selected.id===homeFxShot)?homeFxFrame:(selected.entryFrame??selected.start))-selected.start;
 }
 function visitURL(href){
   const url=new URL(href,location.href);
@@ -198,7 +198,8 @@ function visitURL(href){
   const cvURL=siteBuild?/\/cv(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='cv';
   const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
-  const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
+  const filmPage=(page==='f1160'||page==='rbd')&&url.pathname===new URL(routes(page),location.href).pathname;
+  const fxShot=fxURL||homePreview||filmPage?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=gsState.medium;
   const gaussianHome=homeURL&&page==='home';
   const keepGaussian=gaussianURL||gaussianHome;

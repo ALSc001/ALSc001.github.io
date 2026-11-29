@@ -1,5 +1,15 @@
 export const sharePages = [
   {
+    id: 'f1160', path: 'projects/f1160',
+    en: {title: 'F1160 · Scout Liao', description: 'A solo graduation film by Scout Liao. Watch the short and compare the final and clay renders of two robot shots frame by frame.'},
+    zh: {title: 'F1160 · Scout Liao', description: 'Scout Liao 独立完成的毕业短片。观看完整短片，在两个机器人镜头中逐帧比较成片与白模。'}
+  },
+  {
+    id: 'rbd', path: 'projects/free-guy',
+    en: {title: 'Free Guy shot recreation · Scout Liao', description: 'A personal Houdini RBD study by Scout Liao. Follow the red car through a collapsing wall and inspect both panels across 59 frames.'},
+    zh: {title: '《失控玩家》镜头复现 · Scout Liao', description: 'Scout Liao 独立完成的 Houdini 刚体练习。在 59 帧的左右对照中观察红车冲出碎墙时的碎片与尘雾。'}
+  },
+  {
     id: 'vfx', path: 'vfx-artist',
     en: {title: 'VFX Artist · Scout Liao', description: 'Explore CG, FX and motion graphics by Scout Liao, from shot breakdowns to commercial work and animated titles.'},
     zh: {title: 'VFX Artist · Scout Liao', description: '按 CG 综合制作、特效和动态图形三条路线，浏览 Scout Liao 的镜头拆解、商业广告与动画片名设计。'}

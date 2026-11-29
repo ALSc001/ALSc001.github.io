@@ -101,11 +101,31 @@ function portfolioReels(){
   }).join('');
 }
 
-function fxCase(){
+function projectShots(){
   const shots=fxShots();
+  if(page==='f1160')return shots.filter(shot=>shot.project==='F1160');
+  if(page==='rbd')return shots.filter(shot=>shot.id==='free-guy-rbd');
+  return shots;
+}
+
+function archiveFilmCase(){
+  const film=page==='f1160';
+  const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
+  const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
+  return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
+    <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):'Houdini RBD'}</p><h1>${title}</h1><p>${copy}</p></header>
+    ${film?`<a class="archive-film-link" href="https://www.scoutl.com/zynth" target="_blank" rel="noopener"><img src="${fxMedia('f1160-cover.webp')}" alt=""><span>${t('观看完整短片与制作过程','Watch the full film and making of')}<small>03:14 · scoutl.com ↗</small></span></a>`:''}
+    ${fxDesk(projectShots())}`;
+}
+
+function fxCase(){
   return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
     <p>${t('逐帧看《F1160》的成片与白模、《Explosion》的火球扩张和《失控玩家》的刚体复现。镜头目录也收录了团队研究中的水体与烟雾。','Compare the final and clay renders of F1160, follow the fireball in Explosion, or inspect my Free Guy rigid-body recreation. The shot list also includes water and smoke from our team studies.')}</p></header>
-    <div class="fx-desk" id="breakdown" data-fx-desk>
+    ${fxDesk(fxShots())}${portfolioReels()}`;
+}
+
+function fxDesk(shots){
+  return `<div class="fx-desk" id="breakdown" data-fx-desk>
       <aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
         <div class="fx-picks" role="group" aria-label="${t('选择镜头','Select a shot')}">${shots.map(s=>`<button type="button" data-fx-shot="${s.id}">
           <img src="${fxMedia(s.id+'-thumb.webp')}" alt="" width="160" height="90">
@@ -130,8 +150,7 @@ function fxCase(){
             <a data-fx-cv href="${routes('cv')}" hidden>${t('查看 CV','View CV')} <span aria-hidden="true">→</span></a>
             <a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
       </section>
-    </div>
-    ${portfolioReels()}`;
+    </div>`;
 }
 
 const padState={selected:0,players:[],playing:false,param:'padClip',cuts:['1','2'],anchor:'pad-shots'};
@@ -449,7 +468,7 @@ function wireFxCase(desk){
       poster.replaceWith(player);player.focus();activeReel={poster,player};
     };
   }
-  const shots=fxShots(),find=s=>desk.querySelector(s);
+  const shots=projectShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');
   const hold=find('[data-fx-hold]');
