@@ -332,16 +332,96 @@ function wireWaterResults(root){
 }
 
 
+// Paired V06 replay measurements at the 25 production timestamps, in millimetres.
+const v06Scores={"1092":[[0.0,0.0],[9.942423886,9.329717502],[16.986955838,15.045351708],[22.612285011,18.76678169],[28.490874754,21.286660682],[34.251240407,23.57672546],[39.268362847,25.254115181],[43.590618656,27.075375408],[47.230775112,28.49967604],[50.59863057,30.232098611],[53.85814994,32.123203054],[57.282106095,33.936536413],[60.368458563,35.556592942],[63.345970284,37.611236896],[66.762123643,39.812081772],[70.541752712,42.328040669],[74.274933614,44.28024699],[77.617224767,45.875731372],[81.117073366,47.952396358],[84.189918618,49.157253407],[87.062574857,50.446755915],[89.88338276,52.332163093],[92.084915497,52.452801584],[94.094375802,53.085846018],[95.940435768,53.286795997]],"1121":[[0.0,0.0],[11.519023834,8.815467365],[18.76630415,14.348123379],[25.609858325,17.799104465],[32.199366,20.741532141],[38.777734702,23.4750015],[45.561447648,25.795651217],[51.947649756,28.388834986],[58.189873892,31.18110695],[64.279386646,34.582529961],[70.080239072,37.299700901],[75.107604233,40.144386036],[80.497182881,42.622129237],[86.263182318,45.768520123],[91.365074882,48.893193606],[95.824000307,52.642230832],[100.57404175,56.534762662],[104.365489537,60.074927281],[107.870243208,64.937018785],[110.434138303,67.752344911],[113.502341233,71.869894133],[116.657070293,74.818902062],[120.020966896,76.223015297],[121.556623289,76.982615359],[123.690153891,76.734598981]]};
+const v06View={start:1092,offset:12,split:50};
+
+function houdiniSolverSection(wave){
+ const {start,offset,split}=v06View;
+ return `<section id="houdini-solver" class="v06-solver" aria-labelledby="v06-title">
+ <header><p class="v06-byline">${t('个人在研实验 · Scout Liao','Ongoing experiment · Scout Liao')}</p>
+ <h2 id="v06-title">${t('在 Houdini 里用 E3 方程驱动海浪','Driving Houdini’s waves with the E3 equations')}</h2>
+ <p>${t('我把团队研究中的线性 E3 波浪方程接入了 Houdini 的 FLIP 求解器，想回答一个问题：如果用公式来决定水往哪里流，粒子形成的三维水面能跟上公式里的浪峰吗？','I integrated the team’s linear E3 wave equations into Houdini’s FLIP solver to test a question: when the equations set the flow, how closely does the resulting particle surface follow the predicted crest?')}</p></header>
+ <ol class="v06-process"><li><strong>${t('求出波面和流速','Solve the wave')}</strong>${t('每 1/48 秒推进水面高度 η 和速度势 ψ，再将速度势向水下延拓，得到三维目标流速。','Every 1/48 s, advance surface height η and velocity potential ψ. Extend the potential below the surface to obtain a 3D target velocity.')}</li>
+ <li><strong>${t('写入 FLIP 速度网格','Write the velocity grid')}</strong>${t('这是我改动的环节。在原生压力求解之后、粒子更新之前，将校正后的速度写入湿区网格。','My change sits after Houdini’s pressure solve and before its particle update. The corrected velocity is written into the wet grid cells.')}</li>
+ <li><strong>${t('从粒子读回水面','Measure the particle surface')}</strong>${t('FLIP 继续处理碰撞、重采样和液面重建。将输出放回同一世界坐标，逐帧测量水面升降。','FLIP handles collisions, reseeding and surface reconstruction. I measure the resulting rise and fall at matched world positions in each frame.')}</li></ol>
+ <div class="v06-choices" role="group" aria-label="${t('选择 V06 片段','Choose a V06 clip')}">${[[1092,t('开阔水面 · R06','Open water · R06')],[1121,t('近岸遮挡 · R12','Occluded shoreline · R12')]].map(([id,name])=>`<button type="button" data-v06-clip="${id}" aria-pressed="${id===start}">${name}</button>`).join('')}</div>
+ <div class="v06-lab"><div class="v06-player">
+ <div class="v06-image" style="--cut:${split}%"><canvas width="480" height="270" role="img" aria-label="${t('同一帧的原生和 E3 驱动水面','Native and E3-driven surfaces at the same frame')}"></canvas>
+ <span class="v06-left">${t('原生缓存','Native cache')}</span><span class="v06-right">${t('E3 驱动','E3-driven')}</span>
+ <i class="v06-bar" aria-hidden="true"><b>↔</b></i><input data-v06-cut type="range" min="0" max="100" value="${split}" aria-label="${t('拖动分隔线，对照两种水面','Drag the divider to compare surfaces')}"></div>
+ <div class="wr-scrub v06-scrub"><button type="button" data-v06-play></button><input data-v06-seek type="range" min="${start}" max="${start+24}" value="${start+offset}" aria-label="${t('两侧共同的模拟帧','Shared simulation frame')}"><output data-v06-frame></output></div>
+ <p class="v06-caption">${t('拖中线看同一处浪脊，拖时间轴看它怎样移动。两侧使用相同的相机、灯光和材质，每段含首尾共 25 帧。','Drag the divider over a crest, then scrub to follow it. Both sides use the same camera, lights and material. Each clip has 25 frames including both endpoints.')}</p><span data-v06-status role="status"></span></div>
+ <aside class="v06-read"><h3>${t('这一帧，水面相差多少？','How far apart are the surfaces?')}</h3>
+ <dl><div><dt>${t('E3 驱动 FLIP 与原生缓存','E3-driven FLIP vs native cache')}</dt><dd data-v06-cache>—</dd></div><div><dt>${t('E3 驱动 FLIP 与公式目标','E3-driven FLIP vs equation target')}</dt><dd data-v06-target>—</dd></div></dl>
+ <p>${t('两组各自扣除起始水位，再对共同有效位置的升降差取均方根（RMS）。起始帧读数为零。','Each surface is measured relative to its own starting level. The readout is the root-mean-square difference in rise or fall across shared valid positions, starting at zero.')}</p></aside></div>
+ <p class="v06-finding">${t('目前的验证：两份工程重开后，各复现了 48 个 FLIP 子步。一秒末，粒子水面与公式目标的升降差在开阔片段约为 53 mm，在近岸片段约为 77 mm。接下来要查清近岸边界和破碎区域如何积累这些差异。','Both Houdini scenes reproduced all 48 FLIP substeps after reopening. After one second the RMS difference in surface rise between FLIP and the equation target reached about 53 mm in the open-water clip and about 77 mm in the shoreline clip. I am investigating how boundary flow and breaking water contribute to these differences.')}</p>
+ <details class="v06-more"><summary>${t('先用规则波检验公式','Check the equations on a regular wave')}</summary>
+ <p>${t('等深水槽实测：0.25 秒时，左右行波的峰位各移动约 0.439 m，静水运行一秒保持零漂移。下图可切换传播方向，观察对应解析解。','In the constant-depth tank, the measured crest traveled about 0.439 m in either direction at 0.25 s. Still water showed zero drift over one second. Change direction below to explore the analytical solution.')}</p>${wave}</details>
+ <a class="v06-doc" href="${archiveAsset('studies/solver.pdf')}" target="_blank" rel="noopener">${t('阅读求解器接入实验记录','Read the solver integration notes (Chinese)')} ↗</a></section>`;
+}
+
+function wireHoudiniSolver(section){
+ const state=v06View, pick=s=>section.querySelector(s);
+ const surface=pick('canvas'), painter=surface.getContext('2d'), range=pick('[data-v06-seek]'), cut=pick('[data-v06-cut]'), play=pick('[data-v06-play]');
+ const buttons=Array.from(section.querySelectorAll('[data-v06-clip]')), sheets=new Map();
+ let revision=0, live=true, timer, running=false, loaded=null;
+ function stop(){running=false;clearTimeout(timer);play.textContent=t('播放','Play');play.setAttribute('aria-pressed','false')}
+ function getSheet(start,group){
+   const key=start+'-'+group;
+   if(!sheets.has(key)){
+     const img=new Image();
+     const ready=new Promise((ok,fail)=>{img.onload=()=>ok(img);img.onerror=()=>{sheets.delete(key);fail(new Error('solver sheet'))}});
+     sheets.set(key,ready);img.src=archiveAsset('studies/solver-v06/'+key+'.webp');
+   }
+   return sheets.get(key);
+ }
+ function drawCut(){
+   pick('.v06-image').style.setProperty('--cut',state.split+'%');
+   pick('.v06-left').hidden=state.split<15;pick('.v06-right').hidden=state.split>85;
+   cut.setAttribute('aria-valuetext',t('原生画面占 '+state.split+'%','Native surface '+state.split+'%'));
+   if(!loaded)return;
+   const {image,row}=loaded, width=surface.width,height=surface.height,edge=Math.round(width*state.split/100);
+   painter.drawImage(image,width,row*height,width,height,0,0,width,height);
+   if(edge)painter.drawImage(image,0,row*height,edge,height,0,0,edge,height);
+ }
+ async function frame(){
+   const version=++revision,{start,offset}=state;
+   range.min=start;range.max=start+24;range.value=start+offset;
+   try{
+     const image=await getSheet(start,Math.floor(offset/5));
+     if(!live||version!==revision)return false;
+     loaded={image,row:offset%5};drawCut();
+     const [cache,target]=v06Scores[start][offset];
+     pick('[data-v06-cache]').textContent=cache.toFixed(2)+' mm';pick('[data-v06-target]').textContent=target.toFixed(2)+' mm';
+     pick('[data-v06-frame]').value='F'+(start+offset)+' · '+(offset/24).toFixed(2)+' s';range.setAttribute('aria-valuetext',pick('[data-v06-frame]').value);
+     buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v06Clip)===start)));
+     pick('[data-v06-status]').textContent='';
+     if(running&&offset%5===3&&offset<20)getSheet(start,Math.floor(offset/5)+1).catch(()=>{});
+     return true;
+   }catch(e){if(live&&version===revision){stop();pick('[data-v06-status]').textContent=t('画面未载入，可拖动时间轴重试。','Image could not load. Scrub to retry.')}return false}
+ }
+ function advance(){if(!running||!live)return;timer=setTimeout(async()=>{state.offset=(state.offset+1)%25;if(await frame())advance()},1000/24)}
+ play.onclick=()=>{if(running){stop();return}running=true;play.textContent=t('暂停','Pause');play.setAttribute('aria-pressed','true');advance()};
+ buttons.forEach(b=>b.onclick=()=>{stop();state.start=Number(b.dataset.v06Clip);frame()});
+ cut.oninput=()=>{state.split=Number(cut.value);drawCut()};
+ range.oninput=()=>{stop();state.offset=Number(range.value)-state.start;frame()};
+ const hide=()=>{if(document.hidden)stop()};
+ document.addEventListener('visibilitychange',hide);
+ const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop()},{rootMargin:'120px'});observer.observe(surface);
+ stop();frame();
+ return ()=>{live=false;stop();observer.disconnect();sheets.clear();document.removeEventListener('visibilitychange',hide)};
+}
+
 function reconstructionMethods(){
   const solver=`<div class="solver-wave"><h3>${t('求解器示意 · 改变初始速度势','Solver illustration · change the initial velocity potential')}</h3><p>${t('解析示意采用 0.8 m 水深、2 m 波长与 2 cm 振幅。保持初始波形一致，反转速度势，看同一波峰向哪里移动。','This analytic example uses 0.8 m depth, a 2 m wavelength and 2 cm amplitude. Reverse the initial potential and follow the same crest.')}</p>
   <select aria-label="${t('传播方向','Propagation direction')}"><option value="1">${t('向右','Rightward')}</option><option value="-1">${t('向左','Leftward')}</option></select><svg viewBox="0 0 240 60" role="img" aria-label="${t('规则波剖面','Regular wave profile')}"><path d="M0 30H240" stroke="#aaa"/><polyline fill="none" stroke="#304bc6" stroke-width="2"/></svg><label class="archive-time">${t('时间','Time')}<input type="range" min="0" max="100" value="25"><output></output></label></div>`;
   const papers=studyPapers([
     ['capacity',t('相机覆盖、环境与采集预算','Camera coverage, environment and capture budget'),'EN · 3 pp.'],
-    ['solver',t('Jiayi 的方程怎样接入 Houdini FLIP','Integrating Jiayi’s equations with Houdini FLIP'),'中文 · 17 pp.'],
     ['validation-07',t('验证场景 07 · 逐帧比较','Validation scene 07 · frame-by-frame comparison'),'EN · 16 pp.'],
     ['five-experiments',t('五组模型实验与结果','Five reconstruction experiments and their results'),'EN · 24 pp.']
   ]);
-  return waterModelFlow()+waterModelComparison()+waterResults()+studyReader(t('模型资料与求解器示意','Model materials and solver demonstration'),[],'water-slides',9,solver+papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
+  return waterModelFlow()+waterModelComparison()+waterResults()+houdiniSolverSection(solver)+studyReader(t('模型资料','Model materials'),[],'water-slides',9,papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
 }
 function reconstructionCase(project){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
@@ -814,6 +894,7 @@ function drawHeightProfile(chart,index,row,col,wave=null){
 
 function wireReconstructionCase(lab){
   wireWaterModel(document.getElementById('model-pipeline'),document.getElementById('model-experiments'));
+  const disposeSolver=wireHoudiniSolver(document.getElementById('houdini-solver'));
   const disposeResults=wireWaterResults(document.getElementById('model-results'));
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
   const find=selector=>lab.querySelector(selector);
@@ -926,5 +1007,5 @@ function wireReconstructionCase(lab){
   strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
   const resize=new ResizeObserver(draw);resize.observe(chart);resize.observe(map);
   const disposeShare=wireViewCopy(lab,find('[data-share-paper]'),'paper-evidence',()=>{preview=null;probePreview=null;draw()});
-  draw();return ()=>{disposeResults();disposeGeneration();disposeShare();resize.disconnect();textureCache.clear()};
+  draw();return ()=>{disposeSolver();disposeResults();disposeGeneration();disposeShare();resize.disconnect();textureCache.clear()};
 }
