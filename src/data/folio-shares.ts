@@ -1,5 +1,10 @@
 export const sharePages = [
   {
+    id: 'vfx', path: 'vfx-artist',
+    en: {title: 'VFX Artist · Scout Liao', description: 'Explore the FX Artist shot breakdowns or watch the CG Generalist Demo Reel and commercial work for OnePlus Pad and KIA.'},
+    zh: {title: 'VFX Artist · Scout Liao', description: '选择 FX Artist 查看特效镜头拆解，或进入 CG Generalist 路线观看综合作品集、OnePlus Pad 和 KIA 广告镜头。'}
+  },
+  {
     id: 'cv', path: 'cv',
     en: {title: 'Scout Liao · Curriculum Vitae', description: 'Explore Scout Liao’s work in Houdini FX, motion design at The Mill, and graphics research. View selected projects or download the one-page CV.'},
     zh: {title: 'Scout Liao · 个人履历', description: '了解 Scout Liao 的 Houdini 特效作品、在 The Mill 的动态设计经历与图形学研究。可查看代表项目，或下载一页 A4 简历。'}

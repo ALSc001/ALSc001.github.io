@@ -1,5 +1,5 @@
 (() => {
-  const localizedSharePaths = {"cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab"};
+  const localizedSharePaths = {"vfx":"vfx-artist","cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab"};
   function portfolioLanguage(requested, entry, defaultLanguage) {
   for (const language of [requested, entry]) {
     if (language === 'en' || language === 'zh') return language;
@@ -296,10 +296,9 @@ function folioHero(){
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub ↗</a><a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
-    '<a data-fixed-shot href="'+shot2BreakdownURL()+'"><strong>FX Artist</strong><span>'+t('看 F1160 · SHOT2 拆解','F1160 · SHOT2 breakdown')+' →</span></a>'+
+    '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('镜头拆解与 CG 作品集','Shot breakdowns &amp; CG reel')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
-    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div>'+
-    '<a data-fixed-shot href="'+cgReelURL()+'"><strong>CG Generalist</strong><span>'+t('看 CG 综合作品集','CG Generalist Demo Reel')+' →</span></a></nav>'+
+    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -631,7 +630,26 @@ function wireHoudiniCase(lab){
   return ()=>{stopWalkthrough();stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
+function vfxArtistRoutes(){
+  const media=siteBuild?siteBase:'../../public/';
+  return `<a class="back-wall" href="${routes('home')}">← ${t('返回首页','Back to home')}</a>
+    <header class="case-head"><h1>VFX Artist${inkDot}</h1></header>
+    <nav class="vfx-routes" aria-label="${t('VFX 作品路线','VFX portfolio paths')}">
+      <a data-fixed-shot href="${shot2BreakdownURL()}">
+        <div class="vfx-route-preview vfx-route-fx"><img src="${media}fx/f1160-shot2-frame51.webp" width="960" height="818" alt=""></div>
+        <h2>FX Artist <span aria-hidden="true">→</span></h2>
+        <p>${t('从《F1160》SHOT2 的第 51 帧开始，逐帧对照成片与白模。','Start at frame 51 of F1160 · SHOT2 and compare the final render with the clay pass.')}</p>
+      </a>
+      <a data-fixed-view href="${cgReelURL()}">
+        <div class="vfx-route-preview vfx-route-cg"><img src="${media}oneplus-pad/clip-1.webp" width="960" height="540" alt=""><img src="${media}kia/city.webp" width="1280" height="682" alt=""></div>
+        <h2>CG Generalist <span aria-hidden="true">→</span></h2>
+        <p>${t('先看 2 分 24 秒的 CG Demo Reel，再看 OnePlus Pad 和 KIA 的广告镜头。','Watch the 2:24 CG Demo Reel, then explore commercial shots for OnePlus Pad and KIA.')}</p>
+      </a>
+    </nav>`;
+}
+
 function folioDetail(){
+  if(page==='vfx')return vfxArtistRoutes();
   const all=wallProjects();
   const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
@@ -2575,7 +2593,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
@@ -2590,7 +2608,7 @@ function initialLanguage(){
 let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun'
+  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist'
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
