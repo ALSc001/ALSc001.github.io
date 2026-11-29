@@ -1,0 +1,72 @@
+{
+  "ocean": [
+    {
+      "time": 0,
+      "name": [
+        "载入参考",
+        "Load reference"
+      ],
+      "text": [
+        "P05 的参考水面和候选回放共用帧号和色标。先看同一时刻的波峰，再看高度差图。蓝色表示候选在这里偏低，红色表示偏高。",
+        "The P05 reference and replay use the same frame and color scale. Find a crest in both surfaces, then read the difference map. Blue means the replay is lower at that point. Red means it is higher."
+      ]
+    },
+    {
+      "time": 7,
+      "name": [
+        "选择候选",
+        "Choose a candidate"
+      ],
+      "text": [
+        "每组候选都包含振幅、风速和风向。选 C3，再选 C5，观察面板中哪些设置一起变化。要单独比较风速，可以在下方选 C1 和 C5。",
+        "Each candidate has an amplitude, a wind speed and a wind direction. Switch from C3 to C5 and see which settings change together. To isolate wind speed, compare C1 and C5 in the viewer below."
+      ]
+    },
+    {
+      "time": 15,
+      "name": [
+        "检验回放",
+        "Evaluate replay"
+      ],
+      "text": [
+        "C3 和 C5 在九十六帧上的平均频谱误差接近。频谱记录不同尺度的起伏强弱。要判断某一处波峰是否偏移，还要回到同一帧的高度差图。",
+        "C3 and C5 have similar mean spectral errors over ninety-six frames. The spectrum measures wave strength at different scales. To check whether a particular crest moved, inspect the height difference at the same frame."
+      ]
+    }
+  ],
+  "milk": [
+    {
+      "time": 0,
+      "name": [
+        "观察 A 机",
+        "Observe camera A"
+      ],
+      "text": [
+        "固定梨形杯、喷口倾角和流速，只改变喷口的水平位置。A 机拍到的奶流与杯沿，是模型估计位置的输入。D 机留给之后的独立验证。",
+        "Keep the pear-shaped glass, nozzle angle and flow rate fixed. Vary only the horizontal nozzle position. The model reads the stream and rim in camera A. Camera D is reserved for a separate check."
+      ]
+    },
+    {
+      "time": 4,
+      "name": [
+        "估计位置",
+        "Estimate position"
+      ],
+      "text": [
+        "在 p10 的五个有效时刻，面板估计喷口向右偏移约四点一二毫米。合成场景设定的偏移是四点一毫米。面板把估计交给 Houdini，用这个位置重新模拟奶流。",
+        "Five valid samples from p10 place the nozzle about four point one two millimeters to the right. The synthetic setup specifies four point one millimeters. Houdini uses the estimate to simulate the stream again."
+      ]
+    },
+    {
+      "time": 8,
+      "name": [
+        "用 D 机验证",
+        "Verify in camera D"
+      ],
+      "text": [
+        "在留出的 D 机画面里，沿杯沿比较流束中心。五个有效时刻的绝对偏差中位数，从居中基线的七点四一像素降到零点一三像素。这是固定合成布景中的一次验证。",
+        "Compare the stream center at the rim in the held-out D view. Across five valid samples, median absolute offset drops from seven point four one pixels for the centered baseline to zero point one three pixels for the predicted replay. This result is for the fixed synthetic setup."
+      ]
+    }
+  ]
+}

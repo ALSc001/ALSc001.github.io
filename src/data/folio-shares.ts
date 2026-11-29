@@ -31,8 +31,18 @@ export const sharePages = [
   },
   {
     id: 'tools', path: 'projects/ocean-parameter-lab',
-    en: {title: 'Ocean Parameter Lab · Houdini AI Plug-in', description: 'Watch Scout Liao’s Houdini AI plug-in in action. Compare five sea states against a reference wave, then follow a synthetic milk pour from camera input to replay.'},
-    zh: {title: 'Ocean Parameter Lab · Houdini AI 插件', description: '观看 Scout Liao 的 Houdini AI 插件回放。对照五组海况的候选回放，并从输入机位走一遍合成牛奶倾倒实验。'}
+    en: {title: 'Fluid Parameter Lab · Houdini', description: 'Choose Ocean or Milk to explore how video observations become editable Houdini settings.'},
+    zh: {title: 'Fluid Parameter Lab · Houdini', description: '选择海洋或牛奶实验，查看如何把参考视频变成可以回放和检验的 Houdini 参数。'}
+  },
+  {
+    id: 'labOcean', path: 'projects/parameter-lab-ocean',
+    en: {title: 'Ocean · Fluid Parameter Lab', description: 'Compare wave parameters in five Houdini replays with a narrated P05 panel walkthrough.'},
+    zh: {title: '海洋 · Fluid Parameter Lab', description: '在 P05 面板中对比五组海浪回放，结合图解与语音检查振幅、风速和风向。'}
+  },
+  {
+    id: 'labMilk', path: 'projects/parameter-lab-milk',
+    en: {title: 'Milk · Fluid Parameter Lab', description: 'Infer nozzle position from camera A and verify a held-out pour in camera D, with a guided Houdini panel demo.'},
+    zh: {title: '牛奶 · Fluid Parameter Lab', description: '用 A 机估计喷口位置，在 D 机检验回放，观看带图解和语音的牛奶面板演示。'}
   }
 ];
 

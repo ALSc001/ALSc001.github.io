@@ -44,7 +44,7 @@ function folioHero(){
     '<a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
     '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('CG、特效与动态图形','CG, FX &amp; motion graphics')+' →</span></a>'+
-    '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
+    '<div class="application-research"><a href="'+routes('tools')+'"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
     '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
@@ -236,7 +236,7 @@ function wireArchiveTiles(){
 
 function profileTiles(){
   return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
-    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Ocean Parameter Lab →</a></article>'+
+    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Fluid Parameter Lab →</a></article>'+
     '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')+'</p><a href="mailto:'+studioEmail+'">'+studioEmail+'</a></article></div>';
 }
 
@@ -529,24 +529,16 @@ function p05Tables(){
 }
 
 function milkWalkthrough(){
-  return chapterPlayer('milk-workflow',t('牛奶分支 · 从 A 机到独立 D 机','Milk branch · from camera A to an independent D replay'),'studies/milk-replay',[
+  return chapterPlayer('milk-workflow',t('牛奶分支 · 从 A 机到独立 D 机','Milk branch · from camera A to an independent D replay'),'parameter-lab/milk-v002',[
     [0,t('输入 A 机','Input from A'),t('固定梨形杯和喷口倾角，载入 p10 的 16 帧 A 机合成片。画面以原速重复，便于检查奶流与杯沿的位置关系。','Load the 16-frame synthetic A clip for p10. Cup and nozzle angle are fixed. The short clip repeats at source speed so you can inspect the stream against the rim.')],
     [4,t('估计喷口位置','Estimate nozzle X'),t('选择牛奶位置模型 v1。面板从 5 个有效时刻估计 X = +4.1158 mm。正数代表从 A 机看向右，已知真值为 +4.1000 mm。','Select the v1 milk position model. Five valid samples give X = +4.1158 mm, to camera A’s right. The known synthetic position is +4.1000 mm.')],
     [8,t('独立回放验证','Verify from D'),t('将预测写入 Houdini，重新解算，从保留的 D 机比较。此例的杯沿处中位绝对偏移由居中基线的 7.41 px 降到 0.13 px。','Write the prediction to Houdini and re-simulate. At the rim in the held-out D view, median absolute offset falls from 7.41 px for the centered baseline to 0.13 px in this case.')]
-  ])+'<p>'+t('这个工具把视频测量转换为艺术家可以复查、修改和回放的参数。牛奶分支已验证固定合成布景中的位置插值；实拍迁移和面向艺术家的用户研究仍在筹备。','The tool turns video measurements into settings artists can inspect, edit and replay. The milk branch has been evaluated on position interpolation in a fixed synthetic setup. Transfer to filmed pours and an artist user study are planned.')+'</p>'+ (page==='tools'?'<nav class="case-path-links"><a href="'+routes('research',edition,'inverse')+'#milk-study">'+t('查看海洋与牛奶参数反演研究','Read the ocean and milk inversion study')+' →</a></nav>':'');
+  ],'parameter-lab/milk-panel.webp')+'<p>'+t('这个工具把视频测量转换为艺术家可以复查、修改和回放的参数。牛奶分支已验证固定合成布景中的位置插值；实拍迁移和面向艺术家的用户研究仍在筹备。','The tool turns video measurements into settings artists can inspect, edit and replay. The milk branch has been evaluated on position interpolation in a fixed synthetic setup. Transfer to filmed pours and an artist user study are planned.')+'</p>'+ (page==='tools'?'<nav class="case-path-links"><a href="'+routes('research',edition,'inverse')+'#milk-study">'+t('查看海洋与牛奶参数反演研究','Read the ocean and milk inversion study')+' →</a></nav>':'');
 }
-function houdiniCase(){
-  const native=siteAsset('p05-native.jpg');
-  const clip=(siteBuild?siteAsset('p05/'):'../../public/p05/')+'walkthrough-'+lang;
+function oceanReplayLab(){
+  const native=archiveAsset('parameter-lab/ocean-panel.webp');
   const options=records.map((_,i)=>`<option value="${i}">C${i+1}</option>`).join('');
-  return `<header class="case-head ocean-head houdini-head"><div class="ocean-status"><span>${t('开发中','In development')}</span></div>
-    <h1 translate="no">Ocean Parameter Lab</h1><p>${t('从一段海浪参考视频出发，AI 推荐振幅、风速和风向。把两组已记录的 Houdini 回放对齐到同一帧，检查哪组参数更接近参考海面。','Starting with a reference clip, the AI proposes amplitude, wind speed and wind direction. Compare two recorded Houdini replays at the same frame to see which settings better match the reference surface.')}</p>
-    <ul class="ocean-stack" aria-label="${t('插件技术','Plugin technology')}"><li>Houdini FX</li><li>Python Panel</li></ul></header>
-    <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
-    <video data-playback-key="houdini-native" controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
-    ${milkWalkthrough()}
-    <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol><li>${t('从 C1 和 C5 开始。两组只改了风速，先在第 1193 帧选一处波峰，再切到「高度差」看它在两组回放中偏高还是偏低。','Start with C1 and C5. Only wind speed changes. Pick a crest in frame 1193, then switch to Height difference to see where each replay rises above or falls below the reference.')}</li>
+  return `    <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol><li>${t('从 C1 和 C5 开始。两组只改了风速，先在第 1193 帧选一处波峰，再切到「高度差」看它在两组回放中偏高还是偏低。','Start with C1 and C5. Only wind speed changes. Pick a crest in frame 1193, then switch to Height difference to see where each replay rises above or falls below the reference.')}</li>
     <li>${t('拖动时间轴看这处差异如何变化，再用下方的 96 帧均值比较整段回放。','Scrub to follow the difference through time, then compare the 96-frame means below the viewer.')}</li></ol></aside>
     <section class="case-demo p05-lab" id="p05-replay" data-p05-lab aria-labelledby="p05-title" style="view-transition-name:project-houdini">
       <div class="p05-pair-head"><h2 id="p05-title">${t('候选回放对照','Compare replays')}</h2><div class="p05-selects">
@@ -563,7 +555,18 @@ function houdiniCase(){
     </section>
     <section class="p05-notes"><div><h2>${t('只改风速，会看见什么？','What changes with wind speed?')}</h2><p>${t('C1 与 C5 的振幅和风向相同。风速从 4.997 调到 5.077，平均频谱误差从 12.73% 降到 12.38%，但 C1 的起伏强度比 1.005 更接近参考值 1。','C1 and C5 share the same amplitude and wind direction. Increasing wind speed from 4.997 to 5.077 brings mean spectral error down from 12.73% to 12.38%. C1’s amplitude ratio of 1.005 is closer to the reference value of 1.')}</p>
     <p>${t('高度差取候选减参考。选中一处波峰，看它在连续几帧中是否总偏高或偏低。五组回放共用色标，超出色标的数值显示为端点颜色。','Height difference is candidate minus reference. Follow one crest through a few frames and watch whether it stays too high or too low. All five replays share the same scales, with values outside the range shown in the endpoint colors.')}</p></div>
-    <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="744" height="694" loading="lazy" alt="${t('Houdini 中 P05 原始推荐的参数、评分与水面对照','P05 original recommendation, scores and surface comparison in Houdini')}"></a><figcaption><span>${t('Houdini 原始推荐窗口','Original Houdini recommendation')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>
+    <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="1920" height="1080" loading="lazy" alt="${t('Houdini 中 P05 候选 C3 的参数、评分与同帧高度图','P05 candidate C3, scores and matched height maps in Houdini')}"></a><figcaption><span>${t('Houdini · P05 候选 C3','Houdini · P05 candidate C3')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>`;
+}
+function houdiniCase(){
+  const clip=(siteBuild?siteAsset('p05/'):'../../public/p05/')+'walkthrough-'+lang;
+  return `<header class="case-head ocean-head houdini-head"><div class="ocean-status"><span>${t('开发中','In development')}</span></div>
+    <h1 translate="no">Ocean Parameter Lab</h1><p>${t('从一段海浪参考视频出发，AI 推荐振幅、风速和风向。把两组已记录的 Houdini 回放对齐到同一帧，检查哪组参数更接近参考海面。','Starting with a reference clip, the AI proposes amplitude, wind speed and wind direction. Compare two recorded Houdini replays at the same frame to see which settings better match the reference surface.')}</p>
+    <ul class="ocean-stack" aria-label="${t('插件技术','Plugin technology')}"><li>Houdini FX</li><li>Python Panel</li></ul></header>
+    <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
+    <video data-playback-key="houdini-native" controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
+    ${milkWalkthrough()}
+    ${oceanReplayLab()}
     <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
@@ -716,6 +719,8 @@ function folioDetail(){
   const all=wallProjects();
   const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
+  if(siteBuild && page==='tools')return back+parameterLabHub();
+  if(siteBuild && (page==='labOcean'||page==='labMilk'))return parameterBranch(page==='labOcean'?'ocean':'milk');
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
     all.push({label:t('动态图形','Motion design'),title:'Motion Graphics',href:routes('motion'),summary:t('个人 Showreel 与《凸变英雄X》片名动画。','The motion graphics showreel and title animation for To Be Hero X.')});
@@ -756,12 +761,12 @@ function folioWall(){
     intro(oceanProject,'OceanScope',t('点选海面上的一处波峰，沿下方剖面拖动，读取同一位置的高度。','Pick a crest on the surface, then trace its height along the profile below.'))+
     '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+
     footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
-  const plugin={...entries[1],href:entries[1].href+'#p05-replay'};
+  const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,t('候选回放','Candidate replays'))+
-    intro(plugin,'Ocean Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    intro(plugin,'Fluid Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
-    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href+'#native-walkthrough',t('插件演示','Plug-in walkthrough')))+'</article>';
+    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('选择实验','Choose a lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
   const captions={reel:t('我独立完成的毕业短片。从机器人抬头切到雪地全景，再看肩甲近景。选「SHOT2 同帧对照」可拖动中线，比较白模与成片。','My solo graduation film. The robot looks up, the view opens onto the snow, then cuts to the weathered armor. Select SHOT2 comparison to reveal the clay and final renders at the same frame.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{

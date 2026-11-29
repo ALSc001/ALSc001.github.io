@@ -12,9 +12,19 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
+if(siteBuild && page==='tools'){
+  const legacyBranches={'#native-walkthrough':'labOcean','#p05-replay':'labOcean','#milk-workflow':'labMilk'};
+  const branch=legacyBranches[routeURL.hash];
+  if(branch){
+    const next=new URL(routeURL);
+    const cn=(query.get('lang')||document.body.dataset.entryLanguage)==='zh';
+    next.pathname=new URL(siteBase+localizedSharePaths[branch]+(cn?'-zh.html':'.html')).pathname;
+    location.replace(next.href);
+  }
+}
 function initialLanguage(){
   if(siteBuild){
     const englishDefault=page==='home'||page==='cg'||localizedSharePaths[document.body.dataset.study||page];
@@ -28,7 +38,7 @@ let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
   f1160:'F1160',rbd:t('《失控玩家》镜头复现','Free Guy shot recreation'),
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
+  labOcean:t('海洋','Ocean'),labMilk:t('牛奶','Milk'),home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -237,7 +247,8 @@ function render(){
     const previous=release,stopMini=wireMiniDemos(inverse?.showCandidate),stopLinks=wireFolioNavigation();
     wireStudyReaders();
     const stopChapters=wireChapterPlayers(),stopFilms=wireFullFilms();
-    release=()=>{stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
+    const stopLab=siteBuild && (page==='labOcean'||page==='labMilk') ? wireParameterGuide() : null;
+    release=()=>{stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
     const printButton=root.querySelector('[data-print]');
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();

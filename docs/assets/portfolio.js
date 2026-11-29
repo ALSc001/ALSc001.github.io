@@ -1,5 +1,6 @@
 (() => {
-  const localizedSharePaths = {"f1160":"projects/f1160","rbd":"projects/free-guy","vfx":"vfx-artist","motion":"projects/motion-graphics","cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab"};
+  const labChapters = {"ocean":[{"time":0,"name":["载入参考","Load reference"],"text":["P05 的参考水面和候选回放共用帧号和色标。先看同一时刻的波峰，再看高度差图。蓝色表示候选在这里偏低，红色表示偏高。","The P05 reference and replay use the same frame and color scale. Find a crest in both surfaces, then read the difference map. Blue means the replay is lower at that point. Red means it is higher."]},{"time":7,"name":["选择候选","Choose a candidate"],"text":["每组候选都包含振幅、风速和风向。选 C3，再选 C5，观察面板中哪些设置一起变化。要单独比较风速，可以在下方选 C1 和 C5。","Each candidate has an amplitude, a wind speed and a wind direction. Switch from C3 to C5 and see which settings change together. To isolate wind speed, compare C1 and C5 in the viewer below."]},{"time":15,"name":["检验回放","Evaluate replay"],"text":["C3 和 C5 在九十六帧上的平均频谱误差接近。频谱记录不同尺度的起伏强弱。要判断某一处波峰是否偏移，还要回到同一帧的高度差图。","C3 and C5 have similar mean spectral errors over ninety-six frames. The spectrum measures wave strength at different scales. To check whether a particular crest moved, inspect the height difference at the same frame."]}],"milk":[{"time":0,"name":["观察 A 机","Observe camera A"],"text":["固定梨形杯、喷口倾角和流速，只改变喷口的水平位置。A 机拍到的奶流与杯沿，是模型估计位置的输入。D 机留给之后的独立验证。","Keep the pear-shaped glass, nozzle angle and flow rate fixed. Vary only the horizontal nozzle position. The model reads the stream and rim in camera A. Camera D is reserved for a separate check."]},{"time":4,"name":["估计位置","Estimate position"],"text":["在 p10 的五个有效时刻，面板估计喷口向右偏移约四点一二毫米。合成场景设定的偏移是四点一毫米。面板把估计交给 Houdini，用这个位置重新模拟奶流。","Five valid samples from p10 place the nozzle about four point one two millimeters to the right. The synthetic setup specifies four point one millimeters. Houdini uses the estimate to simulate the stream again."]},{"time":8,"name":["用 D 机验证","Verify in camera D"],"text":["在留出的 D 机画面里，沿杯沿比较流束中心。五个有效时刻的绝对偏差中位数，从居中基线的七点四一像素降到零点一三像素。这是固定合成布景中的一次验证。","Compare the stream center at the rim in the held-out D view. Across five valid samples, median absolute offset drops from seven point four one pixels for the centered baseline to zero point one three pixels for the predicted replay. This result is for the fixed synthetic setup."]}]};
+  const localizedSharePaths = {"f1160":"projects/f1160","rbd":"projects/free-guy","vfx":"vfx-artist","motion":"projects/motion-graphics","cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab","labOcean":"projects/parameter-lab-ocean","labMilk":"projects/parameter-lab-milk"};
   const oceanResearchFigures = [{"img":"cam29","title":["从多视角观察海面","Observe the same wave"],"text":["同步相机记录同一时刻的波形，模拟器同时给出参考水面。图中是 Gentle 第 1049 帧的 29 号相机视图。","Synchronized cameras record the wave while the simulator supplies its reference geometry. This is camera 29 on Gentle frame 1049."]},{"img":"overlay-figure","title":["重建与预测水面","Reconstruct and forecast"],"text":["重建从观测恢复此刻的海面，预测从较早时刻估计后续变化。图中叠合的是这个案例的参考与重建水面。","Reconstruction recovers the observed surface. Forecasting estimates a later surface from earlier observations. The image overlays the reference and reconstruction for this case."]},{"img":"height-figure","title":["用 OceanScope 检查结果","Evaluate in OceanScope"],"text":["把同一帧对齐，逐点计算重建减参考的高度差。先找出偏高或偏低的区域，再用剖面追踪误差经过哪一段波峰。","Align the pair by frame and subtract the reference height from the reconstructed height. Locate areas of over- or underestimation, then trace the error across a crest."]}];
   const oceanCaseSteps = [{"image":"start","module":"results","time":3,"name":["选样本","Choose data"],"title":["从同一帧的两张水面开始","Start with two surfaces from the same frame"],"action":["在结果库选择 Gentle GT 和 Best_1027，定位第 1049 帧。这里既有高度图，也有两者的三维体数据。","In the results library, open Gentle GT and Best_1027 at frame 1049. This frame has both height maps and the two 3D volumes."],"finding":["A 是模拟参考，B 是模型重建。后面所有测量都沿用这对数据。","A is the simulation reference and B is the reconstruction. Every measurement below uses this pair."],"value":"F1049"},{"image":"overlay","module":"space","time":14,"name":["叠合水面","Overlay"],"title":["从一个视角看两条波峰","Compare the crests from one viewpoint"],"action":["在 3D 空间分析中显示 SDF = 0 的水面。先联动旋转，再从并排切换到叠合。","In 3D spatial analysis, show the SDF = 0 surfaces. Rotate the views together, then switch from side-by-side to overlay."],"finding":["蓝色是参考水面，橙色是重建。两种颜色分开的地方值得进一步测量。","Blue marks the reference and orange the reconstruction. Where the colors separate, inspect the height difference."],"value":"SDF = 0"},{"image":"difference","module":"height","time":27,"name":["看差值","Read error"],"title":["找出偏高或偏低的区域","Find where the surface is too high or low"],"action":["打开高度与 ROI，依次查看参考高度、重建高度和 B − A 高度差图。","Open Height & ROI and read the reference, reconstruction and B − A height maps."],"finding":["红色表示重建偏高，蓝色表示偏低。选一处差异明显的波峰，继续追踪。","Red means the reconstruction is higher and blue means it is lower. Pick a crest where the difference is visible."],"value":"B − A"},{"image":"probe","module":"height","time":39,"name":["定测点","Place probe"],"title":["把波峰定位到一个可复查的测点","Pin the crest to a reproducible location"],"action":["把测点放在 X = −1.10 m、Z = 0.60 m。记录世界坐标与原始网格位置。","Place the probe at X = −1.10 m, Z = 0.60 m. Record both the world coordinates and the native grid position."],"finding":["这次测量落在网格 (171, 63)。两张表面在同一点上取样。","The probe lands at grid index (171, 63). Both surfaces are sampled at that location."],"value":"(171, 63)"},{"image":"profile","module":"height","time":51,"name":["读剖面","Trace profiles"],"title":["沿两个方向看误差怎样经过波峰","Trace the crest in two directions"],"action":["固定 Z 沿 X 取一条剖面，再固定 X 沿 Z 取另一条。对照蓝色参考线、橙色重建线与紫色差值线。","Fix Z for the profile along X, then fix X for the profile along Z. Follow the blue reference, orange reconstruction and purple difference."],"finding":["剖面把单点放回附近的波形中。阴影标出剖面与所选区域相交的范围。","The profiles place the probe in the surrounding wave shape. Shading marks the intersection with the region of interest."],"value":"X / Z"},{"image":"measure","module":"height","time":65,"name":["读数值","Measure"],"title":["区分一个点的偏差和一条剖面的平均误差","Distinguish the probe error from the profile average"],"action":["在第 1049 帧读取测点的 B − A 高度差，再查看所选剖面的配对统计。","Read B − A at the probe on frame 1049, then inspect the paired statistics for the selected profile."],"finding":["测点处重建高出 33.26 cm。所选剖面的 203 个配对样本，平均绝对误差为 2.24 cm。","The reconstruction is 33.26 cm higher at the probe. Across 203 paired profile samples, the mean absolute error is 2.24 cm."],"value":"+33.26 cm"},{"image":"export","module":"report","time":77,"name":["导出","Export"],"title":["把读数、画面和分析状态带走","Export the measurements, view and state"],"action":["进入报告与恢复。用 CSV 保存测量值，用 PNG 留下画面，用 JSON 保存可以恢复的分析状态。","Open Report & restore. Save measurements as CSV, the visual report as PNG, and the restorable analysis state as JSON."],"finding":["把状态文件和测量表一起保存，下一次复查时就能找到同一处波峰。","Keep the state file alongside the measurements so the next reviewer can find the same crest."],"value":"CSV / JSON / PNG"},{"image":"restore","module":"report","time":88,"name":["恢复","Restore"],"title":["恢复同一帧、同一测点","Reopen the same frame and probe"],"action":["导入上一步的分析 JSON，核对恢复的帧号、X/Z 坐标和两条剖面。","Import the saved analysis JSON. Check the restored frame number, X/Z coordinates and the two profiles."],"finding":["再次打开的是第 1049 帧，X = −1.10 m、Z = 0.60 m。从这里可以继续查验刚才的读数。","The case reopens at frame 1049, X = −1.10 m, Z = 0.60 m. The saved measurements can be checked from the same location."],"value":"F1049"}];
   function portfolioLanguage(requested, entry, defaultLanguage) {
@@ -196,7 +197,7 @@ function wallProjects() {
   }));
   return [
     {group:'tools',id:'ocean',label:t('浏览器 Demo','Web demo'),title:'OceanScope',summary:t('逐帧对照参考海面与重建结果。','Compare reference and reconstructed surfaces frame by frame.'),href:routes('ocean','b'),media:wave},
-    {group:'tools',id:'houdini',label:t('Houdini AI 插件','Houdini AI plug-in'),title:'Ocean Parameter Lab',summary:t('从参考海浪反推参数，回看五组候选海况。','Infer sea-state parameters and inspect five recorded candidates.'),href:routes('tools','a'),media:picture('p05-native.jpg',t('Houdini 原生回放窗口','Native Houdini replay panel'))},
+    {group:'tools',id:'houdini',label:t('Houdini AI 插件','Houdini AI plug-in'),title:'Fluid Parameter Lab',summary:t('从参考海浪反推参数，回看五组候选海况。','Infer sea-state parameters and inspect five recorded candidates.'),href:routes('tools','a'),media:picture('parameter-lab/ocean-panel.webp',t('Houdini 原生回放窗口','Native Houdini replay panel'))},
     {group:'fx',id:'reel',label:t('特效 · 镜头拆解','FX · Shot breakdowns'),title:t('FX 作品集','FX Portfolio'),summary:t('选择镜头，切换制作层，查看同一画面的细节。','Select a shot and switch passes to inspect the same image in detail.'),href:routes('fx','c'),media:picture('reel-cover.webp',t('FX Reel 设计封面','FX reel cover study'))},
     ...papers
   ];
@@ -303,7 +304,7 @@ function folioHero(){
     '<a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
     '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('CG、特效与动态图形','CG, FX &amp; motion graphics')+' →</span></a>'+
-    '<div class="application-research"><a href="'+routes('tools')+'#native-walkthrough"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
+    '<div class="application-research"><a href="'+routes('tools')+'"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
     '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>'+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
@@ -495,7 +496,7 @@ function wireArchiveTiles(){
 
 function profileTiles(){
   return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
-    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Ocean Parameter Lab →</a></article>'+
+    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Fluid Parameter Lab →</a></article>'+
     '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')+'</p><a href="mailto:'+studioEmail+'">'+studioEmail+'</a></article></div>';
 }
 
@@ -788,24 +789,16 @@ function p05Tables(){
 }
 
 function milkWalkthrough(){
-  return chapterPlayer('milk-workflow',t('牛奶分支 · 从 A 机到独立 D 机','Milk branch · from camera A to an independent D replay'),'studies/milk-replay',[
+  return chapterPlayer('milk-workflow',t('牛奶分支 · 从 A 机到独立 D 机','Milk branch · from camera A to an independent D replay'),'parameter-lab/milk-v002',[
     [0,t('输入 A 机','Input from A'),t('固定梨形杯和喷口倾角，载入 p10 的 16 帧 A 机合成片。画面以原速重复，便于检查奶流与杯沿的位置关系。','Load the 16-frame synthetic A clip for p10. Cup and nozzle angle are fixed. The short clip repeats at source speed so you can inspect the stream against the rim.')],
     [4,t('估计喷口位置','Estimate nozzle X'),t('选择牛奶位置模型 v1。面板从 5 个有效时刻估计 X = +4.1158 mm。正数代表从 A 机看向右，已知真值为 +4.1000 mm。','Select the v1 milk position model. Five valid samples give X = +4.1158 mm, to camera A’s right. The known synthetic position is +4.1000 mm.')],
     [8,t('独立回放验证','Verify from D'),t('将预测写入 Houdini，重新解算，从保留的 D 机比较。此例的杯沿处中位绝对偏移由居中基线的 7.41 px 降到 0.13 px。','Write the prediction to Houdini and re-simulate. At the rim in the held-out D view, median absolute offset falls from 7.41 px for the centered baseline to 0.13 px in this case.')]
-  ])+'<p>'+t('这个工具把视频测量转换为艺术家可以复查、修改和回放的参数。牛奶分支已验证固定合成布景中的位置插值；实拍迁移和面向艺术家的用户研究仍在筹备。','The tool turns video measurements into settings artists can inspect, edit and replay. The milk branch has been evaluated on position interpolation in a fixed synthetic setup. Transfer to filmed pours and an artist user study are planned.')+'</p>'+ (page==='tools'?'<nav class="case-path-links"><a href="'+routes('research',edition,'inverse')+'#milk-study">'+t('查看海洋与牛奶参数反演研究','Read the ocean and milk inversion study')+' →</a></nav>':'');
+  ],'parameter-lab/milk-panel.webp')+'<p>'+t('这个工具把视频测量转换为艺术家可以复查、修改和回放的参数。牛奶分支已验证固定合成布景中的位置插值；实拍迁移和面向艺术家的用户研究仍在筹备。','The tool turns video measurements into settings artists can inspect, edit and replay. The milk branch has been evaluated on position interpolation in a fixed synthetic setup. Transfer to filmed pours and an artist user study are planned.')+'</p>'+ (page==='tools'?'<nav class="case-path-links"><a href="'+routes('research',edition,'inverse')+'#milk-study">'+t('查看海洋与牛奶参数反演研究','Read the ocean and milk inversion study')+' →</a></nav>':'');
 }
-function houdiniCase(){
-  const native=siteAsset('p05-native.jpg');
-  const clip=(siteBuild?siteAsset('p05/'):'../../public/p05/')+'walkthrough-'+lang;
+function oceanReplayLab(){
+  const native=archiveAsset('parameter-lab/ocean-panel.webp');
   const options=records.map((_,i)=>`<option value="${i}">C${i+1}</option>`).join('');
-  return `<header class="case-head ocean-head houdini-head"><div class="ocean-status"><span>${t('开发中','In development')}</span></div>
-    <h1 translate="no">Ocean Parameter Lab</h1><p>${t('从一段海浪参考视频出发，AI 推荐振幅、风速和风向。把两组已记录的 Houdini 回放对齐到同一帧，检查哪组参数更接近参考海面。','Starting with a reference clip, the AI proposes amplitude, wind speed and wind direction. Compare two recorded Houdini replays at the same frame to see which settings better match the reference surface.')}</p>
-    <ul class="ocean-stack" aria-label="${t('插件技术','Plugin technology')}"><li>Houdini FX</li><li>Python Panel</li></ul></header>
-    <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
-    <video data-playback-key="houdini-native" controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
-    ${milkWalkthrough()}
-    <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol><li>${t('从 C1 和 C5 开始。两组只改了风速，先在第 1193 帧选一处波峰，再切到「高度差」看它在两组回放中偏高还是偏低。','Start with C1 and C5. Only wind speed changes. Pick a crest in frame 1193, then switch to Height difference to see where each replay rises above or falls below the reference.')}</li>
+  return `    <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol><li>${t('从 C1 和 C5 开始。两组只改了风速，先在第 1193 帧选一处波峰，再切到「高度差」看它在两组回放中偏高还是偏低。','Start with C1 and C5. Only wind speed changes. Pick a crest in frame 1193, then switch to Height difference to see where each replay rises above or falls below the reference.')}</li>
     <li>${t('拖动时间轴看这处差异如何变化，再用下方的 96 帧均值比较整段回放。','Scrub to follow the difference through time, then compare the 96-frame means below the viewer.')}</li></ol></aside>
     <section class="case-demo p05-lab" id="p05-replay" data-p05-lab aria-labelledby="p05-title" style="view-transition-name:project-houdini">
       <div class="p05-pair-head"><h2 id="p05-title">${t('候选回放对照','Compare replays')}</h2><div class="p05-selects">
@@ -822,7 +815,18 @@ function houdiniCase(){
     </section>
     <section class="p05-notes"><div><h2>${t('只改风速，会看见什么？','What changes with wind speed?')}</h2><p>${t('C1 与 C5 的振幅和风向相同。风速从 4.997 调到 5.077，平均频谱误差从 12.73% 降到 12.38%，但 C1 的起伏强度比 1.005 更接近参考值 1。','C1 and C5 share the same amplitude and wind direction. Increasing wind speed from 4.997 to 5.077 brings mean spectral error down from 12.73% to 12.38%. C1’s amplitude ratio of 1.005 is closer to the reference value of 1.')}</p>
     <p>${t('高度差取候选减参考。选中一处波峰，看它在连续几帧中是否总偏高或偏低。五组回放共用色标，超出色标的数值显示为端点颜色。','Height difference is candidate minus reference. Follow one crest through a few frames and watch whether it stays too high or too low. All five replays share the same scales, with values outside the range shown in the endpoint colors.')}</p></div>
-    <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="744" height="694" loading="lazy" alt="${t('Houdini 中 P05 原始推荐的参数、评分与水面对照','P05 original recommendation, scores and surface comparison in Houdini')}"></a><figcaption><span>${t('Houdini 原始推荐窗口','Original Houdini recommendation')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>
+    <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="1920" height="1080" loading="lazy" alt="${t('Houdini 中 P05 候选 C3 的参数、评分与同帧高度图','P05 candidate C3, scores and matched height maps in Houdini')}"></a><figcaption><span>${t('Houdini · P05 候选 C3','Houdini · P05 candidate C3')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>`;
+}
+function houdiniCase(){
+  const clip=(siteBuild?siteAsset('p05/'):'../../public/p05/')+'walkthrough-'+lang;
+  return `<header class="case-head ocean-head houdini-head"><div class="ocean-status"><span>${t('开发中','In development')}</span></div>
+    <h1 translate="no">Ocean Parameter Lab</h1><p>${t('从一段海浪参考视频出发，AI 推荐振幅、风速和风向。把两组已记录的 Houdini 回放对齐到同一帧，检查哪组参数更接近参考海面。','Starting with a reference clip, the AI proposes amplitude, wind speed and wind direction. Compare two recorded Houdini replays at the same frame to see which settings better match the reference surface.')}</p>
+    <ul class="ocean-stack" aria-label="${t('插件技术','Plugin technology')}"><li>Houdini FX</li><li>Python Panel</li></ul></header>
+    <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
+    <video data-playback-key="houdini-native" controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
+    ${milkWalkthrough()}
+    ${oceanReplayLab()}
     <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
@@ -975,6 +979,8 @@ function folioDetail(){
   const all=wallProjects();
   const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
+  if(siteBuild && page==='tools')return back+parameterLabHub();
+  if(siteBuild && (page==='labOcean'||page==='labMilk'))return parameterBranch(page==='labOcean'?'ocean':'milk');
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
     all.push({label:t('动态图形','Motion design'),title:'Motion Graphics',href:routes('motion'),summary:t('个人 Showreel 与《凸变英雄X》片名动画。','The motion graphics showreel and title animation for To Be Hero X.')});
@@ -1015,12 +1021,12 @@ function folioWall(){
     intro(oceanProject,'OceanScope',t('点选海面上的一处波峰，沿下方剖面拖动，读取同一位置的高度。','Pick a crest on the surface, then trace its height along the profile below.'))+
     '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+
     footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
-  const plugin={...entries[1],href:entries[1].href+'#p05-replay'};
+  const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,t('候选回放','Candidate replays'))+
-    intro(plugin,'Ocean Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    intro(plugin,'Fluid Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
-    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href+'#native-walkthrough',t('插件演示','Plug-in walkthrough')))+'</article>';
+    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('选择实验','Choose a lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
   const captions={reel:t('我独立完成的毕业短片。从机器人抬头切到雪地全景，再看肩甲近景。选「SHOT2 同帧对照」可拖动中线，比较白模与成片。','My solo graduation film. The robot looks up, the view opens onto the snow, then cuts to the weathered armor. Select SHOT2 comparison to reveal the clay and final renders at the same frame.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
@@ -1096,6 +1102,103 @@ function wireFolio(){
     updateAddress();
   });
   return ()=>{stopViewer();stopCard();stopInverse();stopGaussian();stopArchive()};
+}
+
+;
+// Signed stream-center offsets in source pixels, relative to the held-out D reference.
+const milkRimSamples = [[1011, -7.42221, 0.12909], [1013, -7.30356, 0.09522], [1015, -7.74001, -0.05874], [1017, -7.40949, -0.54517], [1019, -6.01007, 0.48649]];
+let milkGuideFrame = 3;
+const labNames = { ocean: ['海洋', 'Ocean'], milk: ['牛奶', 'Milk'] };
+const labPages = { ocean: 'labOcean', milk: 'labMilk' };
+const labName = medium => t(...labNames[medium]);
+const labAsset = file => archiveAsset('parameter-lab/' + file);
+
+function parameterLabHub() {
+  const cards = [
+    ['ocean', 'parameter-lab/ocean-panel.webp', t('从海面运动估计振幅、风速和风向，再用同一帧检验五组回放。','Estimate amplitude, wind speed and direction from moving water, then compare five replays at the same instant.')],
+    ['milk', 'parameter-lab/milk-panel.webp', t('从 A 机估计喷口偏移，再用独立的 D 机检查奶流落在杯沿的哪里。','Estimate nozzle offset from camera A, then use camera D to check where the stream meets the rim.')]
+  ];
+  return `<header class="case-head ocean-head"><h1 translate="no">Fluid Parameter Lab</h1><p>${t('同一个 Houdini 面板，两种反推模拟参数的实验。选择一种流体开始。','Two experiments in one Houdini panel. Choose a fluid to trace how video becomes simulation settings.')}</p></header>
+    <nav class="lab-options" aria-label="${t('选择材料与实验','Choose a material and experiment')}">${cards.map(([key,image,description])=>
+      `<a href="${routes(labPages[key])}"><img src="${archiveAsset(image)}" alt="" width="640" height="350"><h2>${labName(key)} <span aria-hidden="true">→</span></h2><p>${description}</p></a>`).join('')}</nav>`;
+}
+
+function parameterBranch(medium) {
+  const ocean=medium==='ocean', other=ocean?'milk':'ocean';
+  const question=ocean?t('从海浪视频反推海况','Inferring sea state from waves'):t('从倾倒视频定位喷口','Locating a nozzle from a pour');
+  const intro=ocean?t('这项研究把海面视频转换为可编辑的 Houdini 参数。模型估计振幅、风速与风向，艺术家可以逐帧检查重放是否保留了参考波形。','This study turns a moving sea surface into editable Houdini settings. The model estimates amplitude, wind speed and direction. An artist can inspect the replay frame by frame against the reference.'):
+    t('Studio B 研究固定杯型、倾角和流速，从单机位视频估计喷口相对杯沿中心的水平偏移。把估计写回 Houdini 后，用另一个机位检验重新模拟的奶流。','Studio B fixes the glass, tilt and flow rate and estimates horizontal nozzle offset from a single camera. Houdini re-simulates the pour, and a second camera checks the result against the reference.');
+  const progress=ocean?t('P05 已记录五组可回放参数，每组有 96 个配对采样。C3 与 C5 的平均频谱误差为 12.31% 和 12.38%。目前可逐帧复查局部波峰与整段评分。','P05 has five recorded settings with 96 paired samples each. C3 and C5 have mean spectral errors of 12.31% and 12.38%. The viewer exposes both local crest differences and scores over the full sequence.'):
+    t('v005 已完成十次独立 FLIP 模拟，按模拟划分为六组训练、两组验证、两组留出。两个留出位置的平均绝对误差为 0.0330 mm。p10 已独立重算并从 D 机检验，实拍迁移仍待验证。','Version 005 has ten independent FLIP solves, split by simulation into six training, two validation and two held-out cases. Mean absolute position error on the two held-out cases was 0.0330 mm. The p10 replay was independently simulated and checked in camera D. Evaluation on filmed pours is pending.');
+  const pdf=ocean?'inverse-zh.pdf':'artist-study.pdf';
+  return `<nav class="lab-breadcrumb"><a href="${routes('tools')}">← Fluid Parameter Lab</a><a href="${routes(labPages[other])}">${labName(other)} →</a></nav>
+    <header class="case-head ocean-head lab-head"><h1>${labName(medium)}</h1><h2>${question}</h2><p>${intro}</p></header>
+    <section class="lab-status"><div><h2>${t('所属研究','Research')}</h2><p>${t('海洋与牛奶参数反演','Ocean and milk parameter inference')}</p><a href="${routes('research',edition,'inverse')+(ocean?'#inverse-replay':'#milk-study')}">${t('查看在研论文与实验','Read the research and experiments')} →</a><a href="${archiveAsset('studies/'+pdf)}" target="_blank" rel="noopener">${ocean?t('海浪参数反演报告 · 中文 PDF','Wave inference report · Chinese PDF'):t('艺术家调参与 Studio B 实验设计 · 英文 PDF','Artist tuning and Studio B study design · English PDF')} ↗</a></div>
+    <div><h2>${t('目前进度','Current progress')}</h2><p>${progress}</p></div></section>
+    ${parameterGuide(medium)}
+    ${ocean?oceanReplayLab():milkMeasurements()}
+    <nav class="case-path-links"><a href="${routes(labPages[other])}">${labName(other)} →</a>${ocean?`<a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · 00:29 →</a>`:''}<a href="${routes('cv')}">CV →</a></nav>`;
+}
+
+function guideFigure(medium, step) {
+  if(medium==='milk'){
+    if(step===2) return `<div class="lab-rims">${[t('居中基线','Centered'),t('模型回放','Predicted'),t('参考','Reference')].map((label,i)=>`<figure><img src="${labAsset('milk-rim-'+i+'.webp')}" alt=""><figcaption>${label}</figcaption></figure>`).join('')}</div><small>${t('D 机 · F1017 · 杯沿局部','Camera D · F1017 · rim detail')}</small>`;
+    if(step===0) return `<figure><img src="${archiveAsset('studies/milk-rig.webp')}" alt="${t('相机、杯子与喷口的实验布置','Experimental camera, glass and nozzle layout')}"><figcaption>${t('A 机用于估计，D 机留给验证。','A supplies the estimate. D checks the replay.')}</figcaption></figure>`;
+    return `<div class="lab-reading"><span>${t('p10 · 喷口水平偏移','p10 · horizontal offset')}</span><strong>+4.1158 mm</strong><small>${t('已知位置 +4.1000 mm · 5/5 个有效时刻','Known offset +4.1000 mm · 5/5 valid samples')}</small></div>`;
+  }
+  if(step===0) return `<figure class="lab-wave-pair">${['reference','candidate-1'].map((sheet,i)=>`<div><div class="p05-map"><img data-guide-sheet="${sheet}" alt="" draggable="false"><span class="p05-map-state" hidden></span></div><small>${i?'C1':t('参考','Reference')}</small></div>`).join('')}<figcaption>${t('F1193 · 配对高度图，共用色标。','F1193 · paired height maps on the same scale.')}</figcaption></figure>`;
+  if(step===1)return `<table class="lab-settings"><thead><tr><th>${t('设置','Setting')}</th><th>C3</th><th>C5</th></tr></thead><tbody>${[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Direction')].map((label,i)=>`<tr><th>${label}</th><td>${records[2][i].toFixed(i===2?2:3)}${i===2?'°':''}</td><td>${records[4][i].toFixed(i===2?2:3)}${i===2?'°':''}</td></tr>`).join('')}</tbody></table>`;
+  const poly=n=>inverseSpectrum[n].map((v,i)=>i+','+(54-50*v/Math.max(...inverseSpectrum[2],...inverseSpectrum[4]))).join(' ');
+  return `<figure class="lab-lines"><svg viewBox="0 0 95 56" preserveAspectRatio="none" role="img" aria-label="${t('C3 和 C5 的逐帧频谱误差','Framewise spectral error of C3 and C5')}"><polyline points="${poly(2)}"/><polyline points="${poly(4)}"/></svg><figcaption>${t('96 帧频谱误差 · 蓝色 C3，虚线 C5','Spectral error over 96 frames · blue C3, dashed C5')}</figcaption></figure>`;
+}
+
+function parameterGuide(medium) {
+  const ocean=medium==='ocean', steps=labChapters[medium];
+  const video=labAsset(medium+'-v002.mp4'), panel=labAsset(medium+'-panel.webp');
+  return `<section class="lab-demo" id="${ocean?'native-walkthrough':'milk-workflow'}" data-lab-guide="${medium}"><h2>${t('面板导览','Panel walkthrough')}</h2><p class="lab-version">${t('2026.11.29 · Houdini 实机画面 · 英文宽屏版 v002','Nov 29, 2026 · Native Houdini captures · English widescreen v002')}</p><div class="lab-guide-grid"><div>
+    <video controls playsinline preload="metadata" data-playback-key="houdini-${ocean?'native':'milk'}" aria-label="${labName(medium)+' · '+t('面板演示','panel walkthrough')}" poster="${panel}" src="${video}"></video>
+    <details class="lab-panel-image"><summary>${t('查看原生面板','Inspect the native panel')}</summary><img loading="lazy" src="${panel}" alt="${labName(medium)+' · Houdini'}"><a href="${panel}" target="_blank" rel="noopener">${t('查看全尺寸面板','Open full-size panel')} ↗</a></details></div>
+    <aside><div class="lab-chapters" role="group" aria-label="${t('选择演示步骤','Choose walkthrough step')}">${steps.map((s,i)=>`<button type="button" data-phase="${i}" aria-pressed="${i===0}">${t(...s.name)}</button>`).join('')}</div>
+    ${steps.map((s,i)=>`<div data-phase-content="${i}" ${i?'hidden':''}><div class="lab-diagram">${guideFigure(medium,i)}</div><p>${t(...s.text)}</p></div>`).join('')}
+    <label class="lab-audio">${t('听本步讲解','Listen to this step')}<audio controls preload="none" aria-label="${t('本步骤语音讲解','Step narration')}"></audio></label></aside></div></section>`;
+}
+
+function milkMeasurements() {
+  return `<section class="lab-measure" aria-labelledby="milk-measure-title"><h2 id="milk-measure-title">${t('检验杯沿处的偏差','Measure the offset at the rim')}</h2><p>${t('沿时间轴检查五个共同可见的时刻。条形从参考中心向左或向右延伸，长度表示 D 机画面中流束中心的偏差。','Scrub the five times visible in all three D views. Bars extend left or right from the reference center by the signed stream offset.')}</p>
+    <div class="lab-measure-chart">${[t('居中基线','Centered baseline'),t('模型回放','Predicted replay')].map((label,i)=>`<div class="lab-bar-row"><span>${label}</span><div class="lab-bar-track"><i data-rim-bar="${i}"></i></div><output data-rim-offset="${i}"></output></div>`).join('')}<small>−8 px <span>0</span> +8 px</small></div>
+    <label class="lab-scrub">${t('D 机采样帧','Camera D frame')}<input data-rim-frame type="range" min="0" max="4" step="1" value="${milkGuideFrame}"><output data-rim-clock>F1017</output></label></section>`;
+}
+
+function wireParameterGuide() {
+  const section=root.querySelector('[data-lab-guide]');
+  const medium=section.dataset.labGuide,steps=labChapters[medium],video=section.querySelector('video'),audio=section.querySelector('audio');
+  const buttons=[...section.querySelectorAll('[data-phase]')],panels=section.querySelectorAll('[data-phase-content]');
+  let active=-1;
+  function show(i){
+    if(active===i)return;
+    active=i;
+    buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));panels[j].hidden=i!==j});
+    audio.pause();audio.src=labAsset(medium+'-'+lang+'-'+i+'.mp3');
+  }
+  const sync=()=>show(Math.max(0,steps.findLastIndex(s=>video.currentTime+.03>=s.time)));
+  const hear=()=>video.pause(),watch=()=>audio.pause();
+  for(const [i,button] of buttons.entries())button.onclick=()=>{video.currentTime=steps[i].time;show(i)};
+  const planes=[...section.querySelectorAll('[data-guide-sheet]')];
+  planes.forEach(img=>loadP05Plane(img,img.dataset.guideSheet));
+  positionP05Maps(planes,48,false);
+  video.addEventListener('timeupdate',sync);video.addEventListener('seeked',sync);
+  video.addEventListener('play',watch);audio.addEventListener('play',hear);
+  const stopMilk=medium==='milk'?wireCaseVideo(video):null;
+  sync();
+  const slider=root.querySelector('[data-rim-frame]');
+  if(slider){
+    const outputs=root.querySelectorAll('[data-rim-offset]'),bars=root.querySelectorAll('[data-rim-bar]');
+    const sample=()=>{milkGuideFrame=Number(slider.value);const row=milkRimSamples[milkGuideFrame];root.querySelector('[data-rim-clock]').textContent='F'+row[0];slider.setAttribute('aria-valuetext','F'+row[0]);
+      for(const [i,d] of row.slice(1).entries()){outputs[i].textContent=(d>0?'+':'')+d.toFixed(3)+' px';bars[i].style.left=(50+Math.min(d,0)/16*100)+'%';bars[i].style.width=Math.abs(d)/16*100+'%'}
+    };
+    slider.oninput=sample;sample();
+  }
+  return ()=>{audio.pause();video.removeEventListener('timeupdate',sync);video.removeEventListener('seeked',sync);video.removeEventListener('play',watch);audio.removeEventListener('play',hear);stopMilk?.()};
 }
 
 ;
@@ -3078,7 +3181,7 @@ function loadFolioState(){
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
-  if(page==='tools'||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
+  if((page==='tools'||page==='labOcean')||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
   if(page==='home'){
     miniState.houdini=bounded('p05Wipe',0,100,50);
     inverseCardState.index=bounded('waveIndex',0,95,48);
@@ -3088,7 +3191,7 @@ function loadFolioState(){
     archiveCuts.f1160=bounded('filmCut',0,100,50);
     archiveCuts.rbd=bounded('rbdCut',0,100,50);
   }
-  if(page==='tools'){
+  if(page==='tools'||page==='labOcean'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
     p05Pair.side=query.get('p05Side')==='b'?'b':'a';
@@ -3133,7 +3236,7 @@ function loadFolioState(){
 function visitURL(href){
   const url=new URL(href,location.href);
   if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
-  const pluginURL=siteBuild?/\/ocean-parameter-lab(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
+  const pluginURL=siteBuild?/\/(?:ocean-parameter-lab|parameter-lab-ocean)(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
   const oceanURL=siteBuild?/\/oceanscope(?:-en)?\.html$/.test(url.pathname):url.searchParams.get('p')==='ocean';
   if(oceanURL&&page==='ocean'){
     const current=new URL(location.href).searchParams;
@@ -3157,7 +3260,7 @@ function visitURL(href){
   const homeArchive=page==='home'&&homeURL,fromWaveCard=page==='home'&&inverseURL;
   let paperCandidate=2;
   if(onInverse||page==='home')paperCandidate=miniState.inverse;
-  if(page==='tools')paperCandidate=state.candidate;
+  if(page==='tools'||page==='labOcean')paperCandidate=state.candidate;
   const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
   const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
@@ -3179,7 +3282,7 @@ function visitURL(href){
     waveIndex:homeArchive&&inverseCardState.index!==48?inverseCardState.index:null,waveView:homeArchive&&inverseCardState.difference?'delta':null,
     p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
     p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
-    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
+    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
     p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:(paperURL||(homeURL&&page==='home'))&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
@@ -3261,9 +3364,19 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
+if(siteBuild && page==='tools'){
+  const legacyBranches={'#native-walkthrough':'labOcean','#p05-replay':'labOcean','#milk-workflow':'labMilk'};
+  const branch=legacyBranches[routeURL.hash];
+  if(branch){
+    const next=new URL(routeURL);
+    const cn=(query.get('lang')||document.body.dataset.entryLanguage)==='zh';
+    next.pathname=new URL(siteBase+localizedSharePaths[branch]+(cn?'-zh.html':'.html')).pathname;
+    location.replace(next.href);
+  }
+}
 function initialLanguage(){
   if(siteBuild){
     const englishDefault=page==='home'||page==='cg'||localizedSharePaths[document.body.dataset.study||page];
@@ -3277,7 +3390,7 @@ let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
   f1160:'F1160',rbd:t('《失控玩家》镜头复现','Free Guy shot recreation'),
-  home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
+  labOcean:t('海洋','Ocean'),labMilk:t('牛奶','Milk'),home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -3486,7 +3599,8 @@ function render(){
     const previous=release,stopMini=wireMiniDemos(inverse?.showCandidate),stopLinks=wireFolioNavigation();
     wireStudyReaders();
     const stopChapters=wireChapterPlayers(),stopFilms=wireFullFilms();
-    release=()=>{stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
+    const stopLab=siteBuild && (page==='labOcean'||page==='labMilk') ? wireParameterGuide() : null;
+    release=()=>{stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
     const printButton=root.querySelector('[data-print]');
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();
@@ -3625,7 +3739,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#full-film', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

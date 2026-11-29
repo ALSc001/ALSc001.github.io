@@ -13,6 +13,9 @@ import cv from '../../设计评审/双语三版/cv.js?raw';
 import interactions from '../../设计评审/双语三版/project-interactions.js?raw';
 import app from '../../设计评审/双语三版/app.js?raw';
 import language from '../scripts/folio-language.js?raw';
+import labCopy from './parameter-lab.json';
+import labUI from '../scripts/parameter-lab.js?raw';
+import labStyle from '../styles/parameter-lab.css?raw';
 import navigation from '../scripts/folio-navigation.js?raw';
 import base from '../../设计评审/双语三版/review.css?raw';
 import cards from '../../设计评审/双语三版/wall.css?raw';
@@ -23,8 +26,9 @@ import gaussianStyle from '../../设计评审/双语三版/gaussian.css?raw';
 import fxStyle from '../../设计评审/双语三版/fx.css?raw';
 import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 
-const pageScript = [wall, folio, paper, spectrum, inverse, gaussian, fx, cv, interactions, app].join('\n;\n');
+const pageScript = [wall, folio, labUI, paper, spectrum, inverse, gaussian, fx, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
+  const labChapters = ${JSON.stringify(labCopy)};
   const localizedSharePaths = ${JSON.stringify(sharePaths)};
   const oceanResearchFigures = ${JSON.stringify(researchFigures)};
   const oceanCaseSteps = ${JSON.stringify(oceanSteps)};
@@ -36,7 +40,7 @@ export const script = `(() => {
   }
   ${navigation}
 })();`;
-export const style = [base, cards, folioStyle, paperStyle, inverseStyle, gaussianStyle, fxStyle, cvStyle].join('\n');
+export const style = [base, cards, folioStyle, paperStyle, inverseStyle, gaussianStyle, fxStyle, cvStyle, labStyle].join('\n');
 const fingerprint = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 12);
 export const scriptVersion = fingerprint(script);
 export const styleVersion = fingerprint(style);

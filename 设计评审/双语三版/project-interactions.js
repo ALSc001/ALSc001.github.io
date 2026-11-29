@@ -142,7 +142,7 @@ function loadFolioState(){
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
-  if(page==='tools'||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
+  if((page==='tools'||page==='labOcean')||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
   if(page==='home'){
     miniState.houdini=bounded('p05Wipe',0,100,50);
     inverseCardState.index=bounded('waveIndex',0,95,48);
@@ -152,7 +152,7 @@ function loadFolioState(){
     archiveCuts.f1160=bounded('filmCut',0,100,50);
     archiveCuts.rbd=bounded('rbdCut',0,100,50);
   }
-  if(page==='tools'){
+  if(page==='tools'||page==='labOcean'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
     p05Pair.side=query.get('p05Side')==='b'?'b':'a';
@@ -197,7 +197,7 @@ function loadFolioState(){
 function visitURL(href){
   const url=new URL(href,location.href);
   if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
-  const pluginURL=siteBuild?/\/ocean-parameter-lab(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
+  const pluginURL=siteBuild?/\/(?:ocean-parameter-lab|parameter-lab-ocean)(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
   const oceanURL=siteBuild?/\/oceanscope(?:-en)?\.html$/.test(url.pathname):url.searchParams.get('p')==='ocean';
   if(oceanURL&&page==='ocean'){
     const current=new URL(location.href).searchParams;
@@ -221,7 +221,7 @@ function visitURL(href){
   const homeArchive=page==='home'&&homeURL,fromWaveCard=page==='home'&&inverseURL;
   let paperCandidate=2;
   if(onInverse||page==='home')paperCandidate=miniState.inverse;
-  if(page==='tools')paperCandidate=state.candidate;
+  if(page==='tools'||page==='labOcean')paperCandidate=state.candidate;
   const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
   const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
@@ -243,7 +243,7 @@ function visitURL(href){
     waveIndex:homeArchive&&inverseCardState.index!==48?inverseCardState.index:null,waveView:homeArchive&&inverseCardState.difference?'delta':null,
     p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
     p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
-    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
+    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
     p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:(paperURL||(homeURL&&page==='home'))&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,

@@ -3,7 +3,7 @@ export const projects = [
   {slug:'free-guy', page:'rbd', title:'《失控玩家》镜头复现', titleEn:'Free Guy shot recreation', description:'Scout Liao 的个人刚体模拟练习。逐帧比较红车冲出碎墙的 59 帧镜头。'},
   {slug:'cg-demo-reel', page:'cg', title:'CG Generalist Demo Reel', description:'Scout Liao · CG Generalist Demo Reel / CG 综合作品集 · 2022–2025 · 2:24'},
   {slug:'oceanscope', page:'ocean', title:'OceanScope', description:'逐帧检查海面高度，对照参考水面与重建结果。'},
-  {slug:'ocean-parameter-lab', page:'tools', title:'Ocean Parameter Lab', description:'Houdini AI 插件，比较五组已记录的 P05 候选海况。'},
+  {slug:'ocean-parameter-lab', page:'tools', title:'Fluid Parameter Lab', description:'用 Houdini 从视频反推海浪参数与牛奶喷口位置。'},
   {slug:'fx-work', page:'fx', title:'FX 作品集', titleEn:'FX Portfolio', description:'逐帧看《F1160》的成片与白模、《Explosion》的 Houdini Pyro 模拟、《失控玩家》的刚体复现，以及水体与烟雾的制作层。'},
   {slug:'oneplus-pad', page:'commercial', title:'OnePlus Pad', description:'Scout Liao 在 The Mill 动态设计团队制作的两段 OnePlus Pad 产品镜头。'},
   {slug:'motion-graphics', page:'motion', title:'动态图形', titleEn:'Motion Graphics', description:'动态图形作品集、动画片名设计与商业广告。'},

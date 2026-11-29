@@ -22,7 +22,7 @@ export const ocean: Project = {
 
 export const plugin: Project = {
   id: 'parameter-lab',
-  title: 'Ocean Parameter Lab',
+  title: 'Fluid Parameter Lab',
   category: 'Houdini 插件',
   description: '从参考海浪得到参数建议，再回看候选海况。',
   links: [
