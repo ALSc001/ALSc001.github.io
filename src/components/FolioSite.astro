@@ -90,6 +90,11 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
           <a href={base+'projects/oneplus-pad.html?lang='+edition}>OnePlus Pad →</a>
         </section>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
+        {page==='home' && <noscript><a href={base+'projects/fx-work.html?lang='+edition+'#fx-reel'}>FX Demo Reel · 1:52 →</a></noscript>}
+        {page==='fx' && !entryShot && <noscript><section class="reel-case" id="fx-reel">
+          <h2>FX Demo Reel · 1:52</h2>
+          <a href="https://vimeo.com/1137568030">Scout Liao · Vimeo ↗</a>
+        </section></noscript>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
         <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>

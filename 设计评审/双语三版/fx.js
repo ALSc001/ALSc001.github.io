@@ -75,8 +75,7 @@ function cgReelURL(time=0){
 function portfolioReels(){
   const cgMedia=siteBuild?siteAsset('cg-reel/'):'../../public/cg-reel/';
   const reels=[
-    {id:'fx-reel',title:'FX Demo Reel',video:'1137568030',original:'studio-1',credit:'Scout Liao · Vimeo · 1:52',
-      poster:'2083645782-d1735bc044f619b7e6f032bce3af2aee7b1faa7e4ce664dae8aa2974c333d588-d_1280'},
+    {id:'fx-reel',title:'FX Demo Reel',video:'1137568030',original:'studio-1',credit:'Scout Liao · 1:52'},
     {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · 2:24'}
   ];
   const standalone=page==='cg';
@@ -88,7 +87,7 @@ function portfolioReels(){
     ${standalone
       ? `<video data-cg-reel controls playsinline preload="none" width="1280" height="720" aria-labelledby="cg-reel-title" poster="${cgMedia}cover.webp" src="${cgMedia}reel.mp4"></video>`
       : isCG ? `<a class="reel-poster" data-fixed-view href="${cgReelURL()}" aria-label="${t('播放 CG 综合作品集','Play CG Generalist Demo Reel')}"><img src="${cgMedia}cover.webp" alt="" loading="lazy" width="1280" height="720"><span>▶  ${t('播放作品集','Play reel')}</span></a>`
-      : `<button type="button" class="reel-poster" data-open-reel="${reel.video}" aria-label="${t('播放','Play')} ${reel.title}"><img loading="lazy" width="1280" height="720" alt="" src="https://i.vimeocdn.com/video/${reel.poster}"><span>▶  ${t('播放作品集','Play reel')}</span></button>`}
+      : `<iframe loading="lazy" title="${t('Scout Liao 的特效作品集','FX Demo Reel by Scout Liao')} · 1:52" src="https://player.vimeo.com/video/${reel.video}?autopause=1&amp;playsinline=1&amp;dnt=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`}
     ${standalone?`<div class="view-share"><button type="button" data-cg-copy>${t('复制当前时间的链接','Copy link to this time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('当前时间的分享链接','Link to this time')}"></div>`:''}
     <nav class="case-path-links" aria-label="${reel.title}">
       ${isCG?`<a class="case-next" href="${routes('commercial')}">${t('接着看 OnePlus Pad 镜头','View OnePlus Pad shots')} →</a>`:''}
@@ -546,17 +545,6 @@ function wireCGReel(section){
 }
 
 function wireFxCase(desk){
-  let activeReel;
-  for(const poster of document.querySelectorAll('[data-open-reel]')){
-    poster.onclick=()=>{
-      if(activeReel) activeReel.player.replaceWith(activeReel.poster);
-      const player=document.createElement('iframe');
-      player.src='https://player.vimeo.com/video/'+poster.dataset.openReel+'?autoplay=1&dnt=1';
-      player.title='Scout Liao · '+poster.closest('section').querySelector('h2').textContent;
-      player.allow='autoplay; fullscreen; picture-in-picture';player.allowFullscreen=true;
-      poster.replaceWith(player);player.focus();activeReel={poster,player};
-    };
-  }
   const shots=projectShots(),find=s=>desk.querySelector(s);
   const film=find('[data-fx-film]'),viewer=find('.fx-viewer'),screen=find('[data-fx-screen]');
   const range=find('[data-fx-frame]'),play=find('[data-fx-play]'),expand=find('[data-fx-expand]');
