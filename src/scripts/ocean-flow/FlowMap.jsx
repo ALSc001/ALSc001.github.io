@@ -10,7 +10,7 @@ import {
 } from '@xyflow/react';
 import { steps, modules } from '../../data/oceanscope-guide';
 export const branches = [
-  { id: 'experiments', from: 0 },
+  { id: 'experiments', from: 0, mapLabel: ['导入 VDB', 'Import VDB'] },
   { id: 'waves', from: 1 },
   { id: 'slice', from: 2 },
   { id: 'guide', from: 7 },
@@ -33,18 +33,10 @@ const Tile = memo(function Tile({ data }) {
 });
 const nodeTypes = { caseNode: Tile };
 const boardWide = [
-  [0, 1],
-  [1, 1],
-  [2, 1],
-  [3, 1],
-  [3, 2],
-  [2, 2],
-  [1, 2],
-  [0, 2],
-  [0, 0],
-  [1, 0],
-  [2, 0],
-  [0, 3],
+  [0, 1], [1, 1], [2, 1],
+  [2, 2], [1, 2], [0, 2],
+  [0, 3], [1, 3],
+  [0, 0], [1, 0], [2, 0], [2, 3],
 ];
 const boardNarrow = [
   [0, 1],
@@ -66,7 +58,7 @@ function Graph({ lang, selected, onChoose }) {
     tr = (a, b) => (cn ? a : b),
     idx = cn ? 0 : 1;
   const wrapper = useRef(null),
-    [narrow, setNarrow] = useState(() => window.matchMedia('(max-width:650px)').matches);
+    [narrow, setNarrow] = useState(() => window.matchMedia('(max-width:469px)').matches);
   const [focus, setFocus] = useState(false),
     [ready, setReady] = useState(false),
     rf = useReactFlow();
@@ -75,11 +67,13 @@ function Graph({ lang, selected, onChoose }) {
     const ids = [...steps.map((_, i) => String(i)), ...branchIds];
     const nodes = ids.map((id, i) => {
       const branch = i >= steps.length,
-        label = branch ? modules.find((m) => m.key === id).title[idx] : steps[i].name[idx];
+        label = branch
+          ? (branches[i - steps.length].mapLabel ?? modules.find((m) => m.key === id).title)[idx]
+          : steps[i].name[idx];
       return {
         id,
         type: 'caseNode',
-        position: { x: geometry[i][0] * (narrow ? 166 : 190), y: geometry[i][1] * (narrow ? 62 : 77) },
+        position: { x: geometry[i][0] * (narrow ? 166 : 184), y: geometry[i][1] * (narrow ? 62 : 100) },
         ariaLabel: (branch ? tr('分支', 'Branch') : tr('步骤 ', 'Step ') + i) + ' · ' + label,
         data: { branch, number: branch ? '↗' : String(i).padStart(2, '0'), label, active: selected === id },
       };
@@ -109,16 +103,16 @@ function Graph({ lang, selected, onChoose }) {
     }
     const ports = narrow
       ? ['rl', 'bt', 'br', 'bt', 'rl', 'bt', 'lr']
-      : ['rl', 'rl', 'rl', 'bt', 'lr', 'lr', 'lr'];
+      : ['rl', 'rl', 'bt', 'lr', 'lr', 'bt', 'rl'];
     ports.forEach(([start, end], i) => connect(i, i + 1, start, end));
     branches.forEach((br, i) => {
-      const [s, t] = (narrow ? ['tb', 'tb', 'lr', 'bt'] : ['tb', 'tb', 'tb', 'bt'])[i];
+      const [s, t] = (narrow ? ['tb', 'tb', 'lr', 'bt'] : ['tb', 'tb', 'tb', 'rl'])[i];
       connect(br.from, br.id, s, t, true);
     });
     return { nodes, edges };
   }, [selected, idx, narrow, geometry]);
   useEffect(() => {
-    const observer = new ResizeObserver((entries) => setNarrow(entries[0].contentRect.width < 650));
+    const observer = new ResizeObserver((entries) => setNarrow(entries[0].contentRect.width < 470));
     observer.observe(wrapper.current);
     return () => observer.disconnect();
   }, []);
@@ -134,7 +128,7 @@ function Graph({ lang, selected, onChoose }) {
         top = Math.min(...ys);
       const w = Math.max(...xs) - left + 145,
         h = Math.max(...ys) - top + 48;
-      const zoom = mode ? 1.25 : Math.min(1.15, (width - 24) / w, (height - 24) / h);
+      const zoom = mode ? 1.25 : Math.min(narrow ? 1.15 : 1.45, (width - 24) / w, (height - 24) / h);
       rf.setViewport(
         { zoom, x: (width - w * zoom) / 2 - left * zoom, y: (height - h * zoom) / 2 - top * zoom },
         { duration }

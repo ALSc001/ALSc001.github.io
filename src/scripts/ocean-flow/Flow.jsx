@@ -248,113 +248,135 @@ function Flow({ host }) {
           'Choose one of nine Gentle frames, compare the reference with Best_1027, and measure a crest before exporting and reopening the result. Follow the steps in order or explore any node on the map.'
         )}
       </p>
-      <FlowMap
-        lang={lang}
-        selected={selected}
-        onChoose={(id) => {
-          select(id);
-          const bar = host.querySelector('.os-stepbar');
-          if (bar && bar.getBoundingClientRect().top > innerHeight * 0.55)
-            bar.scrollIntoView({ block: 'start' });
-        }}
-      />
-      <div className="os-stepbar">
-        <label>
-          {tr('跳至', 'Jump to')}{' '}
-          <select
-            aria-label={tr('选择步骤或分支', 'Choose step or branch')}
-            value={selected}
-            onChange={(e) => select(e.target.value)}
-          >
-            <optgroup label={tr('测量流程', 'Measurement steps')}>
-              {steps.map((s, i) => (
-                <option key={i} value={i}>
-                  {i} · {s.name[idx]}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label={tr('工具分支', 'Workspace branches')}>
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {moduleByKey.get(b.id).title[idx]}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <div>
-          {branch ? (
-            <button data-return onClick={() => select(String(step))}>
-              ← {tr('回到第 ' + step + ' 步', 'Return to step ' + step)}
+      <div className="os-workbench">
+        <FlowMap
+          lang={lang}
+          selected={selected}
+          onChoose={(id) => {
+            select(id);
+            requestAnimationFrame(() => {
+              const details = host.querySelector('.os-node-demo');
+              if (!details) return;
+              const top = details.getBoundingClientRect().top;
+              const offset = parseFloat(getComputedStyle(details).scrollMarginTop);
+              if (top < offset - 2 || top > innerHeight * 0.45) {
+                details.scrollIntoView({ block: 'start' });
+              }
+              if (matchMedia('(max-width: 959px)').matches) details.focus({ preventScroll: true });
+            });
+          }}
+        />
+        <section className="os-node-demo" aria-label={tr('当前节点演示', 'Selected node demo')} tabIndex={-1}>
+          <div className="os-stepbar">
+            <button
+              type="button"
+              className="os-back-map"
+              onClick={() => {
+                const graph = host.querySelector('.os-graph');
+                graph.querySelector('.is-active')?.closest('.react-flow__node')?.focus({ preventScroll: true });
+                graph.scrollIntoView({ block: 'start' });
+              }}
+            >
+              ↑ {tr('地图', 'Map')}
             </button>
-          ) : (
-            <>
-              <button data-prev disabled={step === 0} onClick={() => select(String(step - 1))}>
-                ← {tr('上一步', 'Previous')}
-              </button>
-              <button data-next disabled={step === 7} onClick={() => select(String(step + 1))}>
-                {tr('下一步', 'Next')} →
-              </button>
-            </>
-          )}
-        </div>
+            <label>
+              {tr('跳至', 'Jump to')}{' '}
+              <select
+                aria-label={tr('选择步骤或分支', 'Choose step or branch')}
+                value={selected}
+                onChange={(e) => select(e.target.value)}
+              >
+                <optgroup label={tr('测量流程', 'Measurement steps')}>
+                  {steps.map((s, i) => (
+                    <option key={i} value={i}>
+                      {i} · {s.name[idx]}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label={tr('工具分支', 'Workspace branches')}>
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {moduleByKey.get(b.id).title[idx]}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+            <div>
+              {branch ? (
+                <button data-return onClick={() => select(String(step))}>
+                  ← {tr('回到第 ' + step + ' 步', 'Return to step ' + step)}
+                </button>
+              ) : (
+                <>
+                  <button data-prev disabled={step === 0} onClick={() => select(String(step - 1))}>
+                    ← {tr('上一步', 'Previous')}
+                  </button>
+                  <button data-next disabled={step === 7} onClick={() => select(String(step + 1))}>
+                    {tr('下一步', 'Next')} →
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+          <article className="os-inspect" data-current={selected}>
+            <aside>
+              <div className="os-meta">
+                {branch
+                  ? tr('工具分支', 'Workspace branch')
+                  : tr('步骤 ', 'Step ') + String(step).padStart(2, '0') + ' / 07'}
+              </div>
+              <h3>{branch ? current.title[idx] : entry.title[idx]}</h3>
+              <p>{branch ? current.description[idx] : instructions[step]}</p>
+              <a className="os-link" href={tool} target="_blank" rel="noopener">
+                {current.title[idx]} ↗
+              </a>
+              {!branch && (
+                <button className="os-text" onClick={chapter}>
+                  {tr('看这段录屏', 'Watch this moment')} · {Math.floor(entry.time / 60)}:
+                  {String(entry.time % 60).padStart(2, '0')}
+                </button>
+              )}
+            </aside>
+            <div className="os-view">
+              <nav className="os-tabs" aria-label={tr('本步骤操作区', 'Step workspaces')}>
+                <button
+                  onClick={() => {
+                    change({ screen: false });
+                    host.querySelector('[data-case-panel]').focus({ preventScroll: true });
+                    host.querySelector('[data-case-panel]').scrollIntoView({ block: 'start' });
+                  }}
+                >
+                  {tr('案例操作', 'Try the case')} ↓
+                </button>
+                <button
+                  onClick={() => {
+                    change({ screen: true });
+                    host.querySelector('[data-native-panel]').focus({ preventScroll: true });
+                    host.querySelector('[data-native-panel]').scrollIntoView({ block: 'start' });
+                  }}
+                >
+                  {tr('原工具实操', 'OceanScope workspace')} ↓
+                </button>
+              </nav>
+              <div data-case-panel tabIndex={-1}>
+                {!branch && step <= 5 && <Timeline key={step} frame={state.frame} onFrame={setFrame} tr={tr} />}
+                {content}
+              </div>
+              <NativePanel
+                key={lang + ':' + (branch || (step === 0 ? 'results' : 'measurement'))}
+                current={current}
+                step={step}
+                branch={branch}
+                lang={lang}
+                frame={state.frame}
+                requested={screen}
+                tr={tr}
+              />
+            </div>
+          </article>
+        </section>
       </div>
-      <article className="os-inspect" data-current={selected}>
-        <aside>
-          <div className="os-meta">
-            {branch
-              ? tr('工具分支', 'Workspace branch')
-              : tr('步骤 ', 'Step ') + String(step).padStart(2, '0') + ' / 07'}
-          </div>
-          <h3>{branch ? current.title[idx] : entry.title[idx]}</h3>
-          <p>{branch ? current.description[idx] : instructions[step]}</p>
-          <a className="os-link" href={tool} target="_blank" rel="noopener">
-            {current.title[idx]} ↗
-          </a>
-          {!branch && (
-            <button className="os-text" onClick={chapter}>
-              {tr('看这段录屏', 'Watch this moment')} · {Math.floor(entry.time / 60)}:
-              {String(entry.time % 60).padStart(2, '0')}
-            </button>
-          )}
-        </aside>
-        <div className="os-view">
-          <nav className="os-tabs" aria-label={tr('本步骤操作区', 'Step workspaces')}>
-            <button
-              onClick={() => {
-                change({ screen: false });
-                host.querySelector('[data-case-panel]').focus({ preventScroll: true });
-                host.querySelector('[data-case-panel]').scrollIntoView({ block: 'start' });
-              }}
-            >
-              {tr('案例操作', 'Try the case')} ↓
-            </button>
-            <button
-              onClick={() => {
-                change({ screen: true });
-                host.querySelector('[data-native-panel]').focus({ preventScroll: true });
-                host.querySelector('[data-native-panel]').scrollIntoView({ block: 'start' });
-              }}
-            >
-              {tr('原工具实操', 'OceanScope workspace')} ↓
-            </button>
-          </nav>
-          <div data-case-panel tabIndex={-1}>
-            {!branch && step <= 5 && <Timeline key={step} frame={state.frame} onFrame={setFrame} tr={tr} />}
-            {content}
-          </div>
-          <NativePanel
-            key={lang + ':' + (branch || (step === 0 ? 'results' : 'measurement'))}
-            current={current}
-            step={step}
-            branch={branch}
-            lang={lang}
-            frame={state.frame}
-            requested={screen}
-            tr={tr}
-          />
-        </div>
-      </article>
     </div>
   );
 }
