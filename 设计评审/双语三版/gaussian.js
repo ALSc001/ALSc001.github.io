@@ -45,6 +45,16 @@ function gaussianCard(){
     </div>${gaussianEvidence(true)}</section>`;
 }
 
+function gaussianMethods(){
+ return studyReader(t('从 Houdini 模拟到 Unreal 测量','From Houdini simulation to measurements in Unreal'),[
+  [t('数据生成 · 我的工作','Data generation · my contribution'),t('我负责实验所用的模拟源和多视角采集，包括烟雾的 Houdini/Karma 参考，以及同帧水面、相机和遮罩。团队汇报记录了一个 48 帧烟雾批次，共 3,456 张渲染图。另一组 32 帧试验有自己的机位和样本规模。','I produced simulation sources and multiview captures for the experiments, including Houdini/Karma smoke references and matched water surfaces, cameras and masks. The team report records 3,456 rendered images for one 48-frame smoke batch. The separate 32-frame pilot used its own camera layout and sample count.')],
+  [t('训练 · 两种介质','Training · two media'),t('烟雾从体积模拟出发，渲染同步多机位，导出相机和初始点云，然后拟合逐帧高斯。水体以动画网格和反光图像作为参考；随视角变化的高光是检验重点。团队将高斯序列、原始表示和固定平面 PNG 带入同一 Unreal 场景。','Smoke starts as a volume simulation. Render synchronized camera views, export calibrated poses and an initial point cloud, then fit per-frame Gaussians. Water starts with an animated mesh and reflective images; highlights that change with the view are a critical test. The team brings splats, the original representation and flat PNG cards into the same Unreal scene.')],
+  [t('结论 · 画质与运行成本','Findings · quality and runtime'),t('固定相机、时间和画幅后比较轮廓、深度感与反光。此水体序列的 GPU 中位数为网格 0.797 ms、高斯 1.518 ms、PNG 0.420 ms。该配置里网格比高斯快，PNG 最省时；移动机位后还要检查平面视差和高光。团队进展报告的全部页面可在下方翻阅。','Match camera, time and image size to evaluate silhouette, depth cues and reflections. Median GPU times for this water sequence were 0.797 ms for the mesh, 1.518 ms for splats and 0.420 ms for the PNG card. Mesh was faster than splats in this setup and the card was cheapest. Camera movement also exposes billboard parallax and highlight differences. Browse the complete team progress report below.')]
+ ],'gaussian-slides',22)+chapterPlayer('smoke-capture',t('Unreal · 烟雾实录','Unreal · smoke capture'),'studies/smoke-replay',[
+ [0,t('看整体轮廓','Silhouette'),t('在同一画幅中比较烟团的边界。下方交互可固定机位并单独放大。','Compare the plume outlines in the paired capture. The lab below lets you pin a camera and zoom into a detail.')],
+ [6,t('看薄烟','Thin regions'),t('沿烟团边缘观察透明过渡，和中心较密的部分对照。','Trace the transparent transition at the edges and compare it with the denser core.')],
+ [12,t('看稳定性','Temporal stability'),t('跟随同一团烟，观察它轮廓和亮度的连续性。继续到下方切换水体，可按帧检查浪尖。','Follow a plume and inspect continuity in its outline and brightness. Switch to Water below to step through the crest reflections.')]])
+}
 function gaussianCase(project) {
   const modes = [['smoke',t('烟雾','Smoke')],['water',t('水体','Water')],['kernel',t('核宽示意','Kernel study')]];
   return `<header class="case-head ocean-head research-head gs-intro">
@@ -52,6 +62,7 @@ function gaussianCase(project) {
     <h1>${project.title}</h1>
     <p>${t('一缕烟的边缘、一道浪的反光，换一种表示还能留下多少？用 Unreal 的三个烟雾机位和一段两秒的水体回放，观察高斯表示如何呈现这些细节。','How much of a smoke plume’s edge or a wave’s reflection survives a change of representation? Examine Gaussian splats across three smoke views and a two-second water sequence captured in Unreal.')}</p>
   </header>
+  ${gaussianMethods()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选「局部放大」，把取景框移到薄烟边缘。选「原色高斯 / 调色高斯」可以在相同几何上检查调色效果。','Choose Detail ×3 and move the crop to the thin edge of the plume. Select Original / graded splats to inspect the colour change on the same geometry.')}</li>
     <li>${t('切到水体，拖到一帧有反光的画面，再切换高斯和 PNG 贴片。取景框留在原位，下方列出对应表示的实测 GPU 耗时。','Switch to Water and scrub to a reflection. Change between splats and the PNG billboard. The crop stays in place and the GPU table follows the selected representation.')}</li>

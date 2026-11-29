@@ -40,7 +40,7 @@ export const studies = [
     link: oceanDemo, action: '检查公开案例 ↗',
   },
   {
-    id: 'inverse', title: '从参考海浪反推 Houdini 参数',
+    id: 'inverse', title: '海洋与牛奶参数反演',
     question: '给定一段参考海浪，能否推荐让艺术家得到相近海况的一组控制参数？',
     evidence: 'P05 有五组候选的物理回放与独立复算，可以比较三项控制值和水面误差。',
     next: '扩大工况覆盖，分别报告受控样例和新的输入条件。',

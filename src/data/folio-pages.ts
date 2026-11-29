@@ -10,6 +10,6 @@ export const projects = [
   {slug:'kia', page:'kia', title:'KIA', description:'切换城市篇与森林篇，观看 Scout Liao 负责贴图、灯光、动画与特效合成的两段广告镜头。'},
   {slug:'sci-fi-gun', page:'procedural', title:'Sci-Fi Gun', description:'Scout Liao 的 Houdini 程序化建模个人项目。沿时间轴对照 HDA 参数与模型外观，查看 Arnold 渲染。'},
   {slug:'ocean-reconstruction', page:'research', study:'reconstruction', title:'海洋重建与预测', titleEn:'Ocean reconstruction and forecasting', description:'在九个公开采样帧上比较参考与重建水面，沿同一条剖线检查波峰与局部高度差。'},
-  {slug:'inverse-waves', page:'research', study:'inverse', title:'从参考海浪反推 Houdini 参数', titleEn:'Inferring Houdini parameters from waves', description:'从五组候选参数中任选两组，在同一帧比较水面高度与频谱误差。'},
+  {slug:'inverse-waves', page:'research', study:'inverse', title:'海洋与牛奶参数反演', titleEn:'Ocean and milk parameter inference', description:'比较五组海况的回放与频谱误差，查看牛奶倾倒的合成训练和留出机位评估。'},
   {slug:'gaussian-media', page:'research', study:'gaussian', title:'烟雾与水体的高斯表示', titleEn:'Gaussian representations of smoke and water', description:'切换三个烟雾机位，在 48 帧水体回放中比较网格、高斯与 PNG 贴片。'},
 ];

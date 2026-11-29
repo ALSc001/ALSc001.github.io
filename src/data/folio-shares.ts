@@ -31,8 +31,8 @@ export const sharePages = [
   },
   {
     id: 'tools', path: 'projects/ocean-parameter-lab',
-    en: {title: 'Ocean Parameter Lab · Houdini AI Plug-in', description: 'Watch Scout Liao’s Houdini AI plug-in in action. Compare five candidate sea states against a reference wave and inspect amplitude, wind speed and direction.'},
-    zh: {title: 'Ocean Parameter Lab · Houdini AI 插件', description: '观看 Scout Liao 的 Houdini AI 插件回放。对照参考海浪和五组候选海况，检查振幅、风速与风向。'}
+    en: {title: 'Ocean Parameter Lab · Houdini AI Plug-in', description: 'Watch Scout Liao’s Houdini AI plug-in in action. Compare five sea states against a reference wave, then follow a synthetic milk pour from camera input to replay.'},
+    zh: {title: 'Ocean Parameter Lab · Houdini AI 插件', description: '观看 Scout Liao 的 Houdini AI 插件回放。对照五组海况的候选回放，并从输入机位走一遍合成牛奶倾倒实验。'}
   }
 ];
 

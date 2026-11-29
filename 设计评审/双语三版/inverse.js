@@ -71,14 +71,40 @@ function wireInverseCard(card){
   return ()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
+function inverseMethods(){
+  const pipeline=studyPipeline('inverse-pipeline',t('从参考视频到一组可编辑的参数','From a reference clip to editable controls'),[
+    [t('准备观测','Prepare input'),t('海洋模型读取一段同步的 RGB 序列；牛奶实验固定杯子和流量，从 A 机位观察喷口相对杯沿的位置。','The wave model reads an RGB sequence. The milk study fixes the glass and flow rate and uses camera A to observe the nozzle position relative to the rim.')],
+    [t('估计参数','Infer settings'),t('海洋分支将逐帧 CNN 特征输入时序网络，预测振幅、风速与风向。当前牛奶实验估计喷口位置。','For waves, a temporal network reads framewise CNN features and predicts amplitude, wind speed and direction. The current milk experiment estimates nozzle position.')],
+    [t('返回 Houdini','Replay in Houdini'),t('把估计值还原为可编辑的场景参数，重新模拟。海浪案例保留五套候选，便于艺术家逐帧比较。','Translate estimates into editable scene controls and simulate again. Five wave candidates are available for an artist to compare frame by frame.')],
+    [t('评价回放','Evaluate replay'),t('海洋比较 96 帧的频谱误差；牛奶把 D 机位留作评估，比较合成轨迹的回放与参考。','Score wave spectra across 96 frames. For milk, reserve camera D to compare replay and reference on held-out synthetic trajectories.')]
+  ]);
+  const papers=studyPapers([
+    ['inverse-zh',t('海浪反演 · 数据、网络与频谱误差','Wave inference · dataset, network and spectral error'),'中文 · 7 pp.'],
+    ['inverse-methods',t('FFT 方法与实验详解','FFT method and experiments in depth'),'中文 · 34 pp.'],
+    ['artist-study',t('艺术家调参与 Studio B 实验设计','Artist tuning and Studio B study design'),'EN · 8 pp.']
+  ]);
+
+  const ocean=chapterPlayer('wave-generation',t('海面训练数据 · 三档风速','Ocean training data · three wind speeds'),'generation/wind_speed',[
+    [0,t('固定输入','Hold inputs fixed'),t('同一时间、相机和光照下同时观察三档风速，记录模拟标签和 RGB 帧。','Compare three wind settings at matched times, camera and lighting. Save the simulation labels alongside the RGB frames.')],
+    [4,t('观察波形','Inspect the waves'),t('在同一时刻横向比较三列，观察起伏幅度、细节与前进方向。','Read across the three columns at the same instant and compare wave strength, small features and direction.')],
+    [8,t('生成回放','Generate a replay'),t('模型给出可回填的参数，Houdini 重算后比较网格和频谱。下方实验可切换 C1–C5。','The model supplies editable settings. Re-simulate in Houdini, then compare grids and spectra in the C1–C5 experiment below.')]
+  ]);
+  return pipeline+studyReader(t('从参考视频反推模拟参数','Inferring simulation settings from video'),[
+    [t('海洋 · 参数、数据与网络','Ocean · parameters, data and network'),t('五组候选是五套可回放的设置。11 月的 RGB 模型估计三个量：振幅 A、风速 U、风向 θ。31 个有效工况按整次模拟拆为 27 个训练、4 个已观察验证。每例取第 4–12 秒的 96 帧；空间 CNN 将每帧编码为 32 维，六层 TCN 汇总时间特征后回归三个参数。','C1–C5 are five editable candidate settings. The November RGB model predicts three quantities: amplitude A, wind speed U and direction θ. Of 31 usable simulations, 27 were used for training and four for observed validation. Each supplies 96 frames from seconds 4–12. A spatial CNN encodes each frame in 32 dimensions; a six-layer TCN aggregates the sequence and regresses the three parameters.')],
+    [t('海洋 · 参数误差与海面误差','Ocean · parameter and replay errors'),t('四个验证工况上的参数 MAE 为 A 0.118、U 0.220、θ 2.07°。离线比较重算后的高度频谱、起伏强度和局部波峰。P05 的 96 帧实验可在下方逐帧复核。','Across the four validation cases, parameter MAE was 0.118 for A, 0.220 for U and 2.07° for θ. Offline replay checks compare height spectra, amplitude and local crest placement. Inspect all 96 P05 samples in the lab below.')],
+    [t('牛奶 · 数据生成与盲测','Milk · generation and held-out testing'),t('v005 固定梨形杯、+8° 倾角和 0.68 m/s 流速，改变喷口水平位置。10 次独立 FLIP、20 段 A/D 成片按求解分为 6/2/2。1,231 参数的一维 CNN 从 A 机局部 RGB 对比预测 X。两条合成测试轨迹平均绝对误差 0.0330 mm。真实视频迁移仍待独立检验。','v005 fixes the pear-shaped glass, +8° tilt and 0.68 m/s flow while varying horizontal nozzle position. Ten FLIP simulations produced 20 A/D clips, split 6/2/2 by simulation. A 1,231-parameter 1D CNN predicts X from local RGB contrast in A. Mean absolute error was 0.0330 mm on two held-out synthetic trajectories. Transfer to real footage awaits independent evaluation.')],
+    [t('Studio B · 实拍装置','Studio B · planned physical capture'),t('A 机用于估计喷口位置；D 机保留给回放评价。固定杯、光源、相机、喷口倾角和流速，记录相对于杯沿中心的毫米偏移。下图是数字预演布局。','Use camera A for inference and reserve D for replay evaluation. Fix the glass, light, cameras, tilt and flow rate. Log the nozzle offset from the rim center in millimeters. The diagram shows the digital rehearsal.')+'<img loading="lazy" style="display:block;width:100%;max-width:650px" src="'+archiveAsset('studies/milk-rig.webp')+'" alt="'+t('Studio B 数字装置布局','Studio B digital rig layout')+'">']
+  ],'inverse-slides',10,papers)+ocean+'<div id="milk-study">'+milkWalkthrough()+'</div>';
+}
 function inverseCase(project){
   const names=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind angle')];
   const options=records.map((_,i)=>'<option value="'+i+'">C'+(i+1)+'</option>').join('');
   return `<header class="case-head ocean-head research-head inv-intro">
     <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
-    <h1>${t('<span>从参考海浪</span><span>反推 Houdini 参数</span>',project.title)}</h1>
+    <h1>${t('<span>从海浪与牛奶视频</span><span>反推 Houdini 参数</span>','Ocean and milk parameter inference')}</h1>
     <p>${t('给定一段海浪，哪些振幅、风速和风向能重现它的起伏？在 P05 实验中，五组参数各自生成一段水面，逐帧与同一参考比较。','Which amplitude, wind speed and wind angle reproduce a reference wave? In experiment P05, five parameter sets generate five surfaces. Each replay is compared with the same reference, frame by frame.')}</p>
   </header>
+  ${inverseMethods()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('从第 1193 帧的标记处看起。切到「高度差」，观察 C3 和 C5 在这个位置分别比参考偏低还是偏高。','Start at the marker in frame 1193. Switch to Height difference to see which replay falls below the reference there and which rises above it.')}</li>
     <li>${t('点图可把三个标记移到同一位置。沿频谱曲线拖动时间轴，再比较当前帧与整段回放的评分。','Click any map to move all three markers together. Scrub the spectral curves and compare the score at that frame with the mean across the replay.')}</li>

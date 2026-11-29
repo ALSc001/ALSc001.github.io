@@ -6,12 +6,12 @@ function studyNotes() {
       id:'reconstruction', title:t('海洋重建与预测','Ocean reconstruction and forecasting'),
       summary:t('用同帧对照检查多视角水面重建。','Inspect a reconstructed sea surface against a matched reference frame.'),
       question:t('从多个机位观察同一片海面，能恢复出多少水面形状？','How much of a moving surface can we recover from several views?'),
-      evidence:t('Gentle 案例有九个公开采样帧。选定一帧后，可以在同一机位切换参考与重建水面。预测是下一阶段的研究方向。','Nine sampled frames are available for the Gentle case. Compare the reference and reconstruction from the same viewpoint. Forecasting is a subsequent research direction.'),
+      evidence:t('Gentle 案例有九个公开采样帧。选定一帧后，可以在同一机位切换参考与重建水面。研究页另有未来帧预测对照。','Nine sampled frames are available for the Gentle case. Compare the reference and reconstruction from the same viewpoint. The study also evaluates forecasts against future reference frames.'),
       artwork:'study-contours.webp'
     },
     {
-      id:'inverse', title:t('从参考海浪反推 Houdini 参数','Inferring Houdini parameters from waves'),
-      summary:t('比较五组候选海况的回放与频谱误差。','Compare the replays and spectral errors of five candidate sea states.'),
+      id:'inverse', title:t('海洋与牛奶参数反演','Ocean and milk parameter inference'),
+      summary:t('比较候选海况的频谱误差与合成牛奶倾倒的参数回放。','Compare wave replays and spectral errors, then inspect inference from a synthetic milk pour.'),
       question:t('给定参考海浪，哪组 Houdini 参数能产生接近目标的海况？','Which Houdini settings produce a sea state close to the reference?'),
       evidence:t('P05 的五组候选均有回放记录与复算评分。可以逐组比较振幅、风速、风向与频谱误差。','Five P05 candidates have recorded replays and recomputed scores. Inspect amplitude, wind speed, wind direction and spectral error for each one.')
     },

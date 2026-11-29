@@ -96,6 +96,27 @@ function wireSurfaceDivider(stage,key='reconstruction'){
   restore();return restore;
 }
 
+function reconstructionMethods(){
+  const solver=`<div class="solver-wave"><h3>${t('改变初始速度势','Change the initial velocity potential')}</h3><p>${t('解析示意采用 0.8 m 水深、2 m 波长与 2 cm 振幅。保持初始波形一致，反转速度势，看同一波峰向哪里移动。','This analytic example uses 0.8 m depth, a 2 m wavelength and 2 cm amplitude. Reverse the initial potential and follow the same crest.')}</p>
+  <select aria-label="${t('传播方向','Propagation direction')}"><option value="1">${t('向右','Rightward')}</option><option value="-1">${t('向左','Leftward')}</option></select><svg viewBox="0 0 240 60" role="img" aria-label="${t('规则波剖面','Regular wave profile')}"><path d="M0 30H240" stroke="#aaa"/><polyline fill="none" stroke="#304bc6" stroke-width="2"/></svg><label class="archive-time">${t('时间','Time')}<input type="range" min="0" max="100" value="25"><output></output></label></div>`;
+  const pipeline=studyPipeline('water-pipeline',t('沿一组观测走过模型','Follow an observation through the model'),[
+    [t('采集','Capture'),t('同步渲染各机位的 RGB、相机标定与水面掩膜。保留模拟几何，在评估时用作真值。','Render synchronized RGB views, camera calibration and water masks. Reserve the simulation geometry for evaluation.')],
+    [t('反投影','Back-project'),t('估计深度和置信度，将各视图的水像素反投影到相同的三维坐标。','Estimate depth and confidence and back-project the water pixels into a shared 3D coordinate system.')],
+    [t('重建','Reconstruct'),t('将观测聚合为网格特征，估计水面高度与掩膜。与时空 SDF、局部平面拟合在相同时刻对照。','Aggregate observations on a grid and estimate height and mask. Compare with space–time SDF and local plane fitting at matching times.')],
+    [t('预测','Forecast'),t('从观测窗口向前预测 0.25、0.5 和 1 秒，再用同一未来时刻的参考高度计算误差。','Forecast 0.25, 0.5 and 1 second ahead and score against the reference height at that future instant.')]
+  ]);
+  const papers=studyPapers([
+    ['capacity',t('相机覆盖、环境与采集预算','Camera coverage, environment and capture budget'),'EN · 3 pp.'],
+    ['solver',t('Jiayi 的方程怎样接入 Houdini FLIP','Integrating Jiayi’s equations with Houdini FLIP'),'中文 · 17 pp.'],
+    ['validation-07',t('验证场景 07 · 逐帧比较','Validation scene 07 · frame-by-frame comparison'),'EN · 16 pp.'],
+    ['five-experiments',t('五组模型实验与结果','Five reconstruction experiments and their results'),'EN · 24 pp.']
+  ]);
+  return pipeline+studyReader(t('从模拟数据到未来海面','From simulated observations to future surfaces'),[
+    [t('采集与筛选','Generate and select observations'),t('先独立改变振幅、振幅缩放、风速、方向与波峰宽度，再比较相机覆盖、光照和遮挡。下方五组视频保留了高低参数的直接对照。课程生产集记录 10 次模拟、36 个相机和每次 96 帧。更新的 20 场景机位实验检验覆盖与产能；它是下一轮采集设计。','Vary amplitude, amplitude scale, wind speed, direction and crest width separately, then compare coverage, lighting and occlusion. The five clips below preserve the parameter sweeps. The course production set records 10 simulations, 36 cameras and 96 frames per simulation. The newer 20-scene layout tests coverage and throughput for the next collection.')],
+    [t('重建与三条对照路线','Reconstruct and compare three methods'),t('标定图像和水面掩膜 → 深度与置信度 → 多视角反投影 → 网格特征 → U-Net 高度和水体掩膜。同一批观测还用于时空 SDF 与局部平面拟合。在 val06 / val07 的 96 帧评估中，高度 MAE 分别为学习高度 0.0274 m、微调前端 + SDF 0.1087 m、微调前端 + 局部拟合 0.1070 m。','Calibrated views and water masks feed depth and confidence estimation, back-projection, grid features and a U-Net height/mask head. The same observations also feed a space–time SDF and a local plane fit. On the 96-frame val06/val07 evaluation, height MAE was 0.0274 m for learned height, 0.1087 m for tuned depth + SDF and 0.1070 m for tuned depth + local fitting.')],
+    [t('预测与 Houdini 求解器','Forecast and drive the Houdini solver'),t('重建估计观测窗口的中心帧。预测实验用 E3 推进未来水面，阴天条件下使用 12 台相机，COAST12 的一秒预测误差为该场景参考高度范围的 4.41%。U-kd 从 E3 初始化并接受 20,000 步教师训练。另一个 V06 工程实验由 Jiayi 的方程推进高度 η 和速度势 ψ，把三维目标速度写入压力投影之后、粒子更新之前的 FLIP 网格。碰撞和液面重建仍由 Houdini 完成。','Reconstruction estimates the observed center frame. E3 forecasts a future surface; the one-second error for twelve overcast views of COAST12 is 4.41% of the scene’s reference height range. U-kd starts from E3 and uses 20,000 teacher-training steps. In a separate V06 engineering study, Jiayi’s equations advance height η and potential ψ. The target 3D velocity enters the FLIP grid after pressure projection and before particle update; Houdini handles collisions and meshing.')]
+  ],'water-slides',9,solver+papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读完整研究报告','Read the full research report')+' ↗</a>');
+}
 function reconstructionCase(project){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
     '<button type="button" data-sample="'+i+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span><small data-cell-delta></small></button>'
@@ -106,6 +127,7 @@ function reconstructionCase(project){
     <p>${t('从几个机位观察同一片海，能恢复出哪些波峰？在 Gentle 海况中，把重建水面叠回参考水面，再沿同一条剖线检查局部高度。','Which crests can we recover from several views of a moving sea? Overlay the reconstruction on the Gentle reference surface, then follow one cross-section through both.')}</p>
     <a class="generation-jump" href="#data-generation">${t('观看数据生成与机位实验','Watch the data generation and camera studies')} ↓</a>
   </header>
+  ${reconstructionMethods()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
     <li>${t('沿剖线拖动读数点，下方九帧会一起更新。指向一帧可预览，点选可固定并分享。','Drag the probe along the transect to read the same cell across nine frames. Hover to preview a frame, or select it to keep and share the view.')}</li>

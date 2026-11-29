@@ -8,7 +8,7 @@ const projectIds={cg:'cg-demo-reel',ocean:'oceanscope',tools:'ocean-parameter-la
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
 function compactTitle(project){
-  if(project.id==='inverse')return t('海浪参数反演','Inverse wave parameters');
+  if(project.id==='inverse')return t('海洋与牛奶参数反演','Ocean and milk parameter inference');
   if(project.id==='gaussian')return t('烟雾与水体的高斯表示','Gaussian smoke & water');
   if(project.id==='reconstruction')return t('海洋重建与预测','Ocean reconstruction');
   return project.title;
@@ -126,7 +126,7 @@ function loadFolioState(){
     excerpts.selected=Math.max(0,excerpts.cuts.indexOf(query.get(excerpts.param)));
   }
   if((page==='home'||(page==='research'&&study==='reconstruction'))&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
-  cvFocus=['fx','tools','research'].includes(query.get('cvFocus'))?query.get('cvFocus'):'all';
+  cvFocus=({film:'film',fx:'film',tools:'research',research:'research'})[query.get('cvFocus')]||'all';
   // A copied project URL starts at the exact interaction shown on its card.
   const bounded=(key,lo,hi,fallback)=>{
     if(!query.has(key))return fallback;

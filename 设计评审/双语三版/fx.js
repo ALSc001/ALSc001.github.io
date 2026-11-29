@@ -108,14 +108,47 @@ function projectShots(){
   return shots;
 }
 
+function fullFilm(name,file,poster,original,id='full-film'){
+  return `<figure class="full-film" id="${id}" data-full-film><figcaption><strong>${name}</strong><a href="${original}" target="_blank" rel="noopener">${t('原项目','Original project')} ↗</a></figcaption>
+    <video controls playsinline preload="metadata" src="${archiveAsset(file)}" poster="${archiveAsset(poster)}" aria-label="${name}"></video></figure>`;
+}
+const filmPlayback=new Map();
+function wireFullFilms(){
+  const players=[...root.querySelectorAll('[data-full-film] video')];
+  if(!players.length)return ()=>{};
+  function pauseOtherFilms(event){
+    if(event.target.tagName!=='VIDEO')return;
+    for(const video of players){
+      if(video!==event.target&&!video.paused)video.pause();
+    }
+    if(players.includes(event.target)){
+      root.querySelectorAll('video').forEach(video=>{if(video!==event.target&&!video.paused)video.pause()});
+    }
+  }
+  root.addEventListener('play',pauseOtherFilms,true);
+  for(const video of players){
+    const prior=filmPlayback.get(video.src);
+    if(!prior)continue;
+    video.currentTime=prior.time;
+    video.playbackRate=prior.rate;
+    if(prior.playing)video.play().catch(()=>{});
+  }
+  return ()=>{
+    root.removeEventListener('play',pauseOtherFilms,true);
+    for(const video of players){
+      filmPlayback.set(video.src,{time:video.currentTime,rate:video.playbackRate,playing:!video.paused&&!video.ended});
+      video.pause();
+    }
+  };
+}
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
   return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):'Houdini RBD'}</p><h1>${title}</h1><p>${copy}</p></header>
-    ${film?`<a class="archive-film-link" href="https://www.scoutl.com/zynth" target="_blank" rel="noopener"><img src="${fxMedia('f1160-cover.webp')}" alt=""><span>${t('观看完整短片与制作过程','Watch the full film and making of')}<small>03:14 · scoutl.com ↗</small></span></a>`:''}
-    ${fxDesk(projectShots())}`;
+    ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):fullFilm(t('完整练习 · 双幅同步','Full study · synchronized comparison'),'fx/free-guy-rbd.mp4','fx/free-guy-rbd-cover.webp','https://www.scoutl.com/raylux-2-1')}
+    ${fxDesk(projectShots())}${film?'':studyReader(t('场景是怎样搭起来的','Building the shot'),[[t('清理底片','Clean plate'),t('从一帧照片中移走人物和已有特效，只保留建筑。','I painted out people and effects in a single frame to isolate the building.')],[t('环境建模','Environment model'),t('用简化几何还原建筑，让投影贴图承担表面细节。','I blocked out the building with simple geometry and used projected textures for surface detail.')],[t('相机投影','Camera projection'),t('展开模型 UV，从选定的相机投射清理后的图像。拖上方时间轴，观察汽车撞出后露出的立面。','I unwrapped the model and projected the clean plate from the shot camera. Scrub the timeline above to see the facade revealed by the impact.')]])}`;
 }
 
 function fxCase(){
@@ -206,6 +239,7 @@ function padCase(){
   const file=n=>(siteBuild?siteAsset('oneplus-pad/'):'../../public/oneplus-pad/')+'clip-'+n;
   return `<article class="pad-case" data-pad-case><header class="case-head ocean-head"><p class="artist-role">The Mill · 2023</p><h1>OnePlus Pad</h1>
     <p>${t('Scout Liao · The Mill 动态设计团队。所示两段镜头负责灯光、动画与合成。','Scout Liao · Motion design team at The Mill. Lighting, animation and compositing on the two excerpts shown here.')}</p></header>
+    ${fullFilm(t('OnePlus Pad · 完整广告','OnePlus Pad · Campaign film'),'films/oneplus-pad.mp4','oneplus-pad/clip-1.webp','https://www.scoutl.com/raylux-1-1')}
     <div class="pad-layout"><div id="pad-shots"><div class="pad-choices" role="group" aria-label="${t('选择镜头','Select an excerpt')}">${labels.map((label,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===padState.selected}">${label}</button>`).join('')}</div>
     ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}
     ${excerptShareControl()}</div>
@@ -221,6 +255,10 @@ function kiaCase(){
   ];
   return `<article class="kia-case"><header class="case-head ocean-head"><p class="artist-role">${t('商业广告','Commercial')}</p>
     <h1>KIA</h1><p>${t('一辆白色 SUV，从城市夜景驶入林间。','A white SUV, seen against city lights and through the trees.')}</p></header>
+    <section class="campaign-films" id="full-film" aria-label="${t('完整广告','Campaign films')}">
+      ${fullFilm(t('城市篇 · 完整广告','City · Campaign film'),'films/kia-city.mp4','kia/city.webp','https://www.scoutl.com/raylux-1-1-1','city-film')}
+      ${fullFilm(t('森林篇 · 完整广告','Forest · Campaign film'),'films/kia-forest.mp4','kia/forest.webp','https://www.scoutl.com/raylux-1-1-1','forest-film')}
+    </section>
     <div class="pad-layout kia-layout" id="kia-shots">
       <div class="kia-chooser"><h2 id="kia-select-title">${t('选择镜头','Select an excerpt')}</h2><div class="pad-choices kia-choices" role="group" aria-labelledby="kia-select-title">
         ${clips.map((clip,i)=>`<button type="button" aria-pressed="${kiaState.selected===i}" aria-controls="kia-${clip.id}"><img src="${media+clip.id}.webp" width="112" height="60" alt=""><span>${clip.label}</span></button>`).join('')}
@@ -301,6 +339,7 @@ function modelCase(){
   const views=[['full',t('全画面','Full frame')],['model',t('模型局部','Model detail')],['panel',t('参数局部','Parameter detail')]];
   return `<article class="model-case"><header class="case-head ocean-head"><p class="artist-role">${t('程序化建模','Procedural modeling')} · Houdini HDA</p><h1>Sci-Fi Gun</h1>
     <p>${t('拖动时间轴看材质显现。到 00:29，左边是模型，右边是同一帧的 HDA 参数。','Scrub to see the materials appear. From 00:29, the model is on the left and its HDA controls are on the right.')}</p></header>
+    ${fullFilm(t('完整建模演示','Full modeling film'),'films/hda-model.mp4','sci-fi-gun/cover.jpg','https://vimeo.com/951901327')}
     <div class="pad-layout model-layout" id="hda-comparison"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
       <div class="model-toolbar"><div role="group" class="model-views" aria-label="${t('查看区域','Viewing area')}">${views.map(([view,label])=>`<button type="button" data-view="${view}">${label}</button>`).join('')}</div><span>24 fps</span></div>
       <div class="model-screen"><video playsinline preload="auto" width="1980" height="1080" poster="${base}cover.jpg" data-src="${base}excerpt.mp4" aria-label="${t('Houdini 模型与参数演示原片','Original Houdini model and parameter demonstration')}"></video></div>
@@ -315,7 +354,7 @@ function modelCase(){
     <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
 }
 function wireModelCase(article){
-  const video=article.querySelector('video'),screen=article.querySelector('.model-screen');
+  const screen=article.querySelector('.model-screen'),video=screen.querySelector('video');
   const slider=article.querySelector('input'),readout=article.querySelector('output'),play=article.querySelector('[data-play]');
   const steps=[...article.querySelectorAll('[data-step]')],marks=[...article.querySelectorAll('[data-mark]')],views=[...article.querySelectorAll('[data-view]')];
   let animation=0;
