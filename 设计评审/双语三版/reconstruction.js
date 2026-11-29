@@ -264,22 +264,24 @@ function transectChart(){
       <div class="paper-reading"><p data-col-label></p><dl><div><dt>${t('参考','Reference')}</dt><dd data-read-a></dd></div><div><dt>${t('重建','Reconstruction')}</dt><dd data-read-b></dd></div><div><dt>${t('高度差','Difference')}</dt><dd data-read-d></dd></div></dl></div></div>`;
 }
 
-function drawHeightProfile(chart,index,row,col){
-  const nx=window.oceanSamples.width,offset=row*nx;
-  const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
+function drawHeightProfile(chart,index,row,col,wave=null){
+  const nx=window.oceanSamples.width,offset=wave?0:row*nx;
+  const a=wave||window.oceanHeightGrid(index,'heightA'),b=wave||window.oceanHeightGrid(index,'heightB');
   const valid=Number.isFinite(a[offset+col])&&Number.isFinite(b[offset+col]);
   const w=chart.clientWidth,h=chart.clientHeight,dpr=Math.min(devicePixelRatio,2);
   if(!w||!h)return;
-  chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
-  const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(.8-v)/1.3;
+  if(chart.width!==Math.round(w*dpr)||chart.height!==Math.round(h*dpr)){chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr)}
+  const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const levels=wave?[1,0,-1]:[.8,0,-.5];
+  const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(levels[0]-v)/(levels[0]-levels[2]);
   c.font='10px monospace';c.textBaseline='middle';
-  for(const level of [.8,0,-.5]){
+  for(const level of levels){
     const y=py(level);c.strokeStyle=level?'#dddcd4':'#a8aaa4';c.lineWidth=1;
     c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#484d55';c.fillText(String(level).replace('-','−'),2,y-1);
   }
   c.strokeStyle='#697371';c.setLineDash([3,4]);c.beginPath();c.moveTo(px(col),0);c.lineTo(px(col),h);c.stroke();c.setLineDash([]);
-  for(const [data,color,dashed] of [[a,'#303746',false],[b,'#2836df',true]]){
+  const series=wave?[[a,'#2836df',false]]:[[a,'#303746',false],[b,'#2836df',true]];
+  for(const [data,color,dashed] of series){
     c.lineWidth=2;c.strokeStyle=color;c.setLineDash(dashed?[5,3]:[]);c.beginPath();let pen=false;
     for(let i=0;i<nx;i++){
       if(!Number.isFinite(a[offset+i])||!Number.isFinite(b[offset+i])){pen=false;continue}
@@ -287,6 +289,7 @@ function drawHeightProfile(chart,index,row,col){
       pen=true;
     }
     c.stroke();c.setLineDash([]);
+    if(wave){c.lineTo(px(nx-1),py(0));c.lineTo(0,py(0));c.closePath();c.fillStyle='rgba(49,76,218,.10)';c.fill()}
     if(valid){c.beginPath();c.arc(px(col),py(data[offset+col]),3.6,0,2*Math.PI);c.fillStyle=color;c.fill()}
   }
 }

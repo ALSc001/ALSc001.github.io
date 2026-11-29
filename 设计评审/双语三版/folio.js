@@ -89,6 +89,17 @@ function oceanErrorChart(){
 
 const oceanProbe={row:22,column:57};
 
+function oceanCardProfile(){
+  const labels=folioMeasured?[t('参考高度','Reference'),t('重建高度','Reconstruction'),t('高度差','Difference')]:[t('探针高度','Probe height'),t('剖线波峰','Highest crest'),t('剖线波谷','Lowest trough')];
+  return `<section class="ocean-card-profile" data-ocean-transect data-card-profile data-tile-interactive aria-labelledby="card-profile-title">
+    <header><h3 id="card-profile-title">${t('波形剖面','Wave profile')}</h3>
+      <label class="ocean-row-control"><span>${t('剖线行','Row')}</span><input data-ocean-row type="range" min="1" max="${window.oceanSamples.height}" value="${oceanProbe.row+1}"><output></output></label></header>
+    <div class="paper-profile"><canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('沿剖面移动探针','Move probe along the profile')}"></div>
+    <div class="ocean-trace-caption">${folioMeasured?'<div class="paper-profile-key"><span>'+t('参考','Reference')+'</span><span>'+t('重建','Reconstruction')+'</span></div>':'<span>'+t('示意高度 · 无量纲','Schematic · unitless height')+'</span>'}<span data-col-label></span></div>
+    <dl class="ocean-card-reads">${['a','b','d'].map((key,i)=>'<div><dt>'+labels[i]+'</dt><dd data-read-'+key+'>—</dd></div>').join('')}</dl>
+  </section>`;
+}
+
 function oceanTransectSection(){
   return `<section class="paper-section ocean-profile" data-ocean-transect aria-labelledby="transect-title">
     <div class="paper-section-title"><h3 id="transect-title">${t('沿剖线读数','Height along the transect')}</h3>
@@ -104,6 +115,7 @@ function oceanTransectSection(){
 }
 
 function wireOceanTransect(section,canvas,redraw,pause){
+  const card=section.hasAttribute('data-card-profile'),schematic=canvas.dataset.surface==='wave';
   const overlay=canvas.parentElement.querySelector('.ocean-transect-overlay');
   const rowControl=section.querySelector('[data-ocean-row]'),rowLabel=section.querySelector('output');
   const chart=section.querySelector('.paper-profile canvas'),probe=section.querySelector('.paper-profile input');
@@ -111,12 +123,12 @@ function wireOceanTransect(section,canvas,redraw,pause){
   const reads=['a','b','d'].map(key=>section.querySelector('[data-read-'+key+']'));
   const {width:nx,height:nz}=window.oceanSamples;
   let points=[],surfaceKey='',hoverColumn=null;
-  function draw(index,layer){
+  function draw(index,layer,time){
     const box=canvas.getBoundingClientRect();
     if(!box.width||!box.height)return;
-    const key=[box.width,box.height,devicePixelRatio,index,layer].join('/');
+    const key=[box.width,box.height,devicePixelRatio,index,layer,schematic?time:0].join('/');
     if(key!==surfaceKey){
-      points=window.drawSurface(canvas,{mode:'measured',index,layer,fitGrid:true});
+      points=window.drawSurface(canvas,{mode:schematic?'wave':'measured',index,layer,phase:time*Math.PI/15,fitGrid:!schematic,profileGrid:schematic});
       overlay.width=canvas.width;overlay.height=canvas.height;surfaceKey=key;
     }
     const row=oceanProbe.row,col=hoverColumn??oceanProbe.column,offset=row*nx;
@@ -134,28 +146,30 @@ function wireOceanTransect(section,canvas,redraw,pause){
       ctx.beginPath();ctx.arc(point.x,point.y,5,0,2*Math.PI);
       ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#164bc4';ctx.lineWidth=2;ctx.stroke();
     }
-    const a=window.oceanHeightGrid(index,'heightA')[offset+col],b=window.oceanHeightGrid(index,'heightB')[offset+col];
+    const wave=schematic?points.slice(offset,offset+nx).map(p=>p.v):null;
+    const a=schematic?wave[col]:window.oceanHeightGrid(index,'heightA')[offset+col],b=schematic?a:window.oceanHeightGrid(index,'heightB')[offset+col];
     const valid=Number.isFinite(a)&&Number.isFinite(b);
-    [a,b,b-a].forEach((v,i)=>{reads[i].textContent=valid?(v>0?'+':'')+v.toFixed(3).replace('-','−'):'—'});
+    const values=schematic?[a,Math.max(...wave),Math.min(...wave)]:[a,b,b-a];
+    values.forEach((v,i)=>{reads[i].textContent=valid?(v>0?'+':'')+v.toFixed(3).replace('-','−'):'—'});
     const position=t('第 '+(row+1)+' 行 · 第 '+(col+1)+' 列','Row '+(row+1)+' · column '+(col+1));
     label.textContent=position+(valid?'':t(' · 无配对数据',' · No paired data'));
     rowControl.value=row+1;rowLabel.textContent=(row+1)+' / '+nz;
     probe.value=col+1;probe.setAttribute('aria-valuetext',label.textContent);
-    drawHeightProfile(chart,index,row,col);
+    drawHeightProfile(chart,index,row,col,wave);
   }
   // Pick on the projected mesh, including perspective and the active layer's height.
   function pickRow(e){
     const rect=overlay.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
-    let best=Infinity,row=oceanProbe.row;
+    let best=Infinity,row=oceanProbe.row,column=oceanProbe.column;
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
       const p=points[j*nx+i];if(!p)continue;
       const q=(i+1<nx&&points[j*nx+i+1])||p;
       const dx=q.x-p.x,dy=q.y-p.y;
       const along=Math.max(0,Math.min(1,((x-p.x)*dx+(y-p.y)*dy)/(dx*dx+dy*dy||1)));
       const distance=(p.x+along*dx-x)**2+(p.y+along*dy-y)**2;
-      if(distance<best){best=distance;row=j}
+      if(distance<best){best=distance;row=j;column=along>.5&&q!==p?i+1:i}
     }
-    if(row!==oceanProbe.row){oceanProbe.row=row;redraw()}
+    if(row!==oceanProbe.row||(card&&column!==oceanProbe.column)){oceanProbe.row=row;if(card)oceanProbe.column=column;redraw()}
   }
   function columnAt(e){
     const box=probe.getBoundingClientRect();
@@ -181,7 +195,8 @@ function wireOceanTransect(section,canvas,redraw,pause){
   probe.onkeydown=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
   probe.oninput=()=>{oceanProbe.column=Number(probe.value)-1;hoverColumn=null;pause()};
   rowControl.oninput=()=>{oceanProbe.row=Number(rowControl.value)-1;hoverColumn=null;pause()};
-  return {draw,dispose:wireViewCopy(section,section.querySelector('[data-share-transect]'),'ocean-viewer',pause)};
+  const share=section.querySelector('[data-share-transect]');
+  return {draw,dispose:share?wireViewCopy(section,share,'ocean-viewer',pause):()=>{}};
 }
 
 function wireViewCopy(section,share,anchor,pause){
@@ -529,10 +544,12 @@ function folioWall(){
   };
   const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
   const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
-  const ocean='<article class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
+  const oceanProject={...entries[0],href:entries[0].href+'#ocean-viewer'};
+  const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
     mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
-    intro(entries[0],'OceanScope',t('探索海面高度场，逐帧查看参考与重建水面。','Explore a moving height field and compare reference and reconstructed surfaces, frame by frame.'))+
-    viewer(folioMeasured)+footer(folioModes(),open(entries[0].href,t('进入项目','View project')))+'</article>';
+    intro(oceanProject,'OceanScope',t('点选海面上的一处波峰，沿下方剖面拖动，读取同一位置的高度。','Pick a crest on the surface, then trace its height along the profile below.'))+
+    '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+
+    footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(oceanProject.href,t('进入项目','View project')))+'</article>';
   const plugin={...entries[1],href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,t('候选回放','Candidate replays'))+

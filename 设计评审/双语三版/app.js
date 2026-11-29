@@ -94,9 +94,9 @@ function foot() {
 }
 function viewer(measured=false) {
   const value=measured?state.index:Math.round(state.time*10);
-  const transect=measured&&page==='ocean'&&layout==='folio';
+  const transect=layout==='folio'&&(page==='home'||(page==='ocean'&&measured));
   const inspect=layout==='folio'&&!transect?' data-inspect-surface data-tile-interactive tabindex="0" role="slider" aria-label="'+t('在海面上预览时间','Preview time across the surface')+'" aria-valuemin="0" aria-valuemax="'+(measured?8:300)+'" aria-valuenow="'+value+'"':'';
-  return '<div class="viewer"><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('公开采样水面网格','Water-surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
+  return '<div class="viewer" data-tile-interactive><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('公开采样水面网格','Water-surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
     (transect?'<canvas class="ocean-transect-overlay" aria-hidden="true"></canvas>':'')+
     (inspect?'<span class="surface-probe" aria-hidden="true" hidden><span></span></span>':'')+
     '<div class="plot-title">'+(measured?t('水面高度 · 公开采样','Surface height · published sample'):t('海面高度（示意）','Ocean height (schematic)'))+'</div>'+
@@ -260,7 +260,7 @@ function wireViewer(){
   function draw(){
     const index=measured?(inspected??state.index):state.index;
     const time=!measured&&inspected!==null?inspected/10:state.time;
-    if(transect)transect.draw(index,state.layer);
+    if(transect)transect.draw(index,state.layer,time);
     else window.drawSurface(canvas,{mode,index,layer:state.layer,phase:time*Math.PI/15});
     if(!range)return;
     const label=measured?t('帧 ','Frame ')+window.oceanSamples.frames[index].id:'0:'+String(Math.floor(time)).padStart(2,'0');

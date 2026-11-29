@@ -61,8 +61,9 @@ window.drawSurface = (() => {
       sky.addColorStop(0,'#0f1724');sky.addColorStop(.52,'#131e31');sky.addColorStop(1,'#0a1221');
       ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
     }
-    const nx=diagram?18:measured?window.oceanSamples.width:119;
-    const nz=diagram?13:measured?window.oceanSamples.height:61;
+    const sampleGrid=measured||options.profileGrid;
+    const nx=diagram?18:sampleGrid?window.oceanSamples.width:119;
+    const nz=diagram?13:sampleGrid?window.oceanSamples.height:61;
     const data=measured?readFrame(options.index,options.layer):null;
     const points=[];
     const phase=options.phase||0;
@@ -74,6 +75,8 @@ window.drawSurface = (() => {
         if(!Number.isFinite(v)){points.push(null);continue;}
         if(diagram){
           points.push({x:w*(.13+.56*x+.23*(1-z)),y:h*(.47+.34*z-.20*x-v*.16),v});
+        }else if(options.profileGrid){
+          points.push({x:w*(.5+(x-.5)*(.88+.10*z)),y:h*(.25+.53*z*z+.01*x-v*.22*depth),v});
         }else if(options.fitGrid){
           points.push({x:w*(.50+(x-.5)*(.70+.19*z)+.032*(z-.5)),
             y:h*(.24+.56*z*z+.01*x-v*.32*depth),v});
@@ -123,6 +126,6 @@ window.drawSurface = (() => {
         ctx.lineWidth=diagram?.85:.56+shade*.065;ctx.stroke(path);
       });
     }
-    if(options.fitGrid)return points;
+    if(options.fitGrid||options.profileGrid)return points;
   };
 })();

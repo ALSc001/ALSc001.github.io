@@ -38,6 +38,31 @@ body[data-page=home][data-layout=folio] .folio-large .expanded .ocean-frame {hei
 .folio-large .switch-layer {margin-top:6px}
 .folio-foot {justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding-top:9px;margin-top:auto;font-size:13px}
 .folio-ocean .viewer {margin-bottom:11px}
+#oceanscope-card {scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
+.folio-ocean :is(button,input,.ocean-transect-overlay) {-webkit-tap-highlight-color:transparent}
+.ocean-card-modes {display:flex;align-items:center;border-top:1px solid var(--edge)}
+.ocean-card-modes .folio-modes {gap:18px;margin:0}
+.ocean-card-modes button,.folio-ocean .transport button,.folio-ocean .switch-layer button {min-height:36px}
+.folio-ocean .legend {pointer-events:none}
+.ocean-card-profile {display:flex;flex:1;flex-direction:column;border-top:1px solid var(--rule);padding:12px 0 14px;min-width:0}
+.ocean-card-profile header,.ocean-trace-caption {display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.ocean-card-profile h3 {font:500 clamp(19px,4.1cqw,26px)/1.15 var(--serif);letter-spacing:-.025em}
+.ocean-card-profile .ocean-row-control {gap:6px}
+.ocean-card-profile .ocean-row-control input {width:clamp(50px,15cqw,110px);height:28px;margin:0}
+.ocean-card-profile .paper-profile {flex:1;min-height:68px;margin:7px 0 4px;background:#f6f8fd}
+.ocean-card-profile .paper-profile canvas {position:absolute;inset:0}
+.folio-ocean .ocean-transect-overlay,.ocean-card-profile .paper-profile input {touch-action:pan-y}
+.ocean-trace-caption,.ocean-card-source {color:var(--muted);font:11px/1.4 var(--folio-meta)}
+.ocean-card-reads {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ocean-card-reads div+div {border-left:1px solid var(--edge);padding-left:clamp(8px,2.5cqw,18px)}
+.ocean-card-reads dt {color:var(--ink);font:14px/1.3 var(--serif)}
+.ocean-card-reads dd {margin-top:4px;color:var(--blue);font:500 clamp(22px,5.1cqw,32px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+@media(max-width:760px){
+  .ocean-card-modes button,.folio-ocean .transport button,.folio-ocean .switch-layer button,.folio-ocean .folio-link,.ocean-card-profile .ocean-row-control input {min-height:44px}
+  .folio-ocean .transport button,.ocean-card-modes button {min-width:44px}
+  .folio-ocean .transport input {height:44px;min-width:0;touch-action:pan-y}
+  .ocean-card-profile .paper-profile {min-height:80px}
+}
 .folio-modes {gap:14px}
 .folio-modes button {font-size:13px}
 .folio-link {display:inline-flex;align-items:center;gap:9px;white-space:nowrap;color:var(--blue);text-decoration:none;font:15px var(--serif)}

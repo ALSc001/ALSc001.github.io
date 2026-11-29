@@ -74,8 +74,9 @@ window.drawSurface = (() => {
       sky.addColorStop(0,'#0f1724');sky.addColorStop(.52,'#131e31');sky.addColorStop(1,'#0a1221');
       ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
     }
-    const nx=diagram?18:measured?window.oceanSamples.width:119;
-    const nz=diagram?13:measured?window.oceanSamples.height:61;
+    const sampleGrid=measured||options.profileGrid;
+    const nx=diagram?18:sampleGrid?window.oceanSamples.width:119;
+    const nz=diagram?13:sampleGrid?window.oceanSamples.height:61;
     const data=measured?readFrame(options.index,options.layer):null;
     const points=[];
     const phase=options.phase||0;
@@ -87,6 +88,8 @@ window.drawSurface = (() => {
         if(!Number.isFinite(v)){points.push(null);continue;}
         if(diagram){
           points.push({x:w*(.13+.56*x+.23*(1-z)),y:h*(.47+.34*z-.20*x-v*.16),v});
+        }else if(options.profileGrid){
+          points.push({x:w*(.5+(x-.5)*(.88+.10*z)),y:h*(.25+.53*z*z+.01*x-v*.22*depth),v});
         }else if(options.fitGrid){
           points.push({x:w*(.50+(x-.5)*(.70+.19*z)+.032*(z-.5)),
             y:h*(.24+.56*z*z+.01*x-v*.32*depth),v});
@@ -136,7 +139,7 @@ window.drawSurface = (() => {
         ctx.lineWidth=diagram?.85:.56+shade*.065;ctx.stroke(path);
       });
     }
-    if(options.fitGrid)return points;
+    if(options.fitGrid||options.profileGrid)return points;
   };
 })();
 
@@ -342,6 +345,17 @@ function oceanErrorChart(){
 
 const oceanProbe={row:22,column:57};
 
+function oceanCardProfile(){
+  const labels=folioMeasured?[t('参考高度','Reference'),t('重建高度','Reconstruction'),t('高度差','Difference')]:[t('探针高度','Probe height'),t('剖线波峰','Highest crest'),t('剖线波谷','Lowest trough')];
+  return `<section class="ocean-card-profile" data-ocean-transect data-card-profile data-tile-interactive aria-labelledby="card-profile-title">
+    <header><h3 id="card-profile-title">${t('波形剖面','Wave profile')}</h3>
+      <label class="ocean-row-control"><span>${t('剖线行','Row')}</span><input data-ocean-row type="range" min="1" max="${window.oceanSamples.height}" value="${oceanProbe.row+1}"><output></output></label></header>
+    <div class="paper-profile"><canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('沿剖面移动探针','Move probe along the profile')}"></div>
+    <div class="ocean-trace-caption">${folioMeasured?'<div class="paper-profile-key"><span>'+t('参考','Reference')+'</span><span>'+t('重建','Reconstruction')+'</span></div>':'<span>'+t('示意高度 · 无量纲','Schematic · unitless height')+'</span>'}<span data-col-label></span></div>
+    <dl class="ocean-card-reads">${['a','b','d'].map((key,i)=>'<div><dt>'+labels[i]+'</dt><dd data-read-'+key+'>—</dd></div>').join('')}</dl>
+  </section>`;
+}
+
 function oceanTransectSection(){
   return `<section class="paper-section ocean-profile" data-ocean-transect aria-labelledby="transect-title">
     <div class="paper-section-title"><h3 id="transect-title">${t('沿剖线读数','Height along the transect')}</h3>
@@ -357,6 +371,7 @@ function oceanTransectSection(){
 }
 
 function wireOceanTransect(section,canvas,redraw,pause){
+  const card=section.hasAttribute('data-card-profile'),schematic=canvas.dataset.surface==='wave';
   const overlay=canvas.parentElement.querySelector('.ocean-transect-overlay');
   const rowControl=section.querySelector('[data-ocean-row]'),rowLabel=section.querySelector('output');
   const chart=section.querySelector('.paper-profile canvas'),probe=section.querySelector('.paper-profile input');
@@ -364,12 +379,12 @@ function wireOceanTransect(section,canvas,redraw,pause){
   const reads=['a','b','d'].map(key=>section.querySelector('[data-read-'+key+']'));
   const {width:nx,height:nz}=window.oceanSamples;
   let points=[],surfaceKey='',hoverColumn=null;
-  function draw(index,layer){
+  function draw(index,layer,time){
     const box=canvas.getBoundingClientRect();
     if(!box.width||!box.height)return;
-    const key=[box.width,box.height,devicePixelRatio,index,layer].join('/');
+    const key=[box.width,box.height,devicePixelRatio,index,layer,schematic?time:0].join('/');
     if(key!==surfaceKey){
-      points=window.drawSurface(canvas,{mode:'measured',index,layer,fitGrid:true});
+      points=window.drawSurface(canvas,{mode:schematic?'wave':'measured',index,layer,phase:time*Math.PI/15,fitGrid:!schematic,profileGrid:schematic});
       overlay.width=canvas.width;overlay.height=canvas.height;surfaceKey=key;
     }
     const row=oceanProbe.row,col=hoverColumn??oceanProbe.column,offset=row*nx;
@@ -387,28 +402,30 @@ function wireOceanTransect(section,canvas,redraw,pause){
       ctx.beginPath();ctx.arc(point.x,point.y,5,0,2*Math.PI);
       ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#164bc4';ctx.lineWidth=2;ctx.stroke();
     }
-    const a=window.oceanHeightGrid(index,'heightA')[offset+col],b=window.oceanHeightGrid(index,'heightB')[offset+col];
+    const wave=schematic?points.slice(offset,offset+nx).map(p=>p.v):null;
+    const a=schematic?wave[col]:window.oceanHeightGrid(index,'heightA')[offset+col],b=schematic?a:window.oceanHeightGrid(index,'heightB')[offset+col];
     const valid=Number.isFinite(a)&&Number.isFinite(b);
-    [a,b,b-a].forEach((v,i)=>{reads[i].textContent=valid?(v>0?'+':'')+v.toFixed(3).replace('-','−'):'—'});
+    const values=schematic?[a,Math.max(...wave),Math.min(...wave)]:[a,b,b-a];
+    values.forEach((v,i)=>{reads[i].textContent=valid?(v>0?'+':'')+v.toFixed(3).replace('-','−'):'—'});
     const position=t('第 '+(row+1)+' 行 · 第 '+(col+1)+' 列','Row '+(row+1)+' · column '+(col+1));
     label.textContent=position+(valid?'':t(' · 无配对数据',' · No paired data'));
     rowControl.value=row+1;rowLabel.textContent=(row+1)+' / '+nz;
     probe.value=col+1;probe.setAttribute('aria-valuetext',label.textContent);
-    drawHeightProfile(chart,index,row,col);
+    drawHeightProfile(chart,index,row,col,wave);
   }
   // Pick on the projected mesh, including perspective and the active layer's height.
   function pickRow(e){
     const rect=overlay.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
-    let best=Infinity,row=oceanProbe.row;
+    let best=Infinity,row=oceanProbe.row,column=oceanProbe.column;
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
       const p=points[j*nx+i];if(!p)continue;
       const q=(i+1<nx&&points[j*nx+i+1])||p;
       const dx=q.x-p.x,dy=q.y-p.y;
       const along=Math.max(0,Math.min(1,((x-p.x)*dx+(y-p.y)*dy)/(dx*dx+dy*dy||1)));
       const distance=(p.x+along*dx-x)**2+(p.y+along*dy-y)**2;
-      if(distance<best){best=distance;row=j}
+      if(distance<best){best=distance;row=j;column=along>.5&&q!==p?i+1:i}
     }
-    if(row!==oceanProbe.row){oceanProbe.row=row;redraw()}
+    if(row!==oceanProbe.row||(card&&column!==oceanProbe.column)){oceanProbe.row=row;if(card)oceanProbe.column=column;redraw()}
   }
   function columnAt(e){
     const box=probe.getBoundingClientRect();
@@ -434,7 +451,8 @@ function wireOceanTransect(section,canvas,redraw,pause){
   probe.onkeydown=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
   probe.oninput=()=>{oceanProbe.column=Number(probe.value)-1;hoverColumn=null;pause()};
   rowControl.oninput=()=>{oceanProbe.row=Number(rowControl.value)-1;hoverColumn=null;pause()};
-  return {draw,dispose:wireViewCopy(section,section.querySelector('[data-share-transect]'),'ocean-viewer',pause)};
+  const share=section.querySelector('[data-share-transect]');
+  return {draw,dispose:share?wireViewCopy(section,share,'ocean-viewer',pause):()=>{}};
 }
 
 function wireViewCopy(section,share,anchor,pause){
@@ -782,10 +800,12 @@ function folioWall(){
   };
   const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
   const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
-  const ocean='<article class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
+  const oceanProject={...entries[0],href:entries[0].href+'#ocean-viewer'};
+  const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
     mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
-    intro(entries[0],'OceanScope',t('探索海面高度场，逐帧查看参考与重建水面。','Explore a moving height field and compare reference and reconstructed surfaces, frame by frame.'))+
-    viewer(folioMeasured)+footer(folioModes(),open(entries[0].href,t('进入项目','View project')))+'</article>';
+    intro(oceanProject,'OceanScope',t('点选海面上的一处波峰，沿下方剖面拖动，读取同一位置的高度。','Pick a crest on the surface, then trace its height along the profile below.'))+
+    '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+
+    footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(oceanProject.href,t('进入项目','View project')))+'</article>';
   const plugin={...entries[1],href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,t('候选回放','Candidate replays'))+
@@ -1115,22 +1135,24 @@ function transectChart(){
       <div class="paper-reading"><p data-col-label></p><dl><div><dt>${t('参考','Reference')}</dt><dd data-read-a></dd></div><div><dt>${t('重建','Reconstruction')}</dt><dd data-read-b></dd></div><div><dt>${t('高度差','Difference')}</dt><dd data-read-d></dd></div></dl></div></div>`;
 }
 
-function drawHeightProfile(chart,index,row,col){
-  const nx=window.oceanSamples.width,offset=row*nx;
-  const a=window.oceanHeightGrid(index,'heightA'),b=window.oceanHeightGrid(index,'heightB');
+function drawHeightProfile(chart,index,row,col,wave=null){
+  const nx=window.oceanSamples.width,offset=wave?0:row*nx;
+  const a=wave||window.oceanHeightGrid(index,'heightA'),b=wave||window.oceanHeightGrid(index,'heightB');
   const valid=Number.isFinite(a[offset+col])&&Number.isFinite(b[offset+col]);
   const w=chart.clientWidth,h=chart.clientHeight,dpr=Math.min(devicePixelRatio,2);
   if(!w||!h)return;
-  chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);
-  const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(.8-v)/1.3;
+  if(chart.width!==Math.round(w*dpr)||chart.height!==Math.round(h*dpr)){chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr)}
+  const c=chart.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const levels=wave?[1,0,-1]:[.8,0,-.5];
+  const px=i=>i/(nx-1)*(w-1),py=v=>8+(h-16)*(levels[0]-v)/(levels[0]-levels[2]);
   c.font='10px monospace';c.textBaseline='middle';
-  for(const level of [.8,0,-.5]){
+  for(const level of levels){
     const y=py(level);c.strokeStyle=level?'#dddcd4':'#a8aaa4';c.lineWidth=1;
     c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.fillStyle='#484d55';c.fillText(String(level).replace('-','−'),2,y-1);
   }
   c.strokeStyle='#697371';c.setLineDash([3,4]);c.beginPath();c.moveTo(px(col),0);c.lineTo(px(col),h);c.stroke();c.setLineDash([]);
-  for(const [data,color,dashed] of [[a,'#303746',false],[b,'#2836df',true]]){
+  const series=wave?[[a,'#2836df',false]]:[[a,'#303746',false],[b,'#2836df',true]];
+  for(const [data,color,dashed] of series){
     c.lineWidth=2;c.strokeStyle=color;c.setLineDash(dashed?[5,3]:[]);c.beginPath();let pen=false;
     for(let i=0;i<nx;i++){
       if(!Number.isFinite(a[offset+i])||!Number.isFinite(b[offset+i])){pen=false;continue}
@@ -1138,6 +1160,7 @@ function drawHeightProfile(chart,index,row,col){
       pen=true;
     }
     c.stroke();c.setLineDash([]);
+    if(wave){c.lineTo(px(nx-1),py(0));c.lineTo(0,py(0));c.closePath();c.fillStyle='rgba(49,76,218,.10)';c.fill()}
     if(valid){c.beginPath();c.arc(px(col),py(data[offset+col]),3.6,0,2*Math.PI);c.fillStyle=color;c.fill()}
   }
 }
@@ -2551,8 +2574,8 @@ function loadFolioState(){
   const frame=bounded('p05Frame',1097,1287,1193);
   state.p05Index=frame%2===1?(frame-1097)/2:48;
   const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
-  if(page==='ocean'){
-    if(sample>=0)state.index=sample;
+  if(page==='ocean'||page==='home'){
+    if(page==='ocean'&&sample>=0)state.index=sample;
     oceanProbe.row=bounded('row',1,window.oceanSamples.height,23)-1;
     oceanProbe.column=bounded('column',1,window.oceanSamples.width,58)-1;
   }
@@ -2604,7 +2627,7 @@ function visitURL(href){
   const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
   const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
-  const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0);
+  const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0||(oceanURL&&page==='home'));
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
     cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
@@ -2623,8 +2646,8 @@ function visitURL(href){
     p05Map:(pluginURL||inverseURL||(homeURL&&page==='home'))&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
-    row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
-    column:oceanURL&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
+    row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
+    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:inverseURL?paperCandidate:miniState.inverse||null,
@@ -2783,9 +2806,9 @@ function foot() {
 }
 function viewer(measured=false) {
   const value=measured?state.index:Math.round(state.time*10);
-  const transect=measured&&page==='ocean'&&layout==='folio';
+  const transect=layout==='folio'&&(page==='home'||(page==='ocean'&&measured));
   const inspect=layout==='folio'&&!transect?' data-inspect-surface data-tile-interactive tabindex="0" role="slider" aria-label="'+t('在海面上预览时间','Preview time across the surface')+'" aria-valuemin="0" aria-valuemax="'+(measured?8:300)+'" aria-valuenow="'+value+'"':'';
-  return '<div class="viewer"><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('公开采样水面网格','Water-surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
+  return '<div class="viewer" data-tile-interactive><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('公开采样水面网格','Water-surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
     (transect?'<canvas class="ocean-transect-overlay" aria-hidden="true"></canvas>':'')+
     (inspect?'<span class="surface-probe" aria-hidden="true" hidden><span></span></span>':'')+
     '<div class="plot-title">'+(measured?t('水面高度 · 公开采样','Surface height · published sample'):t('海面高度（示意）','Ocean height (schematic)'))+'</div>'+
@@ -2949,7 +2972,7 @@ function wireViewer(){
   function draw(){
     const index=measured?(inspected??state.index):state.index;
     const time=!measured&&inspected!==null?inspected/10:state.time;
-    if(transect)transect.draw(index,state.layer);
+    if(transect)transect.draw(index,state.layer,time);
     else window.drawSurface(canvas,{mode,index,layer:state.layer,phase:time*Math.PI/15});
     if(!range)return;
     const label=measured?t('帧 ','Frame ')+window.oceanSamples.frames[index].id:'0:'+String(Math.floor(time)).padStart(2,'0');
@@ -3060,7 +3083,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-rbd', '#ocean-viewer', '#houdini-card', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-rbd', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

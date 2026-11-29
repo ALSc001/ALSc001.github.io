@@ -160,8 +160,8 @@ function loadFolioState(){
   const frame=bounded('p05Frame',1097,1287,1193);
   state.p05Index=frame%2===1?(frame-1097)/2:48;
   const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
-  if(page==='ocean'){
-    if(sample>=0)state.index=sample;
+  if(page==='ocean'||page==='home'){
+    if(page==='ocean'&&sample>=0)state.index=sample;
     oceanProbe.row=bounded('row',1,window.oceanSamples.height,23)-1;
     oceanProbe.column=bounded('column',1,window.oceanSamples.width,58)-1;
   }
@@ -213,7 +213,7 @@ function visitURL(href){
   const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
   const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
-  const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0);
+  const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0||(oceanURL&&page==='home'));
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
     cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
@@ -232,8 +232,8 @@ function visitURL(href){
     p05Map:(pluginURL||inverseURL||(homeURL&&page==='home'))&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
-    row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
-    column:oceanURL&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
+    row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
+    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:inverseURL?paperCandidate:miniState.inverse||null,
