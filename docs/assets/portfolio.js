@@ -486,6 +486,77 @@ function positionP05Maps(images,index,difference){
   });
 }
 
+function loadP05Plane(img,sheet){
+  const src=siteAsset('p05/'+sheet+'.png');
+  if(img.getAttribute('src')===src)return;
+  const message=img.parentElement.querySelector('.p05-map-state');
+  img.style.visibility='hidden';message.hidden=false;message.textContent=t('正在载入…','Loading…');
+  img.onload=()=>{img.style.visibility='visible';message.hidden=true};
+  img.onerror=()=>{message.textContent=t('画面未能载入','Image unavailable')};
+  img.src=src;
+}
+
+function p05CardPreview(){
+  const plane=i=>`<div class="p05-card-layer"><div class="p05-map"><img data-p05-plane="${i}" loading="lazy" alt="" draggable="false"><span class="p05-map-state" hidden></span></div></div>`;
+  return `<section class="p05-card-preview" data-tile-interactive aria-label="${t('P05 同帧回放','P05 matched replay')}">
+    <div class="p05-card-labels"><span>${t('参考海面','Reference surface')}</span><span data-replay-label></span></div>
+    <div class="p05-card-wipe" style="--cut:${miniState.houdini}%">
+      ${plane(1)}${plane(0)}<span class="split-mark" aria-hidden="true"></span>
+      <input class="split-input" type="range" min="0" max="100" value="${miniState.houdini}" aria-label="${t('拖动对比参考和候选','Drag to compare reference and candidate')}">
+    </div>
+    <div class="p05-card-score"><span>${t('逐帧频谱误差','Frame spectral error')} <strong data-replay-score></strong></span>
+      <button type="button" data-replay-delta>${t('高度差','Height difference')}</button></div>
+    <div class="p05-card-transport">
+      <button type="button" data-replay-play></button>
+      <div class="p05-card-trace"><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polygon></polygon><polyline></polyline></svg><i aria-hidden="true"></i>
+        <input type="range" min="0" max="95" step="1" id="card-p05-frame" aria-label="${t('沿误差曲线选择回放帧','Scrub the error curve to select a frame')}"></div>
+      <output for="card-p05-frame"></output>
+    </div></section>`;
+}
+
+function wireP05Card(card){
+  const find=s=>card.querySelector(s),wipe=find('.p05-card-wipe'),slider=find('#card-p05-frame');
+  const play=find('[data-replay-play]'),delta=find('[data-replay-delta]'),trace=find('.p05-card-trace');
+  const images=[find('[data-p05-plane="0"]'),find('[data-p05-plane="1"]')];
+  const max=Math.max(...inverseSpectrum.flat());
+  let timer=null;
+  function frame(){
+    const i=state.p05Index,number=1097+2*i;
+    positionP05Maps(images,i,p05Pair.difference);
+    slider.value=i;slider.setAttribute('aria-valuetext',t('第 '+number+' 帧','Frame '+number));
+    trace.style.setProperty('--cursor',100*i/95+'%');
+    find('output').textContent=t('帧 ','F ')+number;
+    find('[data-replay-score]').textContent=(inverseSpectrum[state.candidate][i]/100).toFixed(2)+'%';
+  }
+  function show(){
+    const n=state.candidate;
+    loadP05Plane(images[0],'reference');loadP05Plane(images[1],'candidate-'+(n+1));
+    find('[data-replay-label]').textContent=p05Pair.difference?'C'+(n+1)+' − '+t('参考','reference')+' · ±0.10':'C'+(n+1)+' · '+t('候选海面','Replay surface');
+    delta.setAttribute('aria-pressed',String(p05Pair.difference));
+    const points=inverseSpectrum[n].map((v,i)=>(100*i/95).toFixed(2)+','+(30-28*v/max).toFixed(2)).join(' ');
+    find('polyline').setAttribute('points',points);find('polygon').setAttribute('points','0,32 '+points+' 100,32');
+    frame();
+  }
+  function playLabel(){
+    play.textContent=timer===null?'▶':'Ⅱ';
+    play.setAttribute('aria-label',timer===null?t('播放回放','Play replay'):t('暂停回放','Pause replay'));
+  }
+  function stop(){clearInterval(timer);timer=null;playLabel()}
+  function suspend(){if(timer!==null){stop();updateAddress()}}
+  play.onclick=()=>{
+    if(timer!==null){suspend();return}
+    timer=setInterval(()=>{state.p05Index=(state.p05Index+1)%96;frame()},1000/12);playLabel();
+  };
+  slider.oninput=()=>{stop();state.p05Index=Number(slider.value);frame()};
+  delta.onclick=()=>{p05Pair.difference=!p05Pair.difference;show();updateAddress()};
+  find('.candidate-options').onchange=show;
+  wireSurfaceDivider(wipe,'houdini');
+  const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)suspend()});
+  const onVisibility=()=>{if(document.hidden)suspend()};
+  observer.observe(card);document.addEventListener('visibilitychange',onVisibility);show();playLabel();
+  return ()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',onVisibility)};
+}
+
 function p05Tables(){
   const a=records[state.candidate],b=records[p05Pair.other];
   const labels=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind direction'),t('频谱误差','Spectral error'),t('起伏强度比','Amplitude ratio'),t('居中逐点误差','Centered pointwise error')];
@@ -582,15 +653,7 @@ function wireHoudiniCase(lab){
       const code=plane?'C'+(candidates[plane-1]+1):'';
       const title=plane?code+' · '+(p05Pair.difference?t('高度差','Difference'):t('水面高度','Height')):t('参考水面','Reference height');
       fig.querySelector('figcaption').textContent=title;
-      const src=siteAsset('p05/'+(plane?'candidate-'+(candidates[plane-1]+1):'reference')+'.png');
-      const img=images[plane];
-      if(img.getAttribute('src')!==src){
-        const message=fig.querySelector('.p05-map-state');
-        img.style.visibility='hidden';message.hidden=false;message.textContent=t('正在载入…','Loading…');
-        img.onload=()=>{img.style.visibility='visible';message.hidden=true};
-        img.onerror=()=>{message.textContent=t('画面未能载入','Image unavailable')};
-        img.src=src;
-      }
+      loadP05Plane(images[plane],plane?'candidate-'+(candidates[plane-1]+1):'reference');
     });
     sides.forEach((btn,i)=>{btn.textContent='C'+(candidates[i]+1);btn.setAttribute('aria-pressed',String(btn.dataset.p05Side===p05Pair.side))});
     views.forEach(btn=>btn.setAttribute('aria-pressed',String((btn.dataset.p05View==='difference')===p05Pair.difference)));
@@ -723,13 +786,12 @@ function folioWall(){
     mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
     intro(entries[0],'OceanScope',t('探索海面高度场，逐帧查看参考与重建水面。','Explore a moving height field and compare reference and reconstructed surfaces, frame by frame.'))+
     viewer(folioMeasured)+footer(folioModes(),open(entries[0].href,t('进入项目','View project')))+'</article>';
-  const model='<figure class="folio-model"><canvas id="folio-model" role="img" aria-label="'+t('海面高度场原理示意','Schematic ocean height field')+'"></canvas>'+
-    '<figcaption><em>h(x, y)</em><span>'+t('网格的纵向起伏表示各处的水面高度。','The mesh rises and falls with the height of the water surface.')+'</span></figcaption></figure>';
-  const tool='<article class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
+  const plugin={...entries[1],href:entries[1].href+'#p05-replay'};
+  const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,t('候选回放','Candidate replays'))+
-    intro(entries[1],'Ocean Parameter Lab',entries[1].summary)+
-    '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+model+
-    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入工具','View tool')))+'</article>';
+    intro(plugin,'Ocean Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
+    footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(plugin.href,t('进入工具','View tool')))+'</article>';
   const recordsById={reel:t('看拆解','View breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
   const captions={reel:t('沿时间轴看机器人抬头，切换成片与白模。','Scrub the head turn and compare the final and clay renders.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
   const small=entries.slice(2).map(p=>{
@@ -750,11 +812,7 @@ function wireFolio(){
   // The ocean card uses the same player and frame data as the project page.
   wireViewer();
   const stopViewer=release;
-  const model=root.querySelector('#folio-model');
-  const draw=()=>window.drawSurface(model,{mode:'diagram'});
-  const observer=new ResizeObserver(draw);
-  observer.observe(model.parentElement);
-  draw();
+  const stopCard=wireP05Card(root.querySelector('#houdini-card'));
   wireFolioModes();
   const archiveToggle=root.querySelector('[data-archive-toggle]');
   const archiveView=root.querySelector('#archive-view');
@@ -786,7 +844,7 @@ function wireFolio(){
     root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
     updateAddress();
   });
-  return ()=>{stopViewer();observer.disconnect()};
+  return ()=>{stopViewer();stopCard()};
 }
 
 ;
@@ -806,14 +864,14 @@ function drawPaperSurfaces(stage,index){
   }
 }
 
-function wireSurfaceDivider(stage){
+function wireSurfaceDivider(stage,key='reconstruction'){
   const slider=stage.querySelector('.split-input');
   function show(value){
     stage.style.setProperty('--cut',value+'%');slider.value=value;
     slider.setAttribute('aria-valuetext',value+'%');
   }
-  const restore=()=>show(miniState.reconstruction);
-  const pin=()=>{miniState.reconstruction=Number(slider.value);restore()};
+  const restore=()=>show(miniState[key]);
+  const pin=()=>{miniState[key]=Number(slider.value);restore()};
   slider.onpointermove=e=>{
     if(e.pointerType!=='mouse'||e.buttons)return;
     const rect=stage.getBoundingClientRect();
@@ -2323,7 +2381,7 @@ function wireCV(sheet){
 // Canonical links remain ordinary anchors. Only unoccupied card surfaces
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
-const miniState={reconstruction:50,inverse:0,gaussian:3};
+const miniState={reconstruction:50,inverse:0,gaussian:3,houdini:50};
 const projectIds={cg:'cg-demo-reel',ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
@@ -2470,7 +2528,8 @@ function loadFolioState(){
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
-  if(page==='tools'||inversePage)p05Pair.difference=query.get('p05Map')==='delta';
+  if(page==='tools'||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
+  if(page==='home')miniState.houdini=bounded('p05Wipe',0,100,50);
   if(page==='tools'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
@@ -2543,9 +2602,10 @@ function visitURL(href){
     gsX:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    p05Frame:pluginURL||inverseURL?1097+state.p05Index*2:null,
+    p05Frame:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
+    p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
     versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
-    p05Map:(pluginURL||inverseURL)&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    p05Map:(pluginURL||inverseURL||(homeURL&&page==='home'))&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
@@ -2746,7 +2806,8 @@ function readings(){
 }
 function resultNote(){
   const row=records[state.candidate];
-  return '<p class="result-note">'+t('已记录的 P05 回放','Recorded P05 replay')+' · '+t('频谱误差 ','Spectral error ')+row[3].toFixed(2)+'% · '+t('振幅比 ','Amplitude ratio ')+row[4].toFixed(3)+'</p>';
+  const label=page==='home'&&layout==='folio'?t('96 帧均值','96-frame mean'):t('已记录的 P05 回放','Recorded P05 replay');
+  return '<p class="result-note">'+label+' · '+t('频谱误差 ','Spectral error ')+row[3].toFixed(2)+'% · '+t('振幅比 ','Amplitude ratio ')+row[4].toFixed(3)+'</p>';
 }
 function toolPage(){
   const title='<p class="crumb"><a href="'+routes('home')+'">'+names().home+'</a> / '+names().tools+'</p><h1>Ocean Parameter Lab</h1><p class="lead">'+t('在 Houdini 中，从参考海浪寻找一组可回放的海况参数。','Explore replayable sea-state parameters for a reference wave in Houdini.')+'</p>';
@@ -2984,7 +3045,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-rbd', '#ocean-viewer', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-rbd', '#ocean-viewer', '#houdini-card', '#p05-replay', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

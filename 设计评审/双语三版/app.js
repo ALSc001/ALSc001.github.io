@@ -132,7 +132,8 @@ function readings(){
 }
 function resultNote(){
   const row=records[state.candidate];
-  return '<p class="result-note">'+t('已记录的 P05 回放','Recorded P05 replay')+' · '+t('频谱误差 ','Spectral error ')+row[3].toFixed(2)+'% · '+t('振幅比 ','Amplitude ratio ')+row[4].toFixed(3)+'</p>';
+  const label=page==='home'&&layout==='folio'?t('96 帧均值','96-frame mean'):t('已记录的 P05 回放','Recorded P05 replay');
+  return '<p class="result-note">'+label+' · '+t('频谱误差 ','Spectral error ')+row[3].toFixed(2)+'% · '+t('振幅比 ','Amplitude ratio ')+row[4].toFixed(3)+'</p>';
 }
 function toolPage(){
   const title='<p class="crumb"><a href="'+routes('home')+'">'+names().home+'</a> / '+names().tools+'</p><h1>Ocean Parameter Lab</h1><p class="lead">'+t('在 Houdini 中，从参考海浪寻找一组可回放的海况参数。','Explore replayable sea-state parameters for a reference wave in Houdini.')+'</p>';

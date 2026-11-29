@@ -14,14 +14,14 @@ function drawPaperSurfaces(stage,index){
   }
 }
 
-function wireSurfaceDivider(stage){
+function wireSurfaceDivider(stage,key='reconstruction'){
   const slider=stage.querySelector('.split-input');
   function show(value){
     stage.style.setProperty('--cut',value+'%');slider.value=value;
     slider.setAttribute('aria-valuetext',value+'%');
   }
-  const restore=()=>show(miniState.reconstruction);
-  const pin=()=>{miniState.reconstruction=Number(slider.value);restore()};
+  const restore=()=>show(miniState[key]);
+  const pin=()=>{miniState[key]=Number(slider.value);restore()};
   slider.onpointermove=e=>{
     if(e.pointerType!=='mouse'||e.buttons)return;
     const rect=stage.getBoundingClientRect();

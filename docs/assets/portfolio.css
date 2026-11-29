@@ -619,6 +619,39 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .p05-map {aspect-ratio:2;overflow:hidden;position:relative;background:#f8f5eb}
 .p05-map img {position:absolute;display:block;max-width:none;width:1200%;height:1600%;pointer-events:none}
 .p05-map [data-p05-plane="0"] {height:800%}
+#houdini-card {scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
+.p05-card-preview {margin:12px 0;cursor:auto}
+.p05-card-labels,.p05-card-score {display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:14px/1.4 var(--serif)}
+.p05-card-labels {margin-bottom:6px}
+.p05-card-labels span:last-child,.p05-card-score strong {color:var(--blue)}
+.p05-card-wipe {position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:2;max-height:200px;background:#f8f5eb}
+.p05-card-layer {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.p05-card-layer .p05-map {width:100%;top:50%;transform:translateY(-50%)}
+.p05-card-layer:nth-child(2) {clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.p05-card-wipe .split-input,.p05-card-trace input {touch-action:pan-y}
+.p05-card-wipe:focus-within,.p05-card-trace:focus-within {outline:2px solid var(--blue);outline-offset:2px}
+.p05-card-score {align-items:center;margin:6px 0 0}
+.p05-card-score strong {font-variant-numeric:tabular-nums}
+.p05-card-score button,.p05-card-transport button {min-height:34px;padding:4px 8px;border:1px solid var(--edge);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}
+.p05-card-score button[aria-pressed=true],.p05-card-transport button:active {border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--paper))}
+.p05-card-transport {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:6px}
+.p05-card-transport button {min-width:36px}
+.p05-card-transport output {font:12px/1.2 var(--folio-meta);font-variant-numeric:tabular-nums}
+.p05-card-trace {position:relative;height:34px;box-shadow:inset 0 -1px var(--edge)}
+.p05-card-trace svg {width:100%;height:100%;display:block}
+.p05-card-trace polygon {fill:color-mix(in srgb,var(--blue) 9%,transparent)}
+.p05-card-trace polyline {fill:none;stroke:var(--blue);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.p05-card-trace i {position:absolute;inset:0 auto 0 clamp(0px,var(--cursor),calc(100% - 2px));border-left:2px solid var(--ink);pointer-events:none}
+.p05-card-trace input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+@media (pointer:coarse), (max-width:760px) {
+  #houdini-card .candidate-options label {min-width:44px;min-height:44px;justify-content:center;align-items:center}
+  .p05-card-score button,.p05-card-transport button,.p05-card-trace {min-height:44px}
+  .p05-card-transport button {min-width:44px}
+}
+@container (max-width:480px) {
+  #houdini-card .folio-instrument {grid-template-columns:minmax(0,1fr)}
+  #houdini-card .folio-instrument #values {border:0;padding-left:0}
+}
 .p05-map-state:not([hidden]) {position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:13px/1.4 var(--serif)}
 .p05-legend {display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;color:var(--muted);font:12px/1.5 var(--folio-meta)}
 .p05-legend i {width:45px;height:6px;background:linear-gradient(90deg,#18397e,#f8f5eb,#7a3131)}

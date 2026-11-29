@@ -3,7 +3,7 @@
 // Canonical links remain ordinary anchors. Only unoccupied card surfaces
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
-const miniState={reconstruction:50,inverse:0,gaussian:3};
+const miniState={reconstruction:50,inverse:0,gaussian:3,houdini:50};
 const projectIds={cg:'cg-demo-reel',ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
@@ -150,7 +150,8 @@ function loadFolioState(){
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
-  if(page==='tools'||inversePage)p05Pair.difference=query.get('p05Map')==='delta';
+  if(page==='tools'||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
+  if(page==='home')miniState.houdini=bounded('p05Wipe',0,100,50);
   if(page==='tools'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
@@ -223,9 +224,10 @@ function visitURL(href){
     gsX:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    p05Frame:pluginURL||inverseURL?1097+state.p05Index*2:null,
+    p05Frame:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
+    p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
     versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
-    p05Map:(pluginURL||inverseURL)&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    p05Map:(pluginURL||inverseURL||(homeURL&&page==='home'))&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:oceanURL&&oceanProbe.row!==22?oceanProbe.row+1:null,
