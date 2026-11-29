@@ -78,10 +78,13 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         {page==='vfx' && <nav class="application-paths" aria-label={tr('VFX 作品路线','VFX portfolio paths')}>
           <a href={base+'projects/cg-demo-reel.html?lang='+edition+'#cg-reel'}><strong>CG Generalist</strong><span>CG Demo Reel →</span></a>
           <a href={base+'projects/shot2-'+edition+'.html?lang='+edition+'&shot=f1160-shot2&pass=final&shotFrame=51#breakdown'}><strong>FX Artist</strong><span>F1160 · SHOT2 →</span></a>
-          <a href={base+sharePaths.motion+suffix}><strong>Motion Graphics</strong><span>{tr('作品集与片名设计','Showreel and title design')} →</span></a>
+          <a href={base+sharePaths.motion+suffix+'#motion-reel'}><strong>Motion Graphics</strong><span>{tr('观看作品集','Watch showreel')} · 1:20 →</span></a>
         </nav>}
         {page==='motion' && <section class="reel-case">
-          <a href="https://vimeo.com/1137571589">{tr('在 Vimeo 观看完整作品集','Watch the full reel on Vimeo')} · 1:20 ↗</a>
+          <noscript><figure class="full-film" id="motion-reel">
+            <figcaption><strong>{tr('动态图形作品集','Motion Showreel')} · 1:20</strong><a href="https://vimeo.com/1137571589">Vimeo ↗</a></figcaption>
+            <iframe title={tr('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+          </figure></noscript>
           <h2>{tr('《凸变英雄X》片名动态设计','To Be Hero X title motion design')}</h2>
           <video controls playsinline preload="none" width="1280" height="720" aria-label={tr('《凸变英雄X》片名动画','To Be Hero X title animation')} poster={base+'motion-graphics/to-be-hero-x-title.webp'} src={base+'motion-graphics/to-be-hero-x-title.mp4'}></video>
           <a href={base+'projects/oneplus-pad.html?lang='+edition}>OnePlus Pad →</a>
@@ -90,7 +93,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
         <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>
-          {projects.map(entry => <a href={base+'projects/'+entry.slug+(sharePaths[entry.study || entry.page]?suffix:'.html')}>{entry.titleEn ? <EntryText zh={entry.title} en={entry.titleEn} /> : entry.title}</a>)}
+          {projects.map(entry => <a href={base+'projects/'+entry.slug+(sharePaths[entry.study || entry.page]?suffix:'.html')+(entry.page==='motion'?'#motion-reel':'')}>{entry.titleEn ? <EntryText zh={entry.title} en={entry.titleEn} /> : entry.title}</a>)}
           <a href={cvPath}>CV</a>
         </nav>
         <noscript><EntryText zh="启用 JavaScript 可操作演示及切换语言。" en="Enable JavaScript to use interactive demos and switch languages." /></noscript>

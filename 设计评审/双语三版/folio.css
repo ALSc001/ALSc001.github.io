@@ -464,6 +464,7 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-screen {position:relative;overflow:hidden;width:100%;flex:none;aspect-ratio:16/9;background:#090a0d}
 .archive-screen :is(a,img,video) {width:100%;height:100%;display:block}
 .archive-screen :is(img,video) {object-fit:contain}
+.archive-reel-duration {position:absolute;bottom:8px;right:8px;background:#0b101bed;color:#fff;padding:5px 9px;font:13px/1.35 var(--folio-meta)}
 .archive-wipe,[data-archive-project=procedural] .archive-screen {aspect-ratio:1920/818}
 [data-archive-project=procedural] .archive-screen img {object-fit:cover;object-position:center}
 .archive-wipe {isolation:isolate;user-select:none}

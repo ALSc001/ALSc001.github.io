@@ -341,9 +341,9 @@ function archiveProjects(){
       note:t('从蓝色路面反光切到林间车灯。我负责所示镜头的贴图、灯光、动画与特效合成。','Switch from blue reflections on the road to headlights in the forest. My work on the featured shots included texturing, lighting, animation and FX compositing.'),
       views:[{name:t('城市篇','City'),image:'kia/city.webp',query:'&cut=city'},
         {name:t('森林篇','Forest'),image:'kia/forest.webp',query:'&cut=forest'}]},
-    {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('片名动态设计','Title motion design'),
-      note:t('直接播放我为《凸变英雄X》制作的片名动画，观察字形如何随节奏显现。项目页也收录了我的动态图形 Reel。','Play my title animation for To Be Hero X and follow the timing of the letterforms. The project also includes my motion graphics reel.'),
-      video:'motion-graphics/to-be-hero-x-title.mp4',views:[{name:t('《凸变英雄X》片名动画','To Be Hero X title animation'),image:'motion-graphics/to-be-hero-x-title.webp'}]}
+    {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('个人作品集 · 2022–2025','Showreel · 2022–2025'),
+      note:t('在 1 分 20 秒里看我的动态图形作品，再逐拍看《凸变英雄X》的片名如何成形。','Watch 80 seconds of my motion design work, then see how the To Be Hero X title comes together beat by beat.'),
+      views:[{name:'Motion Showreel',image:'motion-graphics/showreel.webp'}]}
   ];
 }
 
@@ -362,20 +362,19 @@ function archiveWipe(project,shot){
     <label class="archive-time"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${archiveFrames[project.id]}" step="1" aria-label="${project.title} · ${t('镜头时间轴','Shot timeline')}"><output></output></label>`;
 }
 function archiveBreakdown(project,index){
-  const anchor={commercial:'#pad-shots',kia:'#kia-shots',procedural:'#hda-comparison',motion:'#title-animation'}[project.id]||'';
+  const anchor={commercial:'#pad-shots',kia:'#kia-shots',procedural:'#hda-comparison',motion:'#motion-reel'}[project.id]||'';
   return routes(project.id)+(project.views[index].query||'')+anchor;
 }
 function archiveTile(project){
-  const {id,title,kind,note,views,video}=project;
+  const {id,title,kind,note,views}=project;
   const selected=archiveChoice[id]||0;
   const href=archiveBreakdown(project,selected);
   const image=views[selected];
   let preview;
   if(project.wipeLeft!==undefined){
     preview=archiveWipe(project,fxShots().find(s=>s.id===project.shot));
-  }else if(video){
-    preview=`<div class="archive-screen"><video controls playsinline preload="none" poster="${archiveAsset(image.image)}" src="${archiveAsset(video)}" aria-label="${image.name}"></video></div>
-      <div class="archive-choices"><button type="button" data-archive-play aria-pressed="false">${t('播放片名动画','Play title animation')}</button></div>`;
+  }else if(id==='motion'){
+    preview=`<div class="archive-screen"><a data-fixed-view href="${href}" aria-label="${t('观看动态图形作品集，1 分 20 秒','Watch the Motion Showreel, 1 minute 20 seconds')}"><img loading="lazy" src="${archiveAsset(image.image)}" alt=""><span class="archive-reel-duration" aria-hidden="true">▶  1:20</span></a></div>`;
   }else{
     preview=`<div class="archive-screen"><a data-fixed-view href="${href}" tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>
       <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`;
@@ -383,7 +382,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a data-fixed-view href="${href}">${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" href="${routes(id)}#full-film">${t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" href="${routes(id)}${id==='motion'?'#title-animation':'#full-film'}">${id==='motion'?t('片名拆解','Title breakdown'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -471,7 +470,7 @@ function wireArchiveTiles(){
   const dispose=[];
   for(const project of archiveProjects()){
     const tile=root.querySelector('[data-archive-project="'+project.id+'"]');
-    if(project.video)continue;
+    if(project.id==='motion')continue;
     if(project.wipeLeft!==undefined){dispose.push(wireArchiveWipe(tile,project));continue}
     const buttons=tile.querySelectorAll('[data-choice]'),img=tile.querySelector('.archive-screen img');
     function show(index){
@@ -488,17 +487,6 @@ function wireArchiveTiles(){
       };
     }
   }
-  const player=root.querySelector('[data-archive-project=motion] video'),play=root.querySelector('[data-archive-play]');
-  function playLabel(){
-    play.textContent=player.paused?t('播放片名动画','Play title animation'):t('暂停片名动画','Pause title animation');
-    play.setAttribute('aria-pressed',String(!player.paused));
-  }
-  player.onplay=player.onpause=player.onended=playLabel;
-  play.onclick=()=>{
-    if(!player.paused){player.pause();return}
-    player.play().catch(e=>{if(e.name!=='AbortError')play.textContent=t('重新播放','Try playback again')});
-  };
-  dispose.push(wireCaseVideo(player));
   return ()=>dispose.forEach(stop=>stop());
 }
 
@@ -982,7 +970,7 @@ function vfxArtistRoutes(){
         <h2>FX Artist <span aria-hidden="true">→</span></h2>
         <p>${t('从《F1160》SHOT2 的第 51 帧开始，逐帧对照成片与白模。','Start at frame 51 of F1160 · SHOT2 and compare the final render with the clay pass.')}</p>
       </a>
-      <a class="vfx-motion-entry" href="${routes('motion')}">
+      <a class="vfx-motion-entry" data-fixed-view href="${routes('motion')}#motion-reel">
         <div class="vfx-route-preview">
           <img src="${media}motion-graphics/showreel.webp" width="1280" height="720" alt="${t('动态图形作品集中的产品画面','Product imagery from the motion graphics showreel')}">
           <img src="${media}motion-graphics/to-be-hero-x-title.webp" width="1280" height="720" alt="${t('《凸变英雄X》片名动画','To Be Hero X animated title')}">
@@ -994,9 +982,12 @@ function vfxArtistRoutes(){
 }
 
 function motionGraphics(){
-  const media=(siteBuild?siteBase:'../../public/')+'motion-graphics/';
   return `<a class="back-wall" href="${routes('vfx')}">← ${t('返回 VFX Artist','Back to VFX Artist')}</a>
     <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1></header>
+    <figure class="full-film" id="motion-reel">
+      <figcaption><strong>${t('动态图形作品集','Motion Showreel')} · 1:20</strong><a href="https://vimeo.com/1137571589" target="_blank" rel="noopener">Vimeo ↗</a></figcaption>
+      <iframe title="${t('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} · 2022–2025" src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+    </figure>
     ${fullFilm(t('《凸变英雄X》· 完整动态设计作品','To Be Hero X · Full motion design film'),'films/to-be-hero-x.mp4','motion-graphics/to-be-hero-x-title.webp','https://www.scoutl.com/raylux-1-1-2')}
     ${chapterPlayer('title-animation',t('逐拍看片名动画','Break down the title animation'),'motion-graphics/to-be-hero-x-title',[
       [0,t('字形入场','Letter reveal'),t('红色笔画分段出现。把时间轴往回拖，可以看到横条如何组成字形。','Scrub through the opening to see strips of red type assemble the letterforms.')],
@@ -1004,13 +995,7 @@ function motionGraphics(){
       [2,t('错位','Horizontal offset'),t('水平色块短暂错开，把字标拆成数条。','Horizontal strips slide out of register and break the wordmark apart.')],
       [3,t('定版','Final lockup'),t('色块归位，白色片名与红色 X 落在黑底上。','The pieces settle into a white title and a red X against black.')]
     ])}
-    <div class="motion-works">
-      <section class="reel-case" id="motion-reel"><h2 lang="en">Motion Graphics Showreel</h2>
-        <p>Scout Liao · 2022–2025 · 1:20</p>
-        <a class="reel-poster" href="https://vimeo.com/1137571589" target="_blank" rel="noopener"><img src="${media}showreel.webp" width="1280" height="720" alt=""><span>${t('在 Vimeo 观看完整作品集','Watch the full reel on Vimeo')} ↗</span></a>
-      </section>
-
-    </div><nav class="case-path-links" aria-label="${t('相关项目','Related work')}"><a class="case-next" href="${routes('commercial')}">${t('看 OnePlus Pad 的灯光、动画与合成','See lighting, animation and compositing for OnePlus Pad')} →</a><a href="${routes('cv')}">CV →</a></nav>`;
+    <nav class="case-path-links" aria-label="${t('相关项目','Related work')}"><a class="case-next" href="${routes('commercial')}">${t('看 OnePlus Pad 的灯光、动画与合成','See lighting, animation and compositing for OnePlus Pad')} →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 function folioDetail(){
