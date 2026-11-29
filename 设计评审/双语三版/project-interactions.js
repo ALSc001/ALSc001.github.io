@@ -143,7 +143,15 @@ function loadFolioState(){
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
   if(page==='tools'||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
-  if(page==='home')miniState.houdini=bounded('p05Wipe',0,100,50);
+  if(page==='home'){
+    miniState.houdini=bounded('p05Wipe',0,100,50);
+    inverseCardState.index=bounded('waveIndex',0,95,48);
+    inverseCardState.difference=query.get('waveView')==='delta';
+    archiveFrames.f1160=bounded('filmFrame',1,101,51);
+    archiveFrames.rbd=bounded('rbdFrame',1,59,30);
+    archiveCuts.f1160=bounded('filmCut',0,100,50);
+    archiveCuts.rbd=bounded('rbdCut',0,100,50);
+  }
   if(page==='tools'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
@@ -204,6 +212,7 @@ function visitURL(href){
   const gaussianHome=homeURL&&page==='home';
   const keepGaussian=gaussianURL||gaussianHome;
   const onInverse=page==='research'&&study==='inverse';
+  const homeArchive=page==='home'&&homeURL,fromWaveCard=page==='home'&&inverseURL;
   let paperCandidate=2;
   if(onInverse||page==='home')paperCandidate=miniState.inverse;
   if(page==='tools')paperCandidate=state.candidate;
@@ -223,10 +232,13 @@ function visitURL(href){
     gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    p05Frame:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
+    filmFrame:homeArchive&&archiveFrames.f1160!==51?archiveFrames.f1160:null,rbdFrame:homeArchive&&archiveFrames.rbd!==30?archiveFrames.rbd:null,
+    filmCut:homeArchive&&archiveCuts.f1160!==50?archiveCuts.f1160:null,rbdCut:homeArchive&&archiveCuts.rbd!==50?archiveCuts.rbd:null,
+    waveIndex:homeArchive&&inverseCardState.index!==48?inverseCardState.index:null,waveView:homeArchive&&inverseCardState.difference?'delta':null,
+    p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
     p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
-    versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
-    p05Map:(pluginURL||inverseURL||(homeURL&&page==='home'))&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
+    p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:(paperURL||(homeURL&&page==='home'))&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,

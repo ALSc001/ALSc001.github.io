@@ -3,6 +3,73 @@
 let inverseComparison=4;
 // One-based coordinates in the published 96 × 48 replay images.
 const inverseProbe={column:31,row:25};
+const inverseCardState={index:48,difference:false};
+
+function inverseCard(){
+  const map=(plane,label)=>`<figure><figcaption data-wave-label="${plane}">${label}</figcaption><div class="p05-map"><img data-p05-plane="${plane}" loading="lazy" draggable="false" alt=""><span class="p05-map-state" hidden></span></div></figure>`;
+  return `<section class="wave-card-lab" data-tile-interactive aria-label="${t('海浪反演实验','Wave inversion experiment')}">
+    <div class="wave-runs" role="group" aria-label="${t('选择候选 · 96 帧平均频谱误差','Choose a candidate · mean spectral error over 96 frames')}">
+      <p>${t('候选海况 · 96 帧平均频谱误差','Candidates · mean spectral error over 96 frames')}</p>
+      ${records.map((r,n)=>`<button type="button" data-wave-run="${n}"><strong>C${n+1}</strong><span>${r[3].toFixed(2)}%</span></button>`).join('')}
+    </div>
+    <div class="wave-maps">${map(0,t('参考水面','Reference surface'))}${map(1,'')}</div>
+    <div class="wave-layer"><span data-wave-scale></span><button type="button" data-wave-delta>${t('显示高度差','Show height difference')}</button></div>
+    <div class="wave-spectrum"><div><span>${t('本帧频谱误差','Frame spectral error')}</span><strong data-wave-score></strong></div>
+      <button type="button" data-wave-peak>${t('跳到误差峰值','Jump to peak error')} <span aria-hidden="true">↗</span></button></div>
+    <div class="wave-transport"><button type="button" data-wave-play></button>
+      <div class="p05-card-trace"><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polygon></polygon><polyline></polyline></svg><i aria-hidden="true"></i>
+      <input type="range" min="0" max="95" step="1" id="wave-card-frame" aria-label="${t('拖动误差曲线逐帧查看','Scrub the spectral error curve')}"></div>
+      <output for="wave-card-frame"></output></div>
+    </section>`;
+}
+
+function wireInverseCard(card){
+  const find=s=>card.querySelector(s),images=[...card.querySelectorAll('[data-p05-plane]')];
+  const runs=[...card.querySelectorAll('[data-wave-run]')],slider=find('#wave-card-frame');
+  const delta=find('[data-wave-delta]'),play=find('[data-wave-play]'),trace=find('.p05-card-trace');
+  const ceiling=Math.max(...inverseSpectrum.flat());
+  let timer=null;
+  function frame(){
+    const i=inverseCardState.index,number=1097+2*i,stamp=t('帧 ','F ')+number;
+    positionP05Maps(images,i,inverseCardState.difference);
+    slider.value=i;slider.setAttribute('aria-valuetext',t('第 '+number+' 帧','Frame '+number));
+    trace.style.setProperty('--cursor',(100*i/95)+'%');
+    find('output').textContent=stamp;
+    find('[data-wave-score]').textContent=(inverseSpectrum[miniState.inverse][i]/100).toFixed(2)+'%';
+  }
+  function show(){
+    const n=miniState.inverse,diff=inverseCardState.difference;
+    runs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
+    loadP05Plane(images[0],'reference');loadP05Plane(images[1],'candidate-'+(n+1));
+    find('[data-wave-label="1"]').textContent='C'+(n+1)+' · '+(diff?t('候选 − 参考','candidate − reference'):t('候选水面','candidate surface'));
+    find('[data-wave-scale]').textContent=diff?t('参考 ±0.30 / 高度差 ±0.10','Reference ±0.30 / difference ±0.10'):t('水面高度 ±0.30','Surface height ±0.30');
+    delta.setAttribute('aria-pressed',String(diff));
+    const points=inverseSpectrum[n].map((v,i)=>(100*i/95).toFixed(2)+','+(30-28*v/ceiling).toFixed(2)).join(' ');
+    trace.querySelector('polyline').setAttribute('points',points);
+    trace.querySelector('polygon').setAttribute('points','0,32 '+points+' 100,32');frame();
+  }
+  function playbackLabel(){
+    play.textContent=timer===null?'▶':'Ⅱ';
+    play.setAttribute('aria-label',timer===null?t('播放海浪回放','Play wave replay'):t('暂停海浪回放','Pause wave replay'));
+  }
+  function stop(){clearInterval(timer);timer=null;playbackLabel()}
+  function pause(){stop();updateAddress()}
+  play.onclick=()=>{
+    if(timer!==null){pause();return}
+    timer=setInterval(()=>{inverseCardState.index=(inverseCardState.index+1)%96;frame()},1000/12);playbackLabel();
+  };
+  runs.forEach((button,n)=>button.onclick=()=>{stop();miniState.inverse=n;show();updateAddress()});
+  delta.onclick=()=>{inverseCardState.difference=!inverseCardState.difference;show();updateAddress()};
+  slider.oninput=()=>{stop();inverseCardState.index=Number(slider.value);frame()};
+  find('[data-wave-peak]').onclick=()=>{
+    stop();const scores=inverseSpectrum[miniState.inverse];
+    inverseCardState.index=scores.indexOf(Math.max(...scores));frame();updateAddress();
+  };
+  const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&timer!==null)pause()});
+  const visibility=()=>{if(document.hidden&&timer!==null)pause()};
+  observer.observe(card);document.addEventListener('visibilitychange',visibility);show();playbackLabel();
+  return ()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
+}
 
 function inverseCase(project){
   const names=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind angle')];

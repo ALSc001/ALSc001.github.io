@@ -74,3 +74,25 @@
   .inv-intro h1:has(span) {font-size:clamp(30px,9.8vw,48px)}
   .inv-pick .score-readout small {margin-left:auto}
 }
+.wave-card-lab {display:grid;gap:12px;margin:4px 0 16px;color:var(--ink)}
+.wave-card-lab button {min-height:44px;color:var(--ink);background:var(--paper);border:1px solid var(--edge);cursor:pointer}
+.wave-card-lab button:hover,.wave-card-lab button:focus-visible {border-color:var(--blue);color:var(--blue)}
+.wave-card-lab button[aria-pressed=true] {background:var(--blue);border-color:var(--blue);color:white}
+.wave-runs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wave-runs p {grid-column:1/-1;color:var(--muted);margin:0 0 5px;font:14px/1.4 var(--serif)}
+.wave-runs button {padding:5px 1px;border-radius:3px;display:grid;place-content:center;gap:1px}
+.wave-runs strong {font:500 20px/1.15 var(--serif)}
+.wave-runs button span,.wave-transport output {font:12px/1.4 var(--folio-meta);font-variant-numeric:tabular-nums}
+.wave-maps {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wave-maps figure {margin:0;min-width:0}
+.wave-maps figcaption {font:15px/1.4 var(--serif);margin-bottom:4px}
+.wave-maps .p05-map {border:1px solid var(--edge)}
+.wave-layer,.wave-spectrum {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wave-layer {color:var(--muted);font:12px/1.4 var(--folio-meta)}
+.wave-layer button,.wave-spectrum button,.wave-transport button {border-radius:4px;padding:4px 9px;font:14px/1.25 var(--serif)}
+.wave-spectrum {border-top:1px solid var(--rule);padding-top:10px}
+.wave-spectrum div {display:grid;color:var(--muted);font:14px/1.4 var(--serif)}
+.wave-spectrum strong {color:var(--blue);font:500 clamp(28px,6.3cqw,46px)/1.15 var(--serif);font-variant-numeric:tabular-nums}
+.wave-transport {display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center}
+.wave-transport .p05-card-trace {height:48px}
+#inverse-card .folio-foot {margin-top:auto}

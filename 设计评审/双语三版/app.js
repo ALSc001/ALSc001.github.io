@@ -177,6 +177,8 @@ function render(){
   if(mast){
     const incoming=root.querySelector('.folio-mast');
     // Keep the header and focused controls alive across Astro page swaps.
+    const nav=mast.querySelector('nav'),newNav=incoming.querySelector('nav');
+    if(nav.childElementCount!==newNav.childElementCount)nav.innerHTML=newNav.innerHTML;
     const links=mast.querySelectorAll('a');
     incoming.querySelectorAll('a').forEach((next,i)=>{
       const link=links[i];
