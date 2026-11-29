@@ -515,7 +515,7 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .folio-grid [data-project-tile=reconstruction] .folio-intro {display:flex;flex-direction:column;align-items:flex-start;margin:0;border-right:1px solid var(--edge);padding-right:clamp(10px,2vw,28px)}
 .folio-grid [data-project-tile=reconstruction] h2 {font-size:clamp(30px,4.5cqw,65px);text-wrap:balance}
 .score-readout>span,.kernel-pair figcaption {font:13px/1.4 var(--serif);color:var(--muted)}
-#reconstruction-card {scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
+#reconstruction-card,#inverse-card {scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
 #reconstruction-card .folio-intro h2 {font-size:clamp(28px,3.7cqw,48px)}
 .card-camera {width:100%;margin-top:18px}
 .card-camera label,.reconstruction-transport,.reconstruction-key,.reconstruction-readout {display:flex;justify-content:space-between;align-items:center;gap:8px 14px;font:12px/1.4 var(--folio-meta)}
