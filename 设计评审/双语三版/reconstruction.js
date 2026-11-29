@@ -96,26 +96,129 @@ function wireSurfaceDivider(stage,key='reconstruction'){
   restore();return restore;
 }
 
+const modelView={lane:0,steps:[0,0,0],scene:'mean',checkpoint:'120'};
+
+function waterModelLanes(){
+  return [
+    {name:t('观测帧重建','Observed-frame reconstruction'),tag:t('重建','Reconstruction'),steps:[
+      [t('同步观测','Align views'),t('三个采样时刻，各 12 个标定视角。','Twelve calibrated views at each of three sampled instants.'),t('以第 1048 帧为例，使用第 1046、1048、1050 帧的相机画面。SAM 3.1 标出可见水面，让不同机位观察到的同一波峰能在下一步对应起来。','For the frame-1048 example, the cameras supply frames 1046, 1048 and 1050. SAM 3.1 marks visible water so the same crest can be matched across views.'),t('36 张图像与水面掩码，目标是中间时刻。','36 images and their masks, with the middle instant as the target.')],
+      [t('估计深度','Estimate depth'),t('掩码内的颜色、相机射线和各视角的时间偏移。','Masked RGB, camera rays and relative observation times.'),t('团队的 VGGT-Ω 前端结合多视角信息，为目标帧的水面像素估计沿相机轴的深度和置信度。反光或遮挡会让不同视角的估计产生分歧。','The team’s adapted VGGT-Ω combines the views to estimate camera-axis depth and confidence for water pixels at the target time. Reflections and occlusion can make views disagree.'),t('目标时刻 12 个机位的深度图与置信度图。','Twelve depth and confidence maps at the target time.')],
+      [t('汇入俯视网格','Pool in 3D'),t('逐像素深度、置信度和相机内外参。','Per-pixel depth and confidence, camera intrinsics and poses.'),t('沿标定相机的射线把观测点放回同一三维坐标系，再按水平位置归入同一个俯视格。这样，来自不同方向的观测可以共同描述一小块水面。','Back-project each observation along its calibrated ray, then group samples by their horizontal position. Several views can now contribute evidence about the same patch of water.'),t('水平网格上每格 13 个特征通道。','13 evidence channels per horizontal grid cell.')],
+      [t('恢复水面','Recover surface'),t('13 通道俯视特征。','The 13-channel evidence grid.'),t('U-Net 为每个格子估计水面高度及干湿状态。训练用模拟几何监督高度，并给较陡的区域更高权重。研究报告选用了深度与高度模块联合微调的第 3,000 步。','A U-Net predicts height and wet/dry status per cell. Simulated geometry supervises height, with extra weight on steep slopes. The report uses step 3,000 of joint depth and height tuning.'),t('已观测时刻的水面高度图与有效水域，可与参考水面逐格比较。','A height map and wet region at the observed instant, ready for cell-by-cell comparison.')]
+    ]},
+    {name:t('E3 · 预测未来一秒','E3 · forecast the next second'),tag:t('预测 E3','Forecast E3'),steps:[
+      [t('过去九帧','Past nine'),t('按 12 fps 采样的最近九次观测。','The last nine observations sampled at 12 fps.'),t('将过去观测的深度投影到间距 0.05 m 的水平网格，并记录哪些位置有相机证据。最晚的一帧就是本次预测的起报时刻。','Project past depths onto a horizontal grid at 0.05 m spacing and mark where cameras supplied evidence. The latest observation is the time at which the forecast is issued.'),t('六个观测特征通道和一个覆盖标记。','Six evidence channels and a coverage flag.')],
+      [t('补全近三帧','Recover last three'),t('带覆盖标记的历史观测网格。','Past evidence grids with coverage flags.'),t('冻结的变分自编码器（VAE）重建最后三个观测时刻的水面，也为被浪尖或礁石遮挡的位置估计高度。','A frozen variational autoencoder (VAE) reconstructs the last three observed surfaces, including height estimates for cells hidden behind a crest or rock.'),t('三张对齐的历史水面。','Three aligned historical surfaces.')],
+      [t('估计初态','Infer initial state'),t('过去的水面变化与观测证据。','Recent surface motion and observed evidence.'),t('第二个编码器–解码器估计起始高度、速度势和水深。高度描述波形，速度势提供运动信息，因此形状相近的波峰也可能朝不同方向传播。','A second encoder–decoder estimates initial height, velocity potential and water depth. Height describes shape. Potential carries motion information, so similar-looking crests can travel in different directions.'),t('可交给波浪求解器的初始状态。','An initial state for the wave solver.')],
+      [t('推进与修正','Advance and correct'),t('初始高度、速度势和水深。','Initial height, velocity potential and water depth.'),t('可微谱波浪求解器以 1/48 秒为步长向前推进，学习到的残差再修正预测高度。在 COAST12 的同一目标时刻，对照提前半秒和一秒发出的预测，可以看到细窄浪脊随时距变宽。','A differentiable spectral wave solver advances in 1/48-second steps, and a learned residual corrects the heights. At one COAST12 target instant, compare forecasts issued half a second and one second earlier to see the narrow crest broaden.'),t('未来一秒内的水面预测及近水面速度估计。','Forecast surface heights up to one second ahead and near-surface velocity estimates.')]
+    ]},
+    {name:t('U-kd · 统一重建与预测','U-kd · unified reconstruction and forecast'),tag:t('统一版 U-kd','Unified U-kd'),steps:[
+      [t('教师蒸馏','Distill teacher'),t('训练时的历史观测和冻结重建 VAE 的输出。','Past observations and outputs from the frozen reconstruction VAE during training.'),t('训练时，冻结模型给出重建目标，统一网络学习复现这些水面。部署时，同一个网络承担重建和预测。','During training the frozen model supplies surface targets for the unified network to reproduce. At inference one network handles reconstruction and forecasting.'),t('一个用于推理的统一网络。','One unified inference network.')],
+      [t('恢复近五帧','Recover last five'),t('起报时刻及此前的观测。','Observations up to the forecast origin.'),t('统一网络恢复最后五个已观测时刻的水面，并在最后一次观测的前两个时间步初始化求解器。','The unified network reconstructs the last five observed surfaces and initializes the solver two time steps before the last observation.'),t('五张历史水面，以及位于观测窗口内的求解初态。','Five reconstructed surfaces and a solver state initialized inside the observation window.')],
+      [t('连续推演','Roll forward'),t('窗口内的求解初态。','The state initialized inside the observation window.'),t('同一条轨迹先推进到最后一次观测，再继续向未来推进一秒。这样可以沿时间轴检查历史重建与未来预测如何衔接。','One trajectory advances to the last observation and then continues one second into the future. The transition from reconstruction to forecasting can be inspected along that timeline.'),t('衔接历史水面与未来一秒的轨迹。','A trajectory connecting recent surfaces with the next second.')]
+    ]}
+  ];
+}
+
+function waterModelEvidence(lane){
+  if(lane===2)return `<figure class="model-timeline"><div><span>t − 4</span><span>t − 3</span><b>t − 2</b><span>t − 1</span><b>t</b><span>+1 s</span></div><figcaption>${t('时间示意。最后五次观测以 t 结束，求解器在 t − 2 初始化，轨迹经过 t 后继续到下一秒。','Time schematic. The five observations end at t. The solver starts at t − 2, crosses t and continues one second ahead.')}</figcaption></figure>`;
+  const forecast=lane===1;
+  const panels=forecast?[['target',t('模拟参考','Simulation')],['reconstructed',t('重建','Reconstruction')],['half-second',t('提前 0.5 秒','0.5 s ahead')],['one-second',t('提前 1 秒','1 s ahead')]]:[['camera-1',t('机位 1','Camera 1')],['camera-2',t('机位 2','Camera 2')],['camera-3',t('机位 3','Camera 3')],['surface',t('同帧模拟网格','Matching mesh')]];
+  return `<figure class="model-plates"><div>${panels.map(([file,label])=>`<div><img loading="lazy" width="${forecast?320:406}" height="${forecast?286:228}" src="${archiveAsset('studies/water-model/'+file+'.webp')}" alt=""><span>${label}</span></div>`).join('')}</div>
+  <figcaption>${forecast?t('论文图 2。四幅图都对应 COAST12 的 2.33 秒。红色处较高，蓝色处较低，黑色为干区。','Report Fig. 2. All four maps show COAST12 at 2.33 s. Red is higher, blue lower and black dry.'):t('论文图 1。从三个方向看同一段浪，再对照模拟网格，岩石遮住的区域随视角而变。','Report Fig. 1. Three views of the same wave and its simulation mesh show how the rocks hide different parts of the water.')}</figcaption></figure>`;
+}
+
+function waterModelFlow(){
+  const lanes=waterModelLanes();
+  return `<section id="model-pipeline" class="water-model" aria-labelledby="model-heading"><h2 id="model-heading">${t('模型 · 从重建到预测','Model · reconstruction and forecasting')}</h2>
+    <p>${t('同一片浪有两个时间问题。重建用相邻时刻的多机位画面估计已经发生的水面。预测从最后一次观测出发，估计随后一秒的变化。点开节点，查看每一步收到什么、怎样处理、输出什么。','The same wave poses two timing questions. Reconstruction uses neighboring observations to recover an observed surface. Forecasting starts at the last observation and estimates how the water will move over the next second. Select a node to inspect its inputs, operation and output.')}</p>
+    <div class="model-layout"><div class="model-map">
+    <div class="model-lane-picker" role="group" aria-label="${t('选择模型路线','Choose a model path')}">${lanes.map((lane,i)=>`<button type="button" data-model-lane="${i}" aria-pressed="${modelView.lane===i}">${lane.tag}</button>`).join('')}</div>
+    ${lanes.map((lane,i)=>`<div class="model-lane" data-lane-row="${i}" data-current="${modelView.lane===i}"><h3>${lane.name}</h3><ol>${lane.steps.map(([name],j)=>`<li><button type="button" data-model-node="${i}.${j}" aria-controls="model-detail" aria-pressed="${modelView.lane===i&&modelView.steps[i]===j}">${name}</button></li>`).join('')}</ol></div>`).join('')}
+    </div><section id="model-detail" class="model-detail" aria-labelledby="model-node-title"><div data-model-copy></div><div data-model-evidence></div></section></div></section>`;
+}
+
+
+// Post-filter evaluation on common valid cells, 96 frames per scene, in scene-length units.
+// Each pair is [height MAE, adjacent-frame height-change MAE], ordered val06 then val07.
+const waterModelScores={
+  jiayi: [[0.016694646, 0.0057836818], [0.0380615243, 0.0147076433]],
+  official_sdf: [[0.1979350829, 0.0164622382], [0.3408017203, 0.0318646229]],
+  official_local: [[0.1950948759, 0.0357910103], [0.347329966, 0.0507743659]],
+  step48_sdf: [[0.1726500411, 0.0139953448], [0.2411827506, 0.0309494676]],
+  step48_local: [[0.1742623528, 0.0286150337], [0.2525141229, 0.0464998369]],
+  fixed_sdf: [[0.0992752378, 0.0121358605], [0.1181577216, 0.0264675901]],
+  fixed_height: [[0.0971208671, 0.0224082681], [0.1168102633, 0.038683122]]
+};
+
+function modelScoreRows(){
+  const tuned=modelView.checkpoint==='48'?['step48_sdf','step48_local']:['fixed_sdf','fixed_height'];
+  const official=t('官方冻结深度头','Frozen official depth head');
+  const head=t('仅微调深度头 · 第 '+modelView.checkpoint+' 步','Depth head only · step '+modelView.checkpoint);
+  const sdf=t('时空 SDF','Space–time SDF'),local=t('局部高度拟合','Local height fit');
+  const routes=[
+    ['jiayi','01','Jiayi Song',t('学习式高度模型','Learned height model'),t('适配前端 + U-Net · 第 3,000 步','Adapted front end + U-Net · step 3,000')],
+    ['official_sdf','02','Scout Liao',sdf,official],['official_local','03','Scout Liao',local,official],
+    [tuned[0],'04','Scout Liao',sdf,head],[tuned[1],'05','Scout Liao',local,head]
+  ];
+  return routes.map(([method,id,author,fit,front])=>{
+    const [a,b]=waterModelScores[method];
+    const nums=modelView.scene==='mean'?a.map((v,i)=>(v+b[i])/2):(modelView.scene==='val06'?a:b);
+    return `<tr data-result="${method}"><th scope="row"><small>${id} · ${author}</small><strong>${fit}</strong><span>${front}</span></th><td>${nums[0].toFixed(4)}</td><td>${nums[1].toFixed(4)}</td></tr>`;
+  }).join('');
+}
+
+function waterModelComparison(){
+  return `<section id="model-experiments" class="model-experiments" aria-labelledby="model-experiments-title"><h2 id="model-experiments-title">${t('我的四条对照路线','My four comparison pipelines')}</h2>
+    <p>${t('我固定主干和相机头，只微调 DPT 深度头。官方和微调后的预测分别经过同样的跨视角筛选，每个版本每帧保留 50,000 个锚点，再把它们交给两种拟合方法。时空 SDF 用 96 帧的锚点拟合一个随时间变化的隐式曲面，局部方法在每帧有观测的 5 × 5 邻域内拟合平面。表中第一行是 Jiayi 的完整系统，后四行是我的实验。','I froze the backbone and camera head and tuned only the DPT depth head. I ran the same cross-view checks on the original and tuned depths. For each head I kept 50,000 anchors per frame and passed those anchors to both fitters. The space–time SDF fits one implicit surface over 96 frames. The local method fits a plane in observed 5 × 5 neighborhoods, frame by frame. Jiayi’s full system is the first row. The next four are my experiments.')}</p>
+    <div class="model-filters"><label>${t('验证场景','Validation scene')} <select data-model-scene>${[['mean',t('06 与 07 等权平均','06 and 07 · equal mean')],['val06',t('场景 06','Scene 06')],['val07',t('场景 07','Scene 07')]].map(([v,n])=>`<option value="${v}" ${modelView.scene===v?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label>${t('路线 04、05 的深度头','Depth head for 04 and 05')} <select data-model-checkpoint>${['48','120'].map(v=>`<option value="${v}" ${modelView.checkpoint===v?'selected':''}>${t('第 '+v+' 步','Step '+v)}${v==='120'?t(' · 报告采用',' · report selection'):''}</option>`).join('')}</select></label></div>
+    <table class="model-scores"><caption data-score-caption aria-live="polite"></caption><thead><tr><th scope="col">${t('路线与训练设置','Pipeline and training setup')}</th><th scope="col">${t('高度 MAE','Height MAE')}</th><th scope="col">${t('变化量 MAE','Change MAE')}</th></tr></thead><tbody>${modelScoreRows()}</tbody></table>
+    <p>${t('每个场景评估 96 帧。各方法使用相同的时间滤波，在共同有效格点上评分。高度 MAE 衡量垂直偏差，变化量 MAE 衡量相邻帧高度变化的偏差。两列均使用 Houdini 场景长度单位，数值越小越好。','Each scene has 96 scored frames. All methods use matched temporal filtering and common valid cells. Height MAE measures vertical error. Change MAE measures error in the height change between adjacent frames. Both use Houdini scene-length units. Lower is better.')}</p>
+    <p>${t('对照 02 与 04，可以单独看微调深度头对同一种 SDF 拟合的影响。再对照 04 与 05，可以只换拟合方法。在两场平均、第 120 步下，两种方法的高度误差接近，SDF 的变化量误差更低（0.0193 与 0.0305）。','Compare 02 with 04 to isolate depth-head tuning with the SDF fixed. Compare 04 with 05 to isolate the surface fitter. At step 120, averaged over both scenes, the fitters have similar height error, while the SDF tracks changes more closely (0.0193 versus 0.0305).')}</p>
+    <h3>${t('E3 · 从十二个视角减到一个会怎样？','E3 · what changes with one view instead of twelve?')}</h3>
+    <p>${t('阴天，提前一秒预测。误差按各场景参考水面的高度范围归一化。COAST12 的误差随视角减少略升，较平缓的 V08 对机位数更敏感。','One-second E3 forecasts under overcast light. Each error is normalized by that scene’s reference height range. COAST12 changes only slightly as views are removed, while calmer V08 is more sensitive.')}</p>
+    <table class="model-scores model-forecast-scores" aria-label="${t('E3 一秒预测误差','E3 one-second forecast error')}"><thead><tr><th scope="col">${t('场景','Scene')}</th><th scope="col">${t('12 个视角','12 views')}</th><th scope="col">${t('1 个视角','1 view')}</th></tr></thead><tbody><tr><th scope="row">COAST12</th><td>4.41%</td><td>4.85%</td></tr><tr><th scope="row">V08</th><td>5.48%</td><td>14.52%</td></tr></tbody></table>
+    <div class="paper-overview-links"><a href="${archiveAsset('studies/water-report.pdf')}" target="_blank" rel="noopener">${t('阅读 11 月 28 日研究报告','Read the 28 November research report')} ↗</a><a href="${archiveAsset('studies/five-experiments.pdf')}" target="_blank" rel="noopener">${t('查看五条路线的原始汇报','Open the five-pipeline presentation')} ↗</a></div></section>`;
+}
+
+function wireWaterModel(section,experiments){
+  const lanes=waterModelLanes(),by=selector=>section.querySelector(selector);
+  const nodes=[...section.querySelectorAll('[data-model-node]')],pickers=[...section.querySelectorAll('[data-model-lane]')];
+  const rows=[...section.querySelectorAll('[data-lane-row]')];
+  let shownLane=-1;
+  function select(laneIndex,stepIndex){
+    modelView.lane=laneIndex;modelView.steps[laneIndex]=stepIndex;
+    const lane=lanes[laneIndex],[name,input,action,output]=lane.steps[stepIndex];
+    nodes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelNode===laneIndex+'.'+stepIndex)));
+    pickers.forEach((b,i)=>b.setAttribute('aria-pressed',String(laneIndex===i)));
+    rows.forEach((r,i)=>r.dataset.current=String(i===laneIndex));
+    by('[data-model-copy]').innerHTML=`<small>${lane.tag} · ${stepIndex+1} / ${lane.steps.length}</small><h3 id="model-node-title" aria-live="polite">${name}</h3><p>${action}</p><dl><dt>${t('输入','Input')}</dt><dd>${input}</dd><dt>${t('输出','Output')}</dt><dd>${output}</dd></dl>`;
+    if(shownLane!==laneIndex){by('[data-model-evidence]').innerHTML=waterModelEvidence(laneIndex);shownLane=laneIndex}
+  }
+  nodes.forEach(b=>b.onclick=()=>{const [lane,step]=b.dataset.modelNode.split('.').map(Number);select(lane,step)});
+  pickers.forEach((b,i)=>b.onclick=()=>select(i,modelView.steps[i]));
+  select(modelView.lane,modelView.steps[modelView.lane]);
+  const scene=experiments.querySelector('[data-model-scene]'),ckpt=experiments.querySelector('[data-model-checkpoint]');
+  function refreshScores(){
+    modelView.scene=scene.value;modelView.checkpoint=ckpt.value;
+    experiments.querySelector('.model-scores tbody').innerHTML=modelScoreRows();
+    experiments.querySelector('[data-score-caption]').textContent=scene.selectedOptions[0].textContent+' · '+ckpt.selectedOptions[0].textContent;
+  }
+  scene.onchange=ckpt.onchange=refreshScores;refreshScores();
+}
+
+
 function reconstructionMethods(){
-  const solver=`<div class="solver-wave"><h3>${t('改变初始速度势','Change the initial velocity potential')}</h3><p>${t('解析示意采用 0.8 m 水深、2 m 波长与 2 cm 振幅。保持初始波形一致，反转速度势，看同一波峰向哪里移动。','This analytic example uses 0.8 m depth, a 2 m wavelength and 2 cm amplitude. Reverse the initial potential and follow the same crest.')}</p>
+  const solver=`<div class="solver-wave"><h3>${t('求解器示意 · 改变初始速度势','Solver illustration · change the initial velocity potential')}</h3><p>${t('解析示意采用 0.8 m 水深、2 m 波长与 2 cm 振幅。保持初始波形一致，反转速度势，看同一波峰向哪里移动。','This analytic example uses 0.8 m depth, a 2 m wavelength and 2 cm amplitude. Reverse the initial potential and follow the same crest.')}</p>
   <select aria-label="${t('传播方向','Propagation direction')}"><option value="1">${t('向右','Rightward')}</option><option value="-1">${t('向左','Leftward')}</option></select><svg viewBox="0 0 240 60" role="img" aria-label="${t('规则波剖面','Regular wave profile')}"><path d="M0 30H240" stroke="#aaa"/><polyline fill="none" stroke="#304bc6" stroke-width="2"/></svg><label class="archive-time">${t('时间','Time')}<input type="range" min="0" max="100" value="25"><output></output></label></div>`;
-  const pipeline=studyPipeline('water-pipeline',t('沿一组观测走过模型','Follow an observation through the model'),[
-    [t('采集','Capture'),t('同步渲染各机位的 RGB、相机标定与水面掩膜。保留模拟几何，在评估时用作真值。','Render synchronized RGB views, camera calibration and water masks. Reserve the simulation geometry for evaluation.')],
-    [t('反投影','Back-project'),t('估计深度和置信度，将各视图的水像素反投影到相同的三维坐标。','Estimate depth and confidence and back-project the water pixels into a shared 3D coordinate system.')],
-    [t('重建','Reconstruct'),t('将观测聚合为网格特征，估计水面高度与掩膜。与时空 SDF、局部平面拟合在相同时刻对照。','Aggregate observations on a grid and estimate height and mask. Compare with space–time SDF and local plane fitting at matching times.')],
-    [t('预测','Forecast'),t('从观测窗口向前预测 0.25、0.5 和 1 秒，再用同一未来时刻的参考高度计算误差。','Forecast 0.25, 0.5 and 1 second ahead and score against the reference height at that future instant.')]
-  ]);
   const papers=studyPapers([
     ['capacity',t('相机覆盖、环境与采集预算','Camera coverage, environment and capture budget'),'EN · 3 pp.'],
     ['solver',t('Jiayi 的方程怎样接入 Houdini FLIP','Integrating Jiayi’s equations with Houdini FLIP'),'中文 · 17 pp.'],
     ['validation-07',t('验证场景 07 · 逐帧比较','Validation scene 07 · frame-by-frame comparison'),'EN · 16 pp.'],
     ['five-experiments',t('五组模型实验与结果','Five reconstruction experiments and their results'),'EN · 24 pp.']
   ]);
-  return pipeline+studyReader(t('从模拟数据到未来海面','From simulated observations to future surfaces'),[
-    [t('采集与筛选','Generate and select observations'),t('先独立改变振幅、振幅缩放、风速、方向与波峰宽度，再比较相机覆盖、光照和遮挡。下方五组视频保留了高低参数的直接对照。课程生产集记录 10 次模拟、36 个相机和每次 96 帧。更新的 20 场景机位实验检验覆盖与产能；它是下一轮采集设计。','Vary amplitude, amplitude scale, wind speed, direction and crest width separately, then compare coverage, lighting and occlusion. The five clips below preserve the parameter sweeps. The course production set records 10 simulations, 36 cameras and 96 frames per simulation. The newer 20-scene layout tests coverage and throughput for the next collection.')],
-    [t('重建与三条对照路线','Reconstruct and compare three methods'),t('标定图像和水面掩膜 → 深度与置信度 → 多视角反投影 → 网格特征 → U-Net 高度和水体掩膜。同一批观测还用于时空 SDF 与局部平面拟合。在 val06 / val07 的 96 帧评估中，高度 MAE 分别为学习高度 0.0274 m、微调前端 + SDF 0.1087 m、微调前端 + 局部拟合 0.1070 m。','Calibrated views and water masks feed depth and confidence estimation, back-projection, grid features and a U-Net height/mask head. The same observations also feed a space–time SDF and a local plane fit. On the 96-frame val06/val07 evaluation, height MAE was 0.0274 m for learned height, 0.1087 m for tuned depth + SDF and 0.1070 m for tuned depth + local fitting.')],
-    [t('预测与 Houdini 求解器','Forecast and drive the Houdini solver'),t('重建估计观测窗口的中心帧。预测实验用 E3 推进未来水面，阴天条件下使用 12 台相机，COAST12 的一秒预测误差为该场景参考高度范围的 4.41%。U-kd 从 E3 初始化并接受 20,000 步教师训练。另一个 V06 工程实验由 Jiayi 的方程推进高度 η 和速度势 ψ，把三维目标速度写入压力投影之后、粒子更新之前的 FLIP 网格。碰撞和液面重建仍由 Houdini 完成。','Reconstruction estimates the observed center frame. E3 forecasts a future surface; the one-second error for twelve overcast views of COAST12 is 4.41% of the scene’s reference height range. U-kd starts from E3 and uses 20,000 teacher-training steps. In a separate V06 engineering study, Jiayi’s equations advance height η and potential ψ. The target 3D velocity enters the FLIP grid after pressure projection and before particle update; Houdini handles collisions and meshing.')]
-  ],'water-slides',9,solver+papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读完整研究报告','Read the full research report')+' ↗</a>');
+  return waterModelFlow()+waterModelComparison()+studyReader(t('模型资料与求解器示意','Model materials and solver demonstration'),[],'water-slides',9,solver+papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
 }
 function reconstructionCase(project){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
@@ -587,6 +690,7 @@ function drawHeightProfile(chart,index,row,col,wave=null){
 }
 
 function wireReconstructionCase(lab){
+  wireWaterModel(document.getElementById('model-pipeline'),document.getElementById('model-experiments'));
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
   const find=selector=>lab.querySelector(selector);
   const inputCam=find('[data-gentle-camera]'),inputFrame=find('[data-gentle-frame]'),inputImage=find('[data-gentle-picture]');
