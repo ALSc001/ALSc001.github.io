@@ -51,7 +51,8 @@ function Flow({host}){
     href:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(result(),null,2)),
   } : null;
   function openReplay(){
-    const url=new URL(location.href);
+    const url=new URL(zh?'index.html':'en.html',base);
+    url.searchParams.set('lang',zh?'zh':'en');
     url.searchParams.set('candidate',s.Set);url.searchParams.set('versus',s.Set===5?1:5);url.searchParams.set('p05Frame',frameNumber(s.Frame));
     if(s.Delta)url.searchParams.set('p05Map','delta');else url.searchParams.delete('p05Map');url.hash='p05-replay';location.assign(url.href);
   }

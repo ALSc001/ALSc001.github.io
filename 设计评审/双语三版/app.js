@@ -15,8 +15,13 @@ const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(q
 const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
+if(siteBuild && (page==='tools'||page==='labOcean') && routeURL.hash==='#p05-replay'){
+  const cn=(query.get('lang')||document.body.dataset.entryLanguage)==='zh';
+  const next=new URL(cn?'index.html':'en.html',siteBase);
+  next.search=routeURL.search;next.hash=routeURL.hash;location.replace(next.href);
+}
 if(siteBuild && page==='tools'){
-  const legacyBranches={'#native-walkthrough':'labOcean','#p05-replay':'labOcean','#milk-workflow':'labMilk'};
+  const legacyBranches={'#native-walkthrough':'labOcean','#milk-workflow':'labMilk'};
   const branch=legacyBranches[routeURL.hash];
   if(branch){
     const next=new URL(routeURL);
@@ -248,7 +253,9 @@ function render(){
     wireStudyReaders();
     const stopChapters=wireChapterPlayers(),stopFilms=wireFullFilms();
     const stopLab=siteBuild && (page==='labOcean'||page==='labMilk') ? wireParameterGuide() : null;
-    release=()=>{stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
+    const sweep=root.querySelector('[data-ocean-sweep]');
+    const stopSweep=sweep?wireOceanSweep(sweep):null;
+    release=()=>{stopSweep?.();stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
     const printButton=root.querySelector('[data-print]');
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();

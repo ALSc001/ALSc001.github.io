@@ -152,7 +152,12 @@ function loadFolioState(){
     archiveCuts.f1160=bounded('filmCut',0,100,50);
     archiveCuts.rbd=bounded('rbdCut',0,100,50);
   }
-  if(page==='tools'||page==='labOcean'){
+  if(siteBuild && (page==='home'||page==='labOcean')){
+    sweepState.parameter=Math.max(0,sweepParameters.findIndex(p=>p.key===query.get('sweep')));
+    sweepState.level=bounded('sweepLevel',0,3,3);
+    sweepState.frame=bounded('sweepSample',0,95,48);
+  }
+  if(page==='home'||page==='tools'||page==='labOcean'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
     p05Pair.side=query.get('p05Side')==='b'?'b':'a';
@@ -248,8 +253,8 @@ function visitURL(href){
     waveIndex:homeArchive&&inverseCardState.index!==48?inverseCardState.index:null,waveView:homeArchive&&inverseCardState.difference?'delta':null,
     p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
     p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
-    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
-    p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
+    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL||homeArchive?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
+    p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:(pluginURL||homeArchive)&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
     sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:(paperURL||(homeURL&&page==='home'))&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
@@ -259,6 +264,11 @@ function visitURL(href){
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:inverseURL?paperCandidate:miniState.inverse||null,
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
+  if(siteBuild && (page==='home'||page==='labOcean')&&(homeURL||pluginURL)){
+    values.sweep=sweepState.parameter?sweepParameters[sweepState.parameter].key:null;
+    values.sweepLevel=sweepState.level!==3?sweepState.level:null;
+    values.sweepSample=sweepState.frame!==48?sweepState.frame:null;
+  }
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
   if(page==='procedural'&&(url.pathname.endsWith('/sci-fi-gun.html')||url.searchParams.get('p')==='procedural')){
     if(modelState.frame!==modelClip.cover)url.searchParams.set('hdaFrame',modelState.frame);
