@@ -321,7 +321,7 @@ function archiveCard(){
 
 function archiveProjects(){
   return [
-    {id:'f1160',title:'F1160',wipeLeft:1,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
+    {id:'f1160',title:'F1160',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
       note:t('左右拖动中线，对照 SHOT2 第 51 帧的白模和成片。沿着眼窝看到额头，观察金属反光和划痕怎样贴合模型。','Drag the divider across frame 51 of SHOT2 to compare the clay and final renders. Follow the eye socket up to the forehead to see how the reflections and scratches follow the model.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final&shotFrame=51'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay&shotFrame=51'}]},
@@ -355,9 +355,9 @@ function archiveWipe(project){
   const plane=view=>`<span class="archive-plane"><img loading="lazy" draggable="false" alt="" src="${archiveAsset(view.image)}" data-crop="${view.crop}"></span>`;
   return `<div class="archive-screen archive-wipe" style="--cut:${cut}%">
     ${plane(right)}${plane(left)}
-    <span class="shot-pass clay" aria-hidden="true">${left.name}</span><span class="shot-pass final" aria-hidden="true">${right.name}</span>
     <span class="archive-divider" aria-hidden="true"></span>
-    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>`;
+    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>
+    <div class="archive-legend"><span>${left.name}</span><span>${right.name}</span></div>`;
 }
 function archiveTile(project){
   const {id,title,kind,note,views,video}=project;
@@ -382,12 +382,13 @@ function archiveTile(project){
 
 function wireArchiveWipe(tile,project){
   const stage=tile.querySelector('.archive-wipe'),handle=stage.querySelector('.archive-handle');
-  const labels=stage.querySelectorAll('.shot-pass'),left=project.wipeLeft,right=1-left;
+  const labels=tile.querySelectorAll('.archive-legend span'),left=project.wipeLeft,right=1-left;
   function reveal(value){
     const cut=Math.max(0,Math.min(100,Math.round(value)));
     archiveCuts[project.id]=cut;
     stage.style.setProperty('--cut',cut+'%');
-    labels[0].hidden=cut<12;labels[1].hidden=cut>88;
+    labels[0].classList.toggle('selected',cut>=50);
+    labels[1].classList.toggle('selected',cut<50);
     handle.setAttribute('aria-valuenow',String(cut));
     handle.setAttribute('aria-valuetext',project.views[left].name+' '+cut+'%, '+project.views[right].name+' '+(100-cut)+'%');
     const selected=cut===50?0:cut>50?left:right;
@@ -940,7 +941,7 @@ function folioWall(){
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(plugin.href,t('进入工具','View tool')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
-  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.')};
+  const captions={reel:t('我独立完成的毕业短片。从机器人抬头切到雪地全景，再看肩甲近景。选「SHOT2 同帧对照」可拖动中线，比较白模与成片。','My solo graduation film. The robot looks up, the view opens onto the snow, then cuts to the weathered armor. Select SHOT2 comparison to reveal the clay and final renders at the same frame.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
     if(p.id==='gaussian'){
       const project={...p,href:p.href+'#gs-compare'};
@@ -2289,19 +2290,68 @@ function wireModelCase(article){
 
 function fxPreview(shot){
   const poster=fxMedia(shot.id+'-frame51.webp');
-  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage" data-tile-interactive style="--cut:${miniState.reel}%;--shot-still:url('${poster}')">
+  const showcase=page==='home'&&layout==='folio';
+  const clip=showcase?`<div class="film-loop" data-loop-screen>
+    <video muted playsinline loop preload="none" poster="${fxMedia('f1160-home-loop.webp')}" src="${fxMedia('f1160-home-loop.mp4')}" aria-label="${t('F1160 三个成片镜头','Three finished shots from F1160')}"></video>
+    <span class="film-loop-shot" aria-live="off">SHOT2</span>
+    <button type="button" class="film-loop-play">${t('播放','Play')}</button></div>`:'';
+  const modes=showcase?`<div class="film-card-modes" role="group" aria-label="${t('预览方式','Preview mode')}"><button type="button" data-film-mode="loop">${t('三镜头连播','Three-shot loop')}</button><button type="button" data-film-mode="breakdown">${t('SHOT2 同帧对照','SHOT2 comparison')}</button></div>`:'';
+  return `<div class="mini-demo" data-mini="reel"><div class="film-card-view" data-tile-interactive>${clip}<div class="shot-stage" data-tile-interactive ${showcase?'hidden':''} style="--cut:${miniState.reel}%;--shot-still:url('${poster}')">
     <canvas data-render="final" aria-hidden="true"></canvas><canvas data-render="clay" aria-hidden="true"></canvas>
     <span class="shot-pass clay">${t('白模','Clay')}</span><span class="shot-pass final">${t('成片','Final')}</span><span class="split-mark" aria-hidden="true"></span>
     <input class="split-input" type="range" min="0" max="100" value="${miniState.reel}" aria-label="${t('白模画面占比','Clay render share')}">
-    <video hidden muted playsinline preload="none"></video><span class="shot-status" role="status"></span></div>
+    <video hidden muted playsinline preload="none"></video><span class="shot-status" role="status"></span></div>${modes}</div>
     <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('SHOT2 时间轴','SHOT2 timeline')}"><output></output></label></div>`;
 }
 
 function fxMedia(name){return siteBuild?siteAsset('fx/'+name):'../../public/fx/'+name}
 
+let filmPreviewMode,filmLoopTime=0,filmLoopPaused=false;
+function wireFilmLoop(el,stage){
+  const screen=el.querySelector('[data-loop-screen]');
+  if(!screen)return ()=>{};
+  const player=screen.querySelector('video'),play=screen.querySelector('button'),shot=screen.querySelector('.film-loop-shot');
+  const timeline=el.querySelector('.shot-timeline'),modes=el.querySelectorAll('[data-film-mode]');
+  // Existing links to a particular SHOT2 frame open its comparison.
+  filmPreviewMode??=routeURL.hash==='#fx-shot2'&&query.has('shotFrame')?'breakdown':'loop';
+  let visible=false,disposed=false;
+  player.muted=true;
+  if(filmLoopTime>0)player.currentTime=filmLoopTime;
+  function label(){
+    play.textContent=player.paused?t('播放','Play'):t('暂停','Pause');
+  }
+  function updateShot(){
+    const frame=Math.floor(player.currentTime*24);
+    shot.textContent=frame<101?'SHOT2':frame<203?'SHOT4':'SHOT5';
+  }
+  function syncPlayback(){
+    if(disposed||!visible||document.hidden||filmLoopPaused||screen.hidden){player.pause();return}
+    player.play().catch(label);
+  }
+  function show(mode){
+    filmPreviewMode=mode;
+    screen.hidden=mode!=='loop';
+    stage.hidden=timeline.hidden=!screen.hidden;
+    for(const b of modes)b.setAttribute('aria-pressed',String(b.dataset.filmMode===mode));
+    syncPlayback();
+  }
+  for(const b of modes)b.onclick=()=>show(b.dataset.filmMode);
+  play.onclick=()=>{filmLoopPaused=!player.paused;syncPlayback()};
+  player.onplay=player.onpause=label;
+  player.ontimeupdate=updateShot;
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback()});
+  observer.observe(el.querySelector('.film-card-view'));
+  document.addEventListener('visibilitychange',syncPlayback);
+  show(filmPreviewMode);updateShot();label();
+  return ()=>{
+    disposed=true;observer.disconnect();document.removeEventListener('visibilitychange',syncPlayback);
+    filmLoopTime=player.currentTime;player.pause();
+  };
+}
+
 function wireFxPreview(el){
   const shot=fxShots().find(s=>s.id===homeFxShot);
-  const video=el.querySelector('video'), stage=el.querySelector('.shot-stage'), range=el.querySelector('.shot-timeline input');
+  const stage=el.querySelector('.shot-stage'),video=stage.querySelector('video'),range=el.querySelector('.shot-timeline input');
   const divider=stage.querySelector('.split-input'), planes=stage.querySelectorAll('canvas');
   const links=el.closest('article').querySelectorAll('a[href]');
   const status=el.querySelector('.shot-status');
@@ -2350,7 +2400,8 @@ function wireFxPreview(el){
   divider.oninput=setDivider;
   setDivider();
   showFrame();
-  return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
+  const stopLoop=wireFilmLoop(el,stage);
+  return ()=>{stopLoop();video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
 
 function wireCGReel(section){

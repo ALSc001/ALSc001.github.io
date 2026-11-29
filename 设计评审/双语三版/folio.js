@@ -65,7 +65,7 @@ function archiveCard(){
 
 function archiveProjects(){
   return [
-    {id:'f1160',title:'F1160',wipeLeft:1,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
+    {id:'f1160',title:'F1160',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
       note:t('左右拖动中线，对照 SHOT2 第 51 帧的白模和成片。沿着眼窝看到额头，观察金属反光和划痕怎样贴合模型。','Drag the divider across frame 51 of SHOT2 to compare the clay and final renders. Follow the eye socket up to the forehead to see how the reflections and scratches follow the model.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final&shotFrame=51'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay&shotFrame=51'}]},
@@ -99,9 +99,9 @@ function archiveWipe(project){
   const plane=view=>`<span class="archive-plane"><img loading="lazy" draggable="false" alt="" src="${archiveAsset(view.image)}" data-crop="${view.crop}"></span>`;
   return `<div class="archive-screen archive-wipe" style="--cut:${cut}%">
     ${plane(right)}${plane(left)}
-    <span class="shot-pass clay" aria-hidden="true">${left.name}</span><span class="shot-pass final" aria-hidden="true">${right.name}</span>
     <span class="archive-divider" aria-hidden="true"></span>
-    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>`;
+    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>
+    <div class="archive-legend"><span>${left.name}</span><span>${right.name}</span></div>`;
 }
 function archiveTile(project){
   const {id,title,kind,note,views,video}=project;
@@ -126,12 +126,13 @@ function archiveTile(project){
 
 function wireArchiveWipe(tile,project){
   const stage=tile.querySelector('.archive-wipe'),handle=stage.querySelector('.archive-handle');
-  const labels=stage.querySelectorAll('.shot-pass'),left=project.wipeLeft,right=1-left;
+  const labels=tile.querySelectorAll('.archive-legend span'),left=project.wipeLeft,right=1-left;
   function reveal(value){
     const cut=Math.max(0,Math.min(100,Math.round(value)));
     archiveCuts[project.id]=cut;
     stage.style.setProperty('--cut',cut+'%');
-    labels[0].hidden=cut<12;labels[1].hidden=cut>88;
+    labels[0].classList.toggle('selected',cut>=50);
+    labels[1].classList.toggle('selected',cut<50);
     handle.setAttribute('aria-valuenow',String(cut));
     handle.setAttribute('aria-valuetext',project.views[left].name+' '+cut+'%, '+project.views[right].name+' '+(100-cut)+'%');
     const selected=cut===50?0:cut>50?left:right;
@@ -684,7 +685,7 @@ function folioWall(){
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(plugin.href,t('进入工具','View tool')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
-  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.')};
+  const captions={reel:t('我独立完成的毕业短片。从机器人抬头切到雪地全景，再看肩甲近景。选「SHOT2 同帧对照」可拖动中线，比较白模与成片。','My solo graduation film. The robot looks up, the view opens onto the snow, then cuts to the weathered armor. Select SHOT2 comparison to reveal the clay and final renders at the same frame.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
     if(p.id==='gaussian'){
       const project={...p,href:p.href+'#gs-compare'};
