@@ -1,4 +1,5 @@
 (() => {
+  const localizedSharePaths = {"cv":"cv","reconstruction":"projects/ocean-reconstruction","tools":"projects/ocean-parameter-lab"};
   function portfolioLanguage(requested, entry, defaultLanguage) {
   for (const language of [requested, entry]) {
     if (language === 'en' || language === 'zh') return language;
@@ -2461,13 +2462,13 @@ function loadFolioState(){
 function visitURL(href){
   const url=new URL(href,location.href);
   if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
-  const pluginURL=siteBuild?url.pathname.endsWith('/ocean-parameter-lab.html'):url.searchParams.get('p')==='tools';
+  const pluginURL=siteBuild?/\/ocean-parameter-lab(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
   const oceanURL=siteBuild?/\/oceanscope(?:-en)?\.html$/.test(url.pathname):url.searchParams.get('p')==='ocean';
-  const paperURL=siteBuild?url.pathname.endsWith('/ocean-reconstruction.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
+  const paperURL=siteBuild?/\/ocean-reconstruction(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
   const fxURL=siteBuild?/\/(?:fx-work|shot2-(?:en|zh))\.html$/.test(url.pathname):url.searchParams.get('p')==='fx';
-  const cvURL=siteBuild?url.pathname.endsWith('/cv.html'):url.searchParams.get('p')==='cv';
+  const cvURL=siteBuild?/\/cv(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='cv';
   const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
   const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
@@ -2578,7 +2579,10 @@ const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
-  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,(page==='home'||page==='cg')?'en':'zh');
+  if(siteBuild){
+    const englishDefault=page==='home'||page==='cg'||localizedSharePaths[document.body.dataset.study||page];
+    return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,englishDefault?'en':'zh');
+  }
   let saved;
   try{saved=localStorage.getItem('als-design-language')}catch{}
   return (query.get('lang')||saved)==='en'?'en':'zh';
@@ -2601,8 +2605,12 @@ function routes(p, otherEdition=edition, paper=study) {
   if(query.get('paper')==='ivory')params.set('paper','ivory');
   let path='view.html';
   if(siteBuild){
-    const topPages={home:'index.html',cv:'cv.html',projects:'projects.html'};
-    path=siteBase+(p==='home'&&lang==='en'?'en.html':p==='ocean'&&lang==='en'?'projects/oceanscope-en.html':topPages[p]||'projects/'+projectIds[p==='research'?paper:p]+'.html');
+    const id=p==='research'?paper:p;
+    const shares=localizedSharePaths[id];
+    const topPages={home:lang==='en'?'en.html':'index.html',projects:'projects.html'};
+    if(shares)path=siteBase+shares+(lang==='zh'?'-zh.html':'.html');
+    else if(p==='ocean'&&lang==='en')path=siteBase+'projects/oceanscope-en.html';
+    else path=siteBase+(topPages[p]||'projects/'+projectIds[id]+'.html');
   }else{
     params.set('v',otherEdition);params.set('p',p);
     if(p==='research')params.set('study',paper);
@@ -2623,7 +2631,7 @@ function updateAddress() {
     }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
     const target=new URL(url);
-    const useSharePath=siteBuild && ['home','fx','ocean'].includes(page);
+    const useSharePath=siteBuild && (['home','fx','ocean'].includes(page)||localizedSharePaths[page==='research'?study:page]);
     history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+location.hash);
   }
 }
@@ -2790,7 +2798,10 @@ function render(){
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();
   }
-  if(siteBuild)root.querySelector('.review-nav')?.remove();
+  if(siteBuild){
+    root.querySelector('.review-nav')?.remove();
+    syncShareEdition();
+  }
 }
 function wireViewer(){
   const canvas=root.querySelector('canvas[data-surface]');
@@ -2902,6 +2913,22 @@ render();
 // incoming demos during Astro's swap, before it measures the new transition
 // targets and restores the scroll position of a history entry.
 // The same stylesheet is retained when navigating between directory depths.
+function syncShareEdition(){
+  const editions=[...document.querySelectorAll('link[rel=alternate][data-share-title]')];
+  const selected=editions.find(link=>link.hreflang===document.documentElement.lang.slice(0,2));
+  if(!selected)return;
+  const {shareTitle,shareDescription}=selected.dataset;
+  document.title=shareTitle;
+  for(const tag of document.querySelectorAll('meta[name=description],meta[property="og:description"],meta[name="twitter:description"]'))tag.content=shareDescription;
+  for(const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]'))tag.content=shareTitle;
+  document.querySelector('meta[property="og:locale"]').content=selected.hreflang==='en'?'en_US':'zh_CN';
+  document.querySelector('meta[property="og:url"]').content=selected.href;
+  // Older shared URLs may select Chinese on the original English path.
+  const path=new URL(selected.href).pathname;
+  if(path!==location.pathname&&editions.some(link=>new URL(link.href).pathname===location.pathname)){
+    history.replaceState(history.state,'',path+location.search+location.hash);
+  }
+}
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
@@ -2922,6 +2949,7 @@ document.addEventListener('astro:before-swap', event => {
   };
 });
 document.addEventListener('astro:page-load', () => {
+  syncShareEdition();
   if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
     if (['#fx-shot2', '#parameter-comparison', '#inverse-replay', '#gs-compare'].includes(anchorAfterSwap)) target?.focus({preventScroll:true});

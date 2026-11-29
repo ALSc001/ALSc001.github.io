@@ -1,9 +1,13 @@
 ---
 import FolioSite from '../../components/FolioSite.astro';
 import { projects } from '../../data/folio-pages';
+import { sharePaths } from '../../data/folio-shares';
 export function getStaticPaths() {
   return [
     ...projects.map(entry => ({params:{project:entry.slug},props:{page:entry.page,study:entry.study}})),
+    ...projects.filter(entry=>sharePaths[entry.study || entry.page]).map(entry=>({
+      params:{project:entry.slug+'-zh'},props:{page:entry.page,study:entry.study,entryLanguage:'zh'}
+    })),
     {params:{project:'oceanscope-en'},props:{page:'ocean',entryLanguage:'en'}},
     ...['zh','en'].map(entryLanguage=>({params:{project:'shot2-'+entryLanguage},props:{page:'fx',entryLanguage,entryShot:'f1160-shot2'}}))
   ];

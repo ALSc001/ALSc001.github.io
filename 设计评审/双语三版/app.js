@@ -16,7 +16,10 @@ const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 function initialLanguage(){
-  if(siteBuild)return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,(page==='home'||page==='cg')?'en':'zh');
+  if(siteBuild){
+    const englishDefault=page==='home'||page==='cg'||localizedSharePaths[document.body.dataset.study||page];
+    return portfolioLanguage(query.get('lang'),document.body.dataset.entryLanguage,englishDefault?'en':'zh');
+  }
   let saved;
   try{saved=localStorage.getItem('als-design-language')}catch{}
   return (query.get('lang')||saved)==='en'?'en':'zh';
@@ -39,8 +42,12 @@ function routes(p, otherEdition=edition, paper=study) {
   if(query.get('paper')==='ivory')params.set('paper','ivory');
   let path='view.html';
   if(siteBuild){
-    const topPages={home:'index.html',cv:'cv.html',projects:'projects.html'};
-    path=siteBase+(p==='home'&&lang==='en'?'en.html':p==='ocean'&&lang==='en'?'projects/oceanscope-en.html':topPages[p]||'projects/'+projectIds[p==='research'?paper:p]+'.html');
+    const id=p==='research'?paper:p;
+    const shares=localizedSharePaths[id];
+    const topPages={home:lang==='en'?'en.html':'index.html',projects:'projects.html'};
+    if(shares)path=siteBase+shares+(lang==='zh'?'-zh.html':'.html');
+    else if(p==='ocean'&&lang==='en')path=siteBase+'projects/oceanscope-en.html';
+    else path=siteBase+(topPages[p]||'projects/'+projectIds[id]+'.html');
   }else{
     params.set('v',otherEdition);params.set('p',p);
     if(p==='research')params.set('study',paper);
@@ -61,7 +68,7 @@ function updateAddress() {
     }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
     const target=new URL(url);
-    const useSharePath=siteBuild && ['home','fx','ocean'].includes(page);
+    const useSharePath=siteBuild && (['home','fx','ocean'].includes(page)||localizedSharePaths[page==='research'?study:page]);
     history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+location.hash);
   }
 }
@@ -228,7 +235,10 @@ function render(){
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();
   }
-  if(siteBuild)root.querySelector('.review-nav')?.remove();
+  if(siteBuild){
+    root.querySelector('.review-nav')?.remove();
+    syncShareEdition();
+  }
 }
 function wireViewer(){
   const canvas=root.querySelector('canvas[data-surface]');

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { sharePaths } from './folio-shares';
 import surface from '../../设计评审/双语三版/surface.js?raw';
 import wall from '../../设计评审/双语三版/wall.js?raw';
 import folio from '../../设计评审/双语三版/folio.js?raw';
@@ -23,6 +24,7 @@ import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 
 const pageScript = [wall, folio, paper, spectrum, inverse, gaussian, fx, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
+  const localizedSharePaths = ${JSON.stringify(sharePaths)};
   ${language}
   ${surface}
   function mountPortfolio() {

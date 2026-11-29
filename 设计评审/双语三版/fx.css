@@ -65,7 +65,12 @@
 .application-research .research-demos {display:inline-flex;align-items:center;gap:.35em;min-height:24px;padding:0 4px;font-size:13px;color:var(--blue)}
 .research-demos i {font-style:normal}
 .research-demos:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.2em}
-@media(max-width:680px){.application-research {display:grid;justify-items:start}.application-research .research-demos {min-height:32px;margin-left:10px;padding:0}}
+@media(max-width:680px){.application-research {display:grid;justify-items:start}.application-research .research-demos {margin-left:10px;padding:0}}
+@media (max-width:760px), (pointer:coarse) {
+  .folio-bar .language {min-height:44px;min-width:44px}
+  .application-research .research-demos {min-height:44px}
+  #native-walkthrough .case-path-links [data-fixed-shot] {display:inline-flex;align-items:center;min-height:44px}
+}
 .reel-case {scroll-margin-top:80px;border-top:1px solid var(--rule);padding:28px 0;margin-top:42px}
 .reel-case h2,.pad-layout h2 {font:500 clamp(25px,3vw,41px)/1.12 var(--serif);margin:6px 0 16px}
 .reel-case iframe,.reel-case video,.reel-poster {display:block;width:100%;aspect-ratio:16/9;border:0;background:#131722}

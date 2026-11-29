@@ -2,6 +2,22 @@
 // incoming demos during Astro's swap, before it measures the new transition
 // targets and restores the scroll position of a history entry.
 // The same stylesheet is retained when navigating between directory depths.
+function syncShareEdition(){
+  const editions=[...document.querySelectorAll('link[rel=alternate][data-share-title]')];
+  const selected=editions.find(link=>link.hreflang===document.documentElement.lang.slice(0,2));
+  if(!selected)return;
+  const {shareTitle,shareDescription}=selected.dataset;
+  document.title=shareTitle;
+  for(const tag of document.querySelectorAll('meta[name=description],meta[property="og:description"],meta[name="twitter:description"]'))tag.content=shareDescription;
+  for(const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]'))tag.content=shareTitle;
+  document.querySelector('meta[property="og:locale"]').content=selected.hreflang==='en'?'en_US':'zh_CN';
+  document.querySelector('meta[property="og:url"]').content=selected.href;
+  // Older shared URLs may select Chinese on the original English path.
+  const path=new URL(selected.href).pathname;
+  if(path!==location.pathname&&editions.some(link=>new URL(link.href).pathname===location.pathname)){
+    history.replaceState(history.state,'',path+location.search+location.hash);
+  }
+}
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
@@ -22,6 +38,7 @@ document.addEventListener('astro:before-swap', event => {
   };
 });
 document.addEventListener('astro:page-load', () => {
+  syncShareEdition();
   if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
     if (['#fx-shot2', '#parameter-comparison', '#inverse-replay', '#gs-compare'].includes(anchorAfterSwap)) target?.focus({preventScroll:true});
