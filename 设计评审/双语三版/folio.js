@@ -559,13 +559,18 @@ function folioWall(){
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
   const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
+    if(p.id==='reconstruction'){
+      const project={...p,href:p.href+'#paper-evidence'};
+      const caption=t('我们用 12 个机位同步观察 Gentle 海况，从多个视角重建海面高度。这里选取九帧，对照参考水面，找出被抬高或压低的波峰。下一步将检验能否从已有观测预测后续波形。','We reconstruct a moving sea surface from 12 synchronized camera views. Nine frames show where the recovered crests rise above or fall below the reference. The next step is to test whether earlier observations can predict later waves.');
+      return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research"'+showGroup('research')+'>'+
+        mast(p.label,recordsById[p.id],project)+intro(project,p.title,caption,reconstructionInput())+miniDemo(p.id,true)+'</article>';
+    }
     const reel=p.id==='reel';
     if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
-    const frame=p.id==='reconstruction'?'<p class="frame-imprint"><span>'+t('采样帧','Sample frame')+'</span><strong>1049</strong></p>':'';
-    const title=reel?'F1160':p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
-    const transition=['reconstruction','inverse'].includes(p.id)?'':' style="view-transition-name:project-'+p.id+'"';
+    const title=reel?'F1160':compactTitle(p);
+    const transition=p.id==='inverse'?'':' style="view-transition-name:project-'+p.id+'"';
     return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
-      mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:'https://www.scoutl.com/zynth'}:p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+
+      mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:'https://www.scoutl.com/zynth'}:p,title,captions[p.id]||p.summary)+miniDemo(p.id,true)+
       (reel?'<a class="f1160-project" href="https://www.scoutl.com/zynth">'+t('看完整短片与制作过程','Full film and making of')+' · 03:14 ↗</a>':'')+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+

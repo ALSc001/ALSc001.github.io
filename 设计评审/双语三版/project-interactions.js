@@ -26,12 +26,7 @@ function demoHint(id){
 function miniDemo(id,plate=false){
   const n=miniState[id];
   if(id==='reel')return fxPreview(fxShots().find(s=>s.id===homeFxShot));
-  if(id==='reconstruction'){
-    return '<div class="mini-demo" data-mini="'+id+'"><div class="mini-picture water-split" style="--cut:'+n+'%" data-tile-interactive>'+
-      '<canvas data-main-map aria-hidden="true"></canvas><canvas class="reference" data-reference-map aria-hidden="true"></canvas>'+
-      '<span class="split-mark" aria-hidden="true">↔</span><input class="split-input" type="range" min="0" max="100" value="'+n+'" aria-label="'+t('参考水面占比','Reference surface share')+'" aria-valuetext="'+n+'%"></div>'+
-      '<div class="mini-legend"><span>'+t('参考','Reference')+'</span><span>'+(plate?t('拖动分隔线','Drag the divider'):t('帧','Frame')+' 1049')+'</span><span>'+t('重建','Reconstruction')+'</span></div></div>';
-  }
+  if(id==='reconstruction')return reconstructionPreview();
   if(id==='inverse'){
     const readout=plate?'<div class="score-readout"><span>'+t('频谱误差','Spectral error')+'</span><output for="plate-candidate"></output><small data-choice></small></div>':'';
     return '<div class="mini-demo" data-mini="'+id+'">'+readout+'<div class="mini-picture score-plot" data-tile-interactive>'+errorPlot()+'</div>'+
@@ -88,10 +83,7 @@ function wireMiniDemos(showInverseCandidate){
     if(id==='reel'){
       clean.push(wireFxPreview(el));
     }else if(id==='reconstruction'){
-      const stage=el.querySelector('.water-split');
-      const resize=new ResizeObserver(()=>drawPaperSurfaces(stage,4));
-      resize.observe(stage);drawPaperSurfaces(stage,4);clean.push(()=>resize.disconnect());
-      wireSurfaceDivider(stage);
+      clean.push(wireReconstructionPreview(el));
     }else if(id==='inverse'){
       const svg=el.querySelector('svg'),choice=el.querySelector('[data-choice]');
       function display(n){
@@ -133,7 +125,7 @@ function loadFolioState(){
     const excerpts=page==='kia'?kiaState:padState;
     excerpts.selected=Math.max(0,excerpts.cuts.indexOf(query.get(excerpts.param)));
   }
-  if(page==='research'&&study==='reconstruction'&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
+  if((page==='home'||(page==='research'&&study==='reconstruction'))&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
   cvFocus=['fx','tools','research'].includes(query.get('cvFocus'))?query.get('cvFocus'):'all';
   // A copied project URL starts at the exact interaction shown on its card.
   const bounded=(key,lo,hi,fallback)=>{
@@ -165,7 +157,7 @@ function loadFolioState(){
     oceanProbe.row=bounded('row',1,window.oceanSamples.height,23)-1;
     oceanProbe.column=bounded('column',1,window.oceanSamples.width,58)-1;
   }
-  paperState.frame=sample<0?4:sample;paperState.column=bounded('column',1,window.oceanSamples.width,58)-1;
+  paperState.frame=sample<0?4:sample;paperState.column=page==='home'?57:bounded('column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
@@ -231,9 +223,10 @@ function visitURL(href){
     versus:pluginURL?pluginOther+1:inverseURL?(page==='tools'?p05Pair.other:inverseComparison)+1:null,
     p05Map:(pluginURL||inverseURL||(homeURL&&page==='home'))&&p05Pair.difference?'delta':null,p05Side:pluginURL&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
-    sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:paperURL&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
+    sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:(paperURL||(homeURL&&page==='home'))&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
-    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:paperURL&&paperState.mode!=='split'?paperState.mode:null,
+    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:(paperURL||(homeURL&&page==='home'))&&paperState.mode!=='split'?paperState.mode:null,
+    inputCamera:(paperURL||(homeURL&&page==='home'))&&paperState.camera!=='29'?paperState.camera:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:inverseURL?paperCandidate:miniState.inverse||null,
@@ -243,7 +236,6 @@ function visitURL(href){
     if(modelState.frame!==modelClip.cover)url.searchParams.set('hdaFrame',modelState.frame);
     if(modelState.view!=='full')url.searchParams.set('view',modelState.view);
   }
-  if(paperURL&&paperState.camera!=='29')url.searchParams.set('inputCamera',paperState.camera);
   if(siteBuild&&fxURL)url.pathname=new URL(fxShot?.id===homeFxShot?'projects/shot2-'+lang+'.html':'projects/fx-work.html',siteBase).pathname;
   return url.href;
 }

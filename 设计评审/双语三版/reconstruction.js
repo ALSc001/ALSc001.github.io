@@ -6,6 +6,67 @@ const paperState={frame:4,column:57,mode:'split',camera:'29'};
 const gentleCameras=[['29',3.29,1.62],['32',1.65,5.14],['35',-1.53,7.36],['02',-5.40,7.70],['05',-8.92,6.06],['08',-11.15,2.88],['11',-11.49,-.99],['14',-9.85,-4.51],['17',-6.67,-6.73],['20',-2.80,-7.07],['23',.72,-5.43],['26',2.95,-2.25]];
 const sectionRow=22;
 
+function gentleView(image,id,index){
+  const dir=siteBuild?siteAsset('gentle-views/'):'../../public/gentle-views/';
+  image.style.backgroundImage='url("'+dir+'camera'+id+'.webp")';
+  image.style.backgroundPosition=(index%3*50)+'% '+(Math.floor(index/3)*50)+'%';
+  const label='Gentle · camera'+id+' · F'+window.oceanSamples.frames[index].id;
+  image.setAttribute('aria-label',label);
+  return label;
+}
+
+function reconstructionInput(){
+  return `<figure class="card-camera" data-tile-interactive><figcaption><label>${t('同步相机输入','Camera input')}
+    <select data-card-camera>${gentleCameras.map(([id])=>'<option value="'+id+'" '+(id===paperState.camera?'selected':'')+'>Cam '+id+'</option>').join('')}</select>
+    </label></figcaption><div class="gentle-picture" role="img" data-card-photo></div></figure>`;
+}
+
+function reconstructionPreview(){
+  return `<div class="mini-demo reconstruction-preview" data-mini="reconstruction" data-tile-interactive>
+    <div class="folio-modes" role="group" aria-label="${t('水面视图','Surface view')}"><button type="button" data-card-map="split">${t('线框对照','Wireframe wipe')}</button><button type="button" data-card-map="delta">${t('高度差','Height difference')}</button></div>
+    <div class="water-split paper-map" role="group" aria-label="${t('同帧参考与重建水面','Matched reference and reconstructed surfaces')}">
+      <canvas data-main-map aria-hidden="true"></canvas><canvas class="reference" data-reference-map aria-hidden="true"></canvas><i class="paper-point" hidden aria-hidden="true"></i>
+      <span class="split-mark" aria-hidden="true"></span><input class="split-input" type="range" min="0" max="100" aria-label="${t('参考水面占比','Reference surface share')}">
+    </div><p class="reconstruction-key" data-card-key></p>
+    <div class="reconstruction-transport"><label><span>${t('采样帧','Sample frame')}</span><output data-card-frame></output>
+      <input data-card-seek type="range" min="0" max="${window.oceanSamples.frames.length-1}" aria-label="${t('选择采样帧','Select a sample frame')}"></label>
+      <span>1001 – 1096</span></div>
+    <div class="reconstruction-readout"><span>${t('第 23 行 · 第 58 列','Row 23 · Column 58')}</span><span>${t('重建 − 参考','Reconstruction − reference')} <strong data-card-delta></strong></span></div>
+  </div>`;
+}
+
+function wireReconstructionPreview(el){
+  const card=el.closest('article'),camera=card.querySelector('[data-card-camera]'),photo=card.querySelector('[data-card-photo]');
+  const stage=el.querySelector('.paper-map'),base=stage.querySelector('[data-main-map]');
+  const wipeControls=stage.querySelectorAll('[data-reference-map],.split-mark,.split-input');
+  const modes=el.querySelectorAll('[data-card-map]'),frame=el.querySelector('[data-card-seek]');
+  const restoreSplit=wireSurfaceDivider(stage);
+  let lastPaint='';
+  function draw(){
+    const i=paperState.frame,id=window.oceanSamples.frames[i].id,delta=paperState.mode==='delta';
+    stage.dataset.mode=delta?'delta':'split';
+    const box=stage.getBoundingClientRect(),key=[i,delta,box.width,box.height,devicePixelRatio].join('/');
+    if(box.width&&box.height&&lastPaint!==key){
+      if(delta)paperTexture(base,i,'delta');else drawPaperSurfaces(stage,i);
+      lastPaint=key;
+    }
+    for(const node of wipeControls)node.hidden=delta;
+    stage.querySelector('.paper-point').hidden=!delta;
+    if(!delta)restoreSplit();
+    for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.cardMap===stage.dataset.mode));
+    el.querySelector('[data-card-key]').textContent=delta?t('俯视高度差 · 蓝色偏低，红色偏高 · 色标 ±0.12','Top view · blue lower, red higher · scale ±0.12'):t('拖动分隔线 · 左为参考，右为重建','Drag the divider · reference left, reconstruction right');
+    frame.value=i;frame.setAttribute('aria-valuetext',t('第 '+id+' 帧','Frame '+id));el.querySelector('[data-card-frame]').textContent=id;
+    const at=sectionRow*window.oceanSamples.width+57,d=window.oceanHeightGrid(i,'heightB')[at]-window.oceanHeightGrid(i,'heightA')[at];
+    el.querySelector('[data-card-delta]').textContent=Number.isFinite(d)?(d>0?'+':'')+d.toFixed(3).replace('-','−'):'—';
+    gentleView(photo,paperState.camera,i);
+  }
+  camera.onchange=()=>{paperState.camera=camera.value;draw();updateAddress()};
+  frame.oninput=()=>{paperState.frame=Number(frame.value);draw()};
+  for(const button of modes)button.onclick=()=>{paperState.mode=button.dataset.cardMap;draw();updateAddress()};
+  const observer=new ResizeObserver(draw);observer.observe(stage);draw();
+  return ()=>observer.disconnect();
+}
+
 function drawPaperSurfaces(stage,index){
   for(const [selector,layer] of [['[data-main-map]','heightB'],['[data-reference-map]','heightA']]){
     const canvas=stage.querySelector(selector);
@@ -362,11 +423,7 @@ function wireReconstructionCase(lab){
     find('[data-frame-label]').textContent=t('帧 ','Frame ')+frames[i].id;
     inputFrame.value=String(i);
     const [id,x,z]=gentleCameras.find(cam=>cam[0]===paperState.camera);
-    const caption='Gentle · camera'+id+' · F'+frames[i].id;
-    const photoDir=siteBuild?siteAsset('gentle-views/'):'../../public/gentle-views/';
-    inputImage.style.backgroundImage='url("'+photoDir+'camera'+id+'.webp")';
-    inputImage.style.backgroundPosition=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%';
-    inputImage.setAttribute('aria-label',caption);find('[data-gentle-caption]').textContent=caption;
+    find('[data-gentle-caption]').textContent=gentleView(inputImage,id,i);
     find('[data-gentle-calibration]').textContent=t('相机位置','Camera position')+' (X / Y / Z)  '+x.toFixed(2)+' / 8.94 / '+z.toFixed(2)+' · 35 mm';
     const {mean,count}=errors[i];
     find('[data-mean]').textContent=t('本帧 '+count+' 个有效配对格点 · 平均绝对高度差 ','This frame · '+count+' paired cells · mean absolute difference ')+(mean===null?'—':mean.toFixed(4));

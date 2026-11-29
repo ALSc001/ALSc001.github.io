@@ -390,9 +390,25 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .folio-grid [data-project-tile=reconstruction] .plate-mast {grid-column:1/-1}
 .folio-grid [data-project-tile=reconstruction] .folio-intro {display:flex;flex-direction:column;align-items:flex-start;margin:0;border-right:1px solid var(--edge);padding-right:clamp(10px,2vw,28px)}
 .folio-grid [data-project-tile=reconstruction] h2 {font-size:clamp(30px,4.5cqw,65px);text-wrap:balance}
-.frame-imprint {display:grid;gap:2px;margin:auto 0 0;padding-top:18px}
-.frame-imprint span,.score-readout>span,.kernel-pair figcaption {font:13px/1.4 var(--serif);color:var(--muted)}
-.frame-imprint strong {font:italic 400 clamp(34px,4.5cqw,66px)/1 var(--serif);color:var(--blue);letter-spacing:-.055em}
+.score-readout>span,.kernel-pair figcaption {font:13px/1.4 var(--serif);color:var(--muted)}
+#reconstruction-card {scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
+#reconstruction-card .folio-intro h2 {font-size:clamp(28px,3.7cqw,48px)}
+.card-camera {width:100%;margin-top:18px}
+.card-camera label,.reconstruction-transport,.reconstruction-key,.reconstruction-readout {display:flex;justify-content:space-between;align-items:center;gap:8px 14px;font:12px/1.4 var(--folio-meta)}
+.card-camera label {padding:3px 0;border-top:1px solid var(--edge)}
+.card-camera select {min-height:32px;background:var(--paper);font:inherit}
+.card-camera .gentle-picture {background-color:#152333}
+.reconstruction-preview {min-width:0;display:flex;flex-direction:column}
+.reconstruction-preview .folio-modes button {min-height:38px}
+.folio-grid .reconstruction-preview .paper-map {flex:1;min-height:190px;height:auto}
+.reconstruction-key {margin:6px 0 12px;color:var(--muted)}
+.reconstruction-transport {border-block:1px solid var(--edge);gap:10px}
+.reconstruction-transport label {flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.reconstruction-transport input {width:0;min-width:35px;flex:1;accent-color:var(--blue);touch-action:pan-y;height:44px}
+.reconstruction-transport output,.reconstruction-readout strong {font:500 23px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--blue)}
+.reconstruction-transport>span,.reconstruction-readout>span:first-child {color:var(--muted)}
+.reconstruction-readout {flex-wrap:wrap;padding-top:8px}
+.reconstruction-readout strong {margin-left:5px}
 .folio-grid .mini-legend {border-bottom:1px solid var(--edge);gap:7px}
 .folio-grid .mini-legend>span:nth-child(2) {font-size:12px}
 .folio-grid [data-mini=inverse] {display:grid;grid-template-columns:minmax(85px,.38fr) minmax(0,1fr);column-gap:10px;align-items:center;margin-top:auto}
@@ -439,9 +455,16 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 }
 @media(max-width:760px){
   .folio-grid [data-project-tile=reconstruction] {grid-template-columns:minmax(0,1fr)}
-  .folio-grid [data-project-tile=reconstruction] .folio-intro {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;border:0;padding:0;margin:0 0 12px}
+  .folio-grid [data-project-tile=reconstruction] .folio-intro {display:block;border:0;padding:0;margin:0 0 12px}
   .folio-grid [data-project-tile=reconstruction] .mini-caption {grid-column:1}
-  .frame-imprint {grid-column:2;grid-row:1/3;align-self:center;justify-items:end;margin:0;padding:0 0 0 10px;border-left:1px solid var(--edge)}
+  .card-camera {margin-top:12px}
+  .card-camera select,.reconstruction-preview .folio-modes button {min-height:44px}
+  .folio-grid .reconstruction-preview .paper-map {min-height:0;flex:none;aspect-ratio:1.9}
+  .reconstruction-transport {display:grid;grid-template-columns:auto auto 1fr;gap:0 10px;padding-top:6px}
+  .reconstruction-transport label {display:contents}
+  .reconstruction-transport label>span,.reconstruction-transport output {grid-row:1}
+  .reconstruction-transport>span {grid-column:3;grid-row:1;justify-self:end}
+  .reconstruction-transport input {grid-row:2;grid-column:1/-1;width:100%;margin:0}
 }
 @container (max-width:450px){
   .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1/-1;margin-right:0}
