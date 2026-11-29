@@ -52,8 +52,14 @@ const boardNarrow = [
   [0, 2],
   [0, 6],
 ];
-const branchIds = branches.map((b) => b.id);
-function Graph({ lang, selected, onChoose }) {
+
+const scopeMap = {
+  names: steps.map(s => s.name),
+  branches: branches.map(b => ({ ...b, mapLabel: b.mapLabel ?? modules.find(m => m.key === b.id).title })),
+  label: ['测量流程', 'Measurement steps'],
+  description: ['第 0 至 7 步与四个工具分支', 'Steps 0 to 7 and four workspace branches'],
+};
+function Graph({ lang, selected, onChoose, definition = scopeMap }) {
   const cn = lang === 'zh',
     tr = (a, b) => (cn ? a : b),
     idx = cn ? 0 : 1;
@@ -62,14 +68,15 @@ function Graph({ lang, selected, onChoose }) {
   const [focus, setFocus] = useState(false),
     [ready, setReady] = useState(false),
     rf = useReactFlow();
-  const geometry = narrow ? boardNarrow : boardWide;
+  const branchList = definition.branches;
+  const geometry = (narrow ? definition.narrow : definition.wide) ?? (narrow ? boardNarrow : boardWide);
   const { nodes, edges } = useMemo(() => {
-    const ids = [...steps.map((_, i) => String(i)), ...branchIds];
+    const ids = [...definition.names.map((_, i) => String(i)), ...branchList.map(b => b.id)];
     const nodes = ids.map((id, i) => {
-      const branch = i >= steps.length,
+      const branch = i >= definition.names.length,
         label = branch
-          ? (branches[i - steps.length].mapLabel ?? modules.find((m) => m.key === id).title)[idx]
-          : steps[i].name[idx];
+          ? branchList[i - definition.names.length].mapLabel[idx]
+          : definition.names[i][idx];
       return {
         id,
         type: 'caseNode',
@@ -101,16 +108,16 @@ function Graph({ lang, selected, onChoose }) {
         },
       });
     }
-    const ports = narrow
+    const ports = (narrow ? definition.narrowPorts : definition.widePorts) ?? (narrow
       ? ['rl', 'bt', 'br', 'bt', 'rl', 'bt', 'lr']
-      : ['rl', 'rl', 'bt', 'lr', 'lr', 'bt', 'rl'];
+      : ['rl', 'rl', 'bt', 'lr', 'lr', 'bt', 'rl']);
     ports.forEach(([start, end], i) => connect(i, i + 1, start, end));
-    branches.forEach((br, i) => {
+    branchList.forEach((br, i) => {
       const [s, t] = (narrow ? ['tb', 'tb', 'lr', 'bt'] : ['tb', 'tb', 'tb', 'rl'])[i];
       connect(br.from, br.id, s, t, true);
     });
     return { nodes, edges };
-  }, [selected, idx, narrow, geometry]);
+  }, [selected, idx, narrow, geometry, definition, branchList]);
   useEffect(() => {
     const observer = new ResizeObserver((entries) => setNarrow(entries[0].contentRect.width < 470));
     observer.observe(wrapper.current);
@@ -214,7 +221,7 @@ function Graph({ lang, selected, onChoose }) {
           zoomOnDoubleClick={false}
           preventScrolling={false}
           onInit={() => setReady(true)}
-          aria-label={tr('第 0 至 7 步与四个工具分支', 'Steps 0 to 7 and four workspace branches')}
+          aria-label={definition.description[idx]}
         >
           <Background gap={18} size={1} color="#d5d9e4" />
         </ReactFlow>
@@ -222,12 +229,12 @@ function Graph({ lang, selected, onChoose }) {
       <div className="os-legend">
         <span>
           <i />
-          {tr('测量流程', 'Measurement steps')}
+          {definition.label[idx]}
         </span>
-        <span>
+        {branchList.length > 0 && <span>
           <i />
           {tr('工具分支', 'Workspace branches')}
-        </span>
+        </span>}
       </div>
     </div>
   );

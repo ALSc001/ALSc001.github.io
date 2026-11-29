@@ -3,10 +3,10 @@ class OceanCaseFlow extends HTMLElement {
   async connectedCallback() {
     const ticket = (this.ticket = Symbol());
     try {
-      const { mountFlow } = await import('./ocean-flow/Flow.jsx');
+      const { mountFlow } = await this.constructor.load();
       if (this.isConnected && ticket === this.ticket) this.dispose = mountFlow(this);
     } catch (error) {
-      console.error('OceanScope workflow could not load', error);
+      console.error('Workflow could not load', error);
     }
   }
   disconnectedCallback() {
@@ -15,4 +15,9 @@ class OceanCaseFlow extends HTMLElement {
     this.dispose = null;
   }
 }
+OceanCaseFlow.load = () => import('./ocean-flow/Flow.jsx');
+class P05CaseFlow extends OceanCaseFlow {
+  static load = () => import('./p05-flow/Flow.jsx');
+}
+if (!customElements.get('p05-case-flow')) customElements.define('p05-case-flow', P05CaseFlow);
 if (!customElements.get('ocean-case-flow')) customElements.define('ocean-case-flow', OceanCaseFlow);
