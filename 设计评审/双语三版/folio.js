@@ -65,12 +65,12 @@ function archiveCard(){
 
 function archiveProjects(){
   return [
-    {id:'f1160',title:'F1160',kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
-      note:t('眼窝的轮廓来自模型，额头的划痕和反光来自材质。在第 51 帧切换两层，看同一个机器人抬头。','At frame 51, switch between the clay and final renders. The eye socket holds its shape while the scratches and reflections appear across the forehead.'),
+    {id:'f1160',title:'F1160',wipeLeft:1,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
+      note:t('左右拖动中线，对照 SHOT2 第 51 帧的白模和成片。沿着眼窝看到额头，观察金属反光和划痕怎样贴合模型。','Drag the divider across frame 51 of SHOT2 to compare the clay and final renders. Follow the eye socket up to the forehead to see how the reflections and scratches follow the model.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final&shotFrame=51'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay&shotFrame=51'}]},
-    {id:'rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),kind:t('个人练习 · Houdini RBD','Personal study · Houdini RBD'),
-      note:t('红车冲破墙面。切换第 30 帧的左右两幅，沿着前轮看碎片落在哪里，再进项目逐帧拆解。','A red car breaks through a wall. Switch panels at frame 30 and track the fragments around the front wheel. The project includes all 59 frames.'),
+    {id:'rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),wipeLeft:0,kind:t('个人练习 · Houdini RBD','Personal study · Houdini RBD'),
+      note:t('红车冲破墙面。把中线拖过前轮，对照第 30 帧两幅画面里碎片的位置。进入项目可逐帧查看全部 59 帧。','Drag the divider across the front wheel to compare the debris in the two panels at frame 30. Open the project to step through all 59 frames.'),
       views:[{name:t('左幅','Left panel'),image:'archive/free-guy-f30.webp',crop:'left',query:'&pass=left&shotFrame=30'},
         {name:t('右幅','Right panel'),image:'archive/free-guy-f30.webp',crop:'right',query:'&pass=right&shotFrame=30'}]},
     {id:'procedural',title:'Sci-Fi Gun',kind:t('程序化建模 · Houdini HDA','Procedural modeling · Houdini HDA'),
@@ -92,26 +92,83 @@ function archiveProjects(){
 }
 
 const archiveChoice={};
+const archiveCuts={f1160:50,rbd:50};
 function archiveAsset(file){return (siteBuild?siteBase:'../../public/')+file}
+function archiveWipe(project){
+  const left=project.views[project.wipeLeft],right=project.views[1-project.wipeLeft],cut=archiveCuts[project.id];
+  const plane=view=>`<span class="archive-plane"><img loading="lazy" draggable="false" alt="" src="${archiveAsset(view.image)}" data-crop="${view.crop}"></span>`;
+  return `<div class="archive-screen archive-wipe" style="--cut:${cut}%">
+    ${plane(right)}${plane(left)}
+    <span class="shot-pass clay" aria-hidden="true">${left.name}</span><span class="shot-pass final" aria-hidden="true">${right.name}</span>
+    <span class="archive-divider" aria-hidden="true"></span>
+    <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div></div>`;
+}
 function archiveTile(project){
   const {id,title,kind,note,views,video}=project;
   const selected=archiveChoice[id]||0;
   const href=routes(id)+(views[selected].query||'');
   const image=views[selected];
-  const media=video?`<video controls playsinline preload="none" poster="${archiveAsset(image.image)}" src="${archiveAsset(video)}" aria-label="${image.name}"></video>`:
-    `<a data-fixed-view href="${href}" tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}" data-crop="${image.crop||'full'}"></a>`;
+  let preview;
+  if(project.wipeLeft!==undefined){
+    preview=archiveWipe(project);
+  }else if(video){
+    preview=`<div class="archive-screen"><video controls playsinline preload="none" poster="${archiveAsset(image.image)}" src="${archiveAsset(video)}" aria-label="${image.name}"></video></div>
+      <div class="archive-choices"><button type="button" data-archive-play aria-pressed="false">${t('播放片名动画','Play title animation')}</button></div>`;
+  }else{
+    preview=`<div class="archive-screen"><a data-fixed-view href="${href}" tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>
+      <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`;
+  }
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a data-fixed-view href="${href}">${title}</a></h3></header>
-    <div class="archive-screen">${media}</div>
-    ${video?`<div class="archive-choices"><button type="button" data-archive-play aria-pressed="false">${t('播放片名动画','Play title animation')}</button></div>`:`<div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`}
-    <p class="archive-note">${note}</p>
+    ${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
     <a class="archive-open" data-fixed-view href="${href}">${t('看项目','View project')} <span aria-hidden="true">→</span></a></article>`;
+}
+
+function wireArchiveWipe(tile,project){
+  const stage=tile.querySelector('.archive-wipe'),handle=stage.querySelector('.archive-handle');
+  const labels=stage.querySelectorAll('.shot-pass'),left=project.wipeLeft,right=1-left;
+  function reveal(value){
+    const cut=Math.max(0,Math.min(100,Math.round(value)));
+    archiveCuts[project.id]=cut;
+    stage.style.setProperty('--cut',cut+'%');
+    labels[0].hidden=cut<12;labels[1].hidden=cut>88;
+    handle.setAttribute('aria-valuenow',String(cut));
+    handle.setAttribute('aria-valuetext',project.views[left].name+' '+cut+'%, '+project.views[right].name+' '+(100-cut)+'%');
+    const selected=cut===50?0:cut>50?left:right;
+    if(selected!==archiveChoice[project.id]){
+      archiveChoice[project.id]=selected;
+      for(const a of tile.querySelectorAll('[data-fixed-view]'))a.href=routes(project.id)+project.views[selected].query;
+    }
+  }
+  let drag;
+  handle.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    const rect=stage.getBoundingClientRect();
+    drag={id:e.pointerId,x:e.clientX,cut:archiveCuts[project.id],rect};
+    handle.setPointerCapture(e.pointerId);
+    handle.focus({preventScroll:true});
+  };
+  handle.onpointermove=e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(e.clientX<=drag.rect.left)reveal(0);
+    else if(e.clientX>=drag.rect.right)reveal(100);
+    else reveal(drag.cut+100*(e.clientX-drag.x)/drag.rect.width);
+  };
+  handle.onlostpointercapture=()=>{drag=null};
+  handle.onkeydown=e=>{
+    const cut=archiveCuts[project.id];
+    const next={Home:0,End:100,ArrowLeft:cut-1,ArrowDown:cut-1,ArrowRight:cut+1,ArrowUp:cut+1,PageDown:cut-10,PageUp:cut+10};
+    if(!Object.hasOwn(next,e.key))return;
+    e.preventDefault();reveal(next[e.key]);
+  };
+  reveal(archiveCuts[project.id]);
 }
 
 function wireArchiveTiles(){
   for(const project of archiveProjects()){
     const tile=root.querySelector('[data-archive-project="'+project.id+'"]');
     if(project.video)continue;
+    if(project.wipeLeft!==undefined){wireArchiveWipe(tile,project);continue}
     const buttons=tile.querySelectorAll('[data-choice]'),img=tile.querySelector('.archive-screen img');
     function show(index){
       const view=project.views[index];
