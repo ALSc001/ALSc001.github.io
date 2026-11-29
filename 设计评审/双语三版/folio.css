@@ -738,3 +738,12 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .ocean-research-figures h3{font-size:1.25rem;font-weight:400;margin:.7rem 0 .3rem}
 .ocean-research-figures p,.ocean-steps-entry p{font-size:1rem;line-height:1.6;margin:0}
 @media(max-width:680px){.ocean-research-figures>div{grid-template-columns:1fr}.ocean-research-figures figure{display:grid;grid-template-columns:minmax(90px,.65fr) 1.35fr;gap:.8rem}.ocean-research-figures h3{margin:0 0 .2rem}.ocean-research-figures img{aspect-ratio:1.5}}
+
+.folio-ocean .error-plot-row {grid-template-columns:minmax(0,1fr);gap:6px}
+.folio-ocean .error-plot-row p {display:flex;align-items:baseline;gap:8px}
+.folio-ocean .ocean-error {margin:0 0 12px}
+.folio-ocean .ocean-card-profile {flex:0 1 auto}
+.folio-ocean .ocean-card-profile .paper-profile {min-height:88px}
+.folio-ocean .view-share {min-width:0;flex-wrap:wrap;gap:6px;margin-top:8px}
+.folio-ocean .view-share input {min-width:0;max-width:100%}
+.folio-ocean .view-share button {min-height:44px}

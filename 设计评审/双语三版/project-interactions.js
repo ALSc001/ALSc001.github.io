@@ -138,7 +138,7 @@ function loadFolioState(){
     modelState.view=modelState.frame>=modelClip.comparison&&['model','panel'].includes(view)?view:'full';
   }
   oceanModeChosen=['samples','schematic'].includes(query.get('mode'));
-  folioMeasured=query.get('mode')==='samples'||(page==='ocean'&&!oceanModeChosen&&!query.has('time'));
+  folioMeasured=query.get('mode')==='samples'||((page==='ocean'||page==='home')&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';

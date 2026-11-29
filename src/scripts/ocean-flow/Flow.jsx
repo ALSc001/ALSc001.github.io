@@ -8,6 +8,7 @@ import { HeightMap, Profile, Metrics, Axis } from './Inspectors';
 import { CaseFiles } from './CaseFiles';
 import { Surface, Timeline, TransectRange, Reading } from './Surface';
 import { BranchLab } from './Branches';
+import { NativePanel } from './NativePanel';
 import { crest, valid, frames, cachedFrame, loadFrame } from './measurement';
 const moduleByKey = new Map(modules.map((m) => [m.key, m]));
 const isBranch = (id) => branches.some((b) => b.id === id);
@@ -101,8 +102,7 @@ function Flow({ host }) {
     selected = branch || String(step),
     entry = steps[step],
     current = moduleByKey.get(branch || entry.module);
-  const shot = media + 'ui-' + lang + '-' + current.key + '.webp',
-    tool = 'https://alsc001.github.io/oceanscope-demo-v2/?lang=' + lang + '#' + current.hash;
+  const tool = 'https://alsc001.github.io/oceanscope-demo-v2/?lang=' + lang + '#' + current.hash;
   function chapter() {
     const v = document.querySelector('#ocean-workflow video');
     if (!v) return;
@@ -116,19 +116,6 @@ function Flow({ host }) {
       v.load();
     }
     v.scrollIntoView({ block: 'center', behavior: 'instant' });
-  }
-  function screenshot(image, title) {
-    return (
-      <a
-        className="os-screenshot"
-        target="_blank"
-        rel="noopener"
-        href={image}
-        title={tr('放大截图', 'Enlarge screenshot')}
-      >
-        <img src={image} alt={title} />
-      </a>
-    );
   }
   const instructions = [
     tr(
@@ -166,8 +153,7 @@ function Flow({ host }) {
   ];
   const common = { fields, state, change, tr };
   let content;
-  if (screen) content = screenshot(shot, current.title[idx]);
-  else if (branch)
+  if (branch)
     content = (
       <BranchLab key={branch} branch={branch} media={media} frame={state.frame} select={select} tr={tr} />
     );
@@ -333,18 +319,40 @@ function Flow({ host }) {
           )}
         </aside>
         <div className="os-view">
-          <div className="os-tabs">
-            <button aria-pressed={!screen} onClick={() => change({ screen: false })}>
-              {tr('案例操作', 'Try the case')}
+          <nav className="os-tabs" aria-label={tr('本步骤操作区', 'Step workspaces')}>
+            <button
+              onClick={() => {
+                change({ screen: false });
+                host.querySelector('[data-case-panel]').focus({ preventScroll: true });
+                host.querySelector('[data-case-panel]').scrollIntoView({ block: 'start' });
+              }}
+            >
+              {tr('案例操作', 'Try the case')} ↓
             </button>
-            <button aria-pressed={screen} onClick={() => change({ screen: true })}>
-              {tr('工具界面', 'Tool screen')}
+            <button
+              onClick={() => {
+                change({ screen: true });
+                host.querySelector('[data-native-panel]').focus({ preventScroll: true });
+                host.querySelector('[data-native-panel]').scrollIntoView({ block: 'start' });
+              }}
+            >
+              {tr('原工具实操', 'OceanScope workspace')} ↓
             </button>
+          </nav>
+          <div data-case-panel tabIndex={-1}>
+            {!branch && step <= 5 && <Timeline key={step} frame={state.frame} onFrame={setFrame} tr={tr} />}
+            {content}
           </div>
-          {!screen && !branch && step <= 5 && (
-            <Timeline key={step} frame={state.frame} onFrame={setFrame} tr={tr} />
-          )}
-          {content}
+          <NativePanel
+            key={lang + ':' + (branch || (step === 0 ? 'results' : 'measurement'))}
+            current={current}
+            step={step}
+            branch={branch}
+            lang={lang}
+            frame={state.frame}
+            requested={screen}
+            tr={tr}
+          />
         </div>
       </article>
     </div>

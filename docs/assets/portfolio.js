@@ -503,7 +503,7 @@ function oceanErrorChart(){
   const samples=window.oceanFrameErrors();
   const ceiling=Math.ceil(Math.max(...samples.map(s=>s.mean||0))/.005)*.005||.005;
   const bars=samples.map(s=>'<span style="--height:'+(100*(s.mean||0)/ceiling)+'%"><i></i><small>'+s.frame+'</small></span>').join('');
-  return '<figure class="ocean-error"><figcaption>'+t('两幅水面的平均绝对高度差','Mean absolute height difference')+'</figcaption>'+
+  return '<figure class="ocean-error" data-tile-interactive><figcaption>'+t('两幅水面的平均绝对高度差','Mean absolute height difference')+'</figcaption>'+
     '<div class="error-plot-row"><p><strong data-error-value></strong><small>'+t('源数据单位','source units')+'</small></p>'+
     '<div class="error-bars" data-inspect-errors tabindex="0" role="slider" aria-label="'+t('按采样帧查看高度差','Inspect height difference by frame')+'" aria-valuemin="0" aria-valuemax="'+(samples.length-1)+'">'+bars+'</div></div></figure>';
 }
@@ -513,26 +513,13 @@ const oceanProbe={row:22,column:57};
 function oceanCardProfile(){
   const labels=folioMeasured?[t('参考高度','Reference'),t('重建高度','Reconstruction'),t('高度差','Difference')]:[t('探针高度','Probe height'),t('剖线波峰','Highest crest'),t('剖线波谷','Lowest trough')];
   return `<section class="ocean-card-profile" data-ocean-transect data-card-profile data-tile-interactive aria-labelledby="card-profile-title">
-    <header><h3 id="card-profile-title">${t('波形剖面','Wave profile')}</h3>
+    <header><h3 id="card-profile-title">${t('沿剖线读数','Height along the transect')}</h3>
       <label class="ocean-row-control"><span>${t('剖线行','Row')}</span><input data-ocean-row type="range" min="1" max="${window.oceanSamples.height}" value="${oceanProbe.row+1}"><output></output></label></header>
     <div class="paper-profile"><canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('沿剖面移动探针','Move probe along the profile')}"></div>
     <div class="ocean-trace-caption">${folioMeasured?'<div class="paper-profile-key"><span>'+t('参考','Reference')+'</span><span>'+t('重建','Reconstruction')+'</span></div>':'<span>'+t('示意高度 · 无量纲','Schematic · unitless height')+'</span>'}<span data-col-label></span></div>
     <dl class="ocean-card-reads">${['a','b','d'].map((key,i)=>'<div><dt>'+labels[i]+'</dt><dd data-read-'+key+'>—</dd></div>').join('')}</dl>
+    <div class="view-share"><button type="button" data-share-transect>${t('复制此视图链接','Copy link to this view')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>
   </section>`;
-}
-
-function oceanTransectSection(){
-  return `<section class="paper-section ocean-profile" data-ocean-transect aria-labelledby="transect-title">
-    <div class="paper-section-title"><h3 id="transect-title">${t('沿剖线读数','Height along the transect')}</h3>
-      <label class="ocean-row-control"><span>${t('剖线行','Transect row')}</span>
-        <input data-ocean-row type="range" min="1" max="${window.oceanSamples.height}" value="${oceanProbe.row+1}"><output></output>
-      </label>
-    </div>
-    ${transectChart()}
-    <div class="view-share"><span>${t('源高度单位 · 高度差 = 重建 − 参考','Source height units · difference = reconstruction − reference')}</span>
-      <button type="button" data-share-transect>${t('复制此视图链接','Copy link to this view')}</button>
-      <span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}">
-    </div></section>`;
 }
 
 function wireOceanTransect(section,canvas,redraw,pause){
@@ -617,7 +604,7 @@ function wireOceanTransect(section,canvas,redraw,pause){
   probe.oninput=()=>{oceanProbe.column=Number(probe.value)-1;hoverColumn=null;pause()};
   rowControl.oninput=()=>{oceanProbe.row=Number(rowControl.value)-1;hoverColumn=null;pause()};
   const share=section.querySelector('[data-share-transect]');
-  return {draw,dispose:share?wireViewCopy(section,share,'ocean-viewer',pause):()=>{}};
+  return {draw,dispose:share?wireViewCopy(section,share,'oceanscope-card',pause):()=>{}};
 }
 
 function wireViewCopy(section,share,anchor,pause){
@@ -697,29 +684,12 @@ function wireChapterPlayers(){
 function oceanCase(){
   const status=t('公开演示','Public demo');
   const lead=t('同一片海面，重建保留了哪些波峰？逐帧对照参考水面与重建结果。','Which crests survive reconstruction? Compare the reference and reconstructed surfaces, one frame at a time.');
-  const steps=folioMeasured?[
-    t('在水面上拖动亮线，选择一行。下方两条曲线显示这条剖线上的参考高度和重建高度。','Drag the highlighted line on the water to choose a row. The two curves below trace the reference and reconstructed heights along that row.'),
-    t('沿曲线移动可预览，点按固定读数点。换一帧，观察同一格的高度差。','Hover over the curves to preview a point. Click or tap to pin it, then change frames to compare the same grid cell.')
-  ]:[
-    t('在水面上左右移动或轻触预览，拖动时间轴锁定一帧。','Move across the surface or tap to preview. Scrub the timeline to hold a frame.'),
-    t('在「公开采样」中点选一根误差柱，再切换「参考水面」与「重建水面」看同一处波峰。','In Samples, select an error bar, then switch between Reference and Reconstruction to inspect the same crest.')
-  ];
   return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span><a href="'+oceanRepo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
     '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
     (typeof oceanResearchFigures==='undefined'?'':'<section class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
     chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),'oceanscope-guide/tool-demo',
       typeof oceanCaseSteps==='undefined'?[[0,'Gentle · F1049',lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
-    (siteBuild?'<section id="ocean-flow" class="ocean-steps-entry"><h2>'+t('波峰测量流程','Crest measurement workflow')+'</h2><ocean-case-flow lang="'+lang+'" data-media="'+archiveAsset('oceanscope-guide/')+'"><a href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-0">'+t('打开逐步图解','Open the illustrated walkthrough')+' →</a></ocean-case-flow></section>':'')+
-    '<aside class="try-demo ocean-hint"><h2><span aria-hidden="true">▸</span> '+t('试一试','Try the demo')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></aside>'+
-    '<section id="ocean-viewer" class="case-demo ocean-demo" aria-label="'+t('交互式水面查看器','Interactive surface viewer')+'" style="view-transition-name:project-ocean">'+
-    '<div class="ocean-toolbar">'+folioModes()+'<span>'+(folioMeasured?'Gentle / Best_1027':t('30 秒循环','30 s loop'))+'</span></div>'+
-    viewer(folioMeasured)+(folioMeasured?oceanTransectSection()+oceanErrorChart():'')+'</section>'+
-    '<section class="ocean-notes"><div><h2>'+t('如何读这片海面','Reading the surface')+'</h2>'+
-    '<p>'+t('先记住一处波峰，再切换图层。两幅网格共用机位与垂直比例，波峰的位置和宽度可以直接对照。高度经过纵向放大，方便观察细小起伏。','Pick a crest before switching layers. Both grids share a camera and vertical scale, so you can compare the position and width of that crest. Height is exaggerated to reveal subtle changes.')+'</p>'+
-    '<p>'+t('每根柱代表一个公开采样帧。柱高是该帧两幅水面在共同有效格点上的平均绝对高度差，按采样网格计算。','Each bar represents one published sample. Its height is the mean absolute difference between the two sampled surfaces, using only grid points valid in both.')+'</p>'+
-    '<a href="'+actualDemo()+'" target="_blank" rel="noopener">'+t('打开完整 OceanScope 演示','Open the full OceanScope demo')+' ↗</a></div>'+
-    '<aside><h3>'+t('采样记录','Sample record')+'</h3><dl>'+
-    [[t('参考工况','Reference case'),'Gentle'],[t('重建模型','Reconstruction'),'Best_1027'],[t('显示网格','Display grid'),'75 × 43'],[t('采样范围','Frame range'),'1001–1096']].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl></aside></section>';
+    (siteBuild?'<section id="ocean-flow" class="ocean-steps-entry"><h2>'+t('波峰测量流程','Crest measurement workflow')+'</h2><ocean-case-flow lang="'+lang+'" data-media="'+archiveAsset('oceanscope-guide/')+'"><a href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-0">'+t('打开逐步图解','Open the illustrated walkthrough')+' →</a></ocean-case-flow></section>':'');
 }
 
 const p05Pair={other:4,difference:false,side:'a'};
@@ -853,7 +823,7 @@ function houdiniCase(){
     <section class="p05-notes"><div><h2>${t('只改风速，会看见什么？','What changes with wind speed?')}</h2><p>${t('C1 与 C5 的振幅和风向相同。风速从 4.997 调到 5.077，平均频谱误差从 12.73% 降到 12.38%，但 C1 的起伏强度比 1.005 更接近参考值 1。','C1 and C5 share the same amplitude and wind direction. Increasing wind speed from 4.997 to 5.077 brings mean spectral error down from 12.73% to 12.38%. C1’s amplitude ratio of 1.005 is closer to the reference value of 1.')}</p>
     <p>${t('高度差取候选减参考。选中一处波峰，看它在连续几帧中是否总偏高或偏低。五组回放共用色标，超出色标的数值显示为端点颜色。','Height difference is candidate minus reference. Follow one crest through a few frames and watch whether it stays too high or too low. All five replays share the same scales, with values outside the range shown in the endpoint colors.')}</p></div>
     <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="744" height="694" loading="lazy" alt="${t('Houdini 中 P05 原始推荐的参数、评分与水面对照','P05 original recommendation, scores and surface comparison in Houdini')}"></a><figcaption><span>${t('Houdini 原始推荐窗口','Original Houdini recommendation')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 let caseVideoPlayback;
@@ -1039,12 +1009,12 @@ function folioWall(){
   };
   const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
   const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
-  const oceanProject={...entries[0],href:entries[0].href+'#ocean-viewer'};
+  const oceanProject={...entries[0],href:entries[0].href+'#ocean-flow'};
   const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
     mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
     intro(oceanProject,'OceanScope',t('点选海面上的一处波峰，沿下方剖面拖动，读取同一位置的高度。','Pick a crest on the surface, then trace its height along the profile below.'))+
-    '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+
-    footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(entries[0].href+'#ocean-workflow',t('流程演示','Walkthrough')))+'</article>';
+    '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+
+    footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,t('候选回放','Candidate replays'))+
@@ -1088,7 +1058,6 @@ function folioWall(){
 }
 
 function wireFolio(){
-  // The ocean card uses the same player and frame data as the project page.
   wireViewer();
   const stopViewer=release;
   const stopCard=wireP05Card(root.querySelector('#houdini-card'));
@@ -1311,7 +1280,7 @@ function reconstructionCase(project){
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
-  </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-viewer">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+  </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:null};
@@ -3105,7 +3074,7 @@ function loadFolioState(){
     modelState.view=modelState.frame>=modelClip.comparison&&['model','panel'].includes(view)?view:'full';
   }
   oceanModeChosen=['samples','schematic'].includes(query.get('mode'));
-  folioMeasured=query.get('mode')==='samples'||(page==='ocean'&&!oceanModeChosen&&!query.has('time'));
+  folioMeasured=query.get('mode')==='samples'||((page==='ocean'||page==='home')&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
