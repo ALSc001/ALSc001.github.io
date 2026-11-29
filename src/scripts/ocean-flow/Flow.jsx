@@ -267,6 +267,14 @@ function Flow({ host }) {
           }}
         />
         <section className="os-node-demo" aria-label={tr('当前节点演示', 'Selected node demo')} tabIndex={-1}>
+          <div className="os-pane-heading">
+            <h3>{tr('案例操作', 'Interactive case')}</h3>
+            <span className="os-meta">
+              {branch
+                ? tr('工具分支', 'Workspace branch')
+                : tr('步骤 ', 'Step ') + String(step).padStart(2, '0') + ' / 07'}
+            </span>
+          </div>
           <div className="os-stepbar">
             <button
               type="button"
@@ -321,12 +329,7 @@ function Flow({ host }) {
           </div>
           <article className="os-inspect" data-current={selected}>
             <aside>
-              <div className="os-meta">
-                {branch
-                  ? tr('工具分支', 'Workspace branch')
-                  : tr('步骤 ', 'Step ') + String(step).padStart(2, '0') + ' / 07'}
-              </div>
-              <h3>{branch ? current.title[idx] : entry.title[idx]}</h3>
+              <h4 className="os-step-title">{branch ? current.title[idx] : entry.title[idx]}</h4>
               <p>{branch ? current.description[idx] : instructions[step]}</p>
               <a className="os-link" href={tool} target="_blank" rel="noopener">
                 {current.title[idx]} ↗
@@ -363,19 +366,19 @@ function Flow({ host }) {
                 {!branch && step <= 5 && <Timeline key={step} frame={state.frame} onFrame={setFrame} tr={tr} />}
                 {content}
               </div>
-              <NativePanel
-                key={lang + ':' + (branch || (step === 0 ? 'results' : 'measurement'))}
-                current={current}
-                step={step}
-                branch={branch}
-                lang={lang}
-                frame={state.frame}
-                requested={screen}
-                tr={tr}
-              />
             </div>
           </article>
         </section>
+        <NativePanel
+          key={lang + ':' + (branch || (step === 0 ? 'results' : 'measurement'))}
+          current={current}
+          step={step}
+          branch={branch}
+          lang={lang}
+          frame={state.frame}
+          requested={screen}
+          tr={tr}
+        />
       </div>
     </div>
   );

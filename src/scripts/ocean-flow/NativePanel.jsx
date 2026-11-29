@@ -202,14 +202,13 @@ export function NativePanel({ current, step, branch, lang, frame, requested, tr 
   }, [started, loaded, current.hash, spec, frame, url]);
   return (
     <section className="os-native" ref={box} data-native-panel tabIndex={-1}>
-      <header>
-        <h4>
-          {tr('原工具实操', 'OceanScope workspace')} · {current.title[lang === 'zh' ? 0 : 1]}
-        </h4>
+      <header className="os-pane-heading">
+        <h3>{tr('原工具实操', 'OceanScope workspace')}</h3>
         <a href={url} target="_blank" rel="noopener">
           {tr('在新标签打开', 'Open in new tab')} ↗
         </a>
       </header>
+      <h4 className="os-tool-title">{current.title[lang === 'zh' ? 0 : 1]}</h4>
       <p>{spec[lang === 'zh' ? 1 : 2]}</p>
       {started ? (
         <iframe
