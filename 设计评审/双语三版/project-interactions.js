@@ -201,7 +201,7 @@ function visitURL(href){
   const oceanURL=siteBuild?/\/oceanscope(?:-en)?\.html$/.test(url.pathname):url.searchParams.get('p')==='ocean';
   if(oceanURL&&page==='ocean'){
     const current=new URL(location.href).searchParams;
-    for(const key of ['flowStep','flowBranch','flowProbe','flowAxis','flowLayer','flowInput','flowMetric','flowScreen','flowOverlay']){
+    for(const key of ['flowStep','flowBranch','flowProbe','flowAxis','flowLayer','flowInput','flowMetric','flowScreen','flowOverlay','flowFrame','flowCut','flowThreshold']){
       if(current.has(key))url.searchParams.set(key,current.get(key));
     }
   }

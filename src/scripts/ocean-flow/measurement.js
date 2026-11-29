@@ -11,24 +11,33 @@ export const paired = (fields, p) => valid(p) && fields.every((f) => Number.isFi
 export const centimetres = (metres, signed = false) =>
   (signed && metres > 0 ? '+' : '') + (metres * 100).toFixed(2) + ' cm';
 
+export const frames = [1001, 1013, 1025, 1037, 1049, 1061, 1073, 1085, 1096];
 const cache = new Map();
-export function loadFrame(media) {
-  if (!cache.has(media)) {
+const loaded = new Map();
+export const cachedFrame = (media, frame) => loaded.get(media + frame);
+export function loadFrame(media, frame = 1049) {
+  const base = media + frame;
+  if (!cache.has(base)) {
     const pending = Promise.all(
       ['A', 'B'].map(async (key) => {
-        const response = await fetch(media + '1049-height' + key + '.bin');
+        const response = await fetch(base + '-height' + key + '.bin');
         if (!response.ok) throw new Error('Frame ' + response.status);
         const buffer = await response.arrayBuffer();
         if (buffer.byteLength !== 8 * nx * nz) throw new Error('Incomplete height grid');
         return new Float64Array(buffer);
       })
-    ).catch((error) => {
-      cache.delete(media);
-      throw error;
-    });
-    cache.set(media, pending);
+    )
+      .then((data) => {
+        loaded.set(base, data);
+        return data;
+      })
+      .catch((error) => {
+        cache.delete(base);
+        throw error;
+      });
+    cache.set(base, pending);
   }
-  return cache.get(media);
+  return cache.get(base);
 }
 export function profile(fields, p, axis) {
   const n = axis === 'x' ? nx : nz,
@@ -51,7 +60,7 @@ export function profile(fields, p, axis) {
   }
   return { points, count, mae: sum / count };
 }
-export function makeRaster(fields, layer) {
+export function makeRaster(fields, layer, threshold = 0) {
   const canvas = document.createElement('canvas');
   canvas.width = nx;
   canvas.height = nz;
@@ -68,6 +77,7 @@ export function makeRaster(fields, layer) {
       const from = delta ? [249, 248, 245] : [21, 48, 108];
       const to = delta ? (val < 0 ? [41, 82, 165] : [190, 61, 43]) : [226, 244, 237];
       rgb = from.map((v, c) => Math.round(v + (to[c] - v) * ratio));
+      if (delta && Math.abs(val) < threshold) rgb = [240, 241, 244];
     }
     // The grid is stored in increasing Z order. Screen Y increases downwards.
     const offset = 4 * ((nz - 1 - Math.floor(i / nx)) * nx + (i % nx));
@@ -78,18 +88,28 @@ export function makeRaster(fields, layer) {
 }
 export const stateFormat = 'oceanscope.portfolio-crest.v1';
 export const savedKey = 'oceanscope:gentle-1049:export-v1';
-export function snapshot(p, axis, layer, fields) {
+function displaySettings(view = {}) {
+  return {
+    input: view.input === 'b' ? 'b' : 'a',
+    cut: Number.isFinite(view.cut) ? Math.max(0, Math.min(100, view.cut)) : 50,
+    overlay: view.overlay !== false,
+    metric: view.metric === 'profile' ? 'profile' : 'probe',
+    threshold: Number.isInteger(view.threshold) ? Math.max(0, Math.min(35, view.threshold)) : 0,
+  };
+}
+export function snapshot(p, axis, layer, fields, frame = 1049, view) {
   const line = profile(fields, p, axis),
     i = indexOf(p);
   return {
     format: stateFormat,
     reference: 'Gentle GT',
     reconstruction: 'Best_1027',
-    frame: 1049,
+    frame,
     grid: p,
     position_m: { x: world('x', p.x), z: world('z', p.z) },
     axis,
     layer,
+    view: displaySettings(view),
     probe: {
       reference_m: fields[0][i],
       reconstruction_m: fields[1][i],
@@ -101,7 +121,7 @@ export function snapshot(p, axis, layer, fields) {
 export function readSnapshot(data, fields) {
   if (
     data?.format !== stateFormat ||
-    data.frame !== 1049 ||
+    !frames.includes(data.frame) ||
     data.reference !== 'Gentle GT' ||
     data.reconstruction !== 'Best_1027' ||
     !paired(fields, data.grid) ||
@@ -109,17 +129,23 @@ export function readSnapshot(data, fields) {
     !['a', 'b', 'delta'].includes(data.layer)
   )
     throw new Error('Unsupported case');
-  return { p: { x: data.grid.x, z: data.grid.z }, axis: data.axis, layer: data.layer };
+  return {
+    frame: data.frame,
+    p: { x: data.grid.x, z: data.grid.z },
+    axis: data.axis,
+    layer: data.layer,
+    ...displaySettings(data.view || {}),
+  };
 }
-export function csvReport(fields, p, axis) {
+export function csvReport(fields, p, axis, frame = 1049) {
   const line = profile(fields, p, axis),
-    snap = snapshot(p, axis, 'delta', fields);
+    snap = snapshot(p, axis, 'delta', fields, frame);
   const header =
     'frame,axis,probe_ix,probe_iz,probe_error_m,profile_mae_m,profile_count,ix,iz,x_m,z_m,reference_m,reconstruction_m,signed_error_m';
   const rows = line.points.filter(Boolean).map((v) => {
     const cell = { ...p, [axis]: v.k };
     return [
-      1049,
+      frame,
       axis,
       p.x,
       p.z,
@@ -147,9 +173,9 @@ export function download(blob, name) {
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(href), 30000);
 }
-export function pngReport(fields, p, axis, language) {
+export function pngReport(fields, p, axis, language, frame = 1049) {
   const zh = language === 'zh',
-    info = snapshot(p, axis, 'delta', fields),
+    info = snapshot(p, axis, 'delta', fields, frame),
     c = document.createElement('canvas');
   c.width = 1000;
   c.height = 750;
@@ -160,7 +186,11 @@ export function pngReport(fields, p, axis, language) {
   ctx.font = '30px Georgia,serif';
   ctx.fillText('OceanScope  /  Gentle × Best_1027', 44, 47);
   ctx.font = '19px sans-serif';
-  ctx.fillText(zh ? '第 1049 帧 · 高度差 B − A' : 'Frame 1049 · Signed height difference B − A', 44, 84);
+  ctx.fillText(
+    zh ? '第 ' + frame + ' 帧 · 高度差 B − A' : 'Frame ' + frame + ' · Signed height difference B − A',
+    44,
+    84
+  );
   const unit = 4,
     left = 48,
     top = 108;

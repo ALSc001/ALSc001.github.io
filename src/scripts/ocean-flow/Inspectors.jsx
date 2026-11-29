@@ -1,78 +1,50 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
+  frames,
   nx,
   nz,
-  crest,
-  indexOf,
-  world,
   paired,
+  indexOf,
   makeRaster,
+  world,
   centimetres,
   profile,
-  snapshot,
-  readSnapshot,
-  csvReport,
-  pngReport,
-  download,
-  savedKey,
+  loadFrame,
 } from './measurement';
-export function PairInputs({ fields, screen, choice, setChoice, tr }) {
-  const canvas = useRef(null);
-  useEffect(() => {
-    if (canvas.current && fields && choice !== 'results')
-      canvas.current.getContext('2d').drawImage(makeRaster(fields, choice), 0, 0);
-  }, [fields, choice]);
-  return (
-    <>
-      <div className="os-chips">
-        {[
-          ['results', tr('结果库', 'Results library')],
-          ['a', 'A · Gentle GT'],
-          ['b', 'B · Best_1027'],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            aria-pressed={choice === id}
-            disabled={id !== 'results' && !fields}
-            onClick={() => setChoice(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {choice === 'results' || !fields ? (
-        screen
-      ) : (
-        <figure className="os-input-surface">
-          <canvas ref={canvas} width={nx} height={nz} />
-          <figcaption>
-            {tr('第 1049 帧 · 原始高度图', 'Frame 1049 · Native height map')} ·{' '}
-            {choice === 'a' ? 'Gentle GT' : 'Best_1027'} · −24 / +47 cm
-          </figcaption>
-        </figure>
-      )}
-    </>
-  );
-}
-export function HeightMap({ fields, p, layer, choose, setLayer, tr }) {
+import { Range, Reading } from './Surface';
+export function HeightMap({ fields, p, layer, choose, setLayer, threshold, setThreshold, tr }) {
   const canvas = useRef(null),
-    [msg, setMsg] = useState('');
-  const raster = useMemo(() => makeRaster(fields, layer), [fields, layer]);
+    [hint, setHint] = useState('');
+  const raster = useMemo(() => makeRaster(fields, layer, threshold / 100), [fields, layer, threshold]);
+  const counts = useMemo(() => {
+    let all = 0,
+      above = 0;
+    for (let i = 0; i < fields[0].length; i++) {
+      const d = fields[1][i] - fields[0][i];
+      if (!Number.isFinite(d)) continue;
+      all++;
+      if (Math.abs(d) >= threshold / 100) above++;
+    }
+    return [above, all];
+  }, [fields, threshold]);
   useEffect(() => {
     canvas.current.getContext('2d').drawImage(raster, 0, 0);
   }, [raster]);
-  function select(point) {
-    if (paired(fields, point)) {
-      setMsg('');
-      choose(point);
-    } else
-      setMsg(
-        tr('该格点没有成对数据，请点选有颜色的区域。', 'No paired data at this cell. Select a colored area.')
-      );
+  function select(q) {
+    if (paired(fields, q)) {
+      setHint('');
+      choose(q);
+    } else setHint(tr('该点缺少配对数据。', 'This cell has no paired data.'));
   }
-  const i = indexOf(p);
+  function pick(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    select({
+      x: Math.floor(((e.clientX - r.left) * nx) / r.width),
+      z: nz - 1 - Math.floor(((e.clientY - r.top) * nz) / r.height),
+    });
+  }
   return (
-    <div>
+    <>
       <div className="os-chips">
         {[
           ['a', tr('参考高度', 'Reference')],
@@ -86,25 +58,22 @@ export function HeightMap({ fields, p, layer, choose, setLayer, tr }) {
       </div>
       <div
         className="os-raster"
-        tabIndex="0"
         role="group"
-        aria-label={tr(
-          '点击高度图或按方向键移动测点',
-          'Select a cell on the height map or use the arrow keys'
-        )}
+        tabIndex="0"
+        aria-label={tr('选择地图上的测点', 'Select a map probe')}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pick(e);
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e);
+        }}
         onKeyDown={(e) => {
           const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
           if (move) {
             e.preventDefault();
             select({ x: p.x + move[0], z: p.z + move[1] });
           }
-        }}
-        onClick={(e) => {
-          const box = e.currentTarget.getBoundingClientRect();
-          select({
-            x: Math.min(nx - 1, Math.floor(((e.clientX - box.left) * nx) / box.width)),
-            z: nz - 1 - Math.min(nz - 1, Math.floor(((e.clientY - box.top) * nz) / box.height)),
-          });
         }}
       >
         <canvas ref={canvas} width={nx} height={nz} />
@@ -118,41 +87,46 @@ export function HeightMap({ fields, p, layer, choose, setLayer, tr }) {
         <i className={layer === 'delta' ? 'difference' : ''} />
         <span>{layer === 'delta' ? '+34 cm' : '+47 cm'}</span>
       </div>
-      <div className="os-meterline">
-        <span>
-          X {world('x', p.x).toFixed(2)} m · Z {world('z', p.z).toFixed(2)} m
-        </span>
-        <strong>B − A {centimetres(fields[1][i] - fields[0][i], true)}</strong>
-      </div>
-      <button className="os-text" data-crest onClick={() => select(crest)}>
-        {tr('定位录屏中的波峰', 'Locate the recorded crest')} ↗
-      </button>
-      <p className="os-status" role="status">
-        {msg}
-      </p>
-    </div>
+      {layer === 'delta' && (
+        <>
+          <Range
+            label={tr('突出显示 |B − A| ≥', 'Highlight |B − A| ≥')}
+            value={threshold}
+            max={35}
+            change={setThreshold}
+            display={threshold + ' cm'}
+          />
+          <p>
+            {counts[0]} / {counts[1]} {tr('个配对格点达到阈值', 'paired cells meet the threshold')}
+          </p>
+        </>
+      )}
+      <Reading fields={fields} p={p} tr={tr} />
+      <p role="status">{hint}</p>
+    </>
   );
 }
 export function Axis({ axis, onChange, tr }) {
   return (
     <div className="os-chips">
       {['x', 'z'].map((a) => (
-        <button key={a} aria-pressed={a === axis} onClick={() => onChange(a)}>
+        <button key={a} aria-pressed={axis === a} onClick={() => onChange(a)}>
           {tr('沿 ', 'Along ') + a.toUpperCase()}
         </button>
       ))}
     </div>
   );
 }
-export function Profile({ fields, p, axis, onChange, tr }) {
-  const line = profile(fields, p, axis),
-    finite = line.points.filter(Boolean);
-  const ymin = Math.min(0, ...finite.flatMap((v) => [v.a, v.b])),
-    ymax = Math.max(0.01, ...finite.flatMap((v) => [v.a, v.b]));
-  const lower = Math.floor(ymin * 10) / 10,
-    upper = Math.ceil(ymax * 10) / 10;
+export function Profile({ fields, p, axis, choose, tr }) {
+  const [hover, setHover] = useState(null),
+    line = profile(fields, p, axis),
+    points = line.points.filter(Boolean);
+  const low = Math.floor(Math.min(0, ...points.flatMap((v) => [v.a, v.b])) * 10) / 10,
+    high = Math.ceil(Math.max(0.01, ...points.flatMap((v) => [v.a, v.b])) * 10) / 10;
   const sx = (k) => 53 + (k * 505) / (line.points.length - 1),
-    sy = (v) => 155 - ((v - lower) / (upper - lower)) * 124;
+    sy = (v) => 155 - ((v - low) / (high - low)) * 124;
+  const near = (k) =>
+    points.reduce((best, n) => (!best || Math.abs(k - n.k) < Math.abs(k - best.k) ? n : best), null);
   function curve(key) {
     let path = '',
       pen = false;
@@ -166,18 +140,30 @@ export function Profile({ fields, p, axis, onChange, tr }) {
     }
     return path;
   }
-  const i = indexOf(p);
+  const read = line.points[hover] || line.points[p[axis]],
+    probe = read ? { ...p, [axis]: read.k } : p;
+  function at(e) {
+    const box = e.currentTarget.getBoundingClientRect();
+    return near(((((e.clientX - box.left) / box.width) * 590 - 53) / 505) * (line.points.length - 1));
+  }
   return (
-    <div>
-      <Axis axis={axis} onChange={onChange} tr={tr} />
+    <>
       <svg
-        className="os-profile"
+        className="os-profile os-profile-pick"
         viewBox="0 0 590 200"
         role="img"
-        aria-label={tr('参考和重建高度剖面', 'Reference and reconstruction height profiles')}
+        aria-label={tr('滑动预览剖面，点按固定测点', 'Preview the profile and tap to pin a probe')}
+        onPointerMove={(e) => setHover(at(e)?.k ?? null)}
+        onPointerLeave={() => setHover(null)}
+        onPointerCancel={() => setHover(null)}
+        onPointerUp={(e) => {
+          const v = at(e);
+          if (v) choose({ ...p, [axis]: v.k });
+          setHover(null);
+        }}
       >
-        {[lower, 0, upper]
-          .filter((a, i, arr) => arr.indexOf(a) === i)
+        {[low, 0, high]
+          .filter((v, i, l) => i === l.indexOf(v))
           .map((v) => (
             <g key={v}>
               <line x1="52" x2="559" y1={sy(v)} y2={sy(v)} stroke="#d8dce4" />
@@ -195,167 +181,132 @@ export function Profile({ fields, p, axis, onChange, tr }) {
         <text x="558" y="182" textAnchor="end">
           {axis.toUpperCase()} · {world(axis, line.points.length - 1).toFixed(2)} m
         </text>
-        <path d={curve('a')} stroke="#216f99" />
-        <path d={curve('b')} stroke="#c57932" />
-        <line x1={sx(p[axis])} x2={sx(p[axis])} y1="26" y2="155" stroke="#282d55" strokeDasharray="3 4" />
-        {[0, 1].map((n) => (
-          <circle key={n} cx={sx(p[axis])} cy={sy(fields[n][i])} r="3.5" fill={n ? '#c57932' : '#216f99'} />
-        ))}
+        <path d={curve('a')} stroke="#202a44" />
+        <path d={curve('b')} stroke="#414fd2" strokeDasharray="5 3" />
+        {read && (
+          <>
+            <line x1={sx(read.k)} x2={sx(read.k)} y1="26" y2="155" stroke="#555b77" strokeDasharray="3 4" />
+            {['a', 'b'].map((k) => (
+              <circle
+                key={k}
+                cx={sx(read.k)}
+                cy={sy(read[k])}
+                r="4"
+                fill={k === 'a' ? '#202a44' : '#414fd2'}
+              />
+            ))}
+          </>
+        )}
       </svg>
-      <div className="os-key">
-        <span>● {tr('参考 A', 'Reference A')}</span>
-        <span>● {tr('重建 B', 'Reconstruction B')}</span>
+      <div className="os-line-key">
+        <span>{tr('参考 A · 实线', 'Reference A · solid')}</span>
+        <span>{tr('重建 B · 虚线', 'Reconstruction B · dashed')}</span>
       </div>
+      <Range
+        label={tr('沿剖面固定测点', 'Pin a profile sample')}
+        max={line.points.length - 1}
+        value={p[axis]}
+        display={world(axis, p[axis]).toFixed(2) + ' m'}
+        change={(k) => {
+          const v = near(k);
+          if (v) {
+            setHover(null);
+            choose({ ...p, [axis]: v.k });
+          }
+        }}
+      />
+      <Reading fields={fields} p={probe} tr={tr} />
       <p>
-        {tr('配对样本', 'Paired samples')} <b>{line.count}</b> · MAE <b>{centimetres(line.mae)}</b>
+        {tr('配对样本', 'Paired samples')} {line.count} · MAE {line.count ? centimetres(line.mae) : '—'}
       </p>
-    </div>
+    </>
   );
 }
-export function Metrics({ fields, p, axis, scope, setScope, tr }) {
-  const line = profile(fields, p, axis),
-    i = indexOf(p);
+export function Metrics({ fields, state, change, media, tr }) {
+  const { p, axis, metric, frame } = state,
+    [series, setSeries] = useState(null),
+    [failed, setFailed] = useState(false),
+    [retry, again] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    setFailed(false);
+    Promise.all(frames.map((f) => loadFrame(media, f)))
+      .then((list) => {
+        if (alive) setSeries(list);
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [media, retry]);
+  function val(data) {
+    if (metric === 'profile') return profile(data, p, axis).mae;
+    return data[1][indexOf(p)] - data[0][indexOf(p)];
+  }
+  const values = series?.map(val) || [],
+    max = Math.max(0.001, ...values.filter(Number.isFinite).map(Math.abs)),
+    v = val(fields);
   return (
-    <div>
+    <>
       <div className="os-chips">
         {[
           ['probe', tr('当前测点', 'Selected probe')],
           ['profile', tr('整条剖面', 'Full profile')],
-        ].map(([key, label]) => (
-          <button key={key} aria-pressed={scope === key} onClick={() => setScope(key)}>
-            {label}
+        ].map(([key, l]) => (
+          <button key={key} aria-pressed={metric === key} onClick={() => change({ metric: key })}>
+            {l}
           </button>
         ))}
       </div>
       <div className="os-big">
         <small>
-          {scope === 'probe'
+          {metric === 'probe'
             ? tr('带符号高度差 B − A', 'Signed height difference B − A')
             : tr('平均绝对误差', 'Mean absolute error')}
         </small>
-        <strong>
-          {centimetres(scope === 'probe' ? fields[1][i] - fields[0][i] : line.mae, scope === 'probe')}
-        </strong>
+        <strong>{Number.isFinite(v) ? centimetres(v, metric === 'probe') : '—'}</strong>
         <span>
-          {scope === 'probe'
+          F{frame} ·{' '}
+          {metric === 'probe'
             ? 'X ' + world('x', p.x).toFixed(2) + ' m · Z ' + world('z', p.z).toFixed(2) + ' m'
-            : axis.toUpperCase() + ' · ' + line.count + ' ' + tr('个配对样本', 'paired samples')}
+            : axis.toUpperCase() +
+              ' · ' +
+              profile(fields, p, axis).count +
+              ' ' +
+              tr('个配对样本', 'paired samples')}
         </span>
       </div>
-    </div>
-  );
-}
-export function CaseFiles({ restore, fields, state, apply, tr, lang, lastSave }) {
-  const input = useRef(null),
-    [msg, setMsg] = useState('');
-  const { p, axis, layer } = state;
-  async function write(kind) {
-    const data = snapshot(p, axis, layer, fields);
-    try {
-      const blob =
-        kind === 'png'
-          ? await pngReport(fields, p, axis, lang)
-          : new Blob([kind === 'json' ? JSON.stringify(data, null, 2) : csvReport(fields, p, axis)], {
-              type: kind === 'json' ? 'application/json' : 'text/csv;charset=utf-8',
-            });
-      download(blob, 'OceanScope-F1049-' + p.x + '-' + p.z + '.' + kind);
-      lastSave.current = data;
-      try {
-        localStorage.setItem(savedKey, JSON.stringify(data));
-      } catch {}
-      setMsg(tr('已导出 ', 'Exported ') + kind.toUpperCase() + ' · (' + p.x + ', ' + p.z + ')');
-    } catch {
-      setMsg(tr('导出失败，请重试。', 'Export failed. Please try again.'));
-    }
-  }
-  function recover(data) {
-    const next = readSnapshot(data, fields);
-    apply(next);
-    setMsg(
-      tr('已恢复第 1049 帧', 'Restored frame 1049') +
-        ' · X ' +
-        world('x', next.p.x).toFixed(2) +
-        ' m · Z ' +
-        world('z', next.p.z).toFixed(2) +
-        ' m · ' +
-        next.axis.toUpperCase()
-    );
-  }
-  async function fileChanged(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      if (file.size > 1024 * 1024) throw Error();
-      recover(JSON.parse(await file.text()));
-    } catch {
-      setMsg(
-        tr('请选择第 6 步导出的 F1049 案例 JSON。', 'Choose a frame 1049 case JSON exported in step 6.')
-      );
-    }
-  }
-  return (
-    <div className="os-files">
-      <div className="os-meterline">
-        <strong>Gentle · F1049</strong>
-        <span>
-          X {world('x', p.x).toFixed(2)} m · Z {world('z', p.z).toFixed(2)} m
-        </span>
-      </div>
-      <p>
-        {restore
-          ? tr(
-              '载入本流程保存的案例，恢复测点、剖面方向和高度图层。',
-              'Load a case saved by this walkthrough to restore the probe, profile direction and height layer.'
-            )
-          : tr(
-              'CSV 收录所选剖面的每对高度样本，PNG 标出测点，JSON 保存本流程的测量位置与视图。',
-              'CSV contains each paired profile sample, PNG marks the probe, and JSON saves the measurement and view for this walkthrough.'
-            )}
-      </p>
-      <div className="os-chips">
-        {restore ? (
-          <>
+      {series ? (
+        <div className="os-history" aria-label={tr('各帧误差', 'Error by frame')}>
+          {frames.map((f, i) => (
             <button
-              onClick={() => {
-                try {
-                  const data = lastSave.current || JSON.parse(localStorage.getItem(savedKey));
-                  if (!data) {
-                    setMsg(
-                      tr(
-                        '先在第 6 步导出一次，或选择已有的 JSON。',
-                        'Export in step 6 first, or select a saved JSON file.'
-                      )
-                    );
-                    return;
-                  }
-                  recover(data);
-                } catch {
-                  setMsg(
-                    tr(
-                      '未能读取已存案例，请选择 JSON 文件。',
-                      'Could not read the saved case. Choose the JSON file.'
-                    )
-                  );
-                }
-              }}
+              key={f}
+              aria-label={
+                'F' +
+                f +
+                ' · ' +
+                (Number.isFinite(values[i]) ? centimetres(values[i], metric === 'probe') : '—')
+              }
+              aria-pressed={f === frame}
+              onClick={() => change({ frame: f })}
             >
-              {tr('恢复上次导出', 'Restore last export')}
+              <span
+                style={{
+                  height: (Number.isFinite(values[i]) ? 3 + (Math.abs(values[i]) / max) * 53 : 0) + 'px',
+                  background: values[i] < 0 ? '#3083a5' : undefined,
+                }}
+              />
+              <small>{f}</small>
             </button>
-            <button onClick={() => input.current.click()}>{tr('打开 JSON 文件', 'Open JSON file')}</button>
-            <input ref={input} type="file" accept=".json,application/json" hidden onChange={fileChanged} />
-          </>
-        ) : (
-          ['csv', 'json', 'png'].map((kind) => (
-            <button key={kind} data-export={kind} onClick={() => write(kind)}>
-              {tr('下载 ', 'Download ') + kind.toUpperCase()} ↓
-            </button>
-          ))
-        )}
-      </div>
-      <p className="os-status" role="status">
-        {msg}
-      </p>
-    </div>
+          ))}
+        </div>
+      ) : failed ? (
+        <button onClick={() => again((n) => n + 1)}>{tr('重试各帧读数', 'Retry frame readings')}</button>
+      ) : (
+        <p>{tr('载入其余采样帧…', 'Loading the other frames…')}</p>
+      )}
+    </>
   );
 }

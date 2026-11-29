@@ -62,16 +62,17 @@ window.drawSurface = (() => {
       ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
     }
     const sampleGrid=measured||options.profileGrid;
-    const nx=diagram?18:sampleGrid?window.oceanSamples.width:119;
-    const nz=diagram?13:sampleGrid?window.oceanSamples.height:61;
-    const data=measured?readFrame(options.index,options.layer):null;
+    const grid=options.grid;
+    const nx=grid?grid.x.length:diagram?18:sampleGrid?window.oceanSamples.width:119;
+    const nz=grid?grid.z.length:diagram?13:sampleGrid?window.oceanSamples.height:61;
+    const data=grid?grid.values:measured?readFrame(options.index,options.layer):null;
     const points=[];
     const phase=options.phase||0;
     for(let j=0;j<nz;j++){
-      const z=j/(nz-1), depth=.5+.5*z;
+      const z=grid?grid.z[j]:j/(nz-1), depth=.5+.5*z;
       for(let i=0;i<nx;i++){
-        const x=i/(nx-1);
-        const v=data?data[j*nx+i]:diagram?wave((x-.5)*3,(z-.25)*2.2,phase):wave((x-.5)*13,(z-.25)*8.5,phase);
+        const x=grid?grid.x[i]:i/(nx-1);
+        const v=data?data[j*nx+i]:diagram?wave((x-.5)*3,(z-.25)*2.2,phase):(options.amplitude??1)*wave((x-.5)*13,(z-.25)*8.5,phase);
         if(!Number.isFinite(v)){points.push(null);continue;}
         if(diagram){
           points.push({x:w*(.13+.56*x+.23*(1-z)),y:h*(.47+.34*z-.20*x-v*.16),v});

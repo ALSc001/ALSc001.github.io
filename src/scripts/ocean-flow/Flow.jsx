@@ -4,8 +4,11 @@ import flowStyle from '@xyflow/react/dist/style.css?inline';
 import localStyle from './flow.css?inline';
 import { modules, steps } from '../../data/oceanscope-guide';
 import FlowMap, { branches } from './FlowMap';
-import { PairInputs, HeightMap, Profile, Metrics, CaseFiles } from './Inspectors';
-import { crest, valid, paired, loadFrame } from './measurement';
+import { HeightMap, Profile, Metrics, Axis } from './Inspectors';
+import { CaseFiles } from './CaseFiles';
+import { Surface, Timeline, TransectRange, Reading } from './Surface';
+import { BranchLab } from './Branches';
+import { crest, valid, frames, cachedFrame, loadFrame } from './measurement';
 const moduleByKey = new Map(modules.map((m) => [m.key, m]));
 const isBranch = (id) => branches.some((b) => b.id === id);
 function fromUrl() {
@@ -15,6 +18,12 @@ function fromUrl() {
   const p = { x: cell[0], z: cell[1] };
   return {
     step: Number.isInteger(step) && step >= 0 && step < steps.length ? step : 0,
+    frame: frames.includes(Number(q.get('flowFrame'))) ? Number(q.get('flowFrame')) : 1049,
+    threshold: Math.max(0, Math.min(35, parseInt(q.get('flowThreshold'), 10) || 0)),
+    cut:
+      q.has('flowCut') && Number.isFinite(Number(q.get('flowCut')))
+        ? Math.max(0, Math.min(100, Number(q.get('flowCut'))))
+        : 50,
     branch: isBranch(q.get('flowBranch')) ? q.get('flowBranch') : null,
     p: valid(p) ? p : crest,
     axis: q.get('flowAxis') === 'z' ? 'z' : 'x',
@@ -32,20 +41,18 @@ function Flow({ host }) {
     tr = (zh, en) => (idx ? en : zh),
     media = host.dataset.media;
   const [state, setState] = useState(fromUrl),
-    [fields, setFields] = useState(null),
+    [, refresh] = useState(0),
     [error, setError] = useState(false),
     [attempt, retry] = useState(0);
+  const fields = cachedFrame(media, state.frame);
   const lastSave = useRef(null),
     hasChanged = useRef(false);
   useEffect(() => {
     let alive = true;
     setError(false);
-    loadFrame(media)
-      .then((data) => {
-        if (alive) {
-          setFields(data);
-          setState((s) => (paired(data, s.p) ? s : { ...s, p: crest }));
-        }
+    loadFrame(media, state.frame)
+      .then(() => {
+        if (alive) refresh((n) => n + 1);
       })
       .catch(() => {
         if (alive) setError(true);
@@ -53,13 +60,16 @@ function Flow({ host }) {
     return () => {
       alive = false;
     };
-  }, [media, attempt]);
+  }, [media, state.frame, attempt]);
   useEffect(() => {
     if (!hasChanged.current) return;
     const u = new URL(location.href);
     u.hash = 'ocean-flow';
     const pairs = {
       flowStep: String(state.step),
+      flowFrame: String(state.frame),
+      flowThreshold: state.threshold ? String(state.threshold) : null,
+      flowCut: state.cut === 50 ? null : String(state.cut),
       flowBranch: state.branch,
       flowProbe: state.p.x + ',' + state.p.z,
       flowAxis: state.axis,
@@ -79,6 +89,7 @@ function Flow({ host }) {
     hasChanged.current = true;
     setState((old) => ({ ...old, ...values }));
   }, []);
+  const setFrame = useCallback((frame) => change({ frame }), [change]);
   const select = useCallback(
     (id) => {
       if (isBranch(id)) change({ branch: id, screen: false });
@@ -119,45 +130,79 @@ function Flow({ host }) {
       </a>
     );
   }
+  const instructions = [
+    tr(
+      '拖动时间轴或播放九个采样帧，再切换参考和重建，观察同一波峰怎样变化。',
+      'Scrub or play the nine sampled frames. Flip between reference and reconstruction to follow the same crest.'
+    ),
+    tr(
+      '拖动分隔线，让同一帧的两张水面在相同视角下交替显现。也可以切到并排视图。',
+      'Drag the divider across the crest to reveal either surface from the same viewpoint, or compare the pair side by side.'
+    ),
+    tr(
+      '切到高度差，调高阈值，只突出偏差较大的格点。点按地图可把这个位置带到下一步。',
+      'Select the difference map and raise the threshold to isolate larger errors. Pick a cell to carry into the next step.'
+    ),
+    tr(
+      '在水面上拖动亮线，或用滑杆选择剖线。切换 X 和 Z 方向，读出同一格点的两组高度。',
+      'Drag the bright transect on the surface or position it with the slider. Switch between X and Z to read both heights at a cell.'
+    ),
+    tr(
+      '拖动水面选剖线，再沿下方两条曲线移动以预览高度。点按固定测点，换帧后可比较同一位置。',
+      'Choose a transect on the surface, then move along the curves to preview both heights. Click or tap to pin a sample and follow it across frames.'
+    ),
+    tr(
+      '切换单点高度差和整条剖面的平均绝对误差。点选下方任一帧，比较同一位置的读数。',
+      'Compare the signed error at the probe with the mean absolute error along the transect. Select a frame below to read the same location over time.'
+    ),
+    tr(
+      '预览当前剖面的数据表、带测点的图和案例文件。下载 JSON 就能在下一步恢复这里的测量。',
+      'Preview the transect table, probe image and case file. Download JSON to reopen this measurement in the next step.'
+    ),
+    tr(
+      '打开刚才下载的 JSON，或恢复上次导出。对照恢复前后的帧号和坐标，再回到剖面继续观察。',
+      'Open the JSON you downloaded or restore the last export. Compare the frame and coordinates before and after, then revisit the profile.'
+    ),
+  ];
+  const common = { fields, state, change, tr };
   let content;
-  if (branch || screen) {
-    content = screenshot(shot, current.title[idx]);
-  } else if (step === 0) {
+  if (screen) content = screenshot(shot, current.title[idx]);
+  else if (branch)
     content = (
-      <PairInputs
-        fields={fields}
-        screen={screenshot(shot, current.title[idx])}
-        choice={state.input}
-        setChoice={(input) => change({ input })}
-        tr={tr}
-      />
+      <BranchLab key={branch} branch={branch} media={media} frame={state.frame} select={select} tr={tr} />
     );
-  } else if (step === 1) {
-    content = (
-      <>
-        <div className="os-chips">
-          {[
-            [false, tr('并排', 'Side by side')],
-            [true, tr('叠合', 'Overlay')],
-          ].map(([flag, label]) => (
-            <button key={label} aria-pressed={overlay === flag} onClick={() => change({ overlay: flag })}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {screenshot(media + (overlay ? 'overlay' : 'start') + '.webp', entry.title[idx])}
-      </>
-    );
-  } else if (!fields) {
+  else if (!fields)
     content = (
       <p role="status">
         {error
           ? tr('高度数据载入失败。', 'Height data could not be loaded.')
-          : tr('正在载入第 1049 帧…', 'Loading frame 1049…')}
+          : tr('正在载入采样帧…', 'Loading sample frame…')}{' '}
         {error && <button onClick={() => retry((n) => n + 1)}>{tr('重试', 'Retry')}</button>}
       </p>
     );
-  } else if (step === 2 || step === 3) {
+  else if (step === 0)
+    content = (
+      <Surface {...common}>
+        <Reading fields={fields} p={p} tr={tr} />
+      </Surface>
+    );
+  else if (step === 1)
+    content = (
+      <>
+        <div className="os-chips">
+          {[
+            [true, tr('拖动揭示', 'Wipe comparison')],
+            [false, tr('并排', 'Side by side')],
+          ].map(([value, label]) => (
+            <button key={label} aria-pressed={overlay === value} onClick={() => change({ overlay: value })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <Surface {...common} mode={overlay ? 'wipe' : 'pair'} />
+      </>
+    );
+  else if (step === 2)
     content = (
       <HeightMap
         fields={fields}
@@ -165,23 +210,36 @@ function Flow({ host }) {
         layer={layer}
         choose={(p) => change({ p })}
         setLayer={(layer) => change({ layer })}
+        threshold={state.threshold}
+        setThreshold={(threshold) => change({ threshold })}
         tr={tr}
       />
     );
-  } else if (step === 4) {
-    content = <Profile fields={fields} p={p} axis={axis} onChange={(axis) => change({ axis })} tr={tr} />;
-  } else if (step === 5) {
+  else if (step === 3 || step === 4)
     content = (
-      <Metrics
-        fields={fields}
-        p={p}
-        axis={axis}
-        scope={state.metric}
-        setScope={(metric) => change({ metric })}
-        tr={tr}
-      />
+      <>
+        <Axis axis={axis} onChange={(axis) => change({ axis })} tr={tr} />
+        <Surface {...common} mode="probe" />
+        <TransectRange {...common} />
+        {step === 3 ? (
+          <>
+            <Reading fields={fields} p={p} tr={tr} />
+            <div className="os-meterline">
+              <span>
+                F{state.frame} · (X, Z) = ({p.x}, {p.z})
+              </span>
+              <button data-crest onClick={() => change({ p: crest, frame: 1049 })}>
+                {tr('定位录屏中的波峰', 'Locate the recorded crest')}
+              </button>
+            </div>
+          </>
+        ) : (
+          <Profile fields={fields} p={p} axis={axis} choose={(p) => change({ p })} tr={tr} />
+        )}
+      </>
     );
-  } else {
+  else if (step === 5) content = <Metrics {...common} media={media} />;
+  else
     content = (
       <CaseFiles
         key={step}
@@ -192,19 +250,28 @@ function Flow({ host }) {
         tr={tr}
         lang={lang}
         lastSave={lastSave}
+        media={media}
       />
     );
-  }
   return (
     <div className="os-flow">
       <style>{css}</style>
       <p className="os-intro">
         {tr(
-          '在 Gentle 第 1049 帧上，从两张水面得到一次可复查的波峰测量。点选地图上的节点，或用「下一步」跟做。',
-          'Follow Gentle frame 1049 from two surfaces to a reproducible crest measurement. Select a node on the map or follow the steps in order.'
+          '从 Gentle 的九个采样帧中选一帧，对照参考水面与 Best_1027 重建，测出波峰偏差，再导出并恢复这次测量。可以按顺序跟做，也可以直接点开地图上的任一节点。',
+          'Choose one of nine Gentle frames, compare the reference with Best_1027, and measure a crest before exporting and reopening the result. Follow the steps in order or explore any node on the map.'
         )}
       </p>
-      <FlowMap lang={lang} selected={selected} onChoose={select} />
+      <FlowMap
+        lang={lang}
+        selected={selected}
+        onChoose={(id) => {
+          select(id);
+          const bar = host.querySelector('.os-stepbar');
+          if (bar && bar.getBoundingClientRect().top > innerHeight * 0.55)
+            bar.scrollIntoView({ block: 'start' });
+        }}
+      />
       <div className="os-stepbar">
         <label>
           {tr('跳至', 'Jump to')}{' '}
@@ -254,7 +321,7 @@ function Flow({ host }) {
               : tr('步骤 ', 'Step ') + String(step).padStart(2, '0') + ' / 07'}
           </div>
           <h3>{branch ? current.title[idx] : entry.title[idx]}</h3>
-          <p>{branch ? current.description[idx] : entry.action[idx]}</p>
+          <p>{branch ? current.description[idx] : instructions[step]}</p>
           <a className="os-link" href={tool} target="_blank" rel="noopener">
             {current.title[idx]} ↗
           </a>
@@ -266,24 +333,18 @@ function Flow({ host }) {
           )}
         </aside>
         <div className="os-view">
-          {!branch && step !== 0 && (
-            <div className="os-tabs">
-              <button aria-pressed={!screen} onClick={() => change({ screen: false })}>
-                {tr('案例操作', 'Try the case')}
-              </button>
-              <button aria-pressed={screen} onClick={() => change({ screen: true })}>
-                {tr('工具界面', 'Tool screen')}
-              </button>
-            </div>
+          <div className="os-tabs">
+            <button aria-pressed={!screen} onClick={() => change({ screen: false })}>
+              {tr('案例操作', 'Try the case')}
+            </button>
+            <button aria-pressed={screen} onClick={() => change({ screen: true })}>
+              {tr('工具界面', 'Tool screen')}
+            </button>
+          </div>
+          {!screen && !branch && step <= 5 && (
+            <Timeline key={step} frame={state.frame} onFrame={setFrame} tr={tr} />
           )}
           {content}
-          {step === 0 && !branch && (
-            <div className="os-pair">
-              <span>Gentle GT</span>
-              <span>Best_1027</span>
-              <b>F1049</b>
-            </div>
-          )}
         </div>
       </article>
     </div>
