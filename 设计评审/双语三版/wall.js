@@ -35,7 +35,7 @@ function errorPlot() {
 }
 
 function filterLabels() {
-  return {all:t('全部','All'),tools:t('工具','Tools'),research:t('研究','Research'),fx:t('特效','FX')};
+  return {all:t('全部','All'),tools:t('工具','Tools'),research:t('研究','Research'),fx:t('视觉特效（VFX）','VFX')};
 }
 
 function wallProjects() {
