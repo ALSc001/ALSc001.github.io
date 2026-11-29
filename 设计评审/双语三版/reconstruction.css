@@ -225,3 +225,36 @@
   .model-scores :is(th,td) {padding:8px 4px}
   .model-scores tbody td {white-space:nowrap}
 }
+.water-results{margin:clamp(42px,6vw,85px) 0;scroll-margin-top:78px}
+.water-results [hidden]{display:none!important}
+.water-results h2{margin-bottom:16px}
+.water-results h3{margin:0 0 8px}
+.water-results p{line-height:1.55}
+.wr-tabs,.wr-horizons{display:flex;flex-wrap:wrap;gap:4px}
+.wr-tabs{border-bottom:1px solid var(--rule);margin:0 0 22px}
+.wr-tabs button,.wr-horizons button,.wr-scrub button{font:inherit;min-height:44px;background:white;color:var(--ink);padding:6px 14px;cursor:pointer;border:1px solid var(--edge);border-radius:3px}
+.wr-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0}
+.wr-tabs button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.wr-horizons button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:#f5f6ff}
+.wr-head{display:flex;gap:8px 28px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.wr-head p{margin:4px 0 0;max-width:58ch}
+.water-results label{display:grid;gap:4px;font-size:.92em;max-width:100%}
+.water-results select{font:inherit;min-height:44px;max-width:100%;border:1px solid var(--edge);border-radius:3px;background:white;color:var(--ink);padding:6px 8px}
+.wr-frames,.wr-heatmaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.wr-frames figure,.wr-heatmaps figure{margin:0;border:1px solid var(--edge);background:white;min-width:0}
+.wr-frames figcaption,.wr-heatmaps figcaption{font-size:.95em;padding:8px 12px;border-bottom:1px solid var(--edge);line-height:1.4}
+.wr-frames canvas,.wr-heatmaps img{width:100%;height:auto;display:block}
+.wr-scrub{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:10px;align-items:center}
+.wr-scrub input{width:100%;margin:0;min-height:44px;accent-color:var(--blue);cursor:pointer}
+.wr-scrub output,.wr-findings dd{font-variant-numeric:tabular-nums}
+.water-results .wr-stat{padding:10px 14px;border-inline-start:2px solid var(--blue);background:#f6f7fc;font-size:.95em;margin:12px 0 22px}
+.wr-findings{border-top:1px solid var(--edge);padding:22px 0 8px}
+.wr-findings dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.wr-findings dl>div{border-top:1px solid var(--edge);padding-top:8px}
+.wr-findings dt,.water-results .wr-note{font-size:.9em;color:var(--muted)}
+.wr-findings dd{font-size:clamp(16px,1.8vw,24px);margin:6px 0;color:var(--blue)}
+.wr-films{border-block:1px solid var(--edge);margin:14px 0}
+.wr-films summary{cursor:pointer;padding:12px 0;min-height:44px}
+.wr-films label{width:fit-content;margin:4px 0 10px}.wr-films video{width:100%;max-height:75vh;display:block;background:#131623;margin-bottom:14px}
+.wr-heatmaps{max-width:780px}
+@media(max-width:600px){.wr-head{align-items:start}.wr-head label{width:100%}.wr-frames{grid-template-columns:1fr;gap:6px}.wr-frames canvas{max-height:145px;object-fit:contain}.wr-findings dl{grid-template-columns:1fr}.wr-findings dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.wr-findings dd{white-space:nowrap}.wr-heatmaps{gap:6px}.wr-heatmaps figcaption{font-size:.8em;padding:6px}.wr-heatmaps figure{display:grid;grid-template-rows:1fr auto}.wr-scrub{gap:6px}.wr-scrub button{padding-inline:8px}.wr-scrub output{font-size:.8em}}

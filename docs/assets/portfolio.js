@@ -1516,6 +1516,129 @@ function wireWaterModel(section,experiments){
 }
 
 
+const waterResultView={mode:0,frame:1047,route:0,horizon:0,film:0,filmsOpen:false};
+
+function resultRoutes(){return [
+ ['jiayi',t('01 · Jiayi 的高度模型','01 · Jiayi’s height model')],
+ ['official_sdf',t('02 · 官方深度头 + 时空 SDF','02 · Official head + space–time SDF')],
+ ['official_local',t('03 · 官方深度头 + 局部拟合','03 · Official head + local fit')],
+ ['fixed_sdf',t('04 · 修正采样 120 步 + 时空 SDF','04 · Corrected step 120 + SDF')],
+ ['fixed_height',t('05 · 修正采样 120 步 + 局部拟合','05 · Corrected step 120 + local fit')]
+]}
+
+function resultFilms(){return [
+ ['depth-'+t('zh','en'),t('替换深度输入后的五路对照','Five routes after replacing the depth inputs')],
+ [t('official-zh','official'),t('官方头与 48 步头 · 平滑前后','Official and step-48 heads · before and after filtering')],
+ [t('fixed-zh','fixed'),t('120 步 · 修正采样前后','Step 120 · before and after the sampling fix')],
+ ['scope',t('OceanScope · 形状与速度测量（英文原片）','OceanScope · shape and velocity inspection')]
+]}
+
+function waterResults(){
+ const state=waterResultView, routes=resultRoutes(), films=resultFilms();
+ const tabs=[t('重建','Reconstruction'),t('预测','Forecasting')];
+ return `<section id="model-results" class="water-results" aria-labelledby="water-results-title">
+ <h2 id="water-results-title">${t('结果 · 波峰还在同一个位置吗？','Results · where does the crest land?')}</h2>
+ <div class="wr-tabs" role="group" aria-label="${t('选择结果','Select results')}">${tabs.map((s,i)=>`<button type="button" data-wr-mode="${i}" aria-controls="wr-pane-${i}" aria-pressed="${i===state.mode}">${s}</button>`).join('')}</div>
+ <div id="wr-pane-0" ${state.mode===0?'':'hidden'}>
+ <div class="wr-head"><div><h3>${t('同一帧，五条重建路线','One frame, five reconstructions')}</h3><p>${t('验证场景 07。拖动到浪峰出现的位置，再切路线。两边始终显示同一模拟帧。','Validation scene 07. Scrub to a crest, then change pipelines. Both surfaces stay on the same simulation frame.')}</p></div>
+ <label>${t('重建路线','Reconstruction pipeline')}<select data-wr-route>${routes.map((r,i)=>`<option value="${i}" ${state.route===i?'selected':''}>${r[1]}</option>`).join('')}</select></label></div>
+ <div class="wr-frames">${[t('模拟参考水面','Simulation reference'),routes[state.route][1]].map((s,i)=>`<figure><figcaption ${i?'data-wr-route-name':''}>${s}</figcaption><canvas width="304" height="144" role="img" aria-label="${i?t('所选路线的重建水面','Selected reconstructed surface'):t('同帧参考水面','Same-frame reference surface')}"></canvas></figure>`).join('')}</div>
+ <div class="wr-scrub"><button type="button" data-wr-play></button><input data-wr-seek type="range" min="1001" max="1096" step="1" value="${state.frame}" aria-label="${t('两幅水面的共同帧','Shared surface frame')}"><output data-wr-frame></output></div>
+ <small data-wr-status role="status"></small><p class="wr-stat" data-wr-score></p>
+ <div class="wr-findings"><h3>${t('OceanScope 在浪峰处看到了什么？','What does OceanScope see at the crests?')}</h3>
+ <p>${t('后续实验固定 12 个机位、场景 07 和局部拟合方法，把第 2,800 步的深度换成 Jiayi 的深度。两种输入都能重建的位置上，高度更准了；模拟里存在的浪峰，却有更多没被覆盖。','A follow-up held the 12 cameras, scene 07 and the local fitter fixed, and replaced the step-2,800 depths with Jiayi’s depths. Heights improved where both methods returned a surface, while more of the simulated crests went missing.')}</p>
+ <dl>${[[t('共同有效格的高度 MAE','Height MAE on shared cells'),'0.05811 → 0.04609'],[t('浪峰覆盖率','Crest coverage'),'92.23% → 81.03%'],[t('真值最高点缺失','Frames missing the reference peak'),'39 / 96 → 51 / 96']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+ <p class="wr-note">${t('每帧取参考水面最高的 10% 格点计算浪峰覆盖率。Jiayi 的完整高度模型在这次对照中覆盖了 99.98% 的浪峰，96 帧的最高点都有读数。高度误差以场景长度单位计。','Crest coverage uses the highest 10% of reference cells in each frame. In this comparison Jiayi’s full height model covered 99.98% of those crests and returned a value at the reference peak in all 96 frames. Height errors use scene-length units.')}</p>
+ <a href="#paper-evidence">${t('在独立样例中沿剖线读数','Inspect a transect in a separate sample')} ↓</a></div>
+ <details class="wr-films" ${state.filmsOpen?'open':''}><summary>${t('播放会议与流体实验室的原始对比视频','Play the original meeting and lab comparisons')}</summary>
+ <label>${t('选择录屏','Choose recording')}<select data-wr-film>${films.map(([_,s],i)=>`<option value="${i}" ${i===state.film?'selected':''}>${s}</option>`).join('')}</select></label>
+ <video data-wr-video controls playsinline preload="none" aria-label="${t('原始对比录屏','Original comparison recording')}"></video></details></div>
+ <div id="wr-pane-1" ${state.mode===1?'':'hidden'}><h3>${t('提前多久，还能认出这一道浪？','How far ahead is this same wave recognizable?')}</h3>
+ <p>${t('Jiayi 的 E3 实验，COAST12，阴天，12 个机位。固定目标时刻为 2.33 秒，切换预测提前量，观察右侧岩石旁的浪脊。红色越深水面越高，蓝色越深越低，黑色为干区。','Jiayi’s E3 experiment uses 12 overcast views of COAST12. Keep the target at 2.33 s and switch the lead time. Follow the ridge beside the rock on the right. Red is higher water, blue is lower, and black marks dry cells.')}</p>
+ <div class="wr-horizons" role="group" aria-label="${t('预测提前量','Forecast lead time')}">${[t('提前 0.5 秒','0.5 s ahead'),t('提前 1 秒','1 s ahead')].map((s,i)=>`<button type="button" data-wr-horizon="${i}" aria-pressed="${state.horizon===i}">${s}</button>`).join('')}</div>
+ <div class="wr-heatmaps"><figure><figcaption>${t('模拟参考 · 目标 2.33 秒','Simulation reference · target 2.33 s')}</figcaption><img src="${archiveAsset('studies/water-model/target.webp')}" width="320" height="286" alt="${t('目标时刻的参考水面高度','Reference surface height at the target time')}" loading="lazy"></figure>
+ <figure><figcaption data-wr-origin></figcaption><img data-wr-pred width="320" height="286" alt="${t('同一目标时刻的预测高度','Forecast height at the same target time')}"></figure></div>
+ <p class="wr-stat" data-wr-error></p><p class="wr-note">${t('画面取自会议与论文的同一目标帧。会议统计使用 1.33 秒片段，按参考高度范围归一化，在所有格点上取平均。同一目标的观测重建误差为 3.79%；预测从半秒延至一秒，误差由 4.23% 升至 4.41%。','These images show the matched target frame in the meeting and report. The meeting reports errors for a 1.33 s clip, normalized by the reference height range and averaged across cells. Observed-frame reconstruction scored 3.79%. Extending the forecast from half a second to one second raised error from 4.23% to 4.41%.')}</p>
+ <a href="${archiveAsset('studies/water-report.pdf')}" target="_blank" rel="noopener">${t('查看论文图 2','View figure 2 in the report')} ↗</a></div></section>`;
+}
+
+function wireWaterResults(root){
+ const state=waterResultView, get=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
+ const routeSelect=get('[data-wr-route]'), seek=get('[data-wr-seek]'), play=get('[data-wr-play]'), output=get('[data-wr-frame]'), status=get('[data-wr-status]');
+ const canvases=all('.wr-frames canvas'), routes=resultRoutes(), films=resultFilms(), cache=new Map();
+ const video=get('[data-wr-video]'), details=get('.wr-films');
+ let active=true, serial=0, timer=0, playing=false;
+ function sheet(group){
+   if(!cache.has(group)){
+     const img=new Image();
+     const ready=new Promise((resolve,reject)=>{img.onload=()=>resolve(img);img.onerror=()=>{cache.delete(group);reject(new Error('frame sheet'))}});
+     cache.set(group,ready);
+     img.src=archiveAsset('studies/water-results/val07-'+String(group).padStart(2,'0')+'.webp');
+   }
+   return cache.get(group);
+ }
+ function stop(){
+   playing=false;clearTimeout(timer);
+   play.textContent=t('播放','Play');play.setAttribute('aria-pressed','false');
+ }
+ async function renderFrame(){
+   const id=++serial,frame=state.frame,idx=frame-1001,group=Math.floor(idx/8);
+   seek.value=String(frame);
+   try{
+     const image=await sheet(group);
+     if(!active||id!==serial)return false;
+     const cols=[0,state.route+1];
+     canvases.forEach((c,i)=>c.getContext('2d').drawImage(image,cols[i]*304,(idx%8)*144,304,144,0,0,304,144));
+     output.value='F'+frame+' / 1096';output.dataset.frame=String(frame);
+     seek.setAttribute('aria-valuetext',t('第 '+frame+' 帧','Frame '+frame));
+     get('[data-wr-route-name]').textContent=routes[state.route][1];
+     const score=waterModelScores[routes[state.route][0]][1];
+     get('[data-wr-score]').textContent=t('这条路线在场景 07 的 96 帧均值：高度 MAE '+score[0].toFixed(4)+'，帧间高度变化 MAE '+score[1].toFixed(4)+'（五路线共同有效格，场景长度单位）。','Scene 07, mean over 96 frames for this route: height MAE '+score[0].toFixed(4)+' and frame-to-frame change MAE '+score[1].toFixed(4)+' on the five routes’ shared valid cells, in scene-length units.');
+     status.textContent='';
+     if(playing&&idx%8===5&&group<11)sheet(group+1).catch(()=>{});
+     return true;
+   }catch(e){if(active&&id===serial){stop();status.textContent=t('帧图加载失败，可拖动时间轴重试。','Frame image could not load. Scrub the timeline to retry.')}return false}
+ }
+ function schedule(){
+   clearTimeout(timer);
+   if(!playing||!active||state.mode!==0)return;
+   timer=setTimeout(async()=>{state.frame=state.frame===1096?1001:state.frame+1;if(await renderFrame())schedule()},1000/24);
+ }
+ play.onclick=()=>{if(playing){stop();return}playing=true;play.textContent=t('暂停','Pause');play.setAttribute('aria-pressed','true');schedule()};
+ stop();
+ seek.oninput=()=>{stop();state.frame=Number(seek.value);renderFrame()};
+ routeSelect.onchange=async()=>{state.route=Number(routeSelect.value);clearTimeout(timer);if(await renderFrame())schedule()};
+ function forecast(){
+   const i=state.horizon, time=i?'1.33':'1.83', err=i?'4.41%':'4.23%';
+   all('[data-wr-horizon]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+   get('[data-wr-origin]').textContent=t('E3 预测 · 从 '+time+' 秒观测出发','E3 forecast · issued at '+time+' s');
+   get('[data-wr-pred]').src=archiveAsset('studies/water-model/'+(i?'one-second':'half-second')+'.webp');
+   get('[data-wr-error]').textContent=t('提前 '+(i?'1':'0.5')+' 秒预测 · 片段平均误差 '+err,(i?'1':'0.5')+' s ahead · mean clip error '+err);
+ }
+ function setMode(mode){
+   state.mode=mode;all('[data-wr-mode]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(mode===i));get('#wr-pane-'+i).hidden=mode!==i});
+   if(mode===1){stop();video.pause();forecast()}else renderFrame();
+ }
+ all('[data-wr-mode]').forEach((b,i)=>b.onclick=()=>setMode(i));
+ all('[data-wr-horizon]').forEach((b,i)=>b.onclick=()=>{state.horizon=i;forecast()});
+ function loadFilm(){
+   const url=archiveAsset('studies/water-results/'+films[state.film][0]+'.mp4');
+   if(video.getAttribute('src')!==url){video.src=url;video.preload='metadata'}
+ }
+ details.ontoggle=()=>{state.filmsOpen=details.open;if(details.open)loadFilm();else video.pause()};
+ get('[data-wr-film]').onchange=e=>{state.film=Number(e.target.value);loadFilm()};
+ video.onplay=stop;
+ if(details.open)loadFilm();
+ const observer=new IntersectionObserver(entries=>{
+   if(!entries[0].isIntersecting)stop();
+ },{rootMargin:'200px'});
+ observer.observe(get('.wr-frames'));
+ const onHidden=()=>{if(document.hidden)stop()};document.addEventListener('visibilitychange',onHidden);
+ if(state.mode===1)forecast();else renderFrame();
+ return ()=>{active=false;stop();video.pause();observer.disconnect();cache.clear();document.removeEventListener('visibilitychange',onHidden)};
+}
+
+
 function reconstructionMethods(){
   const solver=`<div class="solver-wave"><h3>${t('求解器示意 · 改变初始速度势','Solver illustration · change the initial velocity potential')}</h3><p>${t('解析示意采用 0.8 m 水深、2 m 波长与 2 cm 振幅。保持初始波形一致，反转速度势，看同一波峰向哪里移动。','This analytic example uses 0.8 m depth, a 2 m wavelength and 2 cm amplitude. Reverse the initial potential and follow the same crest.')}</p>
   <select aria-label="${t('传播方向','Propagation direction')}"><option value="1">${t('向右','Rightward')}</option><option value="-1">${t('向左','Leftward')}</option></select><svg viewBox="0 0 240 60" role="img" aria-label="${t('规则波剖面','Regular wave profile')}"><path d="M0 30H240" stroke="#aaa"/><polyline fill="none" stroke="#304bc6" stroke-width="2"/></svg><label class="archive-time">${t('时间','Time')}<input type="range" min="0" max="100" value="25"><output></output></label></div>`;
@@ -1525,7 +1648,7 @@ function reconstructionMethods(){
     ['validation-07',t('验证场景 07 · 逐帧比较','Validation scene 07 · frame-by-frame comparison'),'EN · 16 pp.'],
     ['five-experiments',t('五组模型实验与结果','Five reconstruction experiments and their results'),'EN · 24 pp.']
   ]);
-  return waterModelFlow()+waterModelComparison()+studyReader(t('模型资料与求解器示意','Model materials and solver demonstration'),[],'water-slides',9,solver+papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
+  return waterModelFlow()+waterModelComparison()+waterResults()+studyReader(t('模型资料与求解器示意','Model materials and solver demonstration'),[],'water-slides',9,solver+papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
 }
 function reconstructionCase(project){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
@@ -1998,6 +2121,7 @@ function drawHeightProfile(chart,index,row,col,wave=null){
 
 function wireReconstructionCase(lab){
   wireWaterModel(document.getElementById('model-pipeline'),document.getElementById('model-experiments'));
+  const disposeResults=wireWaterResults(document.getElementById('model-results'));
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
   const find=selector=>lab.querySelector(selector);
   const inputCam=find('[data-gentle-camera]'),inputFrame=find('[data-gentle-frame]'),inputImage=find('[data-gentle-picture]');
@@ -2109,7 +2233,7 @@ function wireReconstructionCase(lab){
   strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
   const resize=new ResizeObserver(draw);resize.observe(chart);resize.observe(map);
   const disposeShare=wireViewCopy(lab,find('[data-share-paper]'),'paper-evidence',()=>{preview=null;probePreview=null;draw()});
-  draw();return ()=>{disposeGeneration();disposeShare();resize.disconnect();textureCache.clear()};
+  draw();return ()=>{disposeResults();disposeGeneration();disposeShare();resize.disconnect();textureCache.clear()};
 }
 
 ;
@@ -4182,7 +4306,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#reconstruction-demo', '#paper-evidence', '#data-generation', '#capture-outputs', '#capture-setup', '#capture-review', '#model-pipeline', '#model-experiments', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#reconstruction-demo', '#paper-evidence', '#data-generation', '#capture-outputs', '#capture-setup', '#capture-review', '#model-pipeline', '#model-experiments', '#model-results', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
