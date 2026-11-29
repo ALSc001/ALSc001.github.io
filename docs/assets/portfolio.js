@@ -1429,11 +1429,26 @@ function reconstructionCase(project){
     '<button type="button" data-sample="'+i+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span><small data-cell-delta></small></button>'
   ).join('');
   return `<header class="case-head ocean-head research-head">
-    <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
+    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
     <h1>${project.title}</h1>
-    <p>${t('从几个机位观察同一片海，能恢复出哪些波峰？在 Gentle 海况中，把重建水面叠回参考水面，再沿同一条剖线检查局部高度。','Which crests can we recover from several views of a moving sea? Overlay the reconstruction on the Gentle reference surface, then follow one cross-section through both.')}</p>
-    <a class="generation-jump" href="#data-generation">${t('观看数据生成与机位实验','Watch the data generation and camera studies')} ↓</a>
+    <p>${t('我和导师及团队成员一起研究如何从多个机位的视频中重建运动海面的三维形状，并根据已经观测到的变化，预测波峰接下来会移到哪里、会有多高。','My advisor, our research team and I are studying how to reconstruct a moving ocean surface in 3D from multiple camera views and predict where its crests will travel and how high they will rise.')}</p>
+    <div class="paper-contribution"><h2>${t('我的工作','My contribution')}</h2>
+      <p>${t('我主要负责在 Houdini 中生成研究数据，包括同步的多机位视频、水面掩码，以及每一帧对应的参考几何。我也协助团队开展模型训练，参与了部分水面重建网络的微调实验。','My main responsibility is data generation. In Houdini, I render synchronized camera views and water masks and export the matching 3D surface for each frame. I also support the team’s model training and contribute to selected fine-tuning experiments for surface reconstruction.')}</p>
+      <p>${t('我开发了评估工具 ','I built ')}<a href="${routes('ocean')}">OceanScope</a>${t('，让团队能在同一帧、同一位置叠合参考与重建水面，在穿过波峰的剖面上量出高度差。',', an evaluation tool our team can use to overlay the reference and reconstructed surfaces at the same frame, take a cross-section through a crest and measure the height difference.')}</p>
+    </div>
   </header>
+  <section class="paper-overview" aria-labelledby="paper-overview-title"><h2 id="paper-overview-title">${t('论文简介','Paper overview')}</h2>
+    <p>${t('浪尖会遮住后方的水面，反光也会随着视角移动。我们把不同相机在同一时刻拍到的画面对齐，用可见的水面估计深度，再把这些观测合成一张水面高度图。Houdini 保留了同一时刻的模拟几何，因此可以逐帧检查模型恢复了哪些波峰，又在哪里把尖锐的浪脊抹平了。','A crest can hide the water behind it, and reflections shift with the viewpoint. We align images taken at the same instant, estimate the depth of the visible water and combine the observations into a surface height map. The simulation gives us a reference for each frame, so we can see which crests the model recovers and where it smooths away a sharp ridge.')}</p>
+    <p>${t('短时预测实验只使用此前的观测，向前推演最多一秒，再与随后时刻的模拟水面比较。下面这段演示聚焦重建。先看波峰的运动，再看相机输入，最后沿一条剖线检查误差。','For short-term forecasting, we use only earlier observations to predict the surface up to one second ahead, then compare it with the simulation at that later instant. The demo below focuses on reconstruction. Follow a moving crest, see the camera views behind it, then inspect the error along a cross-section.')}</p>
+    ${chapterPlayer('reconstruction-demo',t('重建演示 · 50 秒','Reconstruction demo · 50 seconds'),'studies/water-review',[
+      [0,t('参考与重建','Reference and reconstruction'),t('两边播放同一时刻的水面。跟住一个波峰，看它在两幅画面里的位置和高度。','Both surfaces play in sync. Follow a crest and compare its position and height in the two views.')],
+      [8,t('同步机位','Synchronized views'),t('三个机位从不同方向观察同一片浪。下方的模拟水面给出了这一帧的参考形状。','Three cameras observe the same wave from different angles. The simulated surface below shows the reference shape for this frame.')],
+      [18,t('波峰细节','Crest detail'),t('同一区域放大后，可以看到重建保留了主波峰，但细小的浪脊变得更平滑。','The close-up shows the main crest in both surfaces. Some finer ridges are smoother in the reconstruction.')],
+      [26,t('高度误差','Height error'),t('这组数值汇总了两段验证序列。平均误差描述整体表现，局部形状还需要逐帧看。','These values summarize two validation sequences. The mean error describes overall performance. Individual frames show which features were lost.')],
+      [34,t('剖面读数','Crest cross-section'),t('图上的亮线和右侧曲线对应同一条剖面。对齐波峰的位置，便能读出模型在这里估高或估低了多少。','The marked line and the plotted curves follow the same cross-section. Compare their heights at the crest to see the local over- or underestimate.')]
+    ])}
+    <nav class="paper-overview-links" aria-label="${t('继续了解论文','Explore the study')}"><a href="${archiveAsset('studies/water-report.pdf')}">${t('阅读两页研究概述（英文 PDF）','Read the two-page research brief (PDF)')} ↗</a><a href="#data-generation">${t('看数据生成与机位实验','Explore data generation and camera setups')} ↓</a></nav>
+  </section>
   ${reconstructionMethods()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
@@ -3869,7 +3884,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#reconstruction-demo', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

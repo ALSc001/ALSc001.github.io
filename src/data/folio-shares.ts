@@ -26,8 +26,8 @@ export const sharePages = [
   },
   {
     id: 'reconstruction', path: 'projects/ocean-reconstruction',
-    en: {title: 'Ocean Reconstruction and Forecasting · Scout Liao', description: 'Watch how ocean parameters change the simulated waves, explore the camera setups, and compare reconstructed crests with the reference surface.'},
-    zh: {title: '海洋重建与预测 · Scout Liao', description: '观看不同海浪参数的对比视频，查看生成数据时的相机布置，并在同一帧比较重建波峰与参考水面。'}
+    en: {title: 'Ocean Reconstruction and Forecasting · Scout Liao', description: 'A paper in progress on reconstructing and forecasting moving ocean surfaces from camera footage. Watch the research demo and explore my work on Houdini data generation, training support and OceanScope.'},
+    zh: {title: '海洋重建与预测 · Scout Liao', description: '在研论文，研究从多机位视频重建三维海面并预测短时变化。观看研究演示，了解我负责的 Houdini 数据生成、协助的训练实验和 OceanScope 评估工具。'}
   },
   {
     id: 'tools', path: 'projects/ocean-parameter-lab',
