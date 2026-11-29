@@ -382,15 +382,21 @@ function vfxArtistRoutes(){
   return `<a class="back-wall" href="${routes('home')}">← ${t('返回首页','Back to home')}</a>
     <header class="case-head"><h1>VFX Artist${inkDot}</h1></header>
     <nav class="vfx-routes" aria-label="${t('VFX 作品路线','VFX portfolio paths')}">
-      <a data-fixed-shot href="${shot2BreakdownURL()}">
-        <div class="vfx-route-preview vfx-route-fx"><img src="${media}fx/f1160-shot2-frame51.webp" width="960" height="818" alt=""></div>
-        <h2>FX Artist <span aria-hidden="true">→</span></h2>
-        <p>${t('从《F1160》SHOT2 的第 51 帧开始，逐帧对照成片与白模。','Start at frame 51 of F1160 · SHOT2 and compare the final render with the clay pass.')}</p>
-      </a>
       <a data-fixed-view href="${cgReelURL()}">
-        <div class="vfx-route-preview vfx-route-cg"><img src="${media}oneplus-pad/clip-1.webp" width="960" height="540" alt=""><img src="${media}kia/city.webp" width="1280" height="682" alt=""></div>
+        <div class="vfx-route-preview">
+          <span class="vfx-frame-pair"><img src="${media}fx/f1160-shot2-frame51.webp" width="960" height="818" alt="${t('《F1160》SHOT2 中抬起头的机器人','The robot looking up in F1160, SHOT2')}"></span>
+          <img src="${media}kia/city.webp" width="1280" height="682" alt="${t('KIA 城市篇的夜景汽车镜头','A car at night in the KIA city film')}">
+        </div>
         <h2>CG Generalist <span aria-hidden="true">→</span></h2>
         <p>${t('先看 2 分 24 秒的 CG Demo Reel，再看 OnePlus Pad 和 KIA 的广告镜头。','Watch the 2:24 CG Demo Reel, then explore commercial shots for OnePlus Pad and KIA.')}</p>
+      </a>
+      <a data-fixed-shot href="${shot2BreakdownURL()}">
+        <div class="vfx-route-preview">
+          <img src="${media}fx/explosion-passes.webp" width="1280" height="720" alt="${t('《Explosion》中向上翻卷的火球','The rising fireball in Explosion')}">
+          <img src="${media}fx/free-guy-rbd-cover.webp" width="800" height="544" alt="${t('《失控玩家》RBD 镜头复现中冲出碎墙的红车','A red car breaking through a wall in the Free Guy RBD study')}">
+        </div>
+        <h2>FX Artist <span aria-hidden="true">→</span></h2>
+        <p>${t('从《F1160》SHOT2 的第 51 帧开始，逐帧对照成片与白模。','Start at frame 51 of F1160 · SHOT2 and compare the final render with the clay pass.')}</p>
       </a>
     </nav>`;
 }
