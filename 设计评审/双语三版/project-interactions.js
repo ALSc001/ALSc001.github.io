@@ -199,6 +199,12 @@ function visitURL(href){
   if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
   const pluginURL=siteBuild?/\/ocean-parameter-lab(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
   const oceanURL=siteBuild?/\/oceanscope(?:-en)?\.html$/.test(url.pathname):url.searchParams.get('p')==='ocean';
+  if(oceanURL&&page==='ocean'){
+    const current=new URL(location.href).searchParams;
+    for(const key of ['flowStep','flowBranch','flowProbe','flowAxis','flowLayer','flowInput','flowMetric','flowScreen','flowOverlay']){
+      if(current.has(key))url.searchParams.set(key,current.get(key));
+    }
+  }
   const paperURL=siteBuild?/\/ocean-reconstruction(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';

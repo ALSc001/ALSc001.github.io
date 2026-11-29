@@ -708,7 +708,7 @@ function oceanCase(){
     (typeof oceanResearchFigures==='undefined'?'':'<section class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
     chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),'oceanscope-guide/tool-demo',
       typeof oceanCaseSteps==='undefined'?[[0,'Gentle · F1049',lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
-    (typeof oceanCaseSteps==='undefined'?'':'<section class="ocean-steps-entry"><h2>'+t('跟做一次波峰测量','Measure a crest')+'</h2><p>'+t('从第 0 步跟做，或点选一个节点。每一步都能查看案例截图、复查读数，并进入对应的工具板块。','Start at step 0 or pick a node to inspect its screen, check the result and open the corresponding workspace.')+'</p><nav aria-label="'+t('交互案例步骤','Interactive case steps')+'">'+oceanCaseSteps.map((s,i)=>'<a data-astro-reload href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-'+i+'"><small>'+String(i).padStart(2,'0')+'</small> '+t(...s.name)+' →</a>').join('')+'</nav></section>')+
+    (siteBuild?'<section id="ocean-flow" class="ocean-steps-entry"><h2>'+t('波峰测量流程','Crest measurement workflow')+'</h2><ocean-case-flow lang="'+lang+'" data-media="'+archiveAsset('oceanscope-guide/')+'"><a href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-0">'+t('打开逐步图解','Open the illustrated walkthrough')+' →</a></ocean-case-flow></section>':'')+
     '<aside class="try-demo ocean-hint"><h2><span aria-hidden="true">▸</span> '+t('试一试','Try the demo')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></aside>'+
     '<section id="ocean-viewer" class="case-demo ocean-demo" aria-label="'+t('交互式水面查看器','Interactive surface viewer')+'" style="view-transition-name:project-ocean">'+
     '<div class="ocean-toolbar">'+folioModes()+'<span>'+(folioMeasured?'Gentle / Best_1027':t('30 秒循环','30 s loop'))+'</span></div>'+
@@ -3165,6 +3165,12 @@ function visitURL(href){
   if(url.origin!==location.origin||(!siteBuild&&url.searchParams.get('layout')!=='folio'))return url.href;
   const pluginURL=siteBuild?/\/ocean-parameter-lab(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='tools';
   const oceanURL=siteBuild?/\/oceanscope(?:-en)?\.html$/.test(url.pathname):url.searchParams.get('p')==='ocean';
+  if(oceanURL&&page==='ocean'){
+    const current=new URL(location.href).searchParams;
+    for(const key of ['flowStep','flowBranch','flowProbe','flowAxis','flowLayer','flowInput','flowMetric','flowScreen','flowOverlay']){
+      if(current.has(key))url.searchParams.set(key,current.get(key));
+    }
+  }
   const paperURL=siteBuild?/\/ocean-reconstruction(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
@@ -3649,7 +3655,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#full-film', '#milk-study', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#full-film', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

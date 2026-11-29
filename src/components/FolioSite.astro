@@ -62,6 +62,9 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
     <link rel="stylesheet" href={base+'assets/portfolio.css?v='+styleVersion} data-astro-transition-persist={'folio-style-'+styleVersion} is:inline />
     <script src={base+'samples.js'} data-astro-transition-persist="folio-samples" defer is:inline></script>
     <script src={base+'assets/portfolio.js?v='+scriptVersion} data-astro-transition-persist={'folio-script-'+scriptVersion} defer is:inline></script>
+    <script>
+      import '../scripts/register-ocean-flow';
+    </script>
   </head>
   <body data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
     {page==='kia' && <template id="kia-frame-samples" data-city={kiaFrames.city} data-forest={kiaFrames.forest}></template>}
