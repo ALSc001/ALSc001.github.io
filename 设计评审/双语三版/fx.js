@@ -345,9 +345,12 @@ function wireModelCase(article){
 }
 
 function fxPreview(shot){
-  const buttons=shot.passes.map(([key,label])=>`<button type="button" data-preview-pass="${key}" aria-label="${label}" aria-pressed="${fxState.pass===key}">${t(label,key==='final'?'Final':'Clay')}</button>`).join('');
-  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage"><div class="fx-screen" role="img"><div class="fx-film" style="--fx-rows:${shot.passes.length}"><video muted playsinline preload="none" poster="${fxMedia(shot.id+'-frame51.webp')}"></video></div></div><span class="shot-status" role="status"></span></div>
-    <div class="mini-buttons" role="group" aria-label="${t('制作层','Breakdown passes')}">${buttons}</div>
+  const poster=fxMedia(shot.id+'-frame51.webp');
+  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage" data-tile-interactive style="--cut:${miniState.reel}%;--shot-still:url('${poster}')">
+    <canvas data-render="final" aria-hidden="true"></canvas><canvas data-render="clay" aria-hidden="true"></canvas>
+    <span class="shot-pass clay">${t('白模','Clay')}</span><span class="shot-pass final">${t('成片','Final')}</span><span class="split-mark" aria-hidden="true"></span>
+    <input class="split-input" type="range" min="0" max="100" value="${miniState.reel}" aria-label="${t('白模画面占比','Clay render share')}">
+    <video hidden muted playsinline preload="none"></video><span class="shot-status" role="status"></span></div>
     <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('SHOT2 时间轴','SHOT2 timeline')}"><output></output></label></div>`;
 }
 
@@ -355,7 +358,8 @@ function fxMedia(name){return siteBuild?siteAsset('fx/'+name):'../../public/fx/'
 
 function wireFxPreview(el){
   const shot=fxShots().find(s=>s.id===homeFxShot);
-  const video=el.querySelector('video'), film=el.querySelector('.fx-film'), range=el.querySelector('input');
+  const video=el.querySelector('video'), stage=el.querySelector('.shot-stage'), range=el.querySelector('.shot-timeline input');
+  const divider=stage.querySelector('.split-input'), planes=stage.querySelectorAll('canvas');
   const links=el.closest('article').querySelectorAll('a[href]');
   const status=el.querySelector('.shot-status');
   let detach=null;
@@ -364,36 +368,44 @@ function wireFxPreview(el){
   }
   function draw(){
     const frame=shot.start+fxState.frame;
-    const passIndex=shot.passes.findIndex(p=>p[0]===fxState.pass);
     range.value=frame;
     range.setAttribute('aria-valuetext',t('第 '+frame+' 帧','Frame '+frame));
     el.querySelector('output').textContent=frame+' / '+shot.count;
-    film.style.setProperty('--fx-offset',(-100*passIndex/shot.passes.length)+'%');
-    el.querySelector('.fx-screen').setAttribute('aria-label',shot.title+' · '+shot.passes[passIndex][1]+' · '+range.getAttribute('aria-valuetext'));
-    el.querySelectorAll('[data-preview-pass]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.previewPass===fxState.pass)));
     links.forEach(a=>a.href=visitURL(a.href));
+  }
+  function paintPasses(){
+    const width=video.videoWidth,height=video.videoHeight/shot.passes.length;
+    if(!width||!height||video.seeking)return;
+    planes.forEach((canvas,i)=>{
+      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+      canvas.getContext('2d').drawImage(video,0,i*height,width,height,0,0,width,height);
+    });
+    status.textContent='';
   }
   function showFrame(){
     if(!detach&&shot.start+fxState.frame!==homeFxFrame){
-      video.style.visibility='hidden';
       status.textContent=t('正在载入镜头…','Loading shot…');
       video.onloadedmetadata=seek;
-      video.onseeked=()=>{video.style.visibility='';status.textContent=''};
+      video.onseeked=paintPasses;
       video.onerror=()=>{
         status.textContent=t('载入失败，拖动时间轴重试。','Clip unavailable. Scrub again to retry.');
         detach?.();detach=null;
       };
       detach=attachFxClip(video,fxMedia(shot.id+'.mp4'));
     }else if(!detach){
-      video.style.visibility='';status.textContent='';
+      status.textContent='';
     }
     seek();draw();
   }
   range.oninput=()=>{fxState.frame=Number(range.value)-shot.start;showFrame()};
-  el.querySelector('.mini-buttons').onclick=e=>{
-    const b=e.target.closest('[data-preview-pass]');if(!b)return;
-    fxState.pass=b.dataset.previewPass;draw();updateAddress();
-  };
+  function setDivider(){
+    miniState.reel=Number(divider.value);
+    stage.style.setProperty('--cut',miniState.reel+'%');
+    divider.setAttribute('aria-valuetext',miniState.reel+'% '+t('白模','clay'));
+    fxState.pass=miniState.reel>50?'clay':'final';draw();
+  }
+  divider.oninput=setDivider;
+  setDivider();
   showFrame();
   return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }

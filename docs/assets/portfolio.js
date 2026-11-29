@@ -777,7 +777,7 @@ function folioWall(){
   const showGroup=group=>category==='all'||category===group?'':' hidden';
   const open=(url,label)=>'<a class="folio-link" tabindex="-1" href="'+url+'">'+label+' <span aria-hidden="true">→</span></a>';
   const mast=(kind,record,project)=>{
-    const entry=project?'<a class="plate-route" tabindex="-1" href="'+project.href+'" aria-label="'+compactTitle(project)+'">'+record+' <b aria-hidden="true">→</b></a>':'<span>'+record+'</span>';
+    const entry=project?'<a class="plate-route" '+(project.id==='reel'?'':'tabindex="-1" ')+'href="'+project.href+'" aria-label="'+(project.id==='reel'?record:compactTitle(project))+'">'+record+' <b aria-hidden="true">→</b></a>':'<span>'+record+'</span>';
     return '<div class="plate-mast"><span class="folio-kind">'+kind+'</span>'+entry+'</div>';
   };
   const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
@@ -792,16 +792,17 @@ function folioWall(){
     intro(plugin,'Ocean Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(plugin.href,t('进入工具','View tool')))+'</article>';
-  const recordsById={reel:t('看拆解','View breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
-  const captions={reel:t('沿时间轴看机器人抬头，切换成片与白模。','Scrub the head turn and compare the final and clay renders.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
-  const small=entries.slice(2).map(p=>{
+  const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
+  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
+  const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
     const reel=p.id==='reel';
     if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
     const frame=p.id==='reconstruction'?'<p class="frame-imprint"><span>'+t('采样帧','Sample frame')+'</span><strong>1049</strong></p>':'';
-    const title=reel?'F1160 · SHOT2':p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
+    const title=reel?'F1160':p.id==='reconstruction'&&lang==='zh'?'<span class="title-phrase">海洋重建</span><span class="title-phrase">与预测</span>':compactTitle(p);
     const transition=['reconstruction','inverse'].includes(p.id)?'':' style="view-transition-name:project-'+p.id+'"';
     return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
-      mast(p.label,recordsById[p.id],p)+intro(p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+'</article>';
+      mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:'https://www.scoutl.com/zynth'}:p,title,captions[p.id]||p.summary,frame)+miniDemo(p.id,true)+
+      (reel?'<a class="f1160-project" href="https://www.scoutl.com/zynth">'+t('看完整短片与制作过程','Full film and making of')+' · 03:14 ↗</a>':'')+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'">'+label+'</button>').join('')+
@@ -2029,9 +2030,12 @@ function wireModelCase(article){
 }
 
 function fxPreview(shot){
-  const buttons=shot.passes.map(([key,label])=>`<button type="button" data-preview-pass="${key}" aria-label="${label}" aria-pressed="${fxState.pass===key}">${t(label,key==='final'?'Final':'Clay')}</button>`).join('');
-  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage"><div class="fx-screen" role="img"><div class="fx-film" style="--fx-rows:${shot.passes.length}"><video muted playsinline preload="none" poster="${fxMedia(shot.id+'-frame51.webp')}"></video></div></div><span class="shot-status" role="status"></span></div>
-    <div class="mini-buttons" role="group" aria-label="${t('制作层','Breakdown passes')}">${buttons}</div>
+  const poster=fxMedia(shot.id+'-frame51.webp');
+  return `<div class="mini-demo" data-mini="reel"><div class="shot-stage" data-tile-interactive style="--cut:${miniState.reel}%;--shot-still:url('${poster}')">
+    <canvas data-render="final" aria-hidden="true"></canvas><canvas data-render="clay" aria-hidden="true"></canvas>
+    <span class="shot-pass clay">${t('白模','Clay')}</span><span class="shot-pass final">${t('成片','Final')}</span><span class="split-mark" aria-hidden="true"></span>
+    <input class="split-input" type="range" min="0" max="100" value="${miniState.reel}" aria-label="${t('白模画面占比','Clay render share')}">
+    <video hidden muted playsinline preload="none"></video><span class="shot-status" role="status"></span></div>
     <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('SHOT2 时间轴','SHOT2 timeline')}"><output></output></label></div>`;
 }
 
@@ -2039,7 +2043,8 @@ function fxMedia(name){return siteBuild?siteAsset('fx/'+name):'../../public/fx/'
 
 function wireFxPreview(el){
   const shot=fxShots().find(s=>s.id===homeFxShot);
-  const video=el.querySelector('video'), film=el.querySelector('.fx-film'), range=el.querySelector('input');
+  const video=el.querySelector('video'), stage=el.querySelector('.shot-stage'), range=el.querySelector('.shot-timeline input');
+  const divider=stage.querySelector('.split-input'), planes=stage.querySelectorAll('canvas');
   const links=el.closest('article').querySelectorAll('a[href]');
   const status=el.querySelector('.shot-status');
   let detach=null;
@@ -2048,36 +2053,44 @@ function wireFxPreview(el){
   }
   function draw(){
     const frame=shot.start+fxState.frame;
-    const passIndex=shot.passes.findIndex(p=>p[0]===fxState.pass);
     range.value=frame;
     range.setAttribute('aria-valuetext',t('第 '+frame+' 帧','Frame '+frame));
     el.querySelector('output').textContent=frame+' / '+shot.count;
-    film.style.setProperty('--fx-offset',(-100*passIndex/shot.passes.length)+'%');
-    el.querySelector('.fx-screen').setAttribute('aria-label',shot.title+' · '+shot.passes[passIndex][1]+' · '+range.getAttribute('aria-valuetext'));
-    el.querySelectorAll('[data-preview-pass]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.previewPass===fxState.pass)));
     links.forEach(a=>a.href=visitURL(a.href));
+  }
+  function paintPasses(){
+    const width=video.videoWidth,height=video.videoHeight/shot.passes.length;
+    if(!width||!height||video.seeking)return;
+    planes.forEach((canvas,i)=>{
+      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+      canvas.getContext('2d').drawImage(video,0,i*height,width,height,0,0,width,height);
+    });
+    status.textContent='';
   }
   function showFrame(){
     if(!detach&&shot.start+fxState.frame!==homeFxFrame){
-      video.style.visibility='hidden';
       status.textContent=t('正在载入镜头…','Loading shot…');
       video.onloadedmetadata=seek;
-      video.onseeked=()=>{video.style.visibility='';status.textContent=''};
+      video.onseeked=paintPasses;
       video.onerror=()=>{
         status.textContent=t('载入失败，拖动时间轴重试。','Clip unavailable. Scrub again to retry.');
         detach?.();detach=null;
       };
       detach=attachFxClip(video,fxMedia(shot.id+'.mp4'));
     }else if(!detach){
-      video.style.visibility='';status.textContent='';
+      status.textContent='';
     }
     seek();draw();
   }
   range.oninput=()=>{fxState.frame=Number(range.value)-shot.start;showFrame()};
-  el.querySelector('.mini-buttons').onclick=e=>{
-    const b=e.target.closest('[data-preview-pass]');if(!b)return;
-    fxState.pass=b.dataset.previewPass;draw();updateAddress();
-  };
+  function setDivider(){
+    miniState.reel=Number(divider.value);
+    stage.style.setProperty('--cut',miniState.reel+'%');
+    divider.setAttribute('aria-valuetext',miniState.reel+'% '+t('白模','clay'));
+    fxState.pass=miniState.reel>50?'clay':'final';draw();
+  }
+  divider.oninput=setDivider;
+  setDivider();
   showFrame();
   return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
@@ -2381,7 +2394,7 @@ function wireCV(sheet){
 // Canonical links remain ordinary anchors. Only unoccupied card surfaces
 // forward a click; form controls, selectable text and demo gestures stay local.
 const interactiveInTile='a,button,input,textarea,select,label,summary,.viewer.expanded,[role="button"],[contenteditable="true"],[data-tile-interactive]';
-const miniState={reconstruction:50,inverse:0,gaussian:3,houdini:50};
+const miniState={reconstruction:50,inverse:0,gaussian:3,houdini:50,reel:50};
 const projectIds={cg:'cg-demo-reel',ocean:'oceanscope',tools:'ocean-parameter-lab',fx:'fx-work',commercial:'oneplus-pad',kia:'kia',procedural:'sci-fi-gun',
   reconstruction:'ocean-reconstruction',inverse:'inverse-waves',gaussian:'gaussian-media'};
 
@@ -2567,6 +2580,7 @@ function loadFolioState(){
   const shots=fxShots(),selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
+  if(page==='home'||query.get('from')==='fx-card')miniState.reel=bounded('fxWipe',0,100,fxState.pass==='clay'?100:50);
   fxState.frame=bounded('shotFrame',selected.start,selected.start+selected.count-1,page==='home'?homeFxFrame:(selected.entryFrame??selected.start))-selected.start;
 }
 function visitURL(href){
@@ -2594,6 +2608,7 @@ function visitURL(href){
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
     cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
+    fxWipe:(homePreview||(fxURL&&url.searchParams.get('from')==='fx-card'))&&miniState.reel!==50?miniState.reel:null,
     from:fxURL&&(url.searchParams.get('from')==='fx-card'||(page==='fx'&&query.get('from')==='fx-card'))?'fx-card':null,
     media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,

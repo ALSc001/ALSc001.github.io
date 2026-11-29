@@ -268,10 +268,8 @@ body[data-layout=folio][data-page] .folio-mast {
 .folio-small-info h2 {font-size:clamp(26px,2.65vw,45px)}
 
 @media(min-width:761px){
-  #work:has([data-folio-filter=all][aria-pressed=true]) .folio-ocean,
   .folio-grid [data-project-tile=reconstruction],
-  #work:has([data-folio-filter=fx][aria-pressed=true]) [data-project-tile=reel] {grid-column:1 / -1}
-  #work:has([data-folio-filter=all][aria-pressed=true]) .folio-ocean {--ocean-height:clamp(215px,21vw,320px)}
+  .folio-grid [data-project-tile=reel] {grid-column:1 / -1}
   .folio-grid .folio-small .water-split {height:clamp(200px,23vw,344px)}
   .folio-grid [data-project-tile=reel] .folio-small-info {flex:0}
   .folio-grid [data-mini=reel] {display:flex;flex-direction:column;flex:1}
@@ -345,17 +343,23 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .folio-grid .folio-model canvas {width:58%;flex:none}
 .folio-grid .folio-foot {padding-top:10px}
 .folio-grid .folio-foot .folio-link {border-left:1px solid var(--rule);padding-left:14px}
-.folio-grid [data-project-tile=reel] {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(140px,1fr) auto auto;align-items:stretch;scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
+.folio-grid [data-project-tile=reel] {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
 .folio-grid [data-project-tile=reel] .plate-mast {grid-column:1/-1;grid-row:1}
 .folio-grid [data-mini=reel] {display:contents}
-.shot-stage {grid-column:1/-1;grid-row:2;min-height:clamp(156px,17vw,255px);display:grid;place-items:center;container-type:size;background:#080b10;position:relative}
+.shot-stage {grid-column:1/-1;grid-row:2;aspect-ratio:1920/818;overflow:hidden;background:#080b10;position:relative}
+.shot-stage canvas {position:absolute;inset:0;width:100%;height:100%;background:var(--shot-still) center top / 100% 200% no-repeat}
+.shot-stage canvas[data-render=clay] {background-position:center bottom;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.shot-stage .split-input {touch-action:pan-y}
+.shot-stage:has(.split-input:focus-visible) {outline:2px solid var(--blue);outline-offset:2px}
+.shot-pass {position:absolute;top:8px;padding:3px 7px;background:#101217d9;color:#fff;font:12px/1.4 var(--folio-meta);pointer-events:none}
+.shot-pass.clay {left:8px}
+.shot-pass.final {right:8px}
 .shot-status:not(:empty) {position:absolute;inset:auto 8px 8px;color:white;font:13px/1.4 var(--serif)}
-.shot-stage .fx-screen {--fx-aspect:1920/818;width:min(100cqw,calc(100cqh * 1920 / 818))}
 .shot-timeline {grid-column:1/-1;grid-row:4;cursor:auto}
 .shot-timeline input {min-width:0;flex:1;accent-color:var(--blue)}
 .shot-timeline output {min-width:8ch;text-align:end;font-variant-numeric:tabular-nums}
 .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1;grid-row:3;margin:14px 12px 0 0}
-.folio-grid [data-mini=reel] .mini-buttons {grid-column:2;grid-row:3;align-self:start;display:flex;align-items:start;gap:7px;height:auto;margin-top:15px;border-left:1px solid var(--edge);padding-left:12px}
+.f1160-project {grid-column:2;grid-row:3;align-self:center;display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:.2em}
 .folio-grid .mini-buttons button {min-height:32px;padding:4px 6px;font-size:14px}
 .folio-grid [data-project-tile=reconstruction] {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,2fr);column-gap:clamp(15px,3vw,52px)}
 .folio-grid [data-project-tile=reconstruction] .plate-mast {grid-column:1/-1}
@@ -416,21 +420,15 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 }
 @container (max-width:450px){
   .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1/-1;margin-right:0}
-  .folio-grid [data-mini=reel] .mini-buttons {grid-row:4;align-self:center;margin-top:8px;padding-left:8px;gap:3px}
-  .folio-grid .shot-timeline {grid-column:1;margin:8px 8px 0 0;border:0}
+  .f1160-project {grid-column:1/-1;grid-row:5;justify-self:start}
+  .folio-grid .shot-timeline {grid-column:1/-1;margin:8px 0 0}
+  .folio-grid .shot-timeline input {height:44px;touch-action:pan-y}
   .shot-timeline output {min-width:5ch}
 }
 @container (max-width:350px){
-  .folio-grid [data-mini=reel] .mini-buttons {padding-left:6px;gap:5px}
   .folio-grid [data-mini=inverse] {grid-template-columns:minmax(0,1fr);gap:5px}
   .score-readout {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 9px;border:0}
   .score-readout small {margin-left:auto}
-}
-@container (max-width:300px){
-  .folio-grid .shot-timeline {grid-column:1/-1;margin:8px 0 0;min-height:44px}
-  .shot-timeline input {height:44px;touch-action:pan-y}
-  .folio-grid [data-mini=reel] .mini-buttons {grid-column:1/-1;grid-row:5;justify-self:start;margin:0;padding:0;border:0;gap:12px}
-  .folio-grid [data-mini=reel] .mini-buttons button {min-height:44px}
 }
 
 body[data-layout=folio][data-page=ocean] main {max-width:976px;padding-top:clamp(24px,3.3vw,48px)}
