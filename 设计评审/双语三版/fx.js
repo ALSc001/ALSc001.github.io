@@ -72,14 +72,14 @@ function cgReelURL(time=0){
   return url.href;
 }
 
-function portfolioReels(){
+function portfolioReels(selected=page==='cg'?'cg-reel':null){
   const cgMedia=siteBuild?siteAsset('cg-reel/'):'../../public/cg-reel/';
   const reels=[
     {id:'fx-reel',title:'FX Demo Reel',video:'1137568030',original:'studio-1',credit:'Scout Liao · 1:52'},
     {id:'cg-reel',title:'CG Generalist Demo Reel',video:'1137570774',original:'studio-2',credit:'Scout Liao · 2022–2025 · 2:24'}
   ];
   const standalone=page==='cg';
-  return (standalone?reels.filter(reel=>reel.id==='cg-reel'):reels).map(reel=>{
+  return reels.filter(reel=>!selected||reel.id===selected).map(reel=>{
     const isCG=reel.id==='cg-reel';
     const heading=standalone?'h1':'h2';
     return `<section class="reel-case" id="${reel.id}" aria-labelledby="${reel.id}-title">
@@ -151,9 +151,10 @@ function archiveFilmCase(){
 }
 
 function fxCase(){
+  const reelFirst=routeURL.hash==='#fx-reel';
   return `<header class="case-head ocean-head fx-head"><h1>${t('FX 作品集','FX Portfolio')}${inkDot}</h1>
     <p>${t('逐帧看《F1160》的成片与白模、《Explosion》的火球扩张和《失控玩家》的刚体复现。镜头目录也收录了团队研究中的水体与烟雾。','Compare the final and clay renders of F1160, follow the fireball in Explosion, or inspect my Free Guy rigid-body recreation. The shot list also includes water and smoke from our team studies.')}</p></header>
-    ${fxDesk(fxShots())}${portfolioReels()}`;
+    ${reelFirst?portfolioReels('fx-reel'):''}${fxDesk(fxShots())}${portfolioReels(reelFirst?'cg-reel':null)}`;
 }
 
 function fxDesk(shots){
