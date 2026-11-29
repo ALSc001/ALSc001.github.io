@@ -983,6 +983,18 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .paper-overview-links {display:flex;flex-wrap:wrap;gap:0 24px}
 .paper-overview-links a {display:inline-flex;align-items:center;min-height:44px}
 
+.coastal-heading {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 24px}
+.coastal-heading a {display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:3px}
+.coastal-pages {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--edge);margin:12px 0 16px}
+.coastal-pages button {display:flex;align-items:baseline;gap:8px;text-align:start;min-height:48px;padding:12px 10px;color:var(--ink);background:var(--paper);border:0;border-bottom:2px solid transparent;font:inherit;cursor:pointer}
+.coastal-pages small {font:12px/1.5 var(--folio-meta);color:var(--muted)}
+.coastal-pages button:is(:hover,:focus-visible),.coastal-pages button[aria-pressed=true],.coastal-pages button[aria-pressed=true] small {color:var(--blue)}
+.coastal-pages button[aria-pressed=true] {border-bottom-color:var(--blue)}
+.coastal-reader figure {margin:0}
+.coastal-reader video {aspect-ratio:16/9;object-fit:contain;background:#f4f6f8}
+.coastal-reader figcaption {margin:12px 0 0;max-width:78ch;line-height:1.55}
+@media(max-width:700px){.coastal-pages {grid-template-columns:repeat(2,minmax(0,1fr))}.coastal-pages button {font-size:15px}.coastal-heading {display:block}}
+
 .inv-head,.inv-compare-head,.inv-surfaces figcaption {display:flex;align-items:baseline;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
 .inverse-lab h2,.inverse-lab h3 {font:500 clamp(20px,2.1vw,29px)/1.22 var(--serif);margin:0}
 .inverse-lab {scroll-margin-top:80px}

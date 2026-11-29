@@ -142,6 +142,7 @@ function reconstructionCase(project){
     ])}
     <nav class="paper-overview-links" aria-label="${t('继续了解论文','Explore the study')}"><a href="${archiveAsset('studies/water-report.pdf')}">${t('阅读两页研究概述（英文 PDF）','Read the two-page research brief (PDF)')} ↗</a><a href="#data-generation">${t('看数据生成与机位实验','Explore data generation and camera setups')} ↓</a></nav>
   </section>
+  ${generationSection()}
   ${reconstructionMethods()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
@@ -194,7 +195,7 @@ function reconstructionCase(project){
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
-  </section>${generationSection()}<nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+  </section><nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:null};
@@ -208,13 +209,78 @@ function generationParameters(){
     ['wave_direction',t('来波方向','Wave direction'),['−30°','0°','+30°']]
   ];
 }
+const coastalReader = {slide: 0, time: 0, playing: false};
+
+function coastalPresentation(){
+  const slides = [
+    ['ring', 832, t('十二机位 · 阴天与晴天','Twelve views · cloudy and sunny'),
+      t('先选定一个机位，跟住同一个波峰。每对画面左边是阴天，右边是晴天。相机和水面几何完全相同，可以单独看出光照怎样改变水面的反光。','Pick one camera and follow a crest. In each pair the left image is cloudy and the right is sunny. The camera and the wave geometry are identical, so the changing reflections come from the light.')],
+    ['geometry', 998, t('相机画面与三维网格','Camera views and 3D geometry'),
+      t('上排三个机位从不同方向拍摄同一片水面，下方是同一帧的水面和礁石网格。暂停在浪尖经过礁石的一刻，就能把模型看到的反光和它要恢复的形状对应起来。','Three cameras look at the same water from different directions. Below them is the matching water and rock mesh. Pause as a crest passes a rock to connect the reflections in the images with the shape the model needs to recover.')],
+    ['shore', 1350, t('礁岸场景 · 四组海况','Rocky coast · four sea states'),
+      t('四个窗口使用同一台相机、同样的晴天光照和相同帧号。每组都调整了风速、风浪振幅缩放、局部波振幅、波峰宽度和来波方向。沿同一块礁石观察，可以比较不同参数组合产生的波形。','All four cases use the same camera, sunny lighting and frame numbers. Wind speed, wave amplitude scale, local wave scale, crest width and wave direction vary together. Use one rock as a landmark to compare the resulting crests.')],
+    ['archive', 1350, t('早期 OceanBox · 九组海况','Earlier OceanBox study · nine sea states'),
+      t('这九组来自早期 OceanBox 数据集。各组都用相同的机位标定，九格逐帧同步。选定同一位置，看不同参数组合如何改变波峰间距和运动方向。','These nine runs come from the earlier OceanBox dataset. They share one camera calibration and play frame for frame. Pick a spot in the grid and compare how the combinations affect crest spacing and direction.')]
+  ];
+  return `<article class="coastal-reader" aria-labelledby="coastal-title">
+    <div class="coastal-heading"><h3 id="coastal-title" lang="en">Coastal Water — Synchronized Visuals</h3><a href="https://docs.google.com/presentation/d/1e2qrh_iWwMzcvwN4btkYGqotjvW61IKCEWmVPIEVsco/present" target="_blank" rel="noopener">${t('查看原版幻灯片','Open original slides')} ↗</a></div>
+    <div class="coastal-pages" role="group" aria-label="${t('选择演示页','Choose a slide')}">${slides.map(([key,,title],i)=>`<button type="button" aria-controls="coastal-${key}" aria-pressed="${coastalReader.slide===i}"><small>${String(i+1).padStart(2,'0')}</small>${title}</button>`).join('')}</div>
+    ${slides.map(([key,height,title,detail],i)=>`<figure id="coastal-${key}" ${coastalReader.slide===i?'':'hidden'}>
+      <video controls playsinline muted preload="none" width="1920" height="${height}" poster="${generationFile('coastal-water/'+key+'.webp')}" src="${generationFile('coastal-water/'+key+'.mp4')}" aria-label="${title}" aria-describedby="coastal-caption-${key}"></video>
+      <figcaption id="coastal-caption-${key}">${detail}</figcaption></figure>`).join('')}
+  </article>`;
+}
+
+function wireCoastalPresentation(section){
+  const buttons = [...section.querySelectorAll('.coastal-pages button')];
+  const panels = [...section.querySelectorAll('.coastal-reader figure')];
+  const videos = panels.map(panel=>panel.querySelector('video'));
+  let active = coastalReader.slide;
+  let pending = coastalReader.time;
+  let resume = coastalReader.playing;
+  const current = videos[active];
+  if(pending || resume){
+    current.preload = 'metadata';
+    current.onloadedmetadata = ()=>{
+      if(pending) current.currentTime = Math.min(pending,current.duration);
+      pending = 0;
+      if(resume) current.play().catch(()=>{});
+      resume = false;
+    };
+    current.load();
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    if(i===active) return;
+    videos[active].onloadedmetadata = null;
+    videos[active].pause();
+    panels[active].hidden = true;
+    buttons[active].setAttribute('aria-pressed','false');
+    active = i;
+    pending = 0;
+    resume = false;
+    panels[i].hidden = false;
+    button.setAttribute('aria-pressed','true');
+  });
+  return ()=>{
+    const video = videos[active];
+    coastalReader.slide = active;
+    coastalReader.time = pending || video.currentTime;
+    coastalReader.playing = resume || (!video.paused && !video.ended);
+    video.onloadedmetadata = null;
+    video.pause();
+  };
+}
+
+
 function generationSection(){
   const params=generationParameters(),[key]=params[generationState.parameter];
   const movie=(name,label)=>`<video controls playsinline preload="none" aria-label="${label}" poster="${generationFile(name+'.webp')}" src="${generationFile(name+'.mp4')}"></video>`;
   const sceneNames=[t('开阔海面','Open water'),t('无礁缓坡','Reef-free slope'),t('稀疏礁岸','Sparse reef'),t('密集礁岸','Dense reef')];
   return `<section id="data-generation" class="generation" aria-labelledby="gen-heading">
-    <header><h2 id="gen-heading">${t('海面数据如何生成','How we generate ocean data')}</h2>
-    <p>${t('早期实验固定 Gentle 海况，每次只改一个参数。新一轮采集把同一片运动水面放进多机位、带地形和环境光的场景。','The early experiments change one parameter at a time around the Gentle baseline. The new capture setup observes a moving surface from multiple cameras, with terrain and environment lighting.')}</p></header>
+    <header><h2 id="gen-heading">${t('训练数据的生成','Training data generation')}</h2>
+    <p>${t('我在 Houdini 里模拟一段海浪，再用多台虚拟相机同步渲染。每一帧都保留相机标定、水面掩码和三维网格。训练时，多视角画面是模型的输入，同一时刻的几何给出要恢复的水面形状。做预测时，后续帧的几何可以用来检验模型对下一段波动的估计。','I simulate a stretch of moving water in Houdini and render it from synchronized virtual cameras. For each frame I keep the camera calibration, water masks and 3D mesh. The images are inputs for training, and the mesh gives the surface the model should reconstruct at that instant. Later meshes let us check its forecast against the waves that actually followed in the simulation.')}</p>
+    <p>${t('下一步是接入真实拍摄的水面视频。我们计划沿用相同的相机标定和时间对齐方式，把实拍多视角画面送进同一套流程，检验模型学到的波形在真实光照和遮挡下能恢复到什么程度。','Our next step is to bring in footage of real water. We plan to calibrate and synchronize the physical cameras, then use their footage in the same pipeline to test how well a model trained on simulated waves reconstructs water under real lighting and occlusion.')}</p></header>
+    ${coastalPresentation()}
     <article id="parameter-comparison" aria-labelledby="parameter-comparison-title" tabindex="-1"><h3 id="parameter-comparison-title">${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
     <div class="gen-tools"><label>${t('海浪参数','Wave parameter')} <select data-gen-param>${params.map((p,i)=>`<option value="${i}" ${i===generationState.parameter?'selected':''}>${p[1]}</option>`).join('')}</select></label>
     <div class="gen-views" role="group" aria-label="${t('选择对比画面','Select comparison view')}">
@@ -238,7 +304,8 @@ function generationSection(){
 
 function wireGeneration(section){
   const params=generationParameters(),selector=section.querySelector('[data-gen-param]');
-  const video=section.querySelector('video');
+  const releaseCoastal=wireCoastalPresentation(section);
+  const video=section.querySelector('#parameter-comparison video');
   const views=[...section.querySelectorAll('[data-gen-view]')];
   const narrow=matchMedia('(max-width:640px)');
   function showView(){
@@ -313,6 +380,7 @@ function wireGeneration(section){
   scene.onchange=camera.onchange=show;show();
   fetch(generationFile('rigs.json'),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{rigs=data;show()}).catch(()=>{if(section.isConnected)out.textContent=t('机位读数暂不可用','Camera readings unavailable')});
   return ()=>{
+    releaseCoastal();
     generationState.playing=!video.paused||(pendingTime!==null&&resume);
     generationState.time=pendingTime??video.currentTime;
     video.pause();
