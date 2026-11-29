@@ -59,3 +59,5 @@ p05-case-flow {display:block}
 .pf-native-capture figcaption {margin-top:5px;color:#b3bfbe;font:11px/1.4 monospace}
 
 .pf-native .pf-field figcaption {color:#c6d4da}
+
+.pf-download {display:inline-flex;min-height:44px;align-items:center;padding:5px 12px;border:1px solid var(--line);border-radius:3px;color:var(--blue)}

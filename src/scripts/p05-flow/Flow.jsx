@@ -45,17 +45,17 @@ function Flow({host}){
     catch{setStatus(tr('浏览器未能保存，可下载 JSON。','Browser storage is unavailable. Download the JSON to keep this case.'));}
   }
   function restore(){if(saved){change({...saved,Step:7});setStatus(tr('已恢复','Restored')+' · C'+saved.Set+' / F'+frameNumber(saved.Frame));}}
-  function download(){
-    const data=result(),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='P05-'+data.candidate+'-F'+data.sourceFrame+'.json';document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
+  // A normal download link also works with touch, a keyboard, or the browser's save menu.
+  const exportFile = s.Step===7 ? {
+    download:'P05-C'+s.Set+'-F'+frameNumber(s.Frame)+'.json',
+    href:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(result(),null,2)),
+  } : null;
   function openReplay(){
     const url=new URL(location.href);
     url.searchParams.set('candidate',s.Set);url.searchParams.set('versus',s.Set===5?1:5);url.searchParams.set('p05Frame',frameNumber(s.Frame));
     if(s.Delta)url.searchParams.set('p05Map','delta');else url.searchParams.delete('p05Map');url.hash='p05-replay';location.assign(url.href);
   }
-  const args={s,change,rows,spectra,base,tr,save,restore,download,saved,status,openReplay},entry=steps[s.Step];
+  const args={s,change,rows,spectra,base,tr,save,restore,exportFile,saved,status,openReplay},entry=steps[s.Step];
   return <div className="os-flow pf-flow"><style>{graphCSS+'\n'+flowCSS+'\n'+panelCSS}</style>
     <div className="os-workbench">
       <div ref={graph} className="pf-map"><FlowMap lang={host.lang} definition={mapDefinition} selected={String(s.Step)} onChoose={id=>select(id,true)}/></div>
