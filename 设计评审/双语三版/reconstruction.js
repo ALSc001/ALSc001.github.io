@@ -272,6 +272,129 @@ function wireCoastalPresentation(section){
 }
 
 
+function captureInventory(){
+  const rows=[
+    [t('多视角 RGB','Multiview RGB'),t('400 张试帧','400 preview images'),t('4,800 张 PNG','4,800 PNGs'),t('不同机位观察同一时刻的浪尖，作为重建输入。','Synchronized views of a crest provide the reconstruction input.')],
+    [t('水面掩码','Water masks'),t('400 张，与 RGB 逐张配对','400 masks paired with RGB'),t('4,800 张二值 PNG','4,800 binary PNGs'),t('区分水面、岸滩和天空，限定参与评估的像素。','Identify water pixels and exclude shore and sky from evaluation.')],
+    [t('物理场与可见性','Fields and visibility'),t('D01 首、中、尾共 24 帧','24 D01 frames over three windows'),t('每帧 3 份 NPZ，共 720 份','3 NPZs per frame, 720 total'),t('共享同一份水面、距离场和速度，并记录各机位能看到哪些位置。','Reference surface, signed distances, velocities and camera visibility tie every view to the same simulation.')],
+    [t('标定与时标','Calibration and timing'),t('20 组，共 400 个机位','400 camera poses in 20 scenes'),t('20 台相机及 240 个帧时刻','20 cameras and 240 timestamps'),t('把同一空间点投影到不同机位，按帧对齐输入和参考。','Project a surface point into different views and match each observation to its reference frame.')],
+    [t('回放视频','Review clips'),t('D01 三段，每段 8 帧、20 机位','Three 8-frame D01 windows, 20 cameras'),t('20 条 RGB 和 20 条掩码 MP4','20 RGB and 20 mask MP4s'),t('在连续帧中检查波峰运动、遮挡和掩码边缘。','Check crest motion, occlusion and mask boundaries over time.')]
+  ];
+  const headings=[t('数据','Output'),t('已核验的样本','Verified samples'),t('单场 10 秒交付规格','Per 10-second scene'),t('在研究中的用途','Research use')];
+  return `<article id="capture-outputs"><h3>${t('我生成了哪些训练数据？','What training data did I generate?')}</h3><p>${t('以同一帧为单位读这张表。20 台相机各有一张画面和一张掩码，它们共享同一个三维水面。F1003 是首批 20 个工程的预热试帧，正式交付时段是 F1097–1336。','Start with one instant. Each of the 20 cameras contributes an image and a mask, and all 20 views share one 3D surface. F1003 is the warm-up frame checked across the first 20 scenes. The delivery window is F1097–1336.')}</p>
+    <div class="capture-table-wrap" role="region" tabindex="0" aria-label="${t('训练数据清单','Training data inventory')}"><table class="capture-table"><thead><tr>${headings.map(s=>'<th scope="col">'+s+'</th>').join('')}</tr></thead><tbody>${rows.map(([name,...cells])=>`<tr><th scope="row">${name}</th>${cells.map((s,i)=>'<td data-heading="'+headings[i+1]+'">'+s+'</td>').join('')}</tr>`).join('')}</tbody></table></div></article>`;
+}
+
+const captureView={topic:0,shore:'C01',wipe:50,metric:0};
+
+function captureEvolution(movie){
+  const topics=[t('海面','Water'),t('机位','Cameras'),t('岸滩与天空','Shore and sky')];
+  const clip=(title,name,caption)=>`<figure><h4>${title}</h4>${movie(name,title)}<figcaption>${caption}</figcaption></figure>`;
+  return `<div class="capture-evolution"><h4>${t('从早期试验到当前采集','From early tests to the current capture')}</h4>
+    <div class="capture-switch" role="group" aria-label="${t('选择对照主题','Choose a comparison')}">${topics.map((s,i)=>`<button type="button" data-capture-topic="${i}" aria-controls="capture-topic-${i}" aria-pressed="${captureView.topic===i}">${s}</button>`).join('')}</div>
+    <div id="capture-topic-0" ${captureView.topic!==0?'hidden':''}><div class="capture-pair">
+      ${clip(t('早期 · 九组水面','Earlier · nine wave recipes'),'coastal-water/archive',t('早期 OceanBox 同步回放。跟住一个浪尖，比较同一机位的九组海况。','Follow a crest through the nine earlier OceanBox runs, synchronized from the same camera.'))}
+      ${clip(t('当前原型 · 浪与礁岸','Current prototype · water and reef'),'d01-windows',t('D01 的 K01 机位。三栏从 F1097、1213、1329 开始，各取 8 帧，上排是 RGB，下排是几何掩码。看浪尖经过礁石时水面边界怎样移动。','Camera K01 in D01. The three windows start at F1097, F1213 and F1329 and cover eight frames each. Follow the water boundary past a rock in the RGB images and geometry masks.'))}</div></div>
+    <div id="capture-topic-1" ${captureView.topic!==1?'hidden':''}><div class="capture-pair">
+      ${clip(t('早期 · 六机位同步回放','Earlier · six synchronized views'),'six-views',t('在六幅画面里找同一条浪脊。随后的十二机位试验绕水面一周，增加了观察方位。','Find the same ridge in six views. The later twelve-camera ring added viewing directions around the surface.'))}
+      <figure><h4>${t('当前 · 同一帧的低位与远景','Current · low and distant views')}</h4><div class="capture-angles">${['K01','K19'].map(k=>`<div><img loading="lazy" src="${generationFile('D02-'+k+'.webp')}" width="688" height="384" alt="${k} · D02 · F1003"><span>${k}</span></div>`).join('')}</div><figcaption>${t('密集礁岸 D02。低位读浪面细节，远景读整段岸线。在本节的机位图上可以点开全部 20 个视角。','Dense reef D02. The low camera resolves the wave face and the distant camera shows the coastline. Use the rig map in this section to inspect all 20 views.')}</figcaption></figure></div></div>
+    <div id="capture-topic-2" ${captureView.topic!==2?'hidden':''}><div class="capture-pair"><figure><h4>${t('岸滩 · 同一镜头的两版铺石','Shore · two versions of the same beach')}</h4>
+      <label class="shore-choice">${t('岸滩','Beach')} <select data-shore-choice>${[['B01',t('无礁缓坡','Reef-free slope')],['C01',t('稀疏礁岸','Sparse reef')],['D01',t('密集礁岸','Dense reef')]].map(([id,label])=>`<option value="${id}" ${captureView.shore===id?'selected':''}>${id} · ${label}</option>`).join('')}</select></label>
+      <div class="shore-wipe" style="--shore-split:${captureView.wipe}%"><img data-shore-old width="622" height="350" src="${generationFile('shore/'+captureView.shore+'-v13.webp')}" alt="${t('V13 较均匀的铺石','V13 evenly scattered pebbles')}"><img data-shore-new width="622" height="350" src="${generationFile('shore/'+captureView.shore+'-v14.webp')}" alt="${t('V14 成片的砾带与裸沙','V14 gravel patches and exposed sand')}"><i aria-hidden="true"></i></div>
+      <label class="shore-control">V14 <input type="range" min="0" max="100" value="${captureView.wipe}" data-shore-wipe aria-label="${t('V14 画面占比','Share of V14 image')}"> V13</label>
+      <figcaption>${t('同一场景、晴天、F1003。拖动分界线，看 V14 怎样在碎石之间留下成片裸沙。','Same beach, sunny light and F1003. Move the divider to see where V14 opens up patches of sand between pebbles.')}</figcaption></figure>
+      ${clip(t('天空 · 固定几何，切换光照','Sky · same geometry, different light'),'coastal-water/ring',t('每对画面左阴右晴。早期同一段水面渲染两遍，单独检验反光的变化。当前首批 20 景各固定一份 HDR，共 20 种天空，整段回放中的光照一致。','Each pair is cloudy on the left and sunny on the right. Rendering the same water twice isolated changes in reflection. The current batch uses 20 HDR skies, with one held fixed throughout each scene.'))}</div></div>
+    </div>`;
+}
+
+
+// F1003 release measurements. RGB seconds cover all 20 views. Hours are projected per scene.
+const captureRuns = [
+  ["A01", 248.4, 27.5, 43.8, 2.2],
+  ["A02", 116.9, 21.9, 38.5, 1.2],
+  ["A03", 165.7, 24.4, 36.7, 1.3],
+  ["A04", 147.4, 23.6, 36.1, 1.2],
+  ["B01", 374.6, 40.5, 91.7, 6.1],
+  ["B02", 137.9, 22.1, 30.5, 1.8],
+  ["B03", 156.7, 20.1, 23.8, 1.8],
+  ["B04", 140.0, 18.6, 23.2, 1.7],
+  ["C01", 805.1, 37.0, 30.1, 2.7],
+  ["C02", 228.7, 27.4, 24.9, 2.0],
+  ["C03", 165.3, 22.7, 34.4, 1.9],
+  ["C04", 158.1, 20.6, 26.0, 1.9],
+  ["C05", 165.5, 20.6, 24.4, 1.9],
+  ["A05", 156.0, 19.7, 22.3, 1.9],
+  ["D01", 241.8, 28.7, 25.7, 3.2],
+  ["D02", 151.0, 20.0, 23.7, 2.6],
+  ["D03", 154.5, 19.6, 24.2, 2.5],
+  ["D04", 204.5, 26.0, 24.0, 2.8],
+  ["D05", 209.3, 26.5, 25.6, 2.5],
+  ["B05", 176.0, 23.1, 23.3, 2.7]
+];
+function captureBenchmarks(){
+  const metrics=[t('20 机位 · 实测','20 views · measured'),t('48 机位 · 早期实测','48 views · earlier test'),t('10 秒交付 · 估算','10-second delivery · estimate')];
+  const env=[t('开阔海面','Open water'),t('无礁缓坡','Reef-free slope'),t('稀疏礁岸','Sparse reef'),t('密集礁岸','Dense reef')];
+  const examples=captureRuns.filter(([id])=>['A01','B01','C01','D01'].includes(id));
+  const series=[examples.map(row=>row[1]),[8.3,13.8,14.4,14.7],examples.map(row=>row[2])];
+  const units=[t('秒 / 20 个视角','s / 20 views'),t('秒 / 视图帧','s / view-frame'),t('小时 / 场','h / scene')];
+  const notes=[
+    t('当前版，在一台 RTX 4080 SUPER 上渲染 F1003。每个数是 20 个视角的 RGB 总耗时，688 × 384、128 spp。物理场、掩码和编码另计。','Current release on one RTX 4080 SUPER at F1003. Each bar times RGB rendering for all 20 views at 688 × 384 and 128 spp. Fields, masks and encoding are timed separately.'),
+    t('V15 四环境合批渲染实测，每个数是生产报告中的每视图帧耗时。旧规格为 48 机位、晴阴两遍、854 × 480、128 spp。两版的分辨率、光照次数与计时口径各异。','The V15 production report timed batched rendering per view-frame across four environments. It used 48 cameras, two lighting conditions, 854 × 480 and 128 spp. The two releases use different resolutions, lighting counts and timing scopes.'),
+    t('每场 240 帧，包括求解、渲染、场与掩码等环节。D01 完整求解了 336 帧，正式区间首、中、尾各实测 8 帧，据此外推一场约 28.70 小时、16.44 GiB。','Budget for 240 delivered frames per scene, including solving, rendering, fields and masks. D01 was solved over 336 frames. Three measured eight-frame windows from the delivery interval give an estimate of 28.70 hours and 16.44 GiB for D01.')
+  ];
+  const rounds=[
+    ['V8',t('撤回移礁试拍，恢复原礁，用远景机位复核同一帧。','Restored the original reef after a relocation test and reviewed it from distant cameras.')],
+    ['V9 → V10 → V11',t('近岸、海侧、中距三轮机位对照。D01 的同帧海面占比分别为 49.9%、86.7%、71.4%。中距构图保住了海面，也留下可辨认的露礁。','Three framing tests moved from nearshore to offshore to mid-distance. Water covered 49.9%, 86.7% and 71.4% of the D01 frame respectively. The middle distance kept both water and exposed reef in view.')],
+    ['V13 → V14',t('在同帧岸滩原图上比较均匀铺石与断续砾带，为缓坡和两类礁岸分别保留裸沙。','Same-frame beach renders compared uniform scatter with broken gravel bands, leaving exposed sand on the slope and both reef coasts.')],
+    ['V15 → V16 → V17',t('先核对四景晴阴的 384 张画面，再量化 48 台相机的共视。V17 提高远景机位并联合调整朝向，D01 两个区域的相邻机位检查从 90/94 提高到 94/94。','First came 384 sunny and cloudy views of four scenes, then overlap checks for 48 cameras. V17 raised the distant views and fitted camera headings together. D01 passed 90 of 94 adjacent-camera checks before the fit and all 94 after it.')],
+    [t('20 机位版','20-camera release'),t('每景固定一份天空和 20 个视角。F1003 共核对 400 对 RGB 与掩码，1,000 项邻机检查通过 996 项。C01、D01 各有两项低于阈值。','Each scene now has a fixed sky and 20 views. At F1003 the team verified 400 RGB/mask pairs. Of 1,000 adjacent-camera checks, 996 passed. C01 and D01 each had two below threshold.')]
+  ];
+  return `<article id="capture-review"><h3>${t('为什么选用当前采集方案？','Why use the current capture setup?')}</h3>
+    <p>${t('这里选取有前后对照的九个历史版本，再对照当前 20 机位版。选择依据是水面在画面中占多少、相邻机位能否同时看见浪尖，以及一个场景能否在工作站预算内交付。真实水面的迁移效果仍待验证。','This comparison follows nine documented historical versions and the current 20-camera release. The team checked water coverage, whether adjacent cameras could see the same crest, and the cost of delivering a scene on a workstation. Transfer to real footage remains a separate test.')}</p>
+    <p>${t('例如，同样采集 10 秒，V15 的 48 个机位在晴天、阴天下各渲染一次，每景要出 23,040 张 RGB。当前方案固定每景的天空，用 20 个机位生成 4,800 张 RGB，把采集覆盖分配到 20 个独立场景。两版都保留 240 个不同的水面时刻。','For a 10-second scene, V15 rendered 48 views twice, once under each sky, for 23,040 RGB images. The current design holds the sky fixed and renders 20 views, or 4,800 images per scene, spreading coverage across 20 independent scenes. Both versions retain 240 distinct instants of wave motion.')}</p>
+    <ol class="capture-history">${rounds.map(([version,reason])=>`<li><strong>${version}</strong><span>${reason}</span></li>`).join('')}</ol>
+    <h4>${t('采集测速与交付预算','Capture timings and delivery budget')}</h4>
+    <div class="capture-switch" role="group" aria-label="${t('选择测速口径','Choose a timing measure')}">${metrics.map((m,i)=>`<button type="button" data-capture-metric="${i}" aria-controls="capture-metric-${i}" aria-pressed="${captureView.metric===i}">${m}</button>`).join('')}</div>
+    ${series.map((values,i)=>`<div id="capture-metric-${i}" ${captureView.metric===i?'':'hidden'}><p>${notes[i]}</p><figure class="capture-bars"><figcaption>${metrics[i]} · ${units[i]}</figcaption><ul>${values.map((val,j)=>`<li><span>${examples[j][0]} · ${env[j]}</span><i aria-hidden="true"><b style="width:${100*val/Math.max(...values)}%"></b></i><strong>${val.toFixed(1)}</strong></li>`).join('')}</ul></figure></div>`).join('')}
+    <details><summary>${t('展开首批 20 个场景的测速记录','View timing records for all 20 scenes')}</summary><div class="capture-table-wrap" tabindex="0" role="region" aria-label="${t('20 景实测与预算','20-scene timings and budgets')}"><table class="capture-table"><thead><tr>${[t('场景','Scene'),t('20 视角 RGB · 实测秒','20-view RGB · measured s'),t('场数据 · 实测秒','Fields · measured s'),t('掩码 · 实测秒','Masks · measured s'),t('10 秒交付 · 估算小时','10-second delivery · estimated h')].map(n=>'<th scope="col">'+n+'</th>').join('')}</tr></thead><tbody>${captureRuns.map(([id,rgb,h,field,mask])=>`<tr><th scope="row">${id}</th>${[rgb,field,mask,h].map(n=>'<td>'+n.toFixed(1)+'</td>').join('')}</tr>`).join('')}</tbody></table></div></details>
+    <p class="capture-source">${t('数据来源：11 月 25–29 日 OceanBox 机位与岸滩实验档案、V15 生产方案、D01 三窗口实测和首批 20 工程测速记录。','Sources: OceanBox camera and beach studies, the V15 production report, the D01 three-window benchmark and the 20-scene release timing log, 25–29 November 2026.')}</p></article>`;
+}
+
+function wireCaptureComparisons(section){
+  function switchPanels(attribute,idPrefix,stateKey){
+    const buttons=[...section.querySelectorAll('['+attribute+']')];
+    buttons.forEach((button,i)=>button.onclick=()=>{
+      captureView[stateKey]=i;
+      buttons.forEach((item,j)=>{
+        const panel=section.querySelector('#'+idPrefix+j);
+        if(i!==j && !panel.hidden) panel.querySelectorAll('video').forEach(v=>v.pause());
+        panel.hidden=i!==j;
+        item.setAttribute('aria-pressed',String(i===j));
+      });
+    });
+  }
+  switchPanels('data-capture-topic','capture-topic-','topic');
+  switchPanels('data-capture-metric','capture-metric-','metric');
+  const shoreline=section.querySelector('.shore-wipe');
+  const update=value=>{
+    captureView.wipe=Math.round(Math.max(0,Math.min(100,value)));
+    shoreline.style.setProperty('--shore-split',captureView.wipe+'%');
+    slider.value=String(captureView.wipe);
+  };
+  const slider=section.querySelector('[data-shore-wipe]');
+  slider.oninput=()=>update(Number(slider.value));
+  const at=e=>{const rect=shoreline.getBoundingClientRect();update((e.clientX-rect.left)*100/rect.width)};
+  shoreline.onpointerdown=e=>{if(e.button!==0)return;shoreline.setPointerCapture(e.pointerId);at(e)};
+  shoreline.onpointermove=e=>{if(shoreline.hasPointerCapture(e.pointerId))at(e)};
+  const choice=section.querySelector('[data-shore-choice]');
+  choice.onchange=()=>{
+    captureView.shore=choice.value;
+    section.querySelector('[data-shore-old]').src=generationFile('shore/'+choice.value+'-v13.webp');
+    section.querySelector('[data-shore-new]').src=generationFile('shore/'+choice.value+'-v14.webp');
+  };
+}
+
+
 function generationSection(){
   const params=generationParameters(),[key]=params[generationState.parameter];
   const movie=(name,label)=>`<video controls playsinline preload="none" aria-label="${label}" poster="${generationFile(name+'.webp')}" src="${generationFile(name+'.mp4')}"></video>`;
@@ -281,7 +404,10 @@ function generationSection(){
     <p>${t('我在 Houdini 里模拟一段海浪，再用多台虚拟相机同步渲染。每一帧都保留相机标定、水面掩码和三维网格。训练时，多视角画面是模型的输入，同一时刻的几何给出要恢复的水面形状。做预测时，后续帧的几何可以用来检验模型对下一段波动的估计。','I simulate a stretch of moving water in Houdini and render it from synchronized virtual cameras. For each frame I keep the camera calibration, water masks and 3D mesh. The images are inputs for training, and the mesh gives the surface the model should reconstruct at that instant. Later meshes let us check its forecast against the waves that actually followed in the simulation.')}</p>
     <p>${t('下一步是接入真实拍摄的水面视频。我们计划沿用相同的相机标定和时间对齐方式，把实拍多视角画面送进同一套流程，检验模型学到的波形在真实光照和遮挡下能恢复到什么程度。','Our next step is to bring in footage of real water. We plan to calibrate and synchronize the physical cameras, then use their footage in the same pipeline to test how well a model trained on simulated waves reconstructs water under real lighting and occlusion.')}</p></header>
     ${coastalPresentation()}
+    <nav class="capture-nav" aria-label="${t('浏览数据生成','Explore data generation')}"><a href="#capture-outputs">${t('数据清单','Data inventory')}</a><a href="#parameter-comparison">${t('五组参数','Five parameters')}</a><a href="#capture-setup">${t('采集方案','Capture setup')}</a><a href="#capture-review">${t('版本对照与测速','Revisions and timings')}</a></nav>
+    ${captureInventory()}
     <article id="parameter-comparison" aria-labelledby="parameter-comparison-title" tabindex="-1"><h3 id="parameter-comparison-title">${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
+    <p>${t('一次只改一个量。风浪振幅缩放和风速作用在波谱上。局部波振幅、波峰宽度和来波方向控制定向波的外形与朝向。选一个参数，把低值、基准和高值停在同一帧观察。','Each sweep changes one control. Wind-wave amplitude scale and wind speed act on the spectrum. Local wave amplitude, crest width and wave direction shape and orient the directed wave. Pick a control and pause its low, baseline and high settings on the same frame.')}</p>
     <div class="gen-tools"><label>${t('海浪参数','Wave parameter')} <select data-gen-param>${params.map((p,i)=>`<option value="${i}" ${i===generationState.parameter?'selected':''}>${p[1]}</option>`).join('')}</select></label>
     <div class="gen-views" role="group" aria-label="${t('选择对比画面','Select comparison view')}">
       ${[['left',t('低值','Low')],['center',t('基准','Baseline')],['right',t('高值','High')]].map(([id,label])=>`<button type="button" data-gen-view="${id}">${label} <b></b></button>`).join('')}
@@ -290,21 +416,21 @@ function generationSection(){
     ${movie(key,params[generationState.parameter][1])}
     <p>${t('暂停在一处波峰，切换低值、基准和高值，比较同一帧的波形。也可以三栏并排观看。每段 10 秒，共 240 帧。','Pause on a crest and switch between low, baseline and high to compare the same frame. Select All three to see them side by side. Each clip is 10 seconds long at 24 fps.')}</p>
     ${researchNext(routes('research',edition,'inverse')+'&amp;point=2&amp;versus=5&amp;p05Frame=1193#inverse-replay',t('接着看 C3 与 C5 的海浪参数反演','Compare the C3 and C5 inverse wave replays'))}
-    <details><summary>${t('早期六机位同步回放','Early six-camera replay')}</summary>${movie('six-views',t('早期六机位','Early six-camera rig'))}</details></article>
-    <article><h3>${t('新采集方案 · 相机与环境','New capture setup · cameras and environments')}</h3>
+    </article>
+    <article id="capture-setup"><h3>${t('目前怎样采集一段海浪？','How do we capture a wave sequence today?')}</h3>
     <p>${t('2026 年 11 月 28 日的方案覆盖 20 个场景。每景固定一个 HDR 环境和 20 台相机，低位、中低位、中高位、远景各 8、6、4、2 台。采集规格为每景 10 秒、24 fps、688 × 384；训练、验证、测试按整景划分为 12 / 4 / 4。','The 28 November 2026 setup specifies 20 scenes. Each has one fixed HDR environment and 20 cameras across four bands: eight low, six lower-middle, four upper-middle and two distant. Each scene is specified at 10 seconds, 24 fps and 688 × 384. Whole scenes are split 12 / 4 / 4 for training, validation and testing.')}</p>
     <div class="gen-tools"><label>${t('环境','Environment')} <select data-gen-scene>${['A02','B02','C02','D02'].map((id,i)=>`<option ${id===generationState.scene?'selected':''} value="${id}">${sceneNames[i]} · ${id}</option>`).join('')}</select></label>
     <label>${t('相机','Camera')} <select data-gen-camera>${Array.from({length:20},(_,i)=>`<option value="${i}" ${i===generationState.camera?'selected':''}>K${String(i+1).padStart(2,'0')}</option>`).join('')}</select></label></div>
     <figure class="gen-rig"><div><img loading="lazy" width="688" height="384" data-gen-image alt=""><small>${t('原生渲染 · 第 1003 帧','Native render · frame 1003')}</small></div><figcaption><strong>${t('20 台相机的俯视位置','Camera positions from above')}</strong>
     <canvas class="gen-plan" width="600" height="270" data-gen-plan aria-hidden="true"></canvas><dl data-gen-readout></dl></figcaption></figure>
-    </article><article><h3>${t('密集礁岸 · RGB 与水面掩码','Dense reef · RGB and water masks')}</h3>
-    <p>${t('D01 原型的 K01 相机实测。左、中、右分别从第 1097、1213、1329 帧开始，每栏 8 帧，上排 RGB、下排几何掩码。三段同步慢放到每秒 2 个源帧。','Measured K01 footage from the D01 prototype. The columns start at frames 1097, 1213 and 1329. Each shows eight frames with RGB above and the geometry mask below, replayed together at two source frames per second.')}</p>
-    ${movie('d01-windows',t('三段实测窗口的 RGB 与几何掩码','RGB and geometry masks across three measured windows'))}</article></section>`;
+    ${captureEvolution(movie)}</article>
+    ${captureBenchmarks()}</section>`;
 }
 
 function wireGeneration(section){
   const params=generationParameters(),selector=section.querySelector('[data-gen-param]');
   const releaseCoastal=wireCoastalPresentation(section);
+  wireCaptureComparisons(section);
   const video=section.querySelector('#parameter-comparison video');
   const views=[...section.querySelectorAll('[data-gen-view]')];
   const narrow=matchMedia('(max-width:640px)');
