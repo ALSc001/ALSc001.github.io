@@ -812,9 +812,16 @@ function folioWall(){
     intro(plugin,'Ocean Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(plugin.href,t('进入工具','View tool')))+'</article>';
-  const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
-  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
+  const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
+  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
+    if(p.id==='gaussian'){
+      const project={...p,href:p.href+'#gs-compare'};
+      const caption=t('一缕薄烟、一片浪尖的反光，高斯表示能保留多少细节？切换下方两组渲染，找一处放大看。','How much detail do splats retain at the edge of a plume or in a wave’s reflection? Switch between the renders and zoom in on a detail.');
+      return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="research"'+showGroup('research')+'>'+
+        mast(p.label,'3D Gaussian Splatting',project)+intro(project,p.title,caption)+gaussianCard()+
+        footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',open(project.href,t('进入研究','Open study')))+'</article>';
+    }
     if(p.id==='reconstruction'){
       const project={...p,href:p.href+'#paper-evidence'};
       const caption=t('我们用 12 个机位同步观察 Gentle 海况，从多个视角重建海面高度。这里选取九帧，对照参考水面，找出被抬高或压低的波峰。下一步将检验能否从已有观测预测后续波形。','We reconstruct a moving sea surface from 12 synchronized camera views. Nine frames show where the recovered crests rise above or fall below the reference. The next step is to test whether earlier observations can predict later waves.');
@@ -839,6 +846,7 @@ function wireFolio(){
   wireViewer();
   const stopViewer=release;
   const stopCard=wireP05Card(root.querySelector('#houdini-card'));
+  const stopGaussian=wireGaussianCase(root.querySelector('[data-gs-card]'));
   wireFolioModes();
   const archiveToggle=root.querySelector('[data-archive-toggle]');
   const archiveView=root.querySelector('#archive-view');
@@ -870,7 +878,7 @@ function wireFolio(){
     root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
     updateAddress();
   });
-  return ()=>{stopViewer();stopCard()};
+  return ()=>{stopViewer();stopCard();stopGaussian()};
 }
 
 ;
@@ -1511,6 +1519,43 @@ const gsFocusDefaults={smoke:{x:28,y:68},water:{x:37,y:31}};
 const gsFocus={smoke:{...gsFocusDefaults.smoke},water:{...gsFocusDefaults.water}};
 const gsTimings={ref:['0.797','0.873'],gs:['1.518','1.762'],png:['0.420','0.446']};
 
+function gaussianEvidence(compact){
+  return `<div data-gs-evidence>
+      <div class="gs-viewbar"><div class="gs-views" role="group" aria-label="${t('对照方式','Comparison layout')}">
+        <button type="button" data-gs-view="solo">${t('渲染画面','Render')}</button><button type="button" data-gs-view="wipe">${t('拖动对照','Wipe')}</button>${compact?'':'<button type="button" data-gs-view="pair">'+t('并排查看','Side by side')+'</button>'}<button type="button" data-gs-view="detail">${t('局部放大 ×3','Detail ×3')}</button>
+      </div><span class="gs-wipe-help" data-gs-help>${t('左右拖动 ↔','Drag to compare ↔')}</span></div>
+      <div class="gs-plates">${['left','right'].map(side=>`<figure><figcaption data-gs-label="${side}"></figcaption><div class="gs-window"><div class="gs-crop-frame"><img data-gs-image="${side}" alt="" draggable="false"></div></div></figure>`).join('')}
+        <span class="split-mark" aria-hidden="true"></span><input class="split-input" data-gs-cut type="range" min="0" max="100" step="1" aria-label="${t('左侧参考画面占比','Share of image showing the reference')}">
+      </div>
+      <div class="gs-detail-nav" data-gs-detail hidden>
+        <button type="button" class="gs-locator" aria-describedby="gs-position-help"><img alt="" draggable="false"><i aria-hidden="true"></i></button>
+        <div><strong>${t('取景范围','Crop position')}</strong><p id="gs-position-help">${compact?t('拖动小图中的框，检查放大后的细节。','Drag the box to inspect a detail in the render.'):t('点按或拖动框选细节，两图同步放大。方向键微调，回车复位。','Click or drag to inspect the same detail in both plates. Use arrow keys to adjust and Enter to reset.')}</p></div>
+      </div>
+      <div class="gs-settings"><div data-gs-cameras><span>${t('机位','Camera')}</span>
+        <div class="gs-camera-options" role="group" aria-label="${t('烟雾机位','Smoke camera')}">${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
+        <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
+        ${compact?'':'<label>'+t('对照组合','Compare')+' <select data-gs-layer></select></label>'}
+      </div>
+      <div class="gs-transport" data-gs-transport>
+        <button type="button" data-gs-play></button><label><span class="visually-hidden">${t('水体源帧','Water source frame')}</span><input type="range" data-gs-frame min="1048" max="1095" step="1"></label><output data-gs-clock></output>
+      </div>
+      <p class="gs-caption" data-gs-caption></p>
+      ${compact?'':`<div class="gs-timing" data-gs-timing hidden>
+        <table><caption>${t('水体 · GPU 帧耗时','Water · GPU frame time')}</caption>
+        <thead><tr><th scope="col">${t('整段测量','Sequence statistic')}</th><th scope="col">${t('水面网格','Water mesh')}</th><th scope="col" data-gs-timing-name></th></tr></thead>
+        <tbody>${[t('中位数','Median'),t('第 95 百分位','95th percentile')].map((name,i)=>`<tr><th scope="row">${name}</th><td>${gsTimings.ref[i]} ms</td><td data-gs-time="${i}"></td></tr>`).join('')}</tbody></table>
+        <p>${t('UE 5.5.4 · RTX 4080 SUPER · 640 × 640。每种表示单独运行四轮，共 1,536 个样本。','UE 5.5.4 · RTX 4080 SUPER · 640 × 640. Each representation ran separately for four runs and 1,536 samples in total.')}</p>
+      </div>`}
+    </div>`;
+}
+
+function gaussianCard(){
+  return `<section class="gs-lab gs-card-demo" data-gs-card data-tile-interactive aria-label="${t('3D 高斯渲染预览','3D Gaussian render preview')}">
+    <div class="gs-modes" role="group" aria-label="${t('选择介质','Select medium')}">
+      <button type="button" data-gs-medium="smoke">${t('烟雾','Smoke')}</button><button type="button" data-gs-medium="water">${t('水体','Water')}</button>
+    </div>${gaussianEvidence(true)}</section>`;
+}
+
 function gaussianCase(project) {
   const modes = [['smoke',t('烟雾','Smoke')],['water',t('水体','Water')],['kernel',t('核宽示意','Kernel study')]];
   return `<header class="case-head ocean-head research-head gs-intro">
@@ -1525,33 +1570,7 @@ function gaussianCase(project) {
   <section class="case-demo gs-lab" id="gs-compare" data-gs-lab tabindex="-1" style="view-transition-name:project-gaussian" aria-label="${t('高斯表示实验','Gaussian representation study')}">
     <header class="gs-toolbar"><h2>${t('表示对照','Representation study')}</h2>
       <div class="gs-modes" role="group" aria-label="${t('选择实验','Select experiment')}">${modes.map(([key,label])=>`<button type="button" data-gs-medium="${key}">${label}</button>`).join('')}</div></header>
-    <div data-gs-evidence>
-      <div class="gs-viewbar"><div class="gs-views" role="group" aria-label="${t('对照方式','Comparison layout')}">
-        <button type="button" data-gs-view="wipe">${t('拖动对照','Wipe')}</button><button type="button" data-gs-view="pair">${t('并排查看','Side by side')}</button><button type="button" data-gs-view="detail">${t('局部放大 ×3','Detail ×3')}</button>
-      </div><span class="gs-wipe-help" data-gs-help>${t('左右拖动 ↔','Drag to compare ↔')}</span></div>
-      <div class="gs-plates">${['left','right'].map(side=>`<figure><figcaption data-gs-label="${side}"></figcaption><div class="gs-window"><div class="gs-crop-frame"><img data-gs-image="${side}" alt="" draggable="false"></div></div></figure>`).join('')}
-        <span class="split-mark" aria-hidden="true"></span><input class="split-input" data-gs-cut type="range" min="0" max="100" step="1" aria-label="${t('左侧参考画面占比','Share of image showing the reference')}">
-      </div>
-      <div class="gs-detail-nav" data-gs-detail hidden>
-        <button type="button" class="gs-locator" aria-describedby="gs-position-help"><img alt="" draggable="false"><i aria-hidden="true"></i></button>
-        <div><strong>${t('取景范围','Crop position')}</strong><p id="gs-position-help">${t('点按或拖动框选细节，两图同步放大。方向键微调，回车复位。','Click or drag to inspect the same detail in both plates. Use arrow keys to adjust and Enter to reset.')}</p></div>
-      </div>
-      <div class="gs-settings"><div data-gs-cameras><span>${t('机位','Camera')}</span>
-        <div class="gs-camera-options" role="group" aria-label="${t('烟雾机位','Smoke camera')}">${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
-        <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
-        <label>${t('对照组合','Compare')} <select data-gs-layer></select></label>
-      </div>
-      <div class="gs-transport" data-gs-transport>
-        <button type="button" data-gs-play></button><label><span class="visually-hidden">${t('水体源帧','Water source frame')}</span><input type="range" data-gs-frame min="1048" max="1095" step="1"></label><output data-gs-clock></output>
-      </div>
-      <p class="gs-caption" data-gs-caption></p>
-      <div class="gs-timing" data-gs-timing hidden>
-        <table><caption>${t('水体 · GPU 帧耗时','Water · GPU frame time')}</caption>
-        <thead><tr><th scope="col">${t('整段测量','Sequence statistic')}</th><th scope="col">${t('水面网格','Water mesh')}</th><th scope="col" data-gs-timing-name></th></tr></thead>
-        <tbody>${[t('中位数','Median'),t('第 95 百分位','95th percentile')].map((name,i)=>`<tr><th scope="row">${name}</th><td>${gsTimings.ref[i]} ms</td><td data-gs-time="${i}"></td></tr>`).join('')}</tbody></table>
-        <p>${t('UE 5.5.4 · RTX 4080 SUPER · 640 × 640。每种表示单独运行四轮，共 1,536 个样本。','UE 5.5.4 · RTX 4080 SUPER · 640 × 640. Each representation ran separately for four runs and 1,536 samples in total.')}</p>
-      </div>
-    </div>
+    ${gaussianEvidence(false)}
     <div class="gs-kernel" data-gs-kernel hidden>${miniDemo('gaussian',true)}
       <div class="gs-brush-bar"><p class="gs-caption" id="gs-brush-help">${t('点按左图放入一簇粒子，拖动它，观察右图的密度变化。键盘可用回车放置，方向键移动。','Tap the left plate to place a cluster. Drag it and watch the density change on the right. With a keyboard, press Enter to place and use the arrow keys to move.')}</p>
         <button type="button" data-gs-clear>${t('清除粒子簇','Clear cluster')}</button></div>
@@ -1569,6 +1588,7 @@ function gaussianCase(project) {
 }
 
 function wireGaussianCase(lab) {
+  const compact=lab.hasAttribute('data-gs-card');
   const find = selector => lab.querySelector(selector);
   const layer = find('[data-gs-layer]'), slider = find('[data-gs-frame]'), play = find('[data-gs-play]');
   const plates = find('.gs-plates');
@@ -1624,7 +1644,7 @@ function wireGaussianCase(lab) {
       const stem=smoke?'smoke-'+camera+'-':'water-';
       const src=siteAsset('gaussian/'+stem+name+'.webp');
       if(img.getAttribute('src')!==src)img.src=src;
-      if(!i&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
+      if(i===(compact?1:0)&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
       find('[data-gs-label="'+side+'"]').textContent=labels[i]+' · '+(smoke?camera:'048');
       img.alt=labels[i]+' · '+t('机位 ','Camera ')+(smoke?camera:'048');
     });
@@ -1632,7 +1652,7 @@ function wireGaussianCase(lab) {
       b.setAttribute('aria-pressed',String(b.dataset.gsCamera===gsState.camera));
       b.toggleAttribute('data-preview',b.dataset.gsCamera===previewCamera);
     });
-    if(!smoke){
+    if(!smoke&&!compact){
       find('[data-gs-timing-name]').textContent=labels[1];
       gsTimings[right].forEach((v,i)=>find('[data-gs-time="'+i+'"]').textContent=v+' ms');
     }
@@ -1640,6 +1660,7 @@ function wireGaussianCase(lab) {
     if(smoke&&right==='png')caption=t('同一机位与裁切范围，左图为 VDB 候选缓存 1049，右图为 PNG 贴片。','The VDB candidate cache 1049 and the PNG billboard are shown with the same camera and crop.');
     if(gradedPair)caption=t('同一机位、同一份静态高斯几何。两图只改变固定 RGB 调色，可以直接比较薄烟边缘的明暗。','Same camera and static splat geometry. Only the fixed RGB grade changes, so you can compare brightness along the plume edge directly.');
     if(!smoke)caption=t('同一机位、同一源帧。以每秒 24 帧循环回放 Houdini 源帧 1048 至 1095。','Both plates show the same camera and source frame. The loop runs through Houdini frames 1048–1095 at 24 fps.');
+    if(compact)caption=smoke?t('三个机位拍摄同一团烟雾。拖动对照可查看调色前后薄烟边缘的明暗。','Three cameras show the same plume. Wipe between the original and graded splats to inspect the wispy edges.'):t('机位 048 · 24 fps。停在一处反光，拖动对照可比较同帧的网格与高斯水面。','Camera 048 · 24 fps. Pause on a reflection and wipe between the mesh and splats at the same frame.');
     find('[data-gs-caption]').textContent=caption;
   }
   function playLabel() {
@@ -1656,14 +1677,16 @@ function wireGaussianCase(lab) {
     lab.dataset.medium=mode;
     lab.querySelectorAll('[data-gs-medium]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gsMedium===mode)));
     find('[data-gs-evidence]').hidden=kernel;
-    find('[data-gs-kernel]').hidden=!kernel;
+    if(!compact)find('[data-gs-kernel]').hidden=!kernel;
     if(kernel)return;
     find('[data-gs-cameras]').hidden=!smoke;
     find('[data-gs-fixed]').hidden=smoke;
     find('[data-gs-transport]').hidden=smoke;
-    find('[data-gs-timing]').hidden=smoke;
-    layer.replaceChildren(...choices[mode].map(([key,label])=>new Option(leftLabel(key)+' / '+label,key)));
-    layer.value=gsState[mode];
+    if(!compact){
+      find('[data-gs-timing]').hidden=smoke;
+      layer.replaceChildren(...choices[mode].map(([key,label])=>new Option(leftLabel(key)+' / '+label,key)));
+      layer.value=gsState[mode];
+    }
     paintPlates();paintFrame();paintView();playLabel();
   }
   lab.querySelectorAll('[data-gs-view]').forEach(b=>b.onclick=()=>{
@@ -1699,7 +1722,7 @@ function wireGaussianCase(lab) {
     b.onpointerleave=()=>{if(previewCamera){previewCamera=null;paintPlates()}};
     b.onclick=()=>{gsState.camera=b.dataset.gsCamera;previewCamera=null;paintPlates();updateAddress()};
   });
-  layer.onchange=()=>{gsState[gsState.medium]=layer.value;paintPlates();updateAddress()};
+  if(layer)layer.onchange=()=>{gsState[gsState.medium]=layer.value;paintPlates();updateAddress()};
   slider.oninput=()=>{stop();gsState.frame=Number(slider.value)-1048;paintFrame()};
   play.onclick=()=>{
     if(playback!==null){stop();updateAddress();return}
@@ -1712,12 +1735,15 @@ function wireGaussianCase(lab) {
     playback=requestAnimationFrame(tick);playLabel();
   };
   const visibility=()=>{if(document.hidden&&playback!==null){stop();updateAddress()}};
-  const disposeShare=wireViewCopy(lab,find('[data-share-gs]'),'gs-compare',()=>{
+  const share=find('[data-share-gs]');
+  const disposeShare=share&&wireViewCopy(lab,share,'gs-compare',()=>{
     stop();previewCamera=null;if(gsState.medium!=='kernel')paintPlates();
   });
   document.addEventListener('visibilitychange',visibility);
+  const observer=compact?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&playback!==null){stop();updateAddress()}}):null;
+  observer?.observe(lab);
   sync();
-  return ()=>{stop();disposeShare();document.removeEventListener('visibilitychange',visibility)};
+  return ()=>{stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function wireGaussianBrush(kernel, drawBoth) {
@@ -2639,12 +2665,14 @@ function loadFolioState(){
   miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,5)-1;
   inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
-  gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
+  const onHome=page==='home';
+  gsState.medium=(onHome?['water']:['water','kernel']).includes(query.get('media'))?query.get('media'):'smoke';
   gsState.camera=gsCameras.includes(query.get('cam'))?query.get('cam'):'029';
-  gsState.smoke=['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
-  gsState.water=query.get('water')==='png'?'png':'gs';
+  gsState.smoke=onHome?'gradePair':['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
+  gsState.water=!onHome&&query.get('water')==='png'?'png':'gs';
   gsState.frame=bounded('waterFrame',1048,1095,1048)-1048;
-  gsState.view=['pair','detail'].includes(query.get('compare'))?query.get('compare'):'wipe';
+  const views=onHome?['solo','wipe','detail']:['wipe','pair','detail','solo'];
+  gsState.view=views.includes(query.get('compare'))?query.get('compare'):views[0];
   if(gsState.medium!=='kernel'){
     const start=gsFocusDefaults[gsState.medium];
     gsFocus[gsState.medium]={x:bounded('gsX',0,100,start.x),y:bounded('gsY',0,100,start.y)};
@@ -2673,7 +2701,9 @@ function visitURL(href){
   const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
   const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
-  const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
+  const gaussianMode=gsState.medium;
+  const gaussianHome=homeURL&&page==='home';
+  const keepGaussian=gaussianURL||gaussianHome;
   const onInverse=page==='research'&&study==='inverse';
   let paperCandidate=2;
   if(onInverse||page==='home')paperCandidate=miniState.inverse;
@@ -2687,12 +2717,12 @@ function visitURL(href){
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
     fxWipe:(homePreview||(fxURL&&url.searchParams.get('from')==='fx-card'))&&miniState.reel!==50?miniState.reel:null,
     from:fxURL&&(url.searchParams.get('from')==='fx-card'||(page==='fx'&&query.get('from')==='fx-card'))?'fx-card':null,
-    media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
+    media:keepGaussian&&gaussianMode!=='smoke'?gaussianMode:null,cam:keepGaussian&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
-    waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
-    compare:gaussianURL&&gsState.view!=='wipe'?gsState.view:null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
-    gsX:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
-    gsY:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
+    waterFrame:keepGaussian&&gsState.frame?1048+gsState.frame:null,
+    compare:keepGaussian&&gsState.view!==(gaussianHome?'solo':'wipe')?gsState.view:null,wipe:keepGaussian&&gsState.cut!==50?gsState.cut:null,
+    gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
+    gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
     p05Frame:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
     p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
@@ -3137,7 +3167,7 @@ function syncShareEdition(){
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
-const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-rbd', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
+const directAnchors = ['#fx-shot2', '#fx-reel', '#cg-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-rbd', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#gaussian-card', '#paper-evidence', '#data-generation', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
 let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.

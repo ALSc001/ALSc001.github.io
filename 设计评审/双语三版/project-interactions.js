@@ -163,12 +163,14 @@ function loadFolioState(){
   miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,5)-1;
   inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
-  gsState.medium=['water','kernel'].includes(query.get('media'))?query.get('media'):'smoke';
+  const onHome=page==='home';
+  gsState.medium=(onHome?['water']:['water','kernel']).includes(query.get('media'))?query.get('media'):'smoke';
   gsState.camera=gsCameras.includes(query.get('cam'))?query.get('cam'):'029';
-  gsState.smoke=['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
-  gsState.water=query.get('water')==='png'?'png':'gs';
+  gsState.smoke=onHome?'gradePair':['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
+  gsState.water=!onHome&&query.get('water')==='png'?'png':'gs';
   gsState.frame=bounded('waterFrame',1048,1095,1048)-1048;
-  gsState.view=['pair','detail'].includes(query.get('compare'))?query.get('compare'):'wipe';
+  const views=onHome?['solo','wipe','detail']:['wipe','pair','detail','solo'];
+  gsState.view=views.includes(query.get('compare'))?query.get('compare'):views[0];
   if(gsState.medium!=='kernel'){
     const start=gsFocusDefaults[gsState.medium];
     gsFocus[gsState.medium]={x:bounded('gsX',0,100,start.x),y:bounded('gsY',0,100,start.y)};
@@ -197,7 +199,9 @@ function visitURL(href){
   const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
   const fxShot=fxURL||homePreview?fxShots().find(s=>s.id===fxState.shot):null;
-  const gaussianMode=page==='home'&&miniState.gaussian!==3?'kernel':gsState.medium;
+  const gaussianMode=gsState.medium;
+  const gaussianHome=homeURL&&page==='home';
+  const keepGaussian=gaussianURL||gaussianHome;
   const onInverse=page==='research'&&study==='inverse';
   let paperCandidate=2;
   if(onInverse||page==='home')paperCandidate=miniState.inverse;
@@ -211,12 +215,12 @@ function visitURL(href){
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
     fxWipe:(homePreview||(fxURL&&url.searchParams.get('from')==='fx-card'))&&miniState.reel!==50?miniState.reel:null,
     from:fxURL&&(url.searchParams.get('from')==='fx-card'||(page==='fx'&&query.get('from')==='fx-card'))?'fx-card':null,
-    media:gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null,cam:gaussianURL&&gsState.camera!=='029'?gsState.camera:null,
+    media:keepGaussian&&gaussianMode!=='smoke'?gaussianMode:null,cam:keepGaussian&&gsState.camera!=='029'?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
-    waterFrame:gaussianURL&&gsState.frame?1048+gsState.frame:null,
-    compare:gaussianURL&&gsState.view!=='wipe'?gsState.view:null,wipe:gaussianURL&&gsState.cut!==50?gsState.cut:null,
-    gsX:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
-    gsY:gaussianURL&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
+    waterFrame:keepGaussian&&gsState.frame?1048+gsState.frame:null,
+    compare:keepGaussian&&gsState.view!==(gaussianHome?'solo':'wipe')?gsState.view:null,wipe:keepGaussian&&gsState.cut!==50?gsState.cut:null,
+    gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
+    gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
     p05Frame:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
     p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,

@@ -556,9 +556,16 @@ function folioWall(){
     intro(plugin,'Ocean Parameter Lab',t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     '<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()+
     footer('<div id="result" aria-live="polite">'+resultNote()+'</div>',open(plugin.href,t('进入工具','View tool')))+'</article>';
-  const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05',gaussian:t('二维核密度','2D kernel density')};
-  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.'),gaussian:t('保持粒子位置不变，观察核宽怎样改变密度分布。','Keep the particles fixed and vary the kernel width to see how their density changes.')};
+  const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
+  const captions={reel:t('我独立完成的毕业短片。拖动分隔线，比较机器人抬头时同一帧的白模与成片。','My solo graduation film. Drag the divider to compare the clay and final renders as the robot lifts its head.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
+    if(p.id==='gaussian'){
+      const project={...p,href:p.href+'#gs-compare'};
+      const caption=t('一缕薄烟、一片浪尖的反光，高斯表示能保留多少细节？切换下方两组渲染，找一处放大看。','How much detail do splats retain at the edge of a plume or in a wave’s reflection? Switch between the renders and zoom in on a detail.');
+      return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="research"'+showGroup('research')+'>'+
+        mast(p.label,'3D Gaussian Splatting',project)+intro(project,p.title,caption)+gaussianCard()+
+        footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',open(project.href,t('进入研究','Open study')))+'</article>';
+    }
     if(p.id==='reconstruction'){
       const project={...p,href:p.href+'#paper-evidence'};
       const caption=t('我们用 12 个机位同步观察 Gentle 海况，从多个视角重建海面高度。这里选取九帧，对照参考水面，找出被抬高或压低的波峰。下一步将检验能否从已有观测预测后续波形。','We reconstruct a moving sea surface from 12 synchronized camera views. Nine frames show where the recovered crests rise above or fall below the reference. The next step is to test whether earlier observations can predict later waves.');
@@ -583,6 +590,7 @@ function wireFolio(){
   wireViewer();
   const stopViewer=release;
   const stopCard=wireP05Card(root.querySelector('#houdini-card'));
+  const stopGaussian=wireGaussianCase(root.querySelector('[data-gs-card]'));
   wireFolioModes();
   const archiveToggle=root.querySelector('[data-archive-toggle]');
   const archiveView=root.querySelector('#archive-view');
@@ -614,5 +622,5 @@ function wireFolio(){
     root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
     updateAddress();
   });
-  return ()=>{stopViewer();stopCard()};
+  return ()=>{stopViewer();stopCard();stopGaussian()};
 }

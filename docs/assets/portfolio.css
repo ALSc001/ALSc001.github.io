@@ -1021,6 +1021,21 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .gs-brush-bar p {flex:1 1 240px;margin:0}
 .gs-brush-bar button {border:1px solid var(--edge);border-radius:4px}
 .gs-brush-bar button:disabled {opacity:.5;cursor:default}
+.gs-plates[data-view=solo],.gs-card-demo .gs-plates[data-view=detail] {grid-template-columns:minmax(0,1fr)}
+.gs-plates[data-view=solo] figure:first-child,.gs-card-demo .gs-plates[data-view=detail] figure:first-child {display:none}
+#gaussian-card {scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
+.gs-card-demo {margin:4px 0 16px}
+.gs-card-demo .gs-modes {border-bottom:0;gap:12px;margin-bottom:8px}
+.gs-card-demo .gs-modes button {font-size:18px;padding-inline:5px}
+.gs-card-demo [data-gs-evidence] {display:flex;flex-direction:column}
+.gs-card-demo .gs-plates {order:-1}
+.gs-card-demo .gs-plates:not([data-view=wipe]) figure {position:relative}
+.gs-card-demo .gs-plates:not([data-view=wipe]) figcaption {position:absolute;z-index:1;inset:0 auto auto 0;padding:7px 9px;color:white;background:#0b0c12d9}
+.gs-card-demo .gs-viewbar {margin:10px 0 0}
+.gs-card-demo .gs-settings {padding:8px 0}
+.gs-card-demo[data-medium=water] .gs-settings {display:none}
+.gs-card-demo .gs-transport input {min-height:32px}
+.gs-card-demo .gs-caption {margin-top:8px}
 @media(max-width:560px) {
   .gs-toolbar {align-items:start}
   .gs-modes {gap:4px}
@@ -1032,6 +1047,12 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
   .gs-lab :is(.gs-modes,.gs-views,.gs-camera-options,.gs-transport,.view-share) button,.gs-settings select {min-height:44px}
   .gs-transport {column-gap:9px}
   .gs-transport output {font-size:11px}
+  .gs-card-demo .gs-modes button,.gs-card-demo .gs-camera-options button {min-width:44px}
+  .gs-card-demo .gs-wipe-help {display:none}
+  .gs-card-demo .gs-transport {grid-template-columns:auto 1fr;gap:0 8px;padding:6px 0}
+  .gs-card-demo .gs-transport output {grid-column:2;grid-row:1}
+  .gs-card-demo .gs-transport label {grid-column:1/-1;grid-row:2}
+  .gs-card-demo .gs-transport input {min-height:44px}
 }
 
 .fx-head {margin-bottom:clamp(22px,3.5vw,44px)}
