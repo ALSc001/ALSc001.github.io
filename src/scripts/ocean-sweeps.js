@@ -32,10 +32,12 @@ function compactSweep(){
     ${sweepParameterChoices()}
     <p class="sweep-note" data-sweep-note></p>
     <div class="sweep-view-choices" role="group" aria-label="${t('画面','View')}">${[['render',t('渲染','Render')],['clay',t('白模','Clay')],['pair',t('同帧并排','Side by side')]].map(([key,label])=>`<button type="button" data-sweep-view="${key}">${label}</button>`).join('')}</div>
-    <div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${labAsset('sweeps/'+p.key+'.webp')}" aria-label="${t('海浪模拟回放','Wave simulation replay')}"></video><span class="sweep-overlay" data-sweep-readout></span></div>
-    ${sweepTransport()}
-    <div class="sweep-strip-label"><span>${t('选择模拟组','Select a run')}</span><small>${t('白模预览','Clay previews')} · F1193</small></div>
-    <div class="sweep-strip" role="group" aria-label="${t('模拟组','Simulation level')}">${[0,1,2].map(i=>`<button type="button" data-sweep-run="${i}"><span class="sweep-still" aria-hidden="true"></span><span data-run-label></span></button>`).join('')}</div>
+    <div class="sweep-bench">
+      <div class="sweep-player"><div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${labAsset('sweeps/'+p.key+'.webp')}" aria-label="${t('海浪模拟回放','Wave simulation replay')}"></video><span class="sweep-overlay" data-sweep-readout></span></div>
+        ${sweepTransport()}</div>
+      <div class="sweep-run-picker"><div class="sweep-strip-label"><span>${t('选择模拟组','Select a run')}</span><small>${t('白模预览','Clay previews')} · F1193</small></div>
+        <div class="sweep-strip" role="group" aria-label="${t('模拟组','Simulation level')}">${[0,1,2].map(i=>`<button type="button" data-sweep-run="${i}"><span class="sweep-still" aria-hidden="true"></span><span data-run-label></span></button>`).join('')}</div></div>
+    </div>
     <div class="sweep-strip-foot"><small class="sweep-held" data-sweep-fixed></small><a data-fixed-view data-sweep-all href="${routes('labOcean')}#ocean-data">${t('三组同看','Compare all runs')} →</a></div>
     <span role="status" data-sweep-status></span>
     </section>`;

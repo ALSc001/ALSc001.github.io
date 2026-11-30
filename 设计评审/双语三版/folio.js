@@ -259,7 +259,6 @@ function oceanCardProfile(){
     <div class="paper-profile"><canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('沿剖面移动探针','Move probe along the profile')}"></div>
     <div class="ocean-trace-caption">${folioMeasured?'<div class="paper-profile-key"><span>'+t('参考','Reference')+'</span><span>'+t('重建','Reconstruction')+'</span></div>':'<span>'+t('示意高度 · 无量纲','Schematic · unitless height')+'</span>'}<span data-col-label></span></div>
     <dl class="ocean-card-reads">${['a','b','d'].map((key,i)=>'<div><dt>'+labels[i]+'</dt><dd data-read-'+key+'>—</dd></div>').join('')}</dl>
-    <div class="view-share"><button type="button" data-share-transect>${t('复制此视图链接','Copy link to this view')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>
   </section>`;
 }
 
@@ -344,8 +343,9 @@ function wireOceanTransect(section,canvas,redraw,pause){
   probe.onkeydown=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
   probe.oninput=()=>{oceanProbe.column=Number(probe.value)-1;hoverColumn=null;pause()};
   rowControl.oninput=()=>{oceanProbe.row=Number(rowControl.value)-1;hoverColumn=null;pause()};
-  const share=section.querySelector('[data-share-transect]');
-  return {draw,dispose:share?wireViewCopy(section,share,'oceanscope-card',pause):()=>{}};
+  const shareArea=card?section.closest('.folio-ocean'):section;
+  const share=shareArea.querySelector('[data-share-transect]');
+  return {draw,dispose:share?wireViewCopy(shareArea,share,'oceanscope-card',pause):()=>{}};
 }
 
 function wireViewCopy(section,share,anchor,pause){
@@ -760,15 +760,16 @@ function folioWall(){
   const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
   const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
   const oceanProject={...entries[0],href:entries[0].href+'#ocean-flow'};
+  const shareProbe=`<div class="view-share" data-tile-interactive><button type="button" data-share-transect>${t('复制视图','Copy view link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>`;
   const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
     mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
-    intro(oceanProject,'OceanScope',t('点选海面上的一处波峰，沿下方剖面拖动，读取同一位置的高度。','Pick a crest on the surface, then trace its height along the profile below.'))+
+    intro(oceanProject,'OceanScope',t('点选波峰，拖动剖线读取高度。','Pick a crest and trace its height along the profile.'))+
     '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+
-    footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
+    footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
-    intro(plugin,'Fluid Parameter Lab',siteBuild?t('调节海浪，再用同一帧的参考水面检验反推参数。','Adjust the waves, then test inferred settings against the same reference frame.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    intro(plugin,'Fluid Parameter Lab',siteBuild?t('调节海浪参数，与参考水面同帧对照。','Tune wave settings and compare the same frame.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('选择实验','Choose a lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
