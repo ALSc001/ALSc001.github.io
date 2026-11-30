@@ -124,7 +124,7 @@ function archiveTile(project){
       <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`;
   }
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
-    <header><p class="artist-role">${kind}</p><h3><a data-fixed-view href="${href}">${title}</a></h3></header>
+    <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view href="${href}"`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
     <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" href="${routes(id)}${id==='motion'?'#title-animation':'#full-film'}">${id==='motion'?t('片名拆解','Title breakdown'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
@@ -405,10 +405,10 @@ const guideMemory=new Map();
 function guideClock(seconds){
   return Math.floor(seconds/60)+':'+String(Math.floor(seconds)%60).padStart(2,'0');
 }
-function chapterPlayer(id,title,file,chapters,poster=file+'.webp'){
+function chapterPlayer(id,title,file,chapters,poster=file+'.webp',playOnSelect=false){
   const memory=guideMemory.get(id),selected=memory?.index??0;
-  return `<section class="chapter-player" id="${id}" data-guide aria-label="${title}">
-    <h2>${title}</h2><video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" src="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
+  return `<section class="chapter-player" id="${id}" data-guide ${playOnSelect?'data-full-film':''} aria-label="${title}">
+    <h2>${title}</h2><video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" ${playOnSelect?'data-chapter-src':'src'}="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
     <div class="chapter-steps" role="group" aria-label="${t('选择步骤','Select a step')}">${chapters.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===selected}"><small>${guideClock(time)}</small>${label}</button>`).join('')}</div>
     ${chapters.map(([,label,body],i)=>`<div class="chapter-note" ${i===selected?'':'hidden'}><h3>${label}</h3><p>${body}</p></div>`).join('')}</section>`;
 }
@@ -418,12 +418,15 @@ function wireChapterPlayers(){
     const video=section.querySelector('video'),buttons=[...section.querySelectorAll('[data-time]')],notes=section.querySelectorAll('.chapter-note');
     const nativeMemory=page==='motion'&&section.id==='title-animation';
     const prior=nativeMemory?null:guideMemory.get(section.id);
+    const source=video.dataset.chapterSrc;
+    let pending=source?prior:null;
     function display(index){
       buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));notes[i].hidden=i!==index});
     }
     const indexAt=time=>Math.max(0,buttons.findLastIndex(b=>time+.04>=Number(b.dataset.time)));
     const scrub=section.querySelector('[data-guide-scrub]'),clock=section.querySelector('[data-guide-clock]');
     function sync(){
+      if(pending)return;
       display(indexAt(video.currentTime));
       if(!scrub||!Number.isFinite(video.duration))return;
       scrub.disabled=false;
@@ -438,15 +441,30 @@ function wireChapterPlayers(){
       video.addEventListener('loadedmetadata',sync);
       sync();
     }
-    buttons.forEach((b,i)=>b.onclick=()=>{video.currentTime=Number(b.dataset.time);display(i)});
-    if(prior){video.currentTime=prior.time;if(prior.playing)video.play().catch(()=>{})}
+    function cue(time,playing){
+      if(source&&video.readyState<1){pending={time,playing};return}
+      video.currentTime=time;
+      if(playing)video.play().catch(()=>{});
+    }
+    function restoreCue(){
+      if(!pending)return;
+      const {time,playing}=pending;
+      pending=null;
+      cue(time,playing);
+    }
+    video.addEventListener('loadedmetadata',restoreCue);
+    buttons.forEach((b,i)=>b.onclick=()=>{display(i);cue(Number(b.dataset.time),!!source)});
+    const detach=source&&attachFxClip(video,source,true);
+    if(prior&&!source)cue(prior.time,prior.playing);
     video.ontimeupdate=video.onseeked=sync;
     releases.push(()=>{
       video.ontimeupdate=video.onseeked=null;
+      video.removeEventListener('loadedmetadata',restoreCue);
       if(scrub){video.removeEventListener('loadedmetadata',sync);scrub.oninput=null}
       if(nativeMemory)return;
-      guideMemory.set(section.id,{time:video.currentTime,index:indexAt(video.currentTime),playing:!video.paused&&!video.ended});
-      video.pause();
+      const time=pending?.time??video.currentTime;
+      guideMemory.set(section.id,{time,index:indexAt(time),playing:pending?.playing??(!video.paused&&!video.ended)});
+      if(detach)detach();else video.pause();
     });
   });
   return ()=>releases.forEach(fn=>fn());

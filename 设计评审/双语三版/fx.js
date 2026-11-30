@@ -252,7 +252,7 @@ function wireFullFilms(){
     wall.querySelectorAll('[data-wall-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   };
   for(const video of players){
-    if(video===wallClip)continue;
+    if(video===wallClip||video.hasAttribute('data-chapter-src'))continue;
     const prior=filmPlayback.get(video.src);
     if(!prior)continue;
     if(prior.time>0){
@@ -268,7 +268,7 @@ function wireFullFilms(){
     stopWallBreaks?.();
     stopTimelines.forEach(stop=>stop());
     for(const video of players){
-      if(video===wallClip)continue;
+      if(video===wallClip||video.hasAttribute('data-chapter-src'))continue;
       filmPlayback.set(video.src,{time:video.currentTime,rate:video.playbackRate,playing:!video.paused&&!video.ended});
       video.pause();
     }
@@ -669,14 +669,22 @@ function wireExcerptCase(article,state){
 }
 
 // A blob keeps short clips seekable even on a host without byte-range support.
-function attachFxClip(media,src){
+function attachFxClip(media,src,preferStreaming=false){
   const request=new AbortController();
   let clipURL='';
   async function load(){
     if(location.protocol==='file:'){media.src=src;return}
     try{
-      const response=await fetch(src,{signal:request.signal});
+      const options={signal:request.signal};
+      if(preferStreaming)options.headers={Range:'bytes=0-0'};
+      const response=await fetch(src,options);
       if(!response.ok)throw new Error('Clip unavailable');
+      if(preferStreaming&&response.status===206){
+        // Keep the native streaming player when the host supports seeking.
+        response.body?.cancel();
+        if(!request.signal.aborted)media.src=src;
+        return;
+      }
       const blob=await response.blob();
       if(request.signal.aborted)return;
       clipURL=URL.createObjectURL(blob);media.src=clipURL;
@@ -692,6 +700,46 @@ function attachFxClip(media,src){
 // Frame offsets refer to the approved 13-second excerpt, starting at source time 00:26.
 const modelClip={start:26,fps:24,count:312,cover:54,comparison:72};
 const modelState={frame:modelClip.cover,view:'full'};
+let modelLookIndex=0;
+function modelIntro(){
+  const looks=[
+    ['teal',t('青色 · 长轮廓','Teal · Long profile'),t('青色侧视渲染，长轮廓横贯画面。','Teal side view with an elongated silhouette.')],
+    ['jade',t('绿色 · 短轮廓','Green · Short profile'),t('绿色紧凑变体的斜侧视图，可见叠放的外壳和弧形线缆。','Green compact variant in three-quarter view, with overlapping panels and curved cables.')],
+    ['amber',t('橙色 · 反向视角','Amber · Reverse angle'),t('从另一侧看橙色变体，橙色面板与深色框架相间。','Amber variant from the opposite side, with orange panels against a dark frame.')]
+  ];
+  const image=key=>archiveAsset('sci-fi-gun/look-'+key+'.webp');
+  return `<header class="model-intro" id="model-looks"><div class="model-intro-copy">
+    <p class="artist-role">${t('个人项目 · 程序化建模','Personal project · Procedural modeling')}</p><h1>Sci-Fi Gun</h1>
+    <p>${t('我在 Houdini 里做了一个数字资产（HDA），用同一套工具生成不同轮廓的科幻道具。我为模型绘制贴图、调整材质，再用 Arnold 渲染出这三种外观。','I built a Houdini Digital Asset (HDA) to create a family of sci-fi props with different silhouettes. I textured the models, developed their materials and rendered these three looks in Arnold.')}</p>
+    <a class="model-watch" href="#full-film">${t('看完整演示','Watch the full film')} <span>1:21 ↓</span></a></div>
+    <div class="model-gallery" role="group" aria-label="${t('Arnold 成品渲染','Arnold renders')}">
+      <div class="model-look-strip">${looks.map(([key,,alt])=>`<div class="model-look-slide"><img src="${image(key)}" alt="${alt}" draggable="false"></div>`).join('')}</div>
+      <div class="model-look-picks" role="group" aria-label="${t('选择成品外观','Choose a look')}">${looks.map(([key,label],i)=>`<button type="button" data-look="${i}" aria-pressed="${i===modelLookIndex}"><img src="${image(key)}" alt=""><span>${label}</span></button>`).join('')}</div>
+    </div></header>`;
+}
+function wireModelLooks(article){
+  const strip=article.querySelector('.model-look-strip');
+  const picks=[...article.querySelectorAll('[data-look]')];
+  function mark(index){
+    modelLookIndex=index;
+    picks.forEach((pick,i)=>pick.setAttribute('aria-pressed',String(i===index)));
+  }
+  function select(index){
+    strip.scrollLeft=strip.clientWidth*index;
+    mark(index);
+  }
+  select(modelLookIndex);
+  strip.onscroll=()=>{if(strip.clientWidth)mark(Math.max(0,Math.min(picks.length-1,Math.round(strip.scrollLeft/strip.clientWidth))))};
+  picks.forEach((pick,i)=>{
+    pick.onclick=()=>select(i);
+    pick.onkeydown=event=>{
+      if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();
+      const next=(i+(event.key==='ArrowRight'?1:-1)+picks.length)%picks.length;
+      select(next);picks[next].focus();
+    };
+  });
+}
 function modelTime(frame){
   return '00:'+(modelClip.start+frame/modelClip.fps).toFixed(2);
 }
@@ -699,9 +747,13 @@ function modelCase(){
   const base=siteBuild?siteAsset('sci-fi-gun/'):'../../public/sci-fi-gun/';
   const marks=[[0,t('灰白模型','Clay model')],[modelClip.cover,t('最终材质','Final look')],[modelClip.comparison,t('HDA 参数对照','HDA comparison')],[120,t('轮廓变化','Silhouette change')]];
   const views=[['full',t('全画面','Full frame')],['model',t('模型局部','Model detail')],['panel',t('参数局部','Parameter detail')]];
-  return `<article class="model-case"><header class="case-head ocean-head"><p class="artist-role">${t('程序化建模','Procedural modeling')} · Houdini HDA</p><h1>Sci-Fi Gun</h1>
-    <p>${t('拖动时间轴看材质显现。到 00:29，左边是模型，右边是同一帧的 HDA 参数。','Scrub to see the materials appear. From 00:29, the model is on the left and its HDA controls are on the right.')}</p></header>
-    ${fullFilm(t('完整建模演示','Full modeling film'),'films/hda-model.mp4','sci-fi-gun/cover.jpg','https://vimeo.com/951901327')}
+  const chapters=[
+    [0,t('成品与材质','Final looks'),t('看模型转到不同角度时，漆面和金属边缘怎样接住棚灯的高光。','As the model turns, follow the studio highlights across the painted panels and metal edges.')],
+    [29,t('HDA 参数对照','HDA controls'),t('左边是模型，右边是工具面板。留意外轮廓随面板调整而改变的位置。','The model and its controls share the frame. Watch where the silhouette changes as the settings move.')],
+    [40,t('Houdini 工程','Inside Houdini'),t('从 Process 字幕进入工程录屏，跟着视口与节点网络看模型的局部和整体。','The Process title leads into the project recording. Follow the viewport and node network from individual shapes back to the full model.')]
+  ];
+  return `<article class="model-case">${modelIntro()}
+    ${chapterPlayer('full-film',t('完整建模演示','Full modeling film'),'films/hda-model',chapters,'sci-fi-gun/cover.jpg',true)}
     <div class="pad-layout model-layout" id="hda-comparison"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
       <div class="model-toolbar"><div role="group" class="model-views" aria-label="${t('查看区域','Viewing area')}">${views.map(([view,label])=>`<button type="button" data-view="${view}">${label}</button>`).join('')}</div><span>24 fps</span></div>
       <div class="model-screen"><video playsinline preload="auto" width="1980" height="1080" poster="${base}cover.jpg" data-src="${base}excerpt.mp4" aria-label="${t('Houdini 模型与参数演示原片','Original Houdini model and parameter demonstration')}"></video></div>
@@ -716,6 +768,7 @@ function modelCase(){
     <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
 }
 function wireModelCase(article){
+  wireModelLooks(article);
   const screen=article.querySelector('.model-screen'),video=screen.querySelector('video');
   const slider=article.querySelector('input'),readout=article.querySelector('output'),play=article.querySelector('[data-play]');
   const steps=[...article.querySelectorAll('[data-step]')],marks=[...article.querySelectorAll('[data-mark]')],views=[...article.querySelectorAll('[data-view]')];
