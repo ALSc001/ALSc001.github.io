@@ -796,7 +796,7 @@ function folioDetail(){
   }
   if(page==='cg')return back+portfolioReels();
   if(page==='cv')return back+cvPage();
-  if(page==='commercial')return back+padCase();
+  if(page==='commercial')return padCase();
   if(page==='kia')return back+kiaCase();
   if(page==='procedural')return '<a class="back-wall" href="'+visitURL(routes('home')+'#archive-procedural')+'">← '+t('返回首页 Sci-Fi Gun 卡片','Back to the Sci-Fi Gun card')+'</a>'+modelCase();
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];

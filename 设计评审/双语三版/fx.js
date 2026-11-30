@@ -613,7 +613,7 @@ function padCampaignFilm(){
 const padFPS=25;
 function padBreakdownClips(){
   return [
-    {name:t('机身与扬声器','Chassis and speakers'),count:199,tools:'Cinema 4D · After Effects',keys:[
+    {name:t('机身与扬声器','Chassis and speakers'),count:199,tools:t('Cinema 4D 三维制作 · After Effects 合成','3D in Cinema 4D · Compositing in After Effects'),keys:[
       [0,28,t('机身刻字','Engraving'),t('沿着机身边缘看，掠过的高光让刻字从暗部浮出来。','Follow the edge of the chassis as a moving highlight brings the engraving out of shadow.')],
       [52,84,t('扬声器亮起','Speakers light up'),t('四个蓝白色亮点分布在机身两侧。往前后各走几帧，看它们怎样先于声波亮起。','Four blue-white lights appear along the two sides. Step through to see them brighten before the sound waves spread.')],
       [89,102,t('声波展开','Sound waves'),t('沿两侧向外看，成圈的亮点勾出了声波。往回拖，观察它们如何从扬声器旁聚起。','Rings of light spread beyond both edges. Scrub back to see where they gather around the speakers.')]
@@ -628,25 +628,40 @@ function padBreakdownClips(){
 function padBreakdown(){
   const clips=padBreakdownClips(),selected=padState.selected;
   return `<section id="pad-shots" aria-labelledby="pad-break-title"><h2 id="pad-break-title">${t('镜头拆解','Shot breakdown')}</h2>
-    <div class="pad-choices" role="group" aria-label="${t('选择片段','Select a sequence')}">${clips.map((c,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===selected}" aria-controls="pad-break-player">${c.name}</button>`).join('')}</div>
+    <div class="pad-choices" role="group" aria-label="${t('选择片段','Select a sequence')}">${clips.map((c,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===selected}" aria-controls="pad-break-player"><span>${c.name}</span><small class="pad-software">${c.tools}</small></button>`).join('')}</div>
     <figure class="pad-break-screen" data-pad-clip="${selected}"><video id="pad-break-player" playsinline controls preload="metadata" width="1920" height="1080"></video></figure>
     <div class="pad-framebar"><button type="button" data-pad-step="-1" aria-label="${t('上一帧','Previous frame')}">‹</button>
       <input type="range" min="1" max="${clips[selected].count}" step="1" aria-label="${t('逐帧拖动','Scrub by frame')}">
       <output aria-live="off"></output><button type="button" data-pad-step="1" aria-label="${t('下一帧','Next frame')}">›</button></div>
     ${clips.map((c,i)=>`<div data-pad-board="${i}" ${i===selected?'':'hidden'}><div class="pad-keys" role="group" aria-label="${t('定格到关键帧','Pause on a keyframe')}">
       ${c.keys.map(([,f,label])=>`<button type="button" data-pad-frame="${f}" aria-pressed="false" aria-controls="pad-break-player"><img src="${archiveAsset('oneplus-pad/clip-'+(i+1)+'-f'+String(f+1).padStart(3,'0')+'.webp')}" width="384" height="216" alt="" loading="lazy"><span><strong>${label}</strong><small>00:${(f/padFPS).toFixed(2).padStart(5,'0')}</small></span></button>`).join('')}
-    </div><p class="pad-key-note" data-pad-note></p><small class="pad-software">${c.tools}</small></div>`).join('')}
+    </div><p class="pad-key-note" data-pad-note></p></div>`).join('')}
     ${excerptShareControl()}</section>`;
 }
 function padCase(){
-  return `<article class="pad-case" data-pad-case><header class="case-head pad-intro">
+  const homeCard=visitURL(routes('home')+'#archive-commercial');
+  const back=t('返回首页 OnePlus Pad 卡片','Back to the OnePlus Pad card');
+  const contents=paperContents([
+    ['pad-overview',t('项目简介','Overview')],['full-film',t('完整广告','Campaign film')],
+    ['pad-shots',t('镜头拆解','Shot breakdown')],['pad-credits',t('制作署名','Credits')]
+  ],t('项目目录','Project contents'));
+  return `<a class="back-wall" href="${homeCard}">← ${back}</a>
+    <article class="pad-case" data-pad-case><div class="paper-layout">${contents}<div class="paper-body">
+    <header class="case-head pad-intro" id="pad-overview">
     <div><p class="artist-role">${t('产品广告','Product film')} · The Mill · 2023</p><h1>OnePlus Pad</h1></div>
     <p>${t('这是 The Mill 为 OnePlus 制作的平板广告。我是动态设计团队成员，负责下方两段镜头的灯光、动画与合成。','I worked on The Mill’s motion design team for this OnePlus campaign. I lit, animated and composited the two sequences below.')}</p></header>
     ${padCampaignFilm()}
-    <div class="pad-layout">${padBreakdown()}
-    <aside><h2>${t('制作署名','Production credits')}</h2><dl><dt>${t('客户','Client')}</dt><dd>OnePlus</dd><dt>${t('导演 / 动态设计指导','Director / Motion lead')}</dt><dd>Neo Chu</dd><dt>${t('所示镜头','Featured excerpts')}</dt><dd>Scout Liao</dd></dl>
-    <a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a><a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('全片与团队署名','Campaign and full credits')} ↗</a></aside></div>
-    <nav class="case-path-links"><a class="case-next" href="${routes('kia')}">${t('接着看 KIA 城市篇与森林篇','Watch KIA City and Forest')} →</a><a data-fixed-shot href="${routes('fx')}#fx-reel">FX Demo Reel →</a><a href="${routes('cv')}">CV →</a></nav></article>`;
+    <div class="pad-layout">${padBreakdown()}</div>
+    <section class="pad-credits" id="pad-credits" aria-labelledby="pad-credits-title">
+      <h2 id="pad-credits-title">${t('制作署名','Production credits')}</h2>
+      <dl><div><dt>${t('客户','Client')}</dt><dd>OnePlus</dd></div>
+        <div><dt>${t('导演、动态设计指导','Director & motion lead')}</dt><dd>Neo Chu</dd></div>
+        <div><dt>${t('动态设计团队 · The Mill','Motion design team · The Mill')}</dt><dd>Scout Liao<small>${t('以上两段镜头的灯光、动画与合成','Lighting, animation and compositing on the two featured sequences')}</small></dd></div></dl>
+      <div class="pad-sources"><a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头说明','Original shot notes')} ↗</a>
+        <a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('完整团队署名','Full team credits')} ↗</a></div>
+      <nav class="case-path-links" aria-label="${t('继续浏览','Continue exploring')}"><a class="case-next" href="${routes('kia')}">${t('接着看 KIA 城市篇与森林篇','Watch KIA City and Forest')} →</a>
+        <a href="${routes('cv')}">${t('个人履历','CV')} →</a><a href="${homeCard}">← ${back}</a></nav>
+    </section></div></div></article>`;
 }
 function kiaCase(){
   const media=siteBuild?siteAsset('kia/'):'../../public/kia/';
@@ -673,13 +688,30 @@ function kiaCase(){
 let padSection;
 function wirePadCase(article){
   padSection??=routeURL.hash.slice(1)||(query.has('padClip')?'pad-shots':'');
+  const contents=article.querySelector('.paper-toc');
+  const stopContents=wirePaperContents(contents);
   function rememberSection(event){
-    const section=event.target.closest('#full-film,#pad-shots');
+    const section=event.target.closest('[data-paper-stop]');
     if(!section)return;
     padSection=section.id;
     if(padSection==='pad-shots')article.querySelector('.pad-campaign video').pause();
   }
   const controller=new AbortController();
+  // Keep chapter jumps in the current project history entry, alongside the selected frame.
+  contents.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();
+    padSection=link.hash.slice(1);updateAddress();
+    document.getElementById(padSection).scrollIntoView({block:'start',behavior:'instant'});
+  },{signal:controller.signal});
+  function followAnchor(){
+    const section=document.getElementById(location.hash.slice(1));
+    if(section&&article.contains(section)&&section.hasAttribute('data-paper-stop')){
+      padSection=section.id;updateAddress();
+    }
+  }
+  window.addEventListener('hashchange',followAnchor,{signal:controller.signal});
   for(const event of ['pointerdown','click','play','keydown']){
     article.addEventListener(event,rememberSection,{capture:true,signal:controller.signal});
   }
@@ -754,7 +786,7 @@ function wirePadCase(article){
   return ()=>{
     padState.playing=pending!==null?resume:!video.paused&&!video.ended;
     padState.times[padState.selected]=time();padState.readTime=null;
-    controller.abort();stopCopy();cancelAnimationFrame(animation);
+    controller.abort();stopContents();stopCopy();cancelAnimationFrame(animation);
     video.onloadedmetadata=video.onplay=video.onpause=video.onended=video.ontimeupdate=video.onseeked=null;
     detach();
   };
