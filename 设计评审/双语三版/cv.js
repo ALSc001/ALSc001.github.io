@@ -161,11 +161,16 @@ function cvPage(){
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
     [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
   ];
+  const millCredits=[
+    [t('电子产品','Electronics'),`<a data-fixed-view data-astro-reload href="${routes('commercial')}#pad-shots">OnePlus Pad</a>${t(' 的两段镜头由我负责灯光、动画与合成。我也为 OnePlus Buds2 广告制作模拟、动画、灯光与渲染。',' — lighting, animation and compositing on two shots. Simulation, animation, lighting and rendering for OnePlus Buds2.')}`],
+    [t('汽车','Automotive'),`<a data-fixed-view data-astro-reload href="${routes('kia')}#kia-shots">KIA</a>${t(' 城市篇与森林篇中，我负责部分镜头的贴图、灯光、动画与特效合成。',' — texturing, lighting, animation and FX compositing on selected City and Forest shots.')}`],
+    [t('游戏','Games'),t('为《原神》预告片中的镜头制作灯光与渲染。','Lit and rendered shots for a Genshin Impact trailer.')],
+    [t('美妆','Beauty'),t('为巴黎欧莱雅广告制作模拟、动画、灯光与渲染。','Created simulations, animation, lighting and renders for L’Oréal Paris.')]
+  ];
   const experience=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant · Research Communications'),'2025.08–',t('就职于研究部门的科研传播团队。','Division of Research, Research Communications.')],
-    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),t('2026 夏','Summer 2026'),t('为内部 AI 平台研究设计方案，制作产品推广素材。','Researched design options and created promotional materials for an in-house AI platform.')],
-    ['The Mill',t('动态图形设计师 · 上海','Motion Graphic Designer · Shanghai'),'2022.08–2023.08',
-      t('在动态设计团队中，负责 OnePlus Pad 案例所示两段镜头的灯光、动画与合成。为巴黎欧莱雅广告制作动态模拟、灯光、动画和渲染。','As part of the motion design team, handled lighting, animation and compositing on the two featured OnePlus Pad shots. Worked on dynamics, lighting, animation and rendering for L’Oréal Paris.')],
+    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),t('2026 夏','Summer 2026'),t('为腾讯游戏互动娱乐事业群（IEG）的 AI 平台研究设计方案，制作支持产品开发与推广的多媒体素材。','At Tencent Games (IEG), I explored design options for an AI platform and created multimedia assets for its development and promotion.')],
+    ['The Mill',t('动态图形设计师 · 动态设计团队 · 上海','Motion Graphic Designer · Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
     [t('新华社','Xinhua News Agency'),t('后期制作实习生 · 北京','Post-production intern · Beijing'),'2021.07–2021.08',
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
@@ -191,8 +196,10 @@ function cvPage(){
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
       <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
-    <div class="cv-main"><section class="cv-experience"><h2>${t('工作经历','Experience')}</h2>
-      ${experience.map(([employer,role,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role">${role} · ${dates}</p><p>${work}</p></div>`).join('')}
+    <div class="cv-main"><section class="cv-experience" id="cv-experience" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
+      ${experience.map(([employer,role,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role">${role} · ${dates}</p>${Array.isArray(work)
+        ? `<dl class="cv-client-work">${work.map(([sector,credit])=>`<div><dt>${sector}</dt><dd>${credit}</dd></div>`).join(' ')}</dl>`
+        : `<p>${work}</p>`}</div>`).join('')}
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
       ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}"><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,title,kind,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${cvExpanded.has(id)?'open':''}>

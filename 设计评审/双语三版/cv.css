@@ -183,7 +183,7 @@
   @page cvResume {size:A4;margin:9mm 11mm}
   .cv-head {padding-bottom:1.5mm}
   .cv-reel-row h2 {flex:0 0 23mm;min-width:0}
-  .cv-columns {grid-template-columns:.96fr 1.04fr;margin-top:2mm;row-gap:2mm}
+  .cv-columns {grid-template-columns:.84fr 1.16fr;margin-top:2mm;row-gap:2mm}
   .cv-skills dt,.cv-skills dd {display:inline}
   .cv-skills dt {margin-right:1mm}
   .cv-skills dl {line-height:1.18}
@@ -199,4 +199,20 @@
   .cv-entry-kind {float:none;display:block;margin:0}
   .cv-entry summary strong {margin-bottom:.3mm}
   .cv-entry .cv-summary,.cv-project-intro,.cv-awards {font-size:8.5pt;line-height:1.19}
+}
+
+.cv-experience {scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
+.cv-client-work {margin:8px 0 0;font:15px/1.5 var(--serif)}
+.cv-client-work > div {display:grid;grid-template-columns:minmax(6em,auto) minmax(0,1fr);gap:12px;padding:5px 0}
+.cv-client-work dt {color:var(--muted)}
+.cv-client-work dd {margin:0}
+.cv-client-work a {color:var(--blue);text-underline-offset:.18em}
+@media(max-width:620px){
+  .cv-client-work > div {grid-template-columns:minmax(4.8em,auto) minmax(0,1fr);gap:8px}
+}
+@media print {
+  .cv-client-work {margin:.6mm 0 0;font:9pt/1.18 var(--serif)}
+  .cv-client-work > div,.cv-client-work dd {display:inline;padding:0}
+  .cv-client-work dt {display:none}
+  .cv-client-work a {color:#1c3184}
 }
