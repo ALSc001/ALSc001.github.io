@@ -272,12 +272,14 @@ function render(){
     const inverse=inverseLab?wireInverseCase(inverseLab):null;
     const previous=release,stopMini=wireMiniDemos(inverse?.showCandidate),stopLinks=wireFolioNavigation();
     wireStudyReaders();
+    const characters=root.querySelector('.film-characters');
+    const stopCharacters=characters?wireF1160Characters(characters):null;
     const stopChapters=wireChapterPlayers(),stopFilms=wireFullFilms();
     const stopLab=root.querySelector('[data-lab-guide]')?wireParameterGuide():null;
     const stopPaper=inverseLab?wirePaperContents(root.querySelector('.paper-toc')):null;
     const sweep=root.querySelector('[data-ocean-sweep]');
     const stopSweep=sweep?wireOceanSweep(sweep):null;
-    release=()=>{stopPaper?.();stopSweep?.();stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
+    release=()=>{stopCharacters?.();stopPaper?.();stopSweep?.();stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};
     const printButton=root.querySelector('[data-print]');
     if(printButton)printButton.onclick=()=>window.print();
     if(page!=='home')root.querySelector('.review-nav').remove();
