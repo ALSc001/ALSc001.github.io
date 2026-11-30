@@ -92,6 +92,10 @@ function updateAddress() {
       history.replaceState(history.state,'',cgReelURL(root.querySelector('[data-cg-reel]')?.currentTime));
       return;
     }
+    if(page==='commercial'&&padSection!=='pad-shots'){
+      history.replaceState(history.state,'',routes(page)+(padSection?'#full-film':''));
+      return;
+    }
     if(page==='commercial'||page==='kia'){
       history.replaceState(history.state,'',excerptShotURL(page==='kia'?kiaState:padState));
       return;
@@ -262,7 +266,7 @@ function render(){
     release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
-    else if(page==='commercial')release=wireExcerptCase(root.querySelector('[data-pad-case]'),padState);
+    else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
     else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
     else if(page==='motion')release=wireCaseVideo(root.querySelector('#title-animation video'));
     else if(page==='kia')release=wireExcerptCase(root.querySelector('.kia-case'),kiaState);

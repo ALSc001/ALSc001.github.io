@@ -427,9 +427,16 @@ function wireChapterPlayers(){
     }
     section.addEventListener('click',holdGuide);
     function display(index){
-      buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));notes[i].hidden=i!==index});
+      buttons.forEach((b,i)=>{
+        b.setAttribute('aria-pressed',String(i===index));
+        if(notes[i])notes[i].hidden=i!==index;
+      });
     }
-    const indexAt=time=>Math.max(0,buttons.findLastIndex(b=>time+.04>=Number(b.dataset.time)));
+    // Featured excerpts have gaps where the film is outside either selection.
+    const excerpts=buttons.some(b=>b.hasAttribute('data-end'));
+    const indexAt=time=>excerpts
+      ?buttons.findIndex(b=>time>=Number(b.dataset.time)&&time<Number(b.dataset.end))
+      :Math.max(0,buttons.findLastIndex(b=>time+.04>=Number(b.dataset.time)));
     const scrub=section.querySelector('[data-guide-scrub]'),clock=section.querySelector('[data-guide-clock]');
     function sync(){
       if(pending)return;
