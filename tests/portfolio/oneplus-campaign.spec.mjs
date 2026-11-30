@@ -36,7 +36,7 @@ for (const lang of ['en','zh']) {
     await page.goto('/projects/oneplus-pad.html?lang='+lang+'&padClip=2&t=2.4#pad-shots');
     const excerpt=page.locator('[data-pad-clip="1"] video');
     await expect(excerpt).toBeVisible();
-    await expect(excerpt).toHaveAttribute('src',/clip-2\.mp4$/);
+    await expect.poll(()=>excerpt.evaluate(v=>v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-2.4)<0.015)).toBe(true);
     await expect(page.locator('#full-film video')).toHaveJSProperty('paused',true);
     await expect(film.locator('[aria-pressed=true]')).toHaveCount(0);
   });
