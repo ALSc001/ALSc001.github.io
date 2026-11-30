@@ -428,7 +428,14 @@ a.reel-poster {display:block}
   .kia-covers {grid-template-columns:1fr 1fr;gap:8px}
 }
 .kia-layout {grid-template-areas:"screen choices" "screen credits";grid-template-rows:auto 1fr;row-gap:24px;padding-top:18px;border-top:1px solid var(--rule)}
-.kia-screen {grid-area:screen;min-width:0}
+.kia-screen {grid-area:screen;min-width:0;--pad-radius:clamp(9px,1vw,14px)}
+.kia-screen video {border-radius:var(--pad-radius)}
+.kia-screen .pad-keys[hidden] {display:none}
+.kia-screen .pad-keys small,.kia-frame-actions time {font-variant-numeric:tabular-nums}
+.kia-frame-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin-top:12px;padding-top:8px;border-top:1px solid var(--edge)}
+.kia-frame-actions .view-share {margin:0}
+.kia-frame-actions [data-kia-match] {min-height:44px;padding:4px 0;border:0;background:transparent;color:var(--blue);text-align:start;font:inherit;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
+.kia-frame-actions time {white-space:nowrap}
 .kia-chooser {grid-area:choices}
 .kia-chooser h2 {font-size:24px}
 .kia-choices {display:grid;gap:4px;margin:0}
