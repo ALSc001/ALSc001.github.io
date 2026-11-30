@@ -332,8 +332,8 @@ a.reel-poster {display:block}
 .case-path-links {padding:15px 0;border-top:1px solid var(--rule);margin-top:15px}.case-path-links a,.pad-layout aside a {color:var(--blue)}
 .case-path-links .case-next {display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:.2em}
 .pad-case {--pad-radius:clamp(9px,1.1vw,15px)}
-@media(min-width:1100px){#content:has(>.pad-case) {max-width:1320px}}
-.pad-case .paper-toc a {min-height:44px;align-content:center}
+@media(min-width:1100px){#content:has(>.pad-case,>.kia-case) {max-width:1320px}}
+:is(.pad-case,.kia-case) .paper-toc a {min-height:44px;align-content:center}
 .pad-intro.case-head {margin-top:0}
 .pad-credits {margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
 .pad-credits h2 {margin:0 0 18px;font:500 clamp(26px,3vw,40px)/1.15 var(--serif)}
@@ -427,8 +427,8 @@ a.reel-poster {display:block}
   .kia-theater {grid-template-columns:1fr;gap:12px}
   .kia-covers {grid-template-columns:1fr 1fr;gap:8px}
 }
-.kia-layout {grid-template-areas:"screen choices" "screen credits";grid-template-rows:auto 1fr;row-gap:24px;padding-top:18px;border-top:1px solid var(--rule)}
-.kia-screen {grid-area:screen;min-width:0;--pad-radius:clamp(9px,1vw,14px)}
+.kia-layout {display:block;padding-top:18px;border-top:1px solid var(--rule)}
+.kia-screen {min-width:0;--pad-radius:clamp(9px,1vw,14px)}
 .kia-screen video {border-radius:var(--pad-radius)}
 .kia-screen .pad-keys[hidden] {display:none}
 .kia-screen .pad-keys small,.kia-frame-actions time {font-variant-numeric:tabular-nums}
@@ -436,14 +436,15 @@ a.reel-poster {display:block}
 .kia-frame-actions .view-share {margin:0}
 .kia-frame-actions [data-kia-match] {min-height:44px;padding:4px 0;border:0;background:transparent;color:var(--blue);text-align:start;font:inherit;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
 .kia-frame-actions time {white-space:nowrap}
-.kia-chooser {grid-area:choices}
+.kia-chooser {margin-bottom:14px}
 .kia-chooser h2 {font-size:24px}
-.kia-choices {display:grid;gap:4px;margin:0}
+.kia-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
 .kia-choices button {display:flex;gap:14px;align-items:center;padding:6px;text-align:start;border:1px solid transparent;border-bottom-color:var(--edge)}
 .kia-choices button:is(:hover,:focus-visible,[aria-pressed=true]) {border-color:var(--blue);color:var(--blue)}
-.kia-choices button img {width:clamp(68px,7vw,112px);height:auto}
-.kia-layout aside {grid-area:credits;border-left:0;border-top:1px solid var(--rule);padding:14px 0 0}
-.kia-layout aside p {line-height:1.6}
+.kia-choices button img {width:clamp(68px,7vw,100px);height:auto;border-radius:6px}
+.kia-software {display:block;margin-top:4px;color:var(--muted);font:15px/1.5 var(--serif)}
+#kia-credits dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){#kia-credits dl {grid-template-columns:1fr}}
 .model-case {--model-radius:clamp(10px,1vw,16px)}
 .model-intro {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:clamp(24px,5vw,76px);align-items:center;margin:clamp(26px,3.8vw,54px) 0}
 .model-intro-copy h1 {margin:10px 0 18px;font:500 clamp(49px,5.4vw,84px)/1.02 var(--serif);letter-spacing:-.055em}
@@ -522,8 +523,6 @@ a.reel-poster {display:block}
   .model-case .model-views button,.model-case .model-transport button {min-height:44px;min-width:44px}
 }
 @media(max-width:680px){
-  .kia-layout {grid-template-areas:"choices" "screen" "credits";grid-template-rows:auto;gap:18px}
-  .kia-choices {grid-template-columns:repeat(2,minmax(0,1fr))}
   .kia-choices button {gap:7px}
   .kia-choices button img {width:44%}
 }
@@ -536,8 +535,8 @@ a.reel-poster {display:block}
 .material-picks button {min-height:44px;padding:4px 12px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;font:inherit;cursor:pointer}
 .material-picks button[aria-pressed=true] {background:#f4f5ff;color:var(--blue);border-color:#bfc5fb}
 .model-materials figure {margin:0}
-:is(.model-case,.pad-case) .paper-body [data-paper-stop]:focus-visible {outline:none}
-:is(.model-case,.pad-case) .paper-body [data-paper-stop]:focus-visible :is(h1,h2):first-of-type {text-decoration:underline solid var(--blue) 1px;text-underline-offset:.18em}
+:is(.model-case,.pad-case,.kia-case) .paper-body [data-paper-stop]:focus-visible {outline:none}
+:is(.model-case,.pad-case,.kia-case) .paper-body [data-paper-stop]:focus-visible :is(h1,h2):first-of-type {text-decoration:underline solid var(--blue) 1px;text-underline-offset:.18em}
 .material-stage {position:relative;aspect-ratio:1980/1080;overflow:hidden;isolation:isolate;border-radius:var(--model-radius);background:#686a6c;--cut:50%;--offset-x:-50%;--offset-y:-50%;--scale:1}
 .material-layer,.material-wipe {position:absolute;inset:0;width:100%;height:100%}
 .material-layer img {display:block;width:100%;height:100%;max-width:none;transform-origin:0 0;transform:translate(50%,50%) scale(var(--scale)) translate(var(--offset-x),var(--offset-y))}
