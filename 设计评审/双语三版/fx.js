@@ -127,6 +127,17 @@ function fullFilm(name,file,poster,original,id='full-film'){
     <video controls playsinline preload="metadata" src="${archiveAsset(file)}" poster="${archiveAsset(poster)}" aria-label="${name}"></video></figure>`;
 }
 const filmPlayback=new Map();
+let wallFilmView=null;
+function freeGuyFilm(){
+  const view=wallFilmView??(matchMedia('(max-width:760px)').matches?'left':'pair');
+  const title=t('完整镜头 · 2.5 秒','Full shot · 2.5 seconds');
+  const views=[['left',t('左幅','Left panel')],['right',t('右幅','Right panel')],['pair',t('左右并排','Side by side')]];
+  return `<figure class="full-film wall-film" id="full-film" data-full-film data-view="${view}">
+    <figcaption><strong>${title}</strong><a href="https://www.scoutl.com/raylux-2-1" target="_blank" rel="noopener">${t('原项目','Original project')} ↗</a></figcaption>
+    <video controls playsinline preload="metadata" aria-label="${title}" poster="${fxMedia('free-guy-rbd-passes.webp')}" src="${fxMedia('free-guy-rbd.mp4')}"></video>
+    <div class="wall-views" role="group" aria-label="${t('完整镜头视图','Full shot view')}">${views.map(([key,label])=>`<button type="button" data-wall-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')}</div>
+  </figure>`;
+}
 function wireFullFilms(){
   const players=[...root.querySelectorAll('[data-full-film] video')];
   if(!players.length)return ()=>{};
@@ -141,6 +152,13 @@ function wireFullFilms(){
     }
   }
   root.addEventListener('play',pauseOtherFilms,true);
+  const wall=root.querySelector('.wall-film');
+  if(wall)wall.querySelector('.wall-views').onclick=event=>{
+    const button=event.target.closest('[data-wall-view]');
+    if(!button)return;
+    wallFilmView=wall.dataset.view=button.dataset.wallView;
+    wall.querySelectorAll('[data-wall-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  };
   for(const video of players){
     const prior=filmPlayback.get(video.src);
     if(!prior)continue;
@@ -356,24 +374,40 @@ function wireEnvironment(section){
   return ()=>{environmentView.materials=materials.open;if(dialog.open)dialog.close()};
 }
 
+function freeGuyFracture(){
+  const frames=[
+    [1,t('破墙前','Before the break'),t('沿屋顶看向两栋楼之间，记住墙沿和窗框的位置。','Follow the roofline to the gap between the buildings. Use the parapet and window frames as landmarks.')],
+    [25,t('车头露出','First glimpse of the car'),t('墙洞边缘开始散开，红色车头刚从前景墙沿上方露出。','The edge of the opening breaks apart. The red nose appears just above the parapet.')],
+    [53,t('碎块散落','Debris in the wake'),t('车身已移向右侧。看车后大块碎片的轮廓，再看尘雾里更细的颗粒。','The car has moved to the right. Look behind it for the outlines of large pieces and the finer debris in the dust.')]
+  ];
+  return `<section class="wall-sequence" aria-labelledby="wall-sequence-title"><h3 id="wall-sequence-title">${t('碎裂在成片中的三个时刻','Three moments in the finished shot')}</h3>
+    <p>${t('三张图都取自成片左幅。选一张，进入同一帧继续看。','All three stills come from the left panel of the finished shot. Select one to inspect that frame.')}</p>
+    <div>${frames.map(([frame,label,note])=>`<a data-fixed-view href="${routes('rbd')}&amp;pass=left&amp;shotFrame=${frame}#breakdown">
+      <img loading="lazy" src="${fxMedia('free-guy-rbd-f'+frame+'.webp')}" width="480" height="204" alt="">
+      <span><small>${t('第 '+frame+' 帧','Frame '+frame)} ↗</small><strong>${label}</strong><span>${note}</span></span></a>`).join('')}</div></section>`;
+}
+
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
-  return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
+  return `<a class="back-wall" href="${routes('home')}${film?'#archive':'#archive-rbd'}">← ${film?t('返回往期作品','Back to portfolio archive'):t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):t('个人镜头复现 · Houdini RBD','Personal shot recreation · Houdini RBD')}</p><h1>${title}</h1><p>${copy}</p>
-      ${film?'':`<nav class="plate-jumps" aria-label="${t('镜头导航','Shot navigation')}"><a href="#full-film" data-astro-reload>${t('看完整镜头','Watch the shot')}</a><a href="#plate-cleanup" data-astro-reload>${t('看底片清理','Explore plate cleanup')}</a><a data-astro-reload href="#environment-projection">${t('环境建模与投影','Modeling and projection')}</a><a href="#breakdown" data-astro-reload>${t('逐帧拆解','Frame breakdown')}</a></nav>`}</header>
-    ${film?`<div class="paper-layout film-layout">${paperContents([
+    </header>
+    <div class="paper-layout film-layout">${paperContents(film?[
       ['full-film',t('完整短片','Full film')],
       ['character-design',t('角色设计与材质','Character design and materials')],
       ['maya-rigging',t('Maya 绑定','Maya rigging')],
       ['animation-tests',t('动画测试','Animation tests')],
       ['f1160-shot2',t('SHOT2 拆解 · 抬头','SHOT2 breakdown · Looking up')],
       ['f1160-shot5',t('SHOT5 拆解 · 肩甲','SHOT5 breakdown · Shoulder armor')]
-    ],t('本片目录','Film contents'))}<div class="paper-body">`:''}
-    ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):fullFilm(t('完整练习 · 双幅同步','Full study · synchronized comparison'),'fx/free-guy-rbd.mp4','fx/free-guy-rbd-cover.webp','https://www.scoutl.com/raylux-2-1')}
-    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()}
-    ${fxDesk(projectShots())}${film?'</div></div>':''}`;
+    ]:[
+      ['full-film',t('完整镜头','Full shot')],['plate-cleanup',t('底片清理','Plate cleanup')],
+      ['environment-projection',t('环境与投影','Environment and projection')],['breakdown',t('逐帧拆解','Frame breakdown')]
+    ],t('本片目录','Film contents'))}<div class="paper-body">
+    ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):freeGuyFilm()}
+    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()+freeGuyFracture()}
+    ${fxDesk(projectShots())}</div></div>`;
 }
 
 function fxCase(){
@@ -407,7 +441,7 @@ function fxDesk(shots){
           <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
           <div class="fx-passbar" data-fx-moments hidden><h3 id="fx-moments-heading">${t('关键帧','Key frames')}</h3><div class="fx-passes" data-fx-moment-list role="group" aria-labelledby="fx-moments-heading"></div></div>
         </div>
-        <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p>${page==='rbd'?`<span class="plate-jumps"><a class="plate-return" data-astro-reload href="#plate-cleanup">${t('查看底片清理','See plate cleanup')} ↑</a><a data-astro-reload href="#environment-projection">${t('环境建模与投影','Modeling and projection')}</a></span>`:''}</div>
+        <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p>${page==='rbd'?`<a class="plate-return" data-wall-return href="${routes('home')}#archive-rbd">← ${t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>`:''}</div>
           <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p>
             <a data-fx-cv href="${routes('cv')}" hidden>${t('查看 CV','View CV')} <span aria-hidden="true">→</span></a>
             <a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
