@@ -4,6 +4,16 @@ const fxState={shot:'water',pass:'mesh',frame:0};
 const homeFxShot='f1160-shot2';
 const homeFxFrame=51;
 
+function filmShotState(shot,url){
+  const query=url.searchParams;
+  const matches=query.get('shot')===shot.id||(!query.has('shot')&&url.hash==='#'+shot.id);
+  const saved=matches?Number(query.get('shotFrame')):NaN;
+  const frame=Number.isInteger(saved)&&saved>=shot.start&&saved<shot.start+shot.count
+    ?saved:shot.id===homeFxShot?homeFxFrame:shot.start;
+  const pass=matches&&shot.passes.find(p=>p[0]===query.get('pass'));
+  return {shot:shot.id,pass:(pass||shot.passes[0])[0],frame:frame-shot.start};
+}
+
 function shot2BreakdownURL(){
   const url=new URL(routes('fx'),routeURL);
   if(siteBuild)url.pathname=new URL('projects/shot2-'+lang+'.html',siteBase).pathname;
@@ -239,11 +249,18 @@ function archiveFilmCase(){
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
   return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
-    <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):'Houdini RBD'}</p><h1>${title}</h1><p>${copy}</p>
-      ${film?`<nav class="film-chapter-links" aria-label="${t('制作过程','Making of')}"><a class="film-character-jump" href="#character-design">${t('角色设计与材质','Character design and materials')} ↓</a><a class="film-character-jump" href="#maya-rigging">${t('Maya 绑定','Maya rigging')} ↓</a><a class="film-character-jump" href="#animation-tests">${t('动画测试','Animation tests')} ↓</a></nav>`:''}</header>
+    <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):'Houdini RBD'}</p><h1>${title}</h1><p>${copy}</p></header>
+    ${film?`<div class="paper-layout film-layout">${paperContents([
+      ['full-film',t('完整短片','Full film')],
+      ['character-design',t('角色设计与材质','Character design and materials')],
+      ['maya-rigging',t('Maya 绑定','Maya rigging')],
+      ['animation-tests',t('动画测试','Animation tests')],
+      ['f1160-shot2',t('SHOT2 拆解 · 抬头','SHOT2 breakdown · Looking up')],
+      ['f1160-shot5',t('SHOT5 拆解 · 肩甲','SHOT5 breakdown · Shoulder armor')]
+    ],t('本片目录','Film contents'))}<div class="paper-body">`:''}
     ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):fullFilm(t('完整练习 · 双幅同步','Full study · synchronized comparison'),'fx/free-guy-rbd.mp4','fx/free-guy-rbd-cover.webp','https://www.scoutl.com/raylux-2-1')}
     ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():''}
-    ${fxDesk(projectShots())}${film?'':studyReader(t('场景是怎样搭起来的','Building the shot'),[[t('清理底片','Clean plate'),t('从一帧照片中移走人物和已有特效，只保留建筑。','I painted out people and effects in a single frame to isolate the building.')],[t('环境建模','Environment model'),t('用简化几何还原建筑，让投影贴图承担表面细节。','I blocked out the building with simple geometry and used projected textures for surface detail.')],[t('相机投影','Camera projection'),t('展开模型 UV，从选定的相机投射清理后的图像。拖上方时间轴，观察汽车撞出后露出的立面。','I unwrapped the model and projected the clean plate from the shot camera. Scrub the timeline above to see the facade revealed by the impact.')]])}`;
+    ${fxDesk(projectShots())}${film?'</div></div>':studyReader(t('场景是怎样搭起来的','Building the shot'),[[t('清理底片','Clean plate'),t('从一帧照片中移走人物和已有特效，只保留建筑。','I painted out people and effects in a single frame to isolate the building.')],[t('环境建模','Environment model'),t('用简化几何还原建筑，让投影贴图承担表面细节。','I blocked out the building with simple geometry and used projected textures for surface detail.')],[t('相机投影','Camera projection'),t('展开模型 UV，从选定的相机投射清理后的图像。拖上方时间轴，观察汽车撞出后露出的立面。','I unwrapped the model and projected the clean plate from the shot camera. Scrub the timeline above to see the facade revealed by the impact.')]])}`;
 }
 
 function fxCase(){
@@ -260,7 +277,9 @@ function fxDesk(shots){
           <img src="${fxMedia(s.id+'-thumb.webp')}" alt="" width="160" height="90">
           <span><small>${s.project}</small><strong>${s.title}</strong></span></button>`).join('')}</div>
       </aside>
-      <section class="fx-shot" aria-labelledby="fx-title"><header class="fx-shot-head"><h2 id="fx-title" data-fx-title></h2><span data-fx-spec></span></header>
+      <section class="fx-shot" aria-labelledby="${page==='f1160'?fxState.shot:'fx-title'}"><header class="fx-shot-head">
+        ${page==='f1160'?shots.map(s=>`<h2 id="${s.id}" data-film-shot-heading ${s.id===fxState.shot?'':'hidden'}>${s.title}</h2>`).join(''):'<h2 id="fx-title" data-fx-title></h2>'}
+        <span data-fx-spec></span></header>
         <div class="fx-viewer" style="view-transition-name:project-reel">
           <div class="fx-screen" role="img" data-fx-screen><div class="fx-film" data-fx-film></div><span class="fx-corner" data-fx-corner></span></div>
           <div class="fx-transport">
@@ -704,7 +723,10 @@ function wireFxCase(desk){
     shot=shots.find(s=>s.id===fxState.shot);
     const moving=shot.count>1;
     desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxShot===shot.id)));
-    find('[data-fx-title]').textContent=shot.title;
+    if(page==='f1160'){
+      desk.querySelectorAll('[data-film-shot-heading]').forEach(heading=>heading.hidden=heading.id!==shot.id);
+      find('.fx-shot').setAttribute('aria-labelledby',shot.id);
+    }else find('[data-fx-title]').textContent=shot.title;
     const shotInfo=shot.camera?t('机位 ','CAM ')+shot.camera:shot.count+t(' 帧',' frames');
     find('[data-fx-spec]').textContent=shot.project+' · '+shotInfo+(moving?' · '+shot.fps+' fps':'');
     find('#fx-views-heading').textContent=shot.paired?t('对照视图','Comparison views'):t('制作层','Breakdown passes');
@@ -737,6 +759,7 @@ function wireFxCase(desk){
   }
   desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.onclick=()=>{
     if(b.dataset.fxShot===fxState.shot)return;
+    if(chapters){chapters.querySelector(`a[href="#${b.dataset.fxShot}"]`).click();return}
     const selected=shots.find(s=>s.id===b.dataset.fxShot);
     fxState.shot=selected.id;fxState.pass=selected.passes[0][0];fxState.frame=(selected.entryFrame??selected.start)-selected.start;
     selectShot();updateAddress();
@@ -755,6 +778,7 @@ function wireFxCase(desk){
     try{await video.play()}catch(error){if(error.name!=='AbortError')find('[data-fx-readout]').textContent=t('录像无法播放','Playback unavailable')}
   };
   range.oninput=()=>seek(Number(range.value));
+  if(page==='f1160')range.onchange=updateAddress;
   const momentList=find('[data-fx-moment-list]');
   momentList.onclick=event=>{
     const button=event.target.closest('[data-frame]');
@@ -777,7 +801,21 @@ function wireFxCase(desk){
   const visibility=()=>{if(document.hidden&&video&&!video.paused){video.pause();updateAddress()}};
   document.addEventListener('visibilitychange',visibility);
   selectShot();
+  const chapters=desk.closest('.film-layout')?.querySelector('.paper-toc');
+  const disposeChapters=chapters&&wirePaperContents(chapters,target=>{
+    const selected=shots.find(s=>s.id===target.id);
+    if(selected){
+      Object.assign(fxState,filmShotState(selected,new URL(location.href)));
+      selectShot();
+    }
+  });
+  function syncShotAddress(){
+    if(location.hash==='#'+fxState.shot)updateAddress();
+  }
+  if(chapters)window.addEventListener('hashchange',syncShotAddress);
   return ()=>{
+    disposeChapters?.();
+    if(chapters)window.removeEventListener('hashchange',syncShotAddress);
     detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();
   };
 }

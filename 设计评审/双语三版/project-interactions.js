@@ -195,7 +195,13 @@ function loadFolioState(){
   gsState.cluster=cx>=0&&cy>=0?{x:cx,y:cy}:null;
   // The team studies entry on the CV opens its original OceanBox breakdown.
   if(page==='cv'&&!query.has('shot'))return;
-  const shots=projectShots(),selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
+  const shots=projectShots();
+  const chapterShot=page==='f1160'&&shots.find(s=>'#'+s.id===routeURL.hash);
+  if(chapterShot){
+    Object.assign(fxState,filmShotState(chapterShot,routeURL));
+    return;
+  }
+  const selected=shots.find(s=>s.id===(page==='home'?homeFxShot:query.get('shot')))||shots[0];
   fxState.shot=selected.id;
   fxState.pass=(selected.passes.find(p=>p[0]===query.get('pass'))||selected.passes[0])[0];
   if(page==='home'||query.get('from')==='fx-card')miniState.reel=bounded('fxWipe',0,100,fxState.pass==='clay'?100:50);
