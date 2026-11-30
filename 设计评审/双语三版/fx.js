@@ -699,7 +699,7 @@ function attachFxClip(media,src,preferStreaming=false){
 
 // Frame offsets refer to the approved 13-second excerpt, starting at source time 00:26.
 const modelClip={start:26,fps:24,count:312,cover:54,comparison:72};
-const modelState={frame:modelClip.cover,view:'full'};
+const modelState={frame:modelClip.cover,view:'full',playing:false};
 let modelLookIndex=0;
 function modelIntro(){
   const looks=[
@@ -743,6 +743,39 @@ function wireModelLooks(article){
 function modelTime(frame){
   return '00:'+(modelClip.start+frame/modelClip.fps).toFixed(2);
 }
+const modelProcessStart=42;
+let modelProcessOrigin=null,modelZoomStep=null;
+function modelProcessSteps(){
+  return [
+    {time:42,frame:72,view:'panel',image:'render',point:[64,39],
+      title:t('参数面板','Parameter panel'),
+      note:t('这张原图把成品和参数放在一起。点开曲线区域看面板布局，再看工程录屏里视口和节点的位置。','The original still puts the render beside its controls. Enlarge the curve panel, then watch how the viewport and node network are arranged in the recording.')},
+    {time:50,frame:120,view:'model',image:'interface',point:[23,49],
+      title:t('局部轮廓','Isolated shapes'),
+      note:t('在灰白模型上找弧形外壳。录屏依次突出不同的局部，其余模型显示为半透明，方便看清各部分怎样拼出轮廓。','Find the curved housing in the shaded model. The recording isolates one shape at a time while the rest stays translucent, revealing how the outlines fit together.')},
+    {time:74,frame:288,view:'full',image:'interface',point:[88,76],
+      title:t('回到整体','Assembled model'),
+      note:t('原图右下是节点网络。看录屏最后几秒，视口从单独显示的曲线部件切回完整灰模，再回看成品的侧面轮廓。','The node network is at the lower right of the still. In the final seconds, the viewport switches from an isolated curved piece to the assembled model. Compare its profile with the finished render.')}
+  ];
+}
+function modelProcessCase(){
+  const steps=modelProcessSteps(),selected=guideMemory.get('hda-process')?.index??0;
+  const title=t('Houdini 工程拆解','Inside the Houdini project');
+  return `<section id="hda-process" class="model-process" data-guide data-full-film aria-labelledby="hda-process-title">
+    <h2 id="hda-process-title">${title}</h2>
+    <div class="chapter-steps" role="group" aria-label="${t('工程录屏章节','Project recording chapters')}">${steps.map((s,i)=>`<button type="button" data-time="${s.time-modelProcessStart}" aria-pressed="${i===selected}"><small>${guideClock(s.time)}</small>${s.title}</button>`).join('')}</div>
+    <div class="process-desk">${steps.map((s,i)=>`<div class="chapter-note process-step" ${i===selected?'':'hidden'}><figure class="process-plate">
+      <button type="button" class="process-zoom" data-hold-guide data-zoom="${i}" style="--focus-x:${s.point[0]}%;--focus-y:${s.point[1]}%" aria-pressed="${modelZoomStep===i}" aria-label="${t('放大原图','Enlarge still')} · ${s.title}">
+        <img loading="lazy" src="${archiveAsset('sci-fi-gun/process-'+s.image+'.webp')}" width="${s.image==='render'?2551:2560}" height="${s.image==='render'?1383:1522}" alt="${s.image==='render'?t('Arnold 成品与 HDA 面板同框','Arnold render beside the HDA parameter panels'):t('Houdini 工程原图，左侧灰模，右侧面板与节点网络','Original Houdini workspace with the shaded model on the left and parameters and nodes on the right')}">
+        <span aria-hidden="true">＋</span></button>
+      <figcaption><span>${s.image==='render'?t('成品与面板','Render and controls'):t('Houdini 工程原图','Original Houdini workspace')}</span><a href="${archiveAsset('sci-fi-gun/process-'+s.image+'.webp')}" target="_blank" rel="noopener">${t('打开原图','Open still')} ↗</a></figcaption>
+      </figure><div class="process-note"><p>${s.note}</p><a class="process-return" href="#hda-comparison" data-astro-reload data-hold-guide data-process-return="${i}"></a></div>
+    </div>`).join('')}
+    <figure class="process-recording"><figcaption>${t('工程录屏','Project recording')} <span>${guideClock(modelProcessStart)}–1:19</span></figcaption>
+      <video controls playsinline preload="metadata" width="1280" height="698" poster="${archiveAsset('sci-fi-gun/process-poster.webp')}" data-chapter-src="${archiveAsset('sci-fi-gun/process.mp4')}" aria-label="${t('Houdini 工程原片节选','Excerpt from the original Houdini project recording')}"></video>
+      <small>${t('原片时间','Source time')} <output data-process-clock>0:42</output></small>
+    </figure></div></section>`;
+}
 function modelCase(){
   const base=siteBuild?siteAsset('sci-fi-gun/'):'../../public/sci-fi-gun/';
   const marks=[[0,t('灰白模型','Clay model')],[modelClip.cover,t('最终材质','Final look')],[modelClip.comparison,t('HDA 参数对照','HDA comparison')],[120,t('轮廓变化','Silhouette change')]];
@@ -755,22 +788,55 @@ function modelCase(){
   return `<article class="model-case">${modelIntro()}
     ${chapterPlayer('full-film',t('完整建模演示','Full modeling film'),'films/hda-model',chapters,'sci-fi-gun/cover.jpg',true)}
     <div class="pad-layout model-layout" id="hda-comparison"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
+      <h2>${t('参数与模型逐帧对照','Frame-by-frame HDA comparison')}</h2>
       <div class="model-toolbar"><div role="group" class="model-views" aria-label="${t('查看区域','Viewing area')}">${views.map(([view,label])=>`<button type="button" data-view="${view}">${label}</button>`).join('')}</div><span>24 fps</span></div>
       <div class="model-screen"><video playsinline preload="auto" width="1980" height="1080" poster="${base}cover.jpg" data-src="${base}excerpt.mp4" aria-label="${t('Houdini 模型与参数演示原片','Original Houdini model and parameter demonstration')}"></video></div>
       <div class="fx-viewer"><div class="fx-transport model-transport"><button type="button" data-play disabled>${t('播放','Play')}</button>
         <button type="button" data-step="-1" aria-label="${t('上一帧','Previous frame')}">‹</button>
         <input type="range" min="0" max="${modelClip.count-1}" step="1" value="${modelState.frame}" aria-label="${t('原片时间轴','Source timeline')}">
         <button type="button" data-step="1" aria-label="${t('下一帧','Next frame')}">›</button><output></output></div></div>
-      <p class="model-error" role="status" hidden>${t('视频未能载入。','The excerpt could not be loaded.')} <a href="https://vimeo.com/951901327#t=26s">${t('打开原片','Open original film')} ↗</a></p></section>
+      <p class="model-error" role="status" hidden>${t('视频未能载入。','The excerpt could not be loaded.')} <a href="https://vimeo.com/951901327#t=26s">${t('打开原片','Open original film')} ↗</a></p>
+      <a class="process-bridge" href="#hda-process" data-astro-reload>${t('从这一帧看 Houdini 工程','Explore this frame in Houdini')} ↓</a></section>
       <aside><h2>${t('镜头索引','Shot index')}</h2><nav class="model-marks" aria-label="${t('跳至原片时间','Jump to source time')}">${marks.map(([frame,label])=>`<button type="button" data-mark="${frame}"><time>${modelTime(frame)}</time>${label}</button>`).join('')}</nav>
         <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
         <a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></aside></div>
+    ${modelProcessCase()}
     <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
+}
+function wireModelProcess(article,comparison,seek){
+  const section=article.querySelector('#hda-process'),video=section.querySelector('video');
+  const steps=modelProcessSteps(),chapters=[...section.querySelectorAll('[data-time]')];
+  const clock=section.querySelector('[data-process-clock]'),links=[...section.querySelectorAll('[data-process-return]')];
+  function target(i){return modelProcessOrigin?.step===i?modelProcessOrigin:steps[i]}
+  function labelLinks(){links.forEach((a,i)=>{a.textContent=t('回看参数对照','Return to comparison')+' · '+modelTime(target(i).frame)+' ↑'})}
+  labelLinks();
+  article.querySelector('.process-bridge').onclick=event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    comparison.pause();
+    modelState.playing=false;
+    const index=Math.max(0,steps.findLastIndex(s=>modelState.frame>=s.frame));
+    modelProcessOrigin={step:index,frame:modelState.frame,view:modelState.view};
+    labelLinks();chapters[index].click();
+  };
+  links.forEach((link,i)=>{link.onclick=event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const {frame,view}=target(i);
+    modelState.view=view;seek(frame);updateAddress();
+  }});
+  for(const button of section.querySelectorAll('[data-zoom]')){
+    button.onclick=()=>{
+      modelZoomStep=button.getAttribute('aria-pressed')==='true'?null:Number(button.dataset.zoom);
+      section.querySelectorAll('[data-zoom]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.zoom)===modelZoomStep)));
+    };
+  }
+  const setClock=()=>{clock.value=guideClock(modelProcessStart+video.currentTime)};
+  video.addEventListener('timeupdate',setClock);
 }
 function wireModelCase(article){
   wireModelLooks(article);
   const screen=article.querySelector('.model-screen'),video=screen.querySelector('video');
-  const slider=article.querySelector('input'),readout=article.querySelector('output'),play=article.querySelector('[data-play]');
+  const transport=article.querySelector('.model-transport');
+  const slider=transport.querySelector('input'),readout=transport.querySelector('output'),play=transport.querySelector('[data-play]');
   const steps=[...article.querySelectorAll('[data-step]')],marks=[...article.querySelectorAll('[data-mark]')],views=[...article.querySelectorAll('[data-view]')];
   let animation=0;
   function draw(){
@@ -787,6 +853,7 @@ function wireModelCase(article){
   }
   function seek(frame){
     video.pause();
+    modelState.playing=false;
     modelState.frame=Math.max(0,Math.min(frame,modelClip.count-1));
     if(video.readyState>=1)video.currentTime=(modelState.frame+.25)/modelClip.fps;
     draw();
@@ -798,7 +865,11 @@ function wireModelCase(article){
     animation=requestAnimationFrame(track);
   }
   function label(){play.textContent=video.paused?t('播放','Play'):t('暂停','Pause')}
-  video.onloadedmetadata=()=>{seek(modelState.frame);play.disabled=false};
+  video.onloadedmetadata=()=>{
+    const resume=modelState.playing;
+    seek(modelState.frame);play.disabled=false;
+    if(resume)video.play().catch(()=>{});
+  };
   video.onplay=()=>{cancelAnimationFrame(animation);label();track()};
   video.onpause=()=>{cancelAnimationFrame(animation);label()};
   video.onended=()=>{modelState.frame=modelClip.count-1;draw();updateAddress()};
@@ -811,10 +882,14 @@ function wireModelCase(article){
   slider.oninput=()=>seek(Number(slider.value));
   for(const button of steps)button.onclick=()=>{seek(modelState.frame+Number(button.dataset.step));updateAddress()};
   for(const button of marks)button.onclick=()=>{seek(Number(button.dataset.mark));updateAddress()};
-  for(const button of views)button.onclick=()=>{modelState.view=button.dataset.view;seek(modelState.frame);updateAddress()};
+  for(const button of views)button.onclick=()=>{modelState.view=button.dataset.view;draw();updateAddress()};
   draw();
+  wireModelProcess(article,video,seek);
   const detach=attachFxClip(video,video.dataset.src);
-  return ()=>{cancelAnimationFrame(animation);video.onloadedmetadata=video.onplay=video.onpause=video.onended=video.onerror=null;detach()};
+  return ()=>{
+    if(video.readyState>=1)modelState.playing=!video.paused&&!video.ended;
+    cancelAnimationFrame(animation);video.onloadedmetadata=video.onplay=video.onpause=video.onended=video.onerror=null;detach();
+  };
 }
 
 function fxPreview(shot){
