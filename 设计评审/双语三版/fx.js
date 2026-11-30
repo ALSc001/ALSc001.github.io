@@ -1,6 +1,7 @@
 'use strict';
 
 const fxState={shot:'water',pass:'mesh',frame:0};
+let resumeRbdPlayback=false;
 const homeFxShot='f1160-shot2';
 const homeFxFrame=51;
 
@@ -47,9 +48,13 @@ function fxShots(){
       moments:[[1140,t('起火','Ignition')],[1160,t('扩张','Expansion')],[1199,t('火球与尘土','Fireball and dust')]],
       passes:[['final',t('成片','Final render'),'']]},
     {id:'free-guy-rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),project:'Houdini RBD',paired:true,ratio:2560/544,start:1,entryFrame:30,count:59,fps:24,
-      context:t('从第 30 帧拖到第 45 帧，看红车逐渐露出。以车头或前轮为准，对照碎片越过它的时刻，再看尘雾遮住了多少车身。','Scrub from frame 30 to 45 as the red car emerges. Pick the nose or the front wheel and compare when fragments cross it and how much of the body the dust obscures.'),
+      context:t('用前景矮墙的上沿当标尺。从第 30 帧走到第 45 帧，跟着前轮看它升到墙沿上方，再看碎块怎样从车身下方散开。','Use the top of the foreground parapet as a guide. Step from frame 30 to 45 and follow the front wheel as it rises above that edge. Then look below the car to see how the fragments spread.'),
       credit:t('《失控玩家》个人镜头复现练习。Scout Liao 独立完成复现中的背景清理、场景建模、相机投影与 Houdini 刚体模拟。','Personal shot recreation study based on Free Guy. Scout Liao independently completed the background cleanup, environment modeling, camera projection and Houdini rigid-body simulation for the recreation.'),
       source:'https://www.scoutl.com/raylux-2-1',
+      moments:[
+        [30,t('车头破墙','Nose breaks through'),{image:'free-guy-rbd-f30.webp',note:t('车头刚探出墙洞，前轮下方的火花贴近前景墙沿。','The nose emerges from the opening. Sparks beneath the front wheel skim the parapet.')}],
+        [45,t('前轮腾空','Front wheel clears the wall'),{image:'free-guy-rbd-f45.webp',note:t('前轮已越过墙沿。对照轮胎下方的浅色碎块和车门前的尘雾。','The wheel is clear of the parapet. Compare the pale fragments below it and the dust across the door.')}]
+      ],
       passes:[
         ['pair',t('左右并排','Side by side'),t('两幅画面共用原片的 59 帧。暂停后可以单看一侧，再切回并排看同一帧。','Both panels share the original 59-frame timeline. Pause to inspect either side, then return to the pair at the same frame.')],
         ['left',t('左幅','Left panel'),t('沿红车的车门看尘雾边缘。按住对照按钮可暂时看回两幅画面。','Trace the edge of the dust along the car door. Hold the comparison button to see both panels together.')],
@@ -379,12 +384,13 @@ function fxCase(){
 }
 
 function fxDesk(shots){
-  return `<div class="fx-desk" id="breakdown" data-fx-desk>
-      <aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
+  const single=shots.length===1;
+  return `<div class="fx-desk${single?' fx-single':''}" id="breakdown" data-fx-desk>
+      ${single?'':`<aside class="fx-index"><h2>${t('镜头目录','Shot list')}</h2>
         <div class="fx-picks" role="group" aria-label="${t('选择镜头','Select a shot')}">${shots.map(s=>`<button type="button" data-fx-shot="${s.id}">
           <img src="${fxMedia(s.id+'-thumb.webp')}" alt="" width="160" height="90">
           <span><small>${s.project}</small><strong>${s.title}</strong></span></button>`).join('')}</div>
-      </aside>
+      </aside>`}
       <section class="fx-shot" aria-labelledby="${page==='f1160'?fxState.shot:'fx-title'}"><header class="fx-shot-head">
         ${page==='f1160'?shots.map(s=>`<h2 id="${s.id}" data-film-shot-heading ${s.id===fxState.shot?'':'hidden'}>${s.title}</h2>`).join(''):'<h2 id="fx-title" data-fx-title></h2>'}
         <span data-fx-spec></span></header>
@@ -398,8 +404,8 @@ function fxDesk(shots){
             <output data-fx-readout></output><button type="button" data-fx-expand>${t('放大','Expand')}</button>
           </div>
           <div class="fx-passbar"><h3 id="fx-views-heading"></h3><div class="fx-passes" data-fx-passes role="group" aria-labelledby="fx-views-heading"></div><button type="button" data-fx-hold></button></div>
-          <div class="fx-passbar" data-fx-moments hidden><h3 id="fx-moments-heading">${t('关键帧','Key frames')}</h3><div class="fx-passes" data-fx-moment-list role="group" aria-labelledby="fx-moments-heading"></div></div>
           <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
+          <div class="fx-passbar" data-fx-moments hidden><h3 id="fx-moments-heading">${t('关键帧','Key frames')}</h3><div class="fx-passes" data-fx-moment-list role="group" aria-labelledby="fx-moments-heading"></div></div>
         </div>
         <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p>${page==='rbd'?`<span class="plate-jumps"><a class="plate-return" data-astro-reload href="#plate-cleanup">${t('查看底片清理','See plate cleanup')} ↑</a><a data-astro-reload href="#environment-projection">${t('环境建模与投影','Modeling and projection')}</a></span>`:''}</div>
           <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p>
@@ -775,6 +781,7 @@ function wireFxCase(desk){
   const hold=find('[data-fx-hold]');
   const prev=find('[data-fx-step="-1"]'),next=find('[data-fx-step="1"]');
   let shot,video,animation=0,expanded=false,detach=null;
+  let resumeBreakdown=page==='rbd'&&resumeRbdPlayback;
   function drawFrame(){
     range.value=fxState.frame;
     const stamp=t('帧 ','Frame ')+(shot.start+fxState.frame);
@@ -797,6 +804,7 @@ function wireFxCase(desk){
     animation=requestAnimationFrame(trackFrame);
   }
   function seek(frame){
+    resumeBreakdown=false;
     video?.pause();fxState.frame=frame;
     if(video&&video.readyState>=1)video.currentTime=(frame+.25)/shot.fps;
     drawFrame();
@@ -834,7 +842,7 @@ function wireFxCase(desk){
     if(page==='f1160'){
       desk.querySelectorAll('[data-film-shot-heading]').forEach(heading=>heading.hidden=heading.id!==shot.id);
       find('.fx-shot').setAttribute('aria-labelledby',shot.id);
-    }else find('[data-fx-title]').textContent=shot.title;
+    }else find('[data-fx-title]').textContent=page==='rbd'?t('破墙镜头逐帧拆解','Wall break · Frame breakdown'):shot.title;
     const shotInfo=shot.camera?t('机位 ','CAM ')+shot.camera:shot.count+t(' 帧',' frames');
     find('[data-fx-spec]').textContent=shot.project+' · '+shotInfo+(moving?' · '+shot.fps+' fps':'');
     find('#fx-views-heading').textContent=shot.paired?t('对照视图','Comparison views'):t('制作层','Breakdown passes');
@@ -853,7 +861,13 @@ function wireFxCase(desk){
       video=media;video.muted=true;video.playsInline=true;video.loop=true;
       video.poster=stem+'-passes.webp';video.preload='auto';
       play.disabled=true;
-      video.onloadedmetadata=()=>{play.disabled=false;if(fxState.frame)seek(fxState.frame)};
+      video.onloadedmetadata=()=>{
+        play.disabled=false;
+        const resume=resumeBreakdown;
+        if(fxState.frame)seek(fxState.frame);
+        resumeBreakdown=false;
+        if(resume)video.play().catch(playLabel);
+      };
       video.onplay=()=>{cancelAnimationFrame(animation);trackFrame();playLabel()};
       video.onpause=()=>{cancelAnimationFrame(animation);playLabel()};
       video.onerror=()=>{find('[data-fx-readout]').textContent=t('录像载入失败','Clip unavailable')};
@@ -862,7 +876,13 @@ function wireFxCase(desk){
     find('[data-fx-passes]').closest('.fx-passbar').hidden=shot.passes.length<2;
     find('[data-fx-passes]').innerHTML=shot.passes.map(([key,label])=>`<button type="button" data-fx-pass="${key}">${label}</button>`).join('');
     find('[data-fx-moments]').hidden=!shot.moments;
-    momentList.innerHTML=(shot.moments||[]).map(([frame,label])=>`<button type="button" data-frame="${frame}">F${frame} · ${label}</button>`).join('');
+    momentList.innerHTML=(shot.moments||[]).map(([frame,label,detail])=>{
+      if(!detail)return `<button type="button" data-frame="${frame}">F${frame} · ${label}</button>`;
+      return `<button class="fx-frame-card" type="button" data-frame="${frame}">
+        <img src="${fxMedia(detail.image)}" width="384" height="164" alt="" loading="lazy">
+        <span><small>${t('第 '+frame+' 帧','Frame '+frame)}</small><strong>${label}</strong>
+        <span class="fx-frame-caption">${detail.note}</span></span></button>`;
+    }).join('');
     drawFrame();playLabel();showPass();
   }
   desk.querySelectorAll('[data-fx-shot]').forEach(b=>b.onclick=()=>{
@@ -886,7 +906,7 @@ function wireFxCase(desk){
     try{await video.play()}catch(error){if(error.name!=='AbortError')find('[data-fx-readout]').textContent=t('录像无法播放','Playback unavailable')}
   };
   range.oninput=()=>seek(Number(range.value));
-  if(page==='f1160')range.onchange=updateAddress;
+  if(page==='f1160'||page==='rbd')range.onchange=updateAddress;
   const momentList=find('[data-fx-moment-list]');
   momentList.onclick=event=>{
     const button=event.target.closest('[data-frame]');
@@ -926,6 +946,7 @@ function wireFxCase(desk){
   }
   if(chapters)window.addEventListener('hashchange',syncShotAddress);
   return ()=>{
+    if(page==='rbd')resumeRbdPlayback=Boolean(resumeBreakdown||(video&&!video.paused&&!video.ended));
     disposeChapters?.();
     disposePlate?.();
     disposeEnvironment?.();
