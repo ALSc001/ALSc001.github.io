@@ -260,7 +260,12 @@ function wireWaterResults(root){
    state.mode=mode;all('[data-wr-mode]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(mode===i));get('#wr-pane-'+i).hidden=mode!==i});
    if(mode===1){stop();video.pause();forecast()}else renderFrame();
  }
- all('[data-wr-mode]').forEach((b,i)=>b.onclick=()=>setMode(i));
+ all('[data-wr-mode]').forEach((b,i)=>b.onclick=()=>{
+   setMode(i);
+   if(/^#wr-pane-[01]$/.test(location.hash)&&location.hash!==('#wr-pane-'+i)){
+     history.replaceState(history.state,'','#wr-pane-'+i);
+   }
+ });
  all('[data-wr-horizon]').forEach((b,i)=>b.onclick=()=>{state.horizon=i;forecast()});
  function loadFilm(){
    const url=archiveAsset('studies/water-results/'+films[state.film][0]+'.mp4');
@@ -276,7 +281,7 @@ function wireWaterResults(root){
  observer.observe(get('.wr-frames'));
  const onHidden=()=>{if(document.hidden)stop()};document.addEventListener('visibilitychange',onHidden);
  if(state.mode===1)forecast();else renderFrame();
- return ()=>{active=false;stop();video.pause();observer.disconnect();cache.clear();document.removeEventListener('visibilitychange',onHidden)};
+ return {selectMode:setMode,dispose(){active=false;stop();video.pause();observer.disconnect();cache.clear();document.removeEventListener('visibilitychange',onHidden)}};
 }
 
 
@@ -361,15 +366,19 @@ function wireHoudiniSolver(section){
  return ()=>{live=false;stop();observer.disconnect();sheets.clear();document.removeEventListener('visibilitychange',hide)};
 }
 
-function reconstructionMethods(){
+function solverExperiment(){
   const solver=`<div class="solver-wave"><h3>${t('求解器示意 · 改变初始速度势','Solver illustration · change the initial velocity potential')}</h3><p>${t('解析示意采用 0.8 m 水深、2 m 波长与 2 cm 振幅。保持初始波形一致，反转速度势，看同一波峰向哪里移动。','This analytic example uses 0.8 m depth, a 2 m wavelength and 2 cm amplitude. Reverse the initial potential and follow the same crest.')}</p>
   <select aria-label="${t('传播方向','Propagation direction')}"><option value="1">${t('向右','Rightward')}</option><option value="-1">${t('向左','Leftward')}</option></select><svg viewBox="0 0 240 60" role="img" aria-label="${t('规则波剖面','Regular wave profile')}"><path d="M0 30H240" stroke="#aaa"/><polyline fill="none" stroke="#304bc6" stroke-width="2"/></svg><label class="archive-time">${t('时间','Time')}<input type="range" min="0" max="100" value="25"><output></output></label></div>`;
+  return houdiniSolverSection(solver);
+}
+
+function reconstructionMaterials(){
   const papers=studyPapers([
     ['capacity',t('相机覆盖、环境与采集预算','Camera coverage, environment and capture budget'),'EN · 3 pp.'],
     ['validation-07',t('验证场景 07 · 逐帧比较','Validation scene 07 · frame-by-frame comparison'),'EN · 16 pp.'],
     ['five-experiments',t('五组模型实验与结果','Five reconstruction experiments and their results'),'EN · 24 pp.']
   ]);
-  return waterModelFlow()+waterModelComparison()+waterResults()+houdiniSolverSection(solver)+studyReader(t('模型资料','Model materials'),[],'water-slides',9,papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
+  return '<div id="study-materials">'+studyReader(t('研究资料与报告','Presentations and research reports'),[],'water-slides',9,papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>')+'</div>';
 }
 function reconstructionEvidence(){
   const panels=[['surface',t('水面对照','Surfaces')],['camera',t('相机输入','Cameras')],['profile',t('剖线读数','Transect')]];
@@ -435,17 +444,37 @@ function reconstructionEvidenceNotes(){
   </section></details>`;
 }
 
+function paperContents(){
+  const groups=[
+    ['study-overview',t('研究概览','Study overview'),[['reconstruction-demo',t('50 秒重建演示','50-second demo')]]],
+    ['data-generation',t('训练数据','Training data'),[
+      ['coastal-slides',t('多机位同步图解','Synchronized views')],['capture-outputs',t('数据清单','Data inventory')],
+      ['parameter-comparison',t('五组参数视频','Parameter sweeps')],['capture-setup',t('机位与环境','Cameras and lighting')],
+      ['capture-review',t('版本对照与测速','Revisions and timings')]]],
+    ['model-pipeline',t('模型流程','Model pipeline'),[['model-experiments',t('四条实验路线','Four pipeline tests')]]],
+    ['model-results',t('结果对照','Results'),[['wr-pane-0',t('逐帧重建','Frame comparisons')],['wr-pane-1',t('半秒与一秒预测','0.5 s and 1 s forecasts')]]],
+    ['houdini-solver',t('Houdini 求解器实验','Houdini solver study')],
+    ['study-materials',t('研究资料','Research materials')]
+  ];
+  const link=([id,label])=>`<a href="#${id}">${label}</a>`;
+  return `<nav class="paper-toc" aria-label="${t('论文目录','Paper contents')}">
+    <div class="paper-toc-title">${t('论文目录','Contents')}</div>
+    <button class="paper-toc-toggle" type="button" aria-expanded="false" aria-controls="paper-toc-list"><span>${t('目录','Contents')}</span><strong data-toc-current></strong><span class="paper-toc-chevron" aria-hidden="true">⌄</span></button>
+    <ul id="paper-toc-list">${groups.map(([id,label,children])=>`<li>${link([id,label])}${children?`<ul>${children.map(item=>'<li>'+link(item)+'</li>').join('')}</ul>`:''}</li>`).join('')}</ul></nav>`;
+}
+
 function reconstructionCase(project){
-  return `<header class="case-head ocean-head research-head">
+  return `<div class="paper-layout">${paperContents()}<div class="paper-body">
+  <header class="case-head ocean-head research-head" id="study-overview">
     <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
     <h1>${project.title}</h1>
-    <p>${t('我和导师及团队成员一起研究如何从多个机位的视频中重建运动海面的三维形状，并根据已经观测到的变化，预测波峰接下来会移到哪里、会有多高。','My advisor, our research team and I are studying how to reconstruct a moving ocean surface in 3D from multiple camera views and predict where its crests will travel and how high they will rise.')}</p>
+    <p>${t('我和导师及团队成员用同步的多机位视频重建运动海面的三维形状，再用此前的观测预测波峰的位置和高度。','My advisor, our team and I use synchronized camera views to reconstruct a moving sea surface in 3D. We then use earlier observations to forecast where its crests will travel and how high they will rise.')}</p>
     <div class="paper-contribution"><h2>${t('我的工作','My contribution')}</h2>
-      <p>${t('我主要负责在 Houdini 中生成研究数据，包括同步的多机位视频、水面掩码，以及每一帧对应的参考几何。我也协助团队开展模型训练，参与了部分水面重建网络的微调实验。','My main responsibility is data generation. In Houdini, I render synchronized camera views and water masks and export the matching 3D surface for each frame. I also support the team’s model training and contribute to selected fine-tuning experiments for surface reconstruction.')}</p>
-      <p>${t('我开发了评估工具 ','I built ')}<a href="${routes('ocean')}">OceanScope</a>${t('，让团队能在同一帧、同一位置叠合参考与重建水面，在穿过波峰的剖面上量出高度差。',', an evaluation tool our team can use to overlay the reference and reconstructed surfaces at the same frame, take a cross-section through a crest and measure the height difference.')}</p>
+      <p>${t('我主要在 Houdini 中生成多机位视频、水面掩码和逐帧参考几何，也协助模型训练，参与了部分重建网络微调实验。','I generate the synchronized footage, water masks and per-frame reference meshes in Houdini. I also support model training and help fine-tune the reconstruction network in selected experiments.')}</p>
+      <p>${t('我开发了 ','I built ')}<a href="${routes('ocean')}">OceanScope</a>${t('，供团队在同一帧叠合参考与重建水面，沿剖面测量波峰的高度差。',' so the team can overlay both surfaces at the same frame and measure height errors along a crest cross-section.')}</p>
     </div>
   </header>
-  <section class="paper-overview" aria-labelledby="paper-overview-title"><h2 id="paper-overview-title">${t('论文简介','Paper overview')}</h2>
+  <section class="paper-overview" aria-labelledby="paper-overview-title"><h2 id="paper-overview-title">${t('如何从相机画面恢复海面？','How do camera views reveal the surface?')}</h2>
     <p>${t('浪尖会遮住后方的水面，反光也会随着视角移动。我们把不同相机在同一时刻拍到的画面对齐，用可见的水面估计深度，再把这些观测合成一张水面高度图。Houdini 保留了同一时刻的模拟几何，因此可以逐帧检查模型恢复了哪些波峰，又在哪里把尖锐的浪脊抹平了。','A crest can hide the water behind it, and reflections shift with the viewpoint. We align images taken at the same instant, estimate the depth of the visible water and combine the observations into a surface height map. The simulation gives us a reference for each frame, so we can see which crests the model recovers and where it smooths away a sharp ridge.')}</p>
     <p>${t('短时预测实验只使用此前的观测，向前推演最多一秒，再与随后时刻的模拟水面比较。下面这段演示聚焦重建。先看波峰的运动，再看相机输入，最后沿一条剖线检查误差。','For short-term forecasting, we use only earlier observations to predict the surface up to one second ahead, then compare it with the simulation at that later instant. The demo below focuses on reconstruction. Follow a moving crest, see the camera views behind it, then inspect the error along a cross-section.')}</p>
     ${chapterPlayer('reconstruction-demo',t('重建演示 · 50 秒','Reconstruction demo · 50 seconds'),'studies/water-review',[
@@ -455,11 +484,14 @@ function reconstructionCase(project){
       [26,t('高度误差','Height error'),t('这组数值汇总了两段验证序列。平均误差描述整体表现，局部形状还需要逐帧看。','These values summarize two validation sequences. The mean error describes overall performance. Individual frames show which features were lost.')],
       [34,t('剖面读数','Crest cross-section'),t('图上的亮线和右侧曲线对应同一条剖面。对齐波峰的位置，便能读出模型在这里估高或估低了多少。','The marked line and the plotted curves follow the same cross-section. Compare their heights at the crest to see the local over- or underestimate.')]
     ])}
-    <nav class="paper-overview-links" aria-label="${t('继续了解论文','Explore the study')}"><a href="${archiveAsset('studies/water-report.pdf')}">${t('阅读两页研究概述（英文 PDF）','Read the two-page research brief (PDF)')} ↗</a><a href="#data-generation">${t('看数据生成与机位实验','Explore data generation and camera setups')} ↓</a></nav>
   </section>
   ${generationSection()}
-  ${reconstructionMethods()}
-  <nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+  ${waterModelFlow()}
+  ${waterModelComparison()}
+  ${waterResults()}
+  ${solverExperiment()}
+  ${reconstructionMaterials()}
+  <nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav></div></div>`;
 }
 
 const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:null};
@@ -486,7 +518,7 @@ function coastalPresentation(){
     ['archive', 1350, t('早期 OceanBox · 九组海况','Earlier OceanBox study · nine sea states'),
       t('这九组来自早期 OceanBox 数据集。各组都用相同的机位标定，九格逐帧同步。选定同一位置，看不同参数组合如何改变波峰间距和运动方向。','These nine runs come from the earlier OceanBox dataset. They share one camera calibration and play frame for frame. Pick a spot in the grid and compare how the combinations affect crest spacing and direction.')]
   ];
-  return `<article class="coastal-reader" aria-labelledby="coastal-title">
+  return `<article class="coastal-reader" id="coastal-slides" aria-labelledby="coastal-title">
     <div class="coastal-heading"><h3 id="coastal-title" lang="en">Coastal Water — Synchronized Visuals</h3><a href="https://docs.google.com/presentation/d/1e2qrh_iWwMzcvwN4btkYGqotjvW61IKCEWmVPIEVsco/present" target="_blank" rel="noopener">${t('查看原版幻灯片','Open original slides')} ↗</a></div>
     <div class="coastal-pages" role="group" aria-label="${t('选择演示页','Choose a slide')}">${slides.map(([key,,title],i)=>`<button type="button" aria-controls="coastal-${key}" aria-pressed="${coastalReader.slide===i}"><small>${String(i+1).padStart(2,'0')}</small>${title}</button>`).join('')}</div>
     ${slides.map(([key,height,title,detail],i)=>`<figure id="coastal-${key}" ${coastalReader.slide===i?'':'hidden'}>
@@ -616,7 +648,7 @@ function captureBenchmarks(){
   return `<article id="capture-review"><h3>${t('为什么选用当前采集方案？','Why use the current capture setup?')}</h3>
     <p>${t('这里选取有前后对照的九个历史版本，再对照当前 20 机位版。选择依据是水面在画面中占多少、相邻机位能否同时看见浪尖，以及一个场景能否在工作站预算内交付。真实水面的迁移效果仍待验证。','This comparison follows nine documented historical versions and the current 20-camera release. The team checked water coverage, whether adjacent cameras could see the same crest, and the cost of delivering a scene on a workstation. Transfer to real footage remains a separate test.')}</p>
     <p>${t('例如，同样采集 10 秒，V15 的 48 个机位在晴天、阴天下各渲染一次，每景要出 23,040 张 RGB。当前方案固定每景的天空，用 20 个机位生成 4,800 张 RGB，把采集覆盖分配到 20 个独立场景。两版都保留 240 个不同的水面时刻。','For a 10-second scene, V15 rendered 48 views twice, once under each sky, for 23,040 RGB images. The current design holds the sky fixed and renders 20 views, or 4,800 images per scene, spreading coverage across 20 independent scenes. Both versions retain 240 distinct instants of wave motion.')}</p>
-    <ol class="capture-history">${rounds.map(([version,reason])=>`<li><strong>${version}</strong><span>${reason}</span></li>`).join('')}</ol>
+    <details><summary>${t('查看历次采集方案的改动','View changes across capture revisions')}</summary><ol class="capture-history">${rounds.map(([version,reason])=>`<li><strong>${version}</strong><span>${reason}</span></li>`).join('')}</ol></details>
     <h4>${t('采集测速与交付预算','Capture timings and delivery budget')}</h4>
     <div class="capture-switch" role="group" aria-label="${t('选择测速口径','Choose a timing measure')}">${metrics.map((m,i)=>`<button type="button" data-capture-metric="${i}" aria-controls="capture-metric-${i}" aria-pressed="${captureView.metric===i}">${m}</button>`).join('')}</div>
     ${series.map((values,i)=>`<div id="capture-metric-${i}" ${captureView.metric===i?'':'hidden'}><p>${notes[i]}</p><figure class="capture-bars"><figcaption>${metrics[i]} · ${units[i]}</figcaption><ul>${values.map((val,j)=>`<li><span>${examples[j][0]} · ${env[j]}</span><i aria-hidden="true"><b style="width:${100*val/Math.max(...values)}%"></b></i><strong>${val.toFixed(1)}</strong></li>`).join('')}</ul></figure></div>`).join('')}
@@ -668,7 +700,6 @@ function generationSection(){
     <p>${t('我在 Houdini 里模拟一段海浪，再用多台虚拟相机同步渲染。每一帧都保留相机标定、水面掩码和三维网格。训练时，多视角画面是模型的输入，同一时刻的几何给出要恢复的水面形状。做预测时，后续帧的几何可以用来检验模型对下一段波动的估计。','I simulate a stretch of moving water in Houdini and render it from synchronized virtual cameras. For each frame I keep the camera calibration, water masks and 3D mesh. The images are inputs for training, and the mesh gives the surface the model should reconstruct at that instant. Later meshes let us check its forecast against the waves that actually followed in the simulation.')}</p>
     <p>${t('下一步是接入真实拍摄的水面视频。我们计划沿用相同的相机标定和时间对齐方式，把实拍多视角画面送进同一套流程，检验模型学到的波形在真实光照和遮挡下能恢复到什么程度。','Our next step is to bring in footage of real water. We plan to calibrate and synchronize the physical cameras, then use their footage in the same pipeline to test how well a model trained on simulated waves reconstructs water under real lighting and occlusion.')}</p></header>
     ${coastalPresentation()}
-    <nav class="capture-nav" aria-label="${t('浏览数据生成','Explore data generation')}"><a href="#capture-outputs">${t('数据清单','Data inventory')}</a><a href="#parameter-comparison">${t('五组参数','Five parameters')}</a><a href="#capture-setup">${t('采集方案','Capture setup')}</a><a href="#capture-review">${t('版本对照与测速','Revisions and timings')}</a></nav>
     ${captureInventory()}
     <article id="parameter-comparison" aria-labelledby="parameter-comparison-title" tabindex="-1"><h3 id="parameter-comparison-title">${t('五组参数，同帧对照','Five parameter sweeps, frame for frame')}</h3>
     <p>${t('一次只改一个量。风浪振幅缩放和风速作用在波谱上。局部波振幅、波峰宽度和来波方向控制定向波的外形与朝向。选一个参数，把低值、基准和高值停在同一帧观察。','Each sweep changes one control. Wind-wave amplitude scale and wind speed act on the spectrum. Local wave amplitude, crest width and wave direction shape and orient the directed wave. Pick a control and pause its low, baseline and high settings on the same frame.')}</p>
@@ -850,12 +881,87 @@ function drawHeightProfile(chart,index,row,col,wave=null){
   }
 }
 
+function wirePaperContents(nav,selectResults){
+  const toggle=nav.querySelector('.paper-toc-toggle'),current=nav.querySelector('[data-toc-current]');
+  const mast=root.querySelector('.folio-mast'),body=nav.nextElementSibling;
+  const entries=Array.from(nav.querySelectorAll('a[href^="#"]'),link=>{
+    const section=document.getElementById(link.hash.slice(1));
+    section.dataset.paperStop='';section.tabIndex=-1;
+    return {link,section};
+  });
+  let marked=null,frame=0;
+  function mark(entry){
+    if(entry===marked)return;
+    marked?.link.removeAttribute('aria-current');
+    entry.link.setAttribute('aria-current','location');current.textContent=entry.link.textContent;marked=entry;
+    if(!toggle.offsetHeight&&nav.scrollHeight>nav.clientHeight){
+      const rail=nav.getBoundingClientRect(),item=entry.link.getBoundingClientRect();
+      if(item.top<rail.top)nav.scrollTop+=item.top-rail.top;
+      else if(item.bottom>rail.bottom)nav.scrollTop+=item.bottom-rail.bottom;
+    }
+  }
+  function sync(){
+    frame=0;
+    const line=mast.getBoundingClientRect().height+toggle.offsetHeight+18;
+    let here=entries[0];
+    for(const entry of entries){
+      if(!entry.section.getClientRects().length)continue;
+      if(entry.section.getBoundingClientRect().top>line)break;
+      here=entry;
+    }
+    mark(here);
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(sync)}
+  function close(){toggle.setAttribute('aria-expanded','false')}
+  function reveal(target){
+    if(!target?.hidden)return false;
+    const button=body.querySelector('[data-wr-mode][aria-controls="'+target.id+'"]');
+    if(!button)return false;
+    selectResults(Number(button.dataset.wrMode));return true;
+  }
+  function onHash(){
+    const entry=entries.find(item=>item.link.hash===location.hash);
+    if(entry&&reveal(entry.section))entry.section.scrollIntoView({block:'start',behavior:'instant'});
+    close();queue();
+  }
+  nav.onclick=e=>{
+    if(toggle.contains(e.target)){
+      const opening=toggle.getAttribute('aria-expanded')==='false';
+      toggle.setAttribute('aria-expanded',String(opening));
+      if(opening&&marked){
+        const list=nav.querySelector('#paper-toc-list');
+        list.scrollTop+=marked.link.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/3;
+      }
+      return;
+    }
+    const link=e.target.closest('a');
+    if(!link||e.button!==0||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
+    const section=document.getElementById(link.hash.slice(1));
+    reveal(section);close();section.focus({preventScroll:true});
+  };
+  function dismiss(e){if(!nav.contains(e.target))close()}
+  function escape(e){if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){close();toggle.focus({preventScroll:true})}}
+  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('keydown',escape);
+  window.addEventListener('hashchange',onHash);
+  window.addEventListener('scroll',queue,{passive:true});
+  const resize=new ResizeObserver(queue);resize.observe(body);resize.observe(mast);
+  mark(entries[0]);onHash();
+  return ()=>{
+    resize.disconnect();cancelAnimationFrame(frame);
+    document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape);
+    window.removeEventListener('hashchange',onHash);window.removeEventListener('scroll',queue);
+  };
+}
+
 function wireReconstructionCase(){
   wireWaterModel(document.getElementById('model-pipeline'),document.getElementById('model-experiments'));
   const disposeSolver=wireHoudiniSolver(document.getElementById('houdini-solver'));
-  const disposeResults=wireWaterResults(document.getElementById('model-results'));
+  const results=wireWaterResults(document.getElementById('model-results'));
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
-  return ()=>{disposeSolver();disposeResults();disposeGeneration()};
+  const disposeContents=wirePaperContents(root.querySelector('.paper-toc'),results.selectMode);
+  return ()=>{disposeContents();disposeSolver();results.dispose();disposeGeneration()};
 }
 
 function wireReconstructionEvidence(lab){

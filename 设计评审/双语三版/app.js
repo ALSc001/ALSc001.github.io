@@ -224,10 +224,17 @@ function render(){
     focused?.focus({preventScroll:true});
   }
   root.querySelector('[data-language]').onclick=()=>{
+    const paper=root.querySelector('.paper-layout');
+    const bounds=paper?.getBoundingClientRect();
+    const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
+    const reading=bounds&&bounds.top<=mastHeight+1&&bounds.bottom>mastHeight+60
+      ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash:null;
     lang=lang==='zh'?'en':'zh';
     try{localStorage.setItem('als-design-language',lang);}catch{}
     updateAddress();
+    if(reading&&location.protocol!=='file:')history.replaceState(history.state,'',reading);
     render();root.querySelector('[data-language]').focus({preventScroll:true});
+    if(reading)document.getElementById(reading.slice(1))?.scrollIntoView({behavior:'instant',block:'start'});
   };
   const pluginLab=root.querySelector('[data-p05-lab]');
   root.querySelectorAll('#candidate,.candidate-options input').forEach(control=>{

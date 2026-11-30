@@ -22,7 +22,8 @@ const stylesheet = document.querySelector('link[data-astro-transition-persist][r
 stylesheet.href = stylesheet.href;
 let unmount = mountPortfolio();
 const directAnchors = ['#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-rbd', '#archive-motion', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#reconstruction-demo', '#paper-evidence', '#data-generation', '#capture-outputs', '#capture-setup', '#capture-review', '#model-pipeline', '#model-experiments', '#model-results', '#houdini-solver', '#parameter-comparison', '#native-walkthrough', '#hda-comparison', '#inverse-replay', '#gs-compare'];
-let anchorAfterSwap = directAnchors.includes(location.hash) ? location.hash : '';
+const isDirectAnchor = hash => directAnchors.includes(hash) || document.getElementById(hash.slice(1))?.hasAttribute('data-paper-stop');
+let anchorAfterSwap = isDirectAnchor(location.hash) ? location.hash : '';
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
   event.viewTransition.ready.catch(error => {
@@ -39,11 +40,11 @@ document.addEventListener('astro:before-swap', event => {
 });
 document.addEventListener('astro:page-load', () => {
   syncShareEdition();
-  if (['#work', '#contact', '#archive', ...directAnchors].includes(anchorAfterSwap)) {
+  if (['#work', '#contact', '#archive'].includes(anchorAfterSwap) || isDirectAnchor(anchorAfterSwap)) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
     if (['#fx-shot2', '#parameter-comparison', '#inverse-replay', '#gs-compare'].includes(anchorAfterSwap)) target?.focus({preventScroll:true});
     target?.scrollIntoView({
-      behavior: directAnchors.includes(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: isDirectAnchor(anchorAfterSwap) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start'
     });
   }
