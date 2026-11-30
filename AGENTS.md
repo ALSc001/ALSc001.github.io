@@ -10,10 +10,10 @@
 
 ## 发布和找回版本
 
-- 一个改动对应一个发往 `main` 的 Pull Request。在工作分支提交并推送后，用 GitHub 的差异视图检查修改。长期分支用普通合并提交保留共同历史。
-- 提交发布文件前先同步最新的 `main`。如果两边都改了页面，先合并源文件，重新构建 `docs/` 并检查对应的两种语言。生成的脚本和样式由构建产生，逐项核对 `git diff --stat`，尤其注意无关媒体的删除。
-- GitHub Pages 发布 `main` 的 `/docs`。Scout 要求发布时合并 Pull Request，等 Pages 完成后，从公开地址实际检查入口和修改过的页面。
-- 给要留档的线上版本创建 GitHub Release，标签格式为 `vYYYY.MM.DD.N`，当天从 1 开始。选择已上线的提交并记下具体改动。需要恢复时，从 `main` 新开修复分支，撤销对应的合并或恢复标签中的相关文件，通过 Pull Request 发布，保留后续工作记录。
+- 已完成的页面默认自动发布。助手核对本次改动、提交对应源文件后，在自己的工作分支运行 `python scripts/submit.py`。它使用这台电脑已有的 GitHub 登录，推送提交、创建或复用 Pull Request，并安排检查通过后合并。Scout 指定只看草稿时，先交付预览。
+- GitHub 在 Pull Request 和合并后的 `main` 各构建一次，分别用桌面和手机尺寸检查语言、研究入口、作品集和 CV 下载。合并有冲突时在原分支解决，检查失败时修复后再提交。
+- GitHub Pages 使用合并后通过检查的构建产物。工作分支提交源文件和 `public/` 素材即可。上线后工作流核对公开网址返回的提交编号，并自动创建 `vYYYY.MM.DD.N` 版本。交付时给出线上页面、版本或失败检查链接。
+- 要恢复某项改动，从最新主分支恢复先前版本的相关源文件，再走相同的检查和发布流程。
 
 ## 网站从哪里改
 
@@ -23,7 +23,7 @@
 | 作品卡片、论文演示和播放器 | `设计评审/双语三版/` 中的 JS 和 CSS。这些文件由 `src/data/folio-assets.ts` 读取并打包上线 |
 | OceanScope、Parameter Lab 流程和新工具 | `src/scripts/`、`src/data/`、`src/styles/` |
 | 影片、图片、公开采样和简历 PDF | `public/`。先查现有素材与署名，再增补 |
-| GitHub Pages 发布文件 | `docs/`。在对应源文件做修改，再生成并检查发布差异 |
+| GitHub Pages 自动发布 | `.github/workflows/portfolio.yml`。`docs/` 留存了转为自动构建前的静态版本 |
 
 ## 本地预览
 
@@ -48,7 +48,7 @@ pnpm exec astro build --outDir ../Scout-Portfolio-Codex-preview
 python -m http.server 4392 --bind 127.0.0.1 --directory ../Scout-Portfolio-Codex-preview
 ```
 
-用自己的预览端口打开英文 `/en.html?lang=en` 或中文 `/index.html?lang=zh`。常规构建目录是受版本管理的 `docs/`，日常协作用各自的预览目录，正式发布时再核对 `docs/` 的差异。
+用自己的预览端口打开英文 `/en.html?lang=en` 或中文 `/index.html?lang=zh`。要复现云端检查，运行 `pnpm build`、`pnpm exec playwright install chromium` 和 `pnpm exec playwright test`。Windows 上也可以设置 `$env:PORTFOLIO_BROWSER_CHANNEL='msedge'` 来使用已安装的 Edge。
 
 ## 页面做到什么程度可以交接
 
