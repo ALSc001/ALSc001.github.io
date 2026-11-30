@@ -140,15 +140,38 @@ function wireFullFilms(){
     }
   };
 }
+function trackedRobotRig(){
+  const title=t('Maya 绑定 · 履带机器人','Maya rigging · Tracked robot');
+  const cues=[
+    [0,t('整机控制器','Full rig'),t('两臂平伸时，先看环绕底盘的控制圈，再沿两侧机械臂找到夹爪。','With both arms extended, look for the ring around the chassis, then follow each arm out to its gripper.')],
+    [130,t('机械臂与夹爪','Arm and gripper'),t('从正面展开的姿势往后拖，看一侧夹爪下降时，前臂和肘部怎样改变角度。','Scrub forward from the front view. As one gripper lowers, watch the angles of the forearm and elbow change with it.')],
+    [325,t('前舱盖','Front hatch'),t('留意两条履带之间的前面板。往后拖，看它向下翻开，露出机身内部。','Watch the panel between the tracks. Scrub forward to see it fold down and reveal the compartment inside.')],
+    [365,t('头部转动','Head movement'),t('观察头顶的弧形控制器，再看屏幕下方的颈部连接。来回拖动，比较低头和侧倾时的姿势。','Follow the curved control above the head and the neck joint beneath the screen. Scrub back and forth to compare the nod and the sideways tilt.')]
+  ];
+  return `<section id="maya-rigging" class="film-rig" data-guide data-paper-stop aria-labelledby="rig-title">
+    <h2 id="rig-title">${title}</h2>
+    <div class="rig-layout"><div class="rig-media">
+      <video controls playsinline preload="metadata" width="832" height="624" src="${fxMedia('f1160-maya-rig.mp4')}" poster="${fxMedia('f1160-maya-rig.webp')}" aria-label="${title}"></video>
+      <label class="rig-scrubber"><span>${t('时间轴','Timeline')}</span><input type="range" data-guide-scrub min="0" max="493.467" step="0.01" value="0" disabled aria-label="${t('拖动绑定演示时间轴','Scrub the rigging demo')}"><span data-guide-clock>0:00 / 8:13</span></label>
+    </div><div class="rig-index">
+      <h3>${t('看控制器怎样带动模型','How the controls move the model')}</h3>
+      <p>${t('我在 Maya 里为履带机器人做了绑定。这段视口录屏保留了控制曲线，可以直接跳到想看的部位。','I rigged the tracked robot in Maya. The control curves are visible throughout this viewport recording. Choose a part to see it move.')}</p>
+      <div class="rig-cues" role="group" aria-label="${t('选择演示片段','Choose a rigging cue')}">
+        ${cues.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===0}"><span>${guideClock(time)}</span>${label}</button>`).join('')}
+      </div>
+      ${cues.map(([,,body],i)=>`<p class="chapter-note" ${i===0?'':'hidden'}>${body}</p>`).join('')}
+    </div></div>
+  </section>`;
+}
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
   return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):'Houdini RBD'}</p><h1>${title}</h1><p>${copy}</p>
-      ${film?`<a class="film-character-jump" href="#character-design">${t('角色设计与材质','Character design and materials')} ↓</a>`:''}</header>
+      ${film?`<nav class="film-chapter-links" aria-label="${t('制作过程','Making of')}"><a class="film-character-jump" href="#character-design">${t('角色设计与材质','Character design and materials')} ↓</a><a class="film-character-jump" href="#maya-rigging">${t('Maya 绑定','Maya rigging')} ↓</a></nav>`:''}</header>
     ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):fullFilm(t('完整练习 · 双幅同步','Full study · synchronized comparison'),'fx/free-guy-rbd.mp4','fx/free-guy-rbd-cover.webp','https://www.scoutl.com/raylux-2-1')}
-    ${film?f1160Characters():''}
+    ${film?f1160Characters()+trackedRobotRig():''}
     ${fxDesk(projectShots())}${film?'':studyReader(t('场景是怎样搭起来的','Building the shot'),[[t('清理底片','Clean plate'),t('从一帧照片中移走人物和已有特效，只保留建筑。','I painted out people and effects in a single frame to isolate the building.')],[t('环境建模','Environment model'),t('用简化几何还原建筑，让投影贴图承担表面细节。','I blocked out the building with simple geometry and used projected textures for surface detail.')],[t('相机投影','Camera projection'),t('展开模型 UV，从选定的相机投射清理后的图像。拖上方时间轴，观察汽车撞出后露出的立面。','I unwrapped the model and projected the clean plate from the shot camera. Scrub the timeline above to see the facade revealed by the impact.')]])}`;
 }
 

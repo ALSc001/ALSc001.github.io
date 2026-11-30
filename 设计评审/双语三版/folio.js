@@ -402,11 +402,14 @@ function wireStudyReaders(){
   }
 }
 const guideMemory=new Map();
+function guideClock(seconds){
+  return Math.floor(seconds/60)+':'+String(Math.floor(seconds)%60).padStart(2,'0');
+}
 function chapterPlayer(id,title,file,chapters,poster=file+'.webp'){
   const memory=guideMemory.get(id),selected=memory?.index??0;
   return `<section class="chapter-player" id="${id}" data-guide aria-label="${title}">
     <h2>${title}</h2><video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" src="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
-    <div class="chapter-steps" role="group" aria-label="${t('选择步骤','Select a step')}">${chapters.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===selected}"><small>${Math.floor(time/60)}:${String(time%60).padStart(2,'0')}</small>${label}</button>`).join('')}</div>
+    <div class="chapter-steps" role="group" aria-label="${t('选择步骤','Select a step')}">${chapters.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===selected}"><small>${guideClock(time)}</small>${label}</button>`).join('')}</div>
     ${chapters.map(([,label,body],i)=>`<div class="chapter-note" ${i===selected?'':'hidden'}><h3>${label}</h3><p>${body}</p></div>`).join('')}</section>`;
 }
 function wireChapterPlayers(){
@@ -419,11 +422,32 @@ function wireChapterPlayers(){
       buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));notes[i].hidden=i!==index});
     }
     const indexAt=time=>Math.max(0,buttons.findLastIndex(b=>time+.04>=Number(b.dataset.time)));
-    const sync=()=>display(indexAt(video.currentTime));
+    const scrub=section.querySelector('[data-guide-scrub]'),clock=section.querySelector('[data-guide-clock]');
+    function sync(){
+      display(indexAt(video.currentTime));
+      if(!scrub||!Number.isFinite(video.duration))return;
+      scrub.disabled=false;
+      scrub.max=video.duration;
+      scrub.value=video.currentTime;
+      const time=guideClock(video.currentTime)+' / '+guideClock(video.duration);
+      scrub.setAttribute('aria-valuetext',time);
+      clock.textContent=time;
+    }
+    if(scrub){
+      scrub.oninput=()=>{video.currentTime=Number(scrub.value);sync()};
+      video.addEventListener('loadedmetadata',sync);
+      sync();
+    }
     buttons.forEach((b,i)=>b.onclick=()=>{video.currentTime=Number(b.dataset.time);display(i)});
-    if(prior?.time){video.currentTime=prior.time;if(prior.playing)video.play().catch(()=>{})}
+    if(prior){video.currentTime=prior.time;if(prior.playing)video.play().catch(()=>{})}
     video.ontimeupdate=video.onseeked=sync;
-    releases.push(()=>{video.ontimeupdate=video.onseeked=null;if(nativeMemory)return;guideMemory.set(section.id,{time:video.currentTime,index:indexAt(video.currentTime),playing:!video.paused&&!video.ended});video.pause()});
+    releases.push(()=>{
+      video.ontimeupdate=video.onseeked=null;
+      if(scrub){video.removeEventListener('loadedmetadata',sync);scrub.oninput=null}
+      if(nativeMemory)return;
+      guideMemory.set(section.id,{time:video.currentTime,index:indexAt(video.currentTime),playing:!video.paused&&!video.ended});
+      video.pause();
+    });
   });
   return ()=>releases.forEach(fn=>fn());
 }
