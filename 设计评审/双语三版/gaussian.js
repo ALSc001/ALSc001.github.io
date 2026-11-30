@@ -168,6 +168,7 @@ function gaussianIntro(project){
       </section>
     </div>
     <p class="gs-next-question">${t('接下来，我们想用模拟数据给高斯一个更好的初始位置，再测试让高斯点随流体运动，能否更稳定地保留细节。','Next, we want to use simulation data to place the initial splats and test whether moving them with the flow preserves detail more consistently over time.')}</p>
+    <a class="gs-to-conclusions" href="#gaussian-conclusions">${t('看画质与 GPU 耗时结论','See image quality and GPU results')} ↓</a>
   </header>`;
 }
 function gaussianPipeline(){
@@ -281,21 +282,15 @@ function gaussianCase(project) {
         <button type="button" data-gs-clear>${t('清除粒子簇','Clear cluster')}</button></div>
     </div>
     <div class="view-share"><button type="button" data-share-gs>${t('复制此视图链接','Copy link to this view')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>
-    ${researchNext(routes('cv'),t('查看个人履历（CV）','View CV'))}
   </section>
-  <section class="ocean-notes gs-notes"><div><h2>${t('同机位能比较什么？','What can a matched view tell us?')}</h2>
-    <p>${t('烟雾以 VDB 体积为参照。两个高斯版本共用同一份几何，只改变固定的 RGB 调色。三个机位都能看到轮廓与明暗分布，用来检查调色怎样影响薄烟的可见度。高斯样本与 VDB 的源时间仍待核对。','The smoke reference is a VDB volume. Both splat versions share the same geometry and differ only by a fixed RGB grade. Use the three views to inspect how that grade affects the visibility of thin smoke. The source-time correspondence between the splats and the VDB remains open.')}</p>
-    <p>${t('水体在机位 048 对齐了 48 个源帧。网格接受场景光照。每帧独立的高斯模型和 PNG 贴片保留了源画面的光照。贴片针对这个机位制作。','For water, all 48 source frames align at camera 048. The mesh responds to scene lighting. The per-frame splat models and the PNG billboard retain lighting from their source images. The billboard was made for this viewpoint.')}</p>
-    <p class="gs-credit">${t('画面取自团队在 Unreal Engine 5.5.4 中的实验记录。','Image plates are cropped from the team’s Unreal Engine 5.5.4 study captures.')}</p>
-  </div><aside><h3>${t('怎样读 GPU 耗时？','Reading the GPU timings')}</h3>
-    <p>${t('中位数描述一次典型测量。第 95 百分位给出较慢端的耗时，约 95% 的测量值处于该值及以下。画面可逐帧比较，两项耗时都来自独立的 Unreal 测量。','The median describes a typical measurement. The 95th percentile shows the slower end, with about 95% of measurements at or below that value. The visual comparison is frame by frame. Both timing statistics come from separate Unreal runs.')}</p>
-  </aside></section>
+  ${gaussianConclusions()}
   ${studyReader(t('团队汇报','Team presentation'),[],'gaussian-slides',22)}`;
 }
 
 function wireGaussianCase(lab) {
   const compact=lab.hasAttribute('data-gs-card');
   if(!compact){
+    wireGaussianConclusions(root.querySelector('#gaussian-conclusions'));
     const diagram=root.querySelector('#gaussian-pipeline');
     const map=diagram.querySelector('.gs-flow-map'), detail=diagram.querySelector('.gs-flow-detail');
     map.addEventListener('click',event=>{
