@@ -173,6 +173,7 @@ function loadFolioState(){
   }
   paperState.frame=sample<0?4:sample;paperState.column=bounded(page==='home'?'paperColumn':'column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
+  paperState.panel=['camera','profile'].includes(query.get('paperPanel'))?query.get('paperPanel'):'surface';
   miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,5)-1;
@@ -265,6 +266,7 @@ function visitURL(href){
     row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
     column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:null,
     map:homeArchive&&paperState.mode!=='split'?paperState.mode:null,
+    paperPanel:homeArchive&&paperState.panel!=='surface'?paperState.panel:null,
     paperColumn:homeArchive&&paperState.column!==57?paperState.column+1:null,
     inputCamera:homeArchive&&paperState.camera!=='29'?paperState.camera:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,

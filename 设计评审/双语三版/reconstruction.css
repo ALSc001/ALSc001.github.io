@@ -49,6 +49,81 @@
 .paper-share {border-top:1px solid var(--edge);padding-top:12px}
 .paper-strip .shown {color:var(--blue);border-color:var(--blue)}
 .paper-strip [aria-pressed=true] {box-shadow:inset 0 -2px var(--blue)}
+
+/* Homepage sample bench. All three instruments follow the same selected cell and frame. */
+.folio-grid #reconstruction-card {padding:clamp(12px,1.3vw,22px)}
+#reconstruction-card .plate-mast {margin-bottom:10px;padding-bottom:5px}
+#reconstruction-card .folio-intro {margin:0 0 10px}
+#reconstruction-card .folio-intro h2 {font-size:clamp(29px,3.5cqw,44px);margin:0}
+#reconstruction-card .mini-caption {font-size:clamp(14px,1.4cqw,17px);max-width:62ch;margin-top:4px}
+#reconstruction-card .paper-lab {margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.paper-panel-switch,.paper-view-select {display:none}
+.paper-workbench {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px clamp(16px,2cqw,32px)}
+.paper-workbench>* {min-width:0}
+.paper-surface {grid-row:span 2}
+#reconstruction-card :is(.paper-tools h2,.gentle-input h3,.paper-section-title h3,.paper-strip-head h3) {font:500 clamp(17px,1.65cqw,23px)/1.2 var(--serif)}
+#reconstruction-card .paper-tools {align-items:center;gap:0 10px;padding-bottom:4px}
+#reconstruction-card .paper-tools .folio-modes {gap:8px;margin:0}
+#reconstruction-card .paper-view-tools {gap:8px}
+#reconstruction-card .paper-view-tools .folio-modes+.folio-modes {padding-inline-start:8px}
+#reconstruction-card .paper-plate {padding:8px 10px}
+#reconstruction-card .paper-plate figcaption {margin-bottom:4px}
+#reconstruction-card .paper-map-key {padding-top:4px}
+#reconstruction-card .gentle-input {grid-template-columns:minmax(0,.78fr) minmax(0,1fr);gap:12px;align-items:start;padding:4px 0 8px}
+#reconstruction-card .gentle-input :is(figure,p) {margin:3px 0}
+#reconstruction-card .gentle-input figcaption {margin-top:3px}
+#reconstruction-card select {min-height:44px;max-width:100%;border:1px solid var(--edge);border-radius:3px;background:var(--paper);color:var(--ink);padding:3px 5px;font:14px var(--serif)}
+.paper-camera-select,.paper-strip-head label {display:inline-flex;align-items:center;gap:6px;font:14px var(--serif)}
+.paper-camera-select {flex-wrap:wrap;margin-top:6px}
+#reconstruction-card .paper-section {align-self:start;border:0;padding:4px 0 0}
+#reconstruction-card .paper-trace-layout {grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:6px}
+#reconstruction-card .paper-profile {height:80px}
+#reconstruction-card .paper-reading {padding-left:8px}
+#reconstruction-card .paper-reading dl div {padding:1px 0}
+#reconstruction-card .paper-strip-head {border-top:1px solid var(--edge);margin:8px 0 4px;align-items:center;justify-content:start;gap:2px 12px;padding-top:4px}
+#reconstruction-card .paper-strip-head label {margin-inline-start:auto}
+#reconstruction-card .paper-strip button {min-height:44px;gap:1px;padding:3px;font-variant-numeric:tabular-nums}
+#reconstruction-card .paper-strip canvas {height:19px}
+#reconstruction-card .paper-share {margin:6px 0 0;padding-top:2px}
+#reconstruction-card .paper-share button {min-height:44px}
+.paper-card-foot {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 12px;border-top:1px solid var(--rule);margin-top:3px}
+.paper-card-foot details {min-width:0;margin:0}
+.paper-card-foot details[open] {flex-basis:100%}
+#reconstruction-card .folio-foot {margin:0 0 0 auto;padding:0;border:0}
+#reconstruction-card .folio-foot a {display:inline-flex;align-items:center;min-height:44px}
+@container (min-width:760px) {
+  #reconstruction-card .folio-intro {display:flex;align-items:center;gap:22px}
+  #reconstruction-card .mini-caption {margin:0;padding-inline-start:16px;border-inline-start:1px solid var(--rule)}
+}
+@container (max-width:759px) {
+  .paper-panel-switch {display:flex;border-bottom:1px solid var(--edge);margin-bottom:4px}
+  .paper-panel-switch button {min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;padding:3px 9px;color:var(--ink);font:15px var(--serif);cursor:pointer}
+  .paper-panel-switch [aria-pressed=true] {border-bottom-color:currentColor;color:var(--blue)}
+  .paper-workbench {display:block}
+  .paper-workbench:not([data-panel=surface]) .paper-surface,
+  .paper-workbench:not([data-panel=camera]) .gentle-input,
+  .paper-workbench:not([data-panel=profile]) .paper-section {display:none}
+  #reconstruction-card .paper-tools :is(h2,.paper-view-tools) {display:none}
+  .paper-view-select {display:flex;align-items:center;justify-content:space-between;width:100%;font:14px var(--serif)}
+  #reconstruction-card .paper-map {aspect-ratio:2.35}
+  #reconstruction-card .paper-strip-head {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin-top:6px}
+  #reconstruction-card .paper-strip-head label {grid-column:2;grid-row:1/3}
+  #reconstruction-card .paper-strip-head>span {grid-column:1;font-size:11px}
+  #reconstruction-card .paper-share {flex-wrap:wrap;gap:2px 8px}
+  #reconstruction-card .paper-share [data-mean] {flex:1 1 140px}
+}
+@container (max-width:480px) {
+  #reconstruction-card .gentle-input {grid-template-columns:1fr}
+  #reconstruction-card .gentle-input>div {display:flex;align-items:center;justify-content:space-between;gap:0 6px;flex-wrap:wrap}
+  .paper-camera-select {margin:0}
+  #reconstruction-card .gentle-input [data-gentle-calibration] {flex-basis:100%}
+  #reconstruction-card .paper-trace-layout {grid-template-columns:1fr;gap:4px}
+  #reconstruction-card .paper-reading {padding:0;border:0}
+  #reconstruction-card .paper-reading dl {display:grid;grid-template-columns:repeat(3,1fr)}
+  #reconstruction-card .paper-reading dl div {display:grid;gap:2px;justify-content:start}
+  #reconstruction-card .paper-strip {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #reconstruction-card .paper-strip canvas {height:12px}
+}
 .paper-notes div h3 {margin:23px 0 6px}
 .paper-notes aside a {display:table;font-size:14px}
 .paper-notes aside p {font-size:15px}
