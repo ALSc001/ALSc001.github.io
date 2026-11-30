@@ -227,11 +227,14 @@ function render(){
     const paper=root.querySelector('.paper-layout');
     const bounds=paper?.getBoundingClientRect();
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
-    const plate=page==='rbd'?root.querySelector('#plate-cleanup')?.getBoundingClientRect():null;
+    const rbdSection=page==='rbd'&&[...root.querySelectorAll('#plate-cleanup,#environment-projection')].find(section=>{
+      const rect=section.getBoundingClientRect();
+      return rect.top<=mastHeight+80&&rect.bottom>mastHeight+60;
+    });
     const reading=bounds&&bounds.top<=mastHeight+1&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
-      :plate&&plate.top<=mastHeight+80&&plate.bottom>mastHeight+60?'#plate-cleanup':null;
-    const filmTop=page==='f1160'&&reading?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
+      :rbdSection?'#'+rbdSection.id:null;
+    const filmTop=(page==='f1160'||rbdSection?.id==='environment-projection')&&reading?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
     lang=lang==='zh'?'en':'zh';
     try{localStorage.setItem('als-design-language',lang);}catch{}
     updateAddress();
