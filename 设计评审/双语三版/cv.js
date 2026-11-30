@@ -3,6 +3,94 @@
 let cvFocus='all';
 let cvExpanded=new Set(['aim']);
 
+function cvDemoLibrary(){
+  const reel='cv/research-reel.mp4';
+  return [
+    {id:'oceanscope',title:'OceanScope',duration:'1:34',file:'oceanscope-guide/tool-demo.mp4',project:routes('ocean')+'#ocean-workflow',caption:t('在 OceanScope 中载入水面，沿同一条剖线检查参考与重建高度。','Load a surface in OceanScope and inspect reference and reconstructed heights along the same profile.')},
+    {id:'fluid-lab',title:'Fluid Parameter Lab',duration:'0:22',file:'parameter-lab/ocean-v002.mp4',project:routes('labOcean')+'#native-walkthrough',caption:t('在 Houdini 海洋面板中查看候选参数、回放水面并比较结果。','Inspect candidate settings in the Houdini ocean panel, replay the surface and compare the results.')},
+    {id:'reconstruction',title:t('海洋重建与预测','Ocean reconstruction and forecasting'),start:0,caption:t('比较五条重建路线，再看同一目标时刻的模拟、重建与两种提前量的预测。','Compare five reconstruction routes, then inspect the simulation, reconstruction and two forecast horizons at one target instant.'),project:routes('research',edition,'reconstruction')+'#model-results',file:reel},
+    {id:'inverse',title:t('海洋与牛奶参数反演','Ocean and milk parameter inference'),start:8,caption:t('比较不同风速下的海面，再看同一机位拍到的三组模拟牛奶倾倒。','Compare the ocean at different wind speeds, then three simulated milk pours from the same camera.'),project:routes('research',edition,'inverse')+'#inverse-replay',file:reel},
+    {id:'gaussian',title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),start:18,caption:t('从九个机位检查我首次拟合的烟雾，再看 48 帧水体回放。','Inspect my first smoke fit from nine views, then watch a 48-frame water replay.'),project:routes('research',edition,'gaussian')+'#gs-compare',file:reel}
+  ];
+}
+
+function cvDemoURL(id){
+  return routes('cv')+'&demo='+id+'#cv-player';
+}
+
+function cvReels(){
+  const demos=cvDemoLibrary(), artists=[
+    ['FX Demo Reel','1:52',routes('fx')+'#fx-reel'],
+    ['CG Demo Reel','2:24',cgReelURL()],
+    ['Motion Showreel','1:20',routes('motion')+'#motion-reel']
+  ];
+  const link=(title,meta,href,id='')=>`<a data-fixed-view ${id?'data-cv-demo="'+id+'" aria-controls="cv-player"':''} href="${href}"><span>${title}</span><small>${meta}</small></a>`;
+  return `<section class="cv-reels" id="cv-reels" aria-label="${t('演示与作品集','Demos and reels')}">
+    <div class="cv-reel-row"><h2>${t('工具演示','Tool demos')}</h2><div>${demos.slice(0,2).map(d=>link(d.title,d.duration,cvDemoURL(d.id),d.id)).join('')}</div></div>
+    <div class="cv-reel-row"><h2>${t('研究演示','Research reel')}</h2><div>${link(t('观看研究合集','Watch the research reel'),t('三章 · 0:26','3 chapters · 0:26'),cvDemoURL('reconstruction'),'reconstruction')}<span class="cv-print-chapters">${demos.slice(2).map(d=>link(d.title,'',cvDemoURL(d.id))).join('')}</span></div></div>
+    <div class="cv-reel-row"><h2>${t('艺术家作品集','Artist reels')}</h2><div>${artists.map(([name,duration,url])=>link(name,duration,url)).join('')}</div></div>
+    <section id="cv-player" class="cv-player" aria-labelledby="cv-now-playing" tabindex="-1" hidden>
+      <header><h3 id="cv-now-playing"></h3><button type="button" data-cv-close>${t('收起播放器','Close player')} ×</button></header>
+      <video controls playsinline preload="metadata" aria-labelledby="cv-now-playing"></video>
+      <div class="cv-chapters" role="group" aria-label="${t('研究章节','Research chapters')}">${demos.slice(2).map(d=>`<button type="button" data-cv-chapter="${d.id}"><small>0:${String(d.start).padStart(2,'0')}</small>${d.title}</button>`).join('')}</div>
+      <div class="cv-player-caption"><p data-cv-caption></p><a data-cv-project data-fixed-view></a></div>
+    </section></section>`;
+}
+
+let cvPlayback=null;
+
+function wireCVReels(sheet){
+  const demos=cvDemoLibrary(), chapters=demos.filter(d=>d.start!==undefined);
+  const panel=sheet.querySelector('#cv-player'), video=panel.querySelector('video');
+  const opener=id=>sheet.querySelector('[data-cv-demo="'+(chapters.some(d=>d.id===id)?'reconstruction':id)+'"]');
+  function identify(demo){
+    cvPlayback.id=demo.id;
+    panel.querySelector('h3').textContent=demo.start===undefined?demo.title:t('研究演示','Research reel');
+    panel.querySelector('.cv-chapters').hidden=demo.start===undefined;
+    panel.querySelectorAll('[data-cv-chapter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cvChapter===demo.id)));
+    panel.querySelector('[data-cv-caption]').textContent=demo.caption;
+    const project=panel.querySelector('[data-cv-project]');
+    project.href=demo.project;project.textContent=demo.start===undefined?t('进入工具 →','Explore the tool →'):t('阅读这项研究 →','Read the study →');
+    updateAddress();
+  }
+  function open(demo,time,play){
+    const url=archiveAsset(demo.file);
+    panel.hidden=false;
+    if(video.getAttribute('src')!==url){video.src=url;video.load()}
+    cvPlayback={id:demo.id,time,play};
+    video.currentTime=time;
+    identify(demo);
+    if(play)video.play().catch(()=>{});
+  }
+  sheet.querySelectorAll('[data-cv-demo]').forEach(link=>link.onclick=e=>{
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    const demo=demos.find(d=>d.id===link.dataset.cvDemo);
+    open(demo,demo.start||0,true);
+    panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'});
+  });
+  panel.querySelectorAll('[data-cv-chapter]').forEach(b=>b.onclick=()=>{
+    const demo=chapters.find(d=>d.id===b.dataset.cvChapter);
+    open(demo,demo.start,!video.paused||video.ended);
+  });
+  video.ontimeupdate=()=>{
+    if(!cvPlayback||video.readyState<2||video.seeking||!chapters.some(d=>d.id===cvPlayback.id))return;
+    const active=chapters.findLast(d=>video.currentTime>=d.start);
+    if(active&&active.id!==cvPlayback.id)identify(active);
+  };
+  panel.querySelector('[data-cv-close]').onclick=()=>{
+    const link=opener(cvPlayback.id);cvPlayback=null;video.pause();video.removeAttribute('src');video.load();panel.hidden=true;
+    if(location.hash==='#cv-player')history.replaceState(history.state,'',location.pathname+location.search);
+    updateAddress();link.focus();
+  };
+  const initial=demos.find(d=>d.id===(cvPlayback?.id||new URL(location.href).searchParams.get('demo')));
+  if(initial)open(initial,cvPlayback?.time??initial.start??0,cvPlayback?.play||false);
+  return ()=>{
+    if(cvPlayback){if(video.readyState>0)cvPlayback.time=video.currentTime;cvPlayback.play=!video.paused&&!video.ended}
+    video.ontimeupdate=null;video.pause();
+  };
+}
+
 function cvPage(){
   const linkedIn='https://www.linkedin.com/in/scout-liao-6b464a243/';
   const groups=[
@@ -46,19 +134,16 @@ function cvPage(){
       <p class="cv-role">${t('VFX 艺术家 · Texas A&amp;M 大学可视化硕士研究生','VFX Artist · MS student in Visualization at Texas A&amp;M')}</p>
       <p class="cv-bio">${t('我从动画和视觉特效制作转向技术美术与图形学研究。目前我和团队研究如何从多视角画面重建并预测海面，以及如何用 AI 从参考视频反推 Houdini 模拟参数。我开发工具来对照重建结果、回放模拟，检验推算出的参数。','I came to technical art and computer graphics research through animation and VFX production. My team and I study how to reconstruct and forecast ocean surfaces from multiple views and how to infer Houdini simulation parameters from reference footage using AI. I build tools to compare reconstructions and replay simulations to test those settings.')}</p>
       <p class="cv-contact"><a href="mailto:scoutl@tamu.edu">scoutl@tamu.edu</a> · <a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a> · <a href="${linkedIn}">LinkedIn</a></p>
-      <nav class="cv-highlights" aria-label="${t('代表作品','Portfolio highlights')}">
-        <a data-fixed-view href="${cgReelURL()}">CG Demo Reel <small>2:24</small></a>
-        <a data-fixed-view href="${routes('commercial')}">OnePlus Pad <small>${t('两段镜头','Two shots')}</small></a>
-        <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun <small>HDA · 00:29</small></a>
-      </nav>
+
     </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
       <details class="cv-file-list"><summary>${t('其他简历版本','Other résumé versions')}</summary>
         <a href="${archiveAsset('cv/Xuefan-Liao-one-page.pdf')}" download>${t('作者原版 · 英文一页','Author’s original · one page')} ↓</a>
         <a href="${archiveAsset('cv/Xuefan-Liao-two-pages.pdf')}" download>${t('详细原版 · 英文两页','Extended original · two pages')} ↓</a>
         <a href="${archiveAsset('cv/Xuefan-Liao-archive.pdf')}" download>${t('旧版简历 · 英文','Earlier résumé · English')} ↓</a></details></div>
-      <p class="cv-print-links"><a href="https://alsc001.github.io/${lang==='en'?'en.html':''}?lang=${lang}">alsc001.github.io</a> · <a href="${linkedIn}">LinkedIn</a></p>
+      <p class="cv-print-links"><a href="https://alsc001.github.io/${lang==='en'?'en.html':''}?lang=${lang}">alsc001.github.io</a> · <a href="${linkedIn}">LinkedIn</a> · <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · HDA</a></p>
     </header>
+    ${cvReels()}
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
       <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
@@ -73,6 +158,7 @@ function cvPage(){
 }
 
 function wireCV(sheet){
+  const releaseReels=wireCVReels(sheet);
   const entries=[...sheet.querySelectorAll('.cv-entry')],buttons=[...sheet.querySelectorAll('[data-cv-filter]')];
   let printState=null;
   function filter(){
@@ -100,7 +186,7 @@ function wireCV(sheet){
   }
   window.addEventListener('beforeprint',beforePrint);window.addEventListener('afterprint',afterPrint);
   return ()=>{
-    afterPrint();cvExpanded=new Set(entries.filter(e=>e.open).map(e=>e.dataset.cvId));
+    releaseReels();afterPrint();cvExpanded=new Set(entries.filter(e=>e.open).map(e=>e.dataset.cvId));
     window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);
   };
 }

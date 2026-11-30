@@ -106,6 +106,7 @@ function updateAddress() {
     }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
     const target=new URL(url);
+    if(page==='cv'&&cvPlayback)target.searchParams.set('demo',cvPlayback.id);
     const useSharePath=siteBuild && (['home','fx','ocean'].includes(page)||localizedSharePaths[page==='research'?study:page]);
     history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+location.hash);
   }
