@@ -109,10 +109,16 @@ function archiveBreakdown(project,index){
   const anchor={commercial:'#pad-shots',kia:'#kia-shots',procedural:'#hda-comparison',motion:'#motion-reel'}[project.id]||'';
   return routes(project.id)+(project.views[index].query||'')+anchor;
 }
+function archiveFilmURL(project,index){
+  if(project.id==='kia')return routes('kia')+project.views[index].query+'#full-film';
+  return routes(project.id)+(project.id==='motion'?'#title-animation':'#full-film');
+}
 function archiveTile(project){
   const {id,title,kind,note,views}=project;
   const selected=archiveChoice[id]||0;
   const href=archiveBreakdown(project,selected);
+  const filmHref=archiveFilmURL(project,selected);
+  const entry=id==='kia'?`data-archive-film href="${filmHref}"`:`href="${href}"`;
   const image=views[selected];
   let preview;
   if(project.wipeLeft!==undefined){
@@ -120,13 +126,13 @@ function archiveTile(project){
   }else if(id==='motion'){
     preview=`<div class="archive-screen"><a data-fixed-view href="${href}" aria-label="${t('观看动态图形作品集，1 分 20 秒','Watch the Motion Showreel, 1 minute 20 seconds')}"><img loading="lazy" src="${archiveAsset(image.image)}" alt=""><span class="archive-reel-duration" aria-hidden="true">▶  1:20</span></a></div>`;
   }else{
-    preview=`<div class="archive-screen"><a data-fixed-view href="${href}" tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>
+    preview=`<div class="archive-screen"><a data-fixed-view ${entry} tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>
       <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`;
   }
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
-    <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view href="${href}"`}>${title}</a></h3></header>
+    <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" href="${routes(id)}${id==='motion'?'#title-animation':'#full-film'}">${id==='motion'?t('片名拆解','Title breakdown'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('片名拆解','Title breakdown'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -227,7 +233,9 @@ function wireArchiveTiles(){
       button.onclick=()=>{
         archiveChoice[project.id]=i;show(i);
         for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
-        for(const link of tile.querySelectorAll('[data-fixed-view]'))link.href=archiveBreakdown(project,i);
+        for(const link of tile.querySelectorAll('[data-fixed-view],[data-archive-film]')){
+          link.href=link.hasAttribute('data-archive-film')?archiveFilmURL(project,i):archiveBreakdown(project,i);
+        }
       };
     }
   }

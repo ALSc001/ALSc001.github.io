@@ -96,6 +96,10 @@ function updateAddress() {
       history.replaceState(history.state,'',routes(page)+(padSection?'#'+padSection:''));
       return;
     }
+    if(page==='kia'&&kiaState.section==='full-film'){
+      history.replaceState(history.state,'',routes('kia')+'&cut='+kiaState.cuts[kiaState.selected]+'#full-film');
+      return;
+    }
     if(page==='commercial'||page==='kia'){
       history.replaceState(history.state,'',excerptShotURL(page==='kia'?kiaState:padState));
       return;
@@ -271,7 +275,7 @@ function render(){
     else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
     else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
     else if(page==='motion')release=wireCaseVideo(root.querySelector('#title-animation video'));
-    else if(page==='kia')release=wireExcerptCase(root.querySelector('.kia-case'),kiaState);
+    else if(page==='kia')release=wireKiaCase(root.querySelector('.kia-case'));
     else if(page==='procedural')release=wireModelCase(root.querySelector('.model-case'));
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));
     else if(root.querySelector('[data-fx-desk]'))release=wireFxCase(root.querySelector('[data-fx-desk]'));

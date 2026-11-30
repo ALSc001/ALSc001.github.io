@@ -549,7 +549,7 @@ function fxDesk(shots){
 }
 
 const padState={selected:0,times:[0,0],readTime:null,playing:false,param:'padClip',cuts:['1','2'],anchor:'pad-shots'};
-const kiaState={selected:0,players:[],playing:false,param:'cut',cuts:['city','forest'],anchor:'kia-shots'};
+const kiaState={selected:0,section:'full-film',times:[0,0],filmTimes:[0,0],readTime:null,playing:false,param:'cut',cuts:['city','forest'],anchor:'kia-shots'};
 function kiaFrameTime(player){
   if(player.seeking||player.readyState<2)return player.currentTime;
   // Read the displayed image: while playing, it can be one frame ahead of the audio clock.
@@ -585,7 +585,7 @@ function kiaFrameTime(player){
 }
 function excerptShotURL(state){
   const url=new URL(routes(page),routeURL);
-  const seconds=state===kiaState?kiaFrameTime(state.players[state.selected]):(padState.readTime?.()??padState.times[state.selected]);
+  const seconds=state.readTime?.()??state.times[state.selected];
   const time=state===kiaState?seconds:Math.round(seconds*1000)/1000;
   url.searchParams.set(state.param,state.cuts[state.selected]);
   url.searchParams.set('t',String(time));
@@ -669,17 +669,20 @@ function kiaCase(){
     {id:'city',label:t('城市篇','City'),note:t('车身驶过蓝色路面反光，背景的楼宇灯带随镜头向后掠过。','Blue light runs beneath the car as the lit buildings slide past in the background.')},
     {id:'forest',label:t('森林篇','Forest'),note:t('从隧道切入林间，车灯在树干之间短暂显现。','The cut moves from the tunnel into the woods, where the headlights appear between passing tree trunks.')}
   ];
-  return `<article class="kia-case"><header class="case-head ocean-head"><p class="artist-role">${t('商业广告','Commercial')}</p>
-    <h1>KIA</h1><p>${t('一辆白色 SUV，从城市夜景驶入林间。','A white SUV, seen against city lights and through the trees.')}</p></header>
-    <section class="campaign-films" id="full-film" aria-label="${t('完整广告','Campaign films')}">
-      ${fullFilm(t('城市篇 · 完整广告','City · Campaign film'),'films/kia-city.mp4','kia/city.webp','https://www.scoutl.com/raylux-1-1-1','city-film')}
-      ${fullFilm(t('森林篇 · 完整广告','Forest · Campaign film'),'films/kia-forest.mp4','kia/forest.webp','https://www.scoutl.com/raylux-1-1-1','forest-film')}
-    </section>
-    <div class="pad-layout kia-layout" id="kia-shots">
+  const cut=clips[kiaState.selected];
+  return `<article class="kia-case"><header class="case-head pad-intro"><div><p class="artist-role">${t('汽车广告','Automotive campaign')}</p><h1>KIA</h1></div>
+    <p>${t('城市篇里，蓝光沿车身掠过。森林篇里，车灯穿过树影。我为两支广告中的部分镜头制作了贴图、灯光、动画与特效合成。','Blue light sweeps across the car in City. In Forest, headlights cut through the trees. I handled texturing, lighting, animation and FX compositing on selected shots in both films.')}</p></header>
+    <section class="kia-campaign" id="full-film" aria-labelledby="kia-films-title"><h2 id="kia-films-title">${t('完整广告','Campaign films')}</h2>
+      <div class="kia-theater"><div class="kia-covers" role="group" aria-label="${t('选择播放的广告','Choose a film to play')}">
+        ${clips.map((clip,i)=>`<button type="button" id="${clip.id}-film" data-kia-film="${i}" data-film-label="${clip.label}" aria-label="${t('播放','Play')} · ${clip.label}" aria-controls="kia-campaign-player" aria-pressed="${i===kiaState.selected}">
+          <img src="${media+clip.id}.webp" width="1280" height="682" alt=""><span><strong>${clip.label}</strong><small>0:30</small></span></button>`).join('')}</div>
+        <figure><video id="kia-campaign-player" controls playsinline preload="metadata" width="1280" height="684" data-src="${archiveAsset('films/kia-'+cut.id+'.mp4')}" poster="${media+cut.id}.webp" aria-label="KIA · ${cut.label}"></video>
+        <figcaption><a data-kia-excerpt href="#kia-shots">${t('看我负责的镜头','Watch my shots')} ↓</a></figcaption></figure></div></section>
+    <div class="pad-layout kia-layout" id="kia-shots" tabindex="-1">
       <div class="kia-chooser"><h2 id="kia-select-title">${t('选择镜头','Select an excerpt')}</h2><div class="pad-choices kia-choices" role="group" aria-labelledby="kia-select-title">
         ${clips.map((clip,i)=>`<button type="button" aria-pressed="${kiaState.selected===i}" aria-controls="kia-${clip.id}"><img src="${media+clip.id}.webp" width="112" height="60" alt=""><span>${clip.label}</span></button>`).join('')}
       </div></div>
-      <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="none" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}</figcaption></figure>`).join('')}${excerptShareControl()}</div>
+      <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="metadata" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" data-src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}</figcaption></figure>`).join('')}${excerptShareControl()}</div>
       <aside><h2>${t('制作署名','Production credits')}</h2><p>${t('Scout Liao 负责所示镜头的贴图、灯光、动画与特效合成。城市篇使用 Cinema 4D 制作三维画面，在 After Effects 中合成。森林篇使用 Octane 渲染。','Scout Liao handled texturing, lighting, animation and FX compositing for the shots shown. The city excerpt was created in Cinema 4D and composited in After Effects. The forest excerpt was rendered with Octane.')}</p>
         <a href="https://www.scoutl.com/raylux-1-1-1" target="_blank" rel="noopener">${t('旧站镜头与职责','Original shot notes')} ↗</a></aside>
     </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
@@ -791,40 +794,83 @@ function wirePadCase(article){
     detach();
   };
 }
-function wireExcerptCase(article,state){
-  const buttons=[...article.querySelectorAll('.pad-choices button')],figures=[...article.querySelectorAll('.pad-layout figure')];
-  const share=article.querySelector('.view-share button');
-  figures.forEach((fig,i)=>{
-    const placeholder=fig.querySelector('video');
-    // Reuse the native player and its buffered frames when rendering translated captions.
-    const video=state.players[i]??placeholder;
-    if(video!==placeholder){
-      video.setAttribute('aria-label',placeholder.getAttribute('aria-label'));
-      placeholder.replaceWith(video);
-    }else if(i===state.selected&&query.has('t')){
-      const seconds=Number(query.get('t'));
-      if(Number.isFinite(seconds)&&seconds>=0){
-        video.preload='auto';
-        video.currentTime=seconds;
-        video.addEventListener('loadedmetadata',()=>{video.currentTime=Math.min(seconds,video.duration)},{once:true});
-      }
+// Keep the requested position while the stream (or the local seekable copy) is loading.
+function kiaPlayback(video,time,readTime){
+  let pending=time,requested=false;
+  function play(){
+    requested=true;
+    video.play().catch(()=>{});
+  }
+  video.onloadedmetadata=()=>{
+    const start=pending;pending=null;
+    if(start>0)video.currentTime=Math.min(start,video.duration);
+    if(requested)play();
+  };
+  const detach=attachFxClip(video,video.dataset.src,true);
+  return {
+    play,
+    pause(){requested=false;video.pause()},
+    time:()=>pending??readTime(video),
+    playing:()=>pending!==null?requested:!video.paused&&!video.ended,
+    dispose(){video.onloadedmetadata=video.onplay=video.onpause=video.onseeked=null;detach()}
+  };
+}
+function wireKiaCase(article){
+  const state=kiaState,stage=article.querySelector('#kia-shots');
+  const film=article.querySelector('#kia-campaign-player'),covers=[...article.querySelectorAll('[data-kia-film]')];
+  const shots=[...stage.querySelectorAll('.kia-choices button')],figures=[...stage.querySelectorAll('figure')];
+  let campaign,excerpt;
+  function remember(){
+    const i=state.selected;
+    state.times[i]=excerpt.time();state.filmTimes[i]=campaign.time();
+    campaign.dispose();excerpt.dispose();
+  }
+  function load(index){
+    const cut=state.cuts[index],active=figures[index].querySelector('video');
+    for(let i=0;i<figures.length;i++){
+      figures[i].hidden=i!==index;
+      for(const pick of [covers[i],shots[i]])pick.setAttribute('aria-pressed',String(i===index));
     }
-    state.players[i]=video;
-    video.onpause=video.onseeked=()=>{if(i===state.selected)updateAddress()};
-  });
-  if(state.playing)state.players[state.selected].play().catch(()=>{});
-  const releaseCopy=wireViewCopy(article,share,state.anchor);
-  buttons.forEach((button,index)=>button.onclick=()=>{
-    if(index===state.selected)return;
-    state.players[state.selected].pause();state.selected=index;
-    figures.forEach((fig,i)=>{fig.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index))});
+    link.href=routes('kia')+'&cut='+cut+'#kia-shots';
+    film.poster=archiveAsset('kia/'+cut+'.webp');
+    film.dataset.src=archiveAsset('films/kia-'+cut+'.mp4');
+    film.setAttribute('aria-label','KIA · '+covers[index].dataset.filmLabel);
+    campaign=kiaPlayback(film,state.filmTimes[index],v=>v.currentTime);
+    excerpt=kiaPlayback(active,state.times[index],kiaFrameTime);
+    state.readTime=excerpt.time;
+    film.onplay=()=>{state.section='full-film';excerpt.pause();updateAddress()};
+    active.onplay=()=>{state.section=state.anchor;campaign.pause();updateAddress()};
+    active.onpause=active.onseeked=()=>{if(state.section===state.anchor)updateAddress()};
+  }
+  function select(index,section){
+    state.section=section;
+    if(index!==state.selected){remember();state.selected=index;load(index)}
+    if(section===state.anchor)campaign.pause();else excerpt.pause();
     updateAddress();
-  });
+  }
+  covers.forEach((cover,i)=>cover.onclick=()=>{select(i,'full-film');campaign.play()});
+  shots.forEach((shot,i)=>shot.onclick=()=>select(i,state.anchor));
+  function trackControl(event){
+    const player=event.target.closest('video');
+    if(player)state.section=player===film?'full-film':state.anchor;
+  }
+  article.addEventListener('pointerdown',trackControl,true);
+  article.addEventListener('keydown',trackControl,true);
+  const link=article.querySelector('[data-kia-excerpt]');
+  link.onclick=event=>{
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();select(state.selected,state.anchor);
+    stage.focus({preventScroll:true});stage.scrollIntoView({block:'start',behavior:'instant'});
+    excerpt.play();
+  };
+  load(state.selected);
+  if(state.playing)(state.section==='full-film'?campaign:excerpt).play();
+  const releaseCopy=wireViewCopy(stage,stage.querySelector('[data-kia-share]'),state.anchor,()=>{state.section=state.anchor});
   return ()=>{
-    releaseCopy();
-    const current=state.players[state.selected];
-    state.playing=!current.paused&&!current.ended;
-    for(const video of state.players){video.onpause=video.onseeked=null;video.pause()}
+    state.playing=(state.section==='full-film'?campaign:excerpt).playing();
+    article.removeEventListener('pointerdown',trackControl,true);
+    article.removeEventListener('keydown',trackControl,true);
+    releaseCopy();remember();state.readTime=null;
   };
 }
 

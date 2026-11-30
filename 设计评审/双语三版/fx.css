@@ -408,6 +408,25 @@ a.reel-poster {display:block}
 .pad-key-note {font:17px/1.48 var(--serif);margin:10px 0 4px;min-height:3em}
 .pad-software {display:block}
 @media(max-width:680px){.pad-framebar {gap:5px}.pad-keys span {display:grid;padding-inline:1px}.pad-key-note {font-size:16px}}
+.kia-campaign {margin:20px 0 30px;padding-top:14px;border-top:1px solid var(--rule)}
+.kia-campaign h2 {font:500 clamp(24px,3vw,38px)/1.15 var(--serif);margin:0 0 14px}
+.kia-theater {display:grid;grid-template-columns:minmax(140px,.25fr) minmax(0,1fr);align-items:start;gap:clamp(12px,2.2vw,30px)}
+.kia-covers {display:grid;align-content:start;gap:12px}
+.kia-covers button {display:grid;gap:7px;min-width:0;min-height:44px;padding:5px 5px 7px;text-align:start;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:12px;font:inherit;cursor:pointer;scroll-margin-top:var(--mast-size,64px)}
+.kia-covers button:is(:hover,:focus-visible,[aria-pressed=true]) {border-color:var(--blue);color:var(--blue)}
+.kia-covers button[aria-pressed=true] {background:#f4f5ff}
+.kia-covers img,.kia-campaign video {display:block;width:100%;height:auto;aspect-ratio:1280/684;border-radius:8px}
+.kia-covers span {display:flex;align-items:baseline;justify-content:space-between;gap:5px;padding:0 3px}
+.kia-covers strong {font:500 clamp(17px,2vw,24px)/1.12 var(--serif)}
+.kia-covers small {font:12px/1.2 var(--mono);color:var(--muted)}
+.kia-theater figure {min-width:0;margin:0}
+.kia-campaign video {border-radius:clamp(9px,1.1vw,15px);background:#151819}
+.kia-theater figcaption {display:flex;justify-content:flex-end}
+.kia-theater figcaption a {display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:.2em}
+@media(max-width:700px){
+  .kia-theater {grid-template-columns:1fr;gap:12px}
+  .kia-covers {grid-template-columns:1fr 1fr;gap:8px}
+}
 .kia-layout {grid-template-areas:"screen choices" "screen credits";grid-template-rows:auto 1fr;row-gap:24px;padding-top:18px;border-top:1px solid var(--rule)}
 .kia-screen {grid-area:screen;min-width:0}
 .kia-chooser {grid-area:choices}
