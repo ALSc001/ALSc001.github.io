@@ -1,3 +1,34 @@
+.gs-recordings [hidden] {display:none!important}
+.gs-record-head,.gs-record-options,.gs-record-distance {display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.gs-record-head {justify-content:space-between;margin-bottom:8px}
+.gs-record-head h2 {margin:0}
+.gs-recordings button,.gs-recordings select {background:var(--paper);color:var(--ink);font:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
+.gs-record-options {margin:0 0 8px;font-size:15px}
+.gs-record-options label {display:flex;align-items:center;gap:8px}
+.gs-record-options select,.gs-record-options button,.gs-record-transport button,.gs-record-distance button {border:1px solid var(--edge);border-radius:4px;padding:4px 10px}
+.gs-record-options button {margin-inline-start:auto}
+.gs-recordings button[aria-pressed=true] {color:var(--blue);border-color:var(--blue)}
+.gs-record-screen {position:relative;overflow:hidden;background:#070908;aspect-ratio:1488/832}
+.gs-recordings[data-recording=water] .gs-record-screen {aspect-ratio:1800/828}
+.gs-recordings .gs-record-screen video {width:100%;height:100%;max-height:none;aspect-ratio:auto;display:block;cursor:pointer}
+.gs-record-screen.gs-record-zoomed video {transform:scale(3.2);transform-origin:98% 27%}
+.gs-record-transport {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--paper);padding:7px 0;border-bottom:1px solid var(--edge)}
+.gs-record-transport button {min-width:44px}
+.gs-record-transport input {width:100%;min-width:0;height:44px;margin:0;accent-color:var(--blue)}
+.gs-record-transport output {font:12px/1.3 var(--folio-meta);white-space:nowrap}
+.gs-record-distance {margin-top:8px;font-size:15px}
+.gs-record-distance button {border:0;border-bottom:1px solid var(--edge);border-radius:0;color:var(--blue)}
+.gs-recordings .gs-caption {max-width:80ch}
+.gs-record-player:fullscreen {background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.gs-record-player:fullscreen .gs-record-screen {width:min(100%,calc((100dvh - 60px)*1.78))}
+.gs-recordings[data-recording=water] .gs-record-player:fullscreen .gs-record-screen {width:min(100%,calc((100dvh - 60px)*2.17))}
+.gs-record-player:fullscreen .gs-record-transport {box-sizing:border-box;width:100%;padding:5px 12px}
+@media (max-width:600px) {
+  .gs-record-options {gap:4px 8px}
+  .gs-record-options button {margin-inline-start:0}
+  .gs-record-transport {gap:5px}
+  .gs-record-distance {gap:4px 8px}
+}
 .gs-intro h1 {max-width:22ch}
 .gs-intro-copy,.gs-intro-studies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,58px)}
 .gs-intro-copy {align-items:start;margin:18px 0 24px}
