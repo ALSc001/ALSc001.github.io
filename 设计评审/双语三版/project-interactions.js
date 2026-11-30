@@ -121,6 +121,10 @@ function loadFolioState(){
   if(page==='commercial'||page==='kia'){
     const excerpts=page==='kia'?kiaState:padState;
     excerpts.selected=Math.max(0,excerpts.cuts.indexOf(query.get(excerpts.param)));
+    if(page==='commercial'){
+      const time=Number(query.get('t')),clip=padBreakdownClips()[padState.selected];
+      if(Number.isFinite(time))padState.times[padState.selected]=Math.max(0,Math.min(time,(clip.count-.5)/padFPS));
+    }
   }
   if((page==='home'||(page==='research'&&study==='reconstruction'))&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
   cvFocus=({film:'film',fx:'film',tools:'research',research:'research'})[query.get('cvFocus')]||'all';

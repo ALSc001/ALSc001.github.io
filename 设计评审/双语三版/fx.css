@@ -368,6 +368,26 @@ a.reel-poster {display:block}
 .pad-choices {gap:4px 16px;margin:0 0 10px}.pad-choices button {min-height:44px;border:0;border-bottom:2px solid transparent;font:inherit;background:transparent;color:inherit;cursor:pointer}.pad-choices button[aria-pressed=true] {color:var(--blue);border-bottom-color:currentColor}
 .pad-layout figure {margin:0}.pad-layout video {display:block;width:100%;height:auto;background:#182324}.pad-layout figcaption {margin-top:10px;line-height:1.5}
 @media(max-width:680px){.pad-layout {grid-template-columns:1fr}.pad-layout aside {border-left:0;padding:14px 0 0;border-top:1px solid var(--rule)}.application-paths {gap:12px}}
+.pad-case .pad-layout {border-top:1px solid var(--rule);padding-top:18px}
+.pad-case .pad-layout h2 {margin:0 0 10px}
+.pad-break-screen video {border-radius:var(--pad-radius)}
+.pad-case .pad-choices {display:flex;flex-wrap:wrap}
+.pad-framebar {display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:10px;margin:4px 0 10px}
+.pad-framebar input {width:100%;min-width:0;height:44px;margin:0;accent-color:var(--blue);cursor:pointer}
+.pad-framebar output,.pad-keys small,.pad-software {font:13px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+.pad-framebar output {min-width:9ch;text-align:end}
+.pad-framebar button {height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--paper);color:var(--blue);font:24px/1 var(--serif);cursor:pointer}
+.pad-framebar button:disabled {color:var(--muted);opacity:.45}
+.pad-keys {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,12px)}
+.pad-keys button {display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:4px;border:1px solid var(--edge);background:var(--paper);color:inherit;border-radius:var(--pad-radius);cursor:pointer;text-align:start}
+.pad-keys button:is(:focus-visible,:hover,[aria-pressed=true]) {color:var(--blue);border-color:var(--blue)}
+.pad-keys img {display:block;width:100%;height:auto;border-radius:calc(var(--pad-radius) - 4px)}
+.pad-keys span {display:grid;gap:3px;padding:6px 4px 3px}
+.pad-keys strong {font:500 clamp(14px,1.4vw,18px)/1.25 var(--serif)}
+.pad-keys small,.pad-software {color:var(--muted)}
+.pad-key-note {font:17px/1.48 var(--serif);margin:10px 0 4px;min-height:3em}
+.pad-software {display:block}
+@media(max-width:680px){.pad-framebar {gap:5px}.pad-keys span {display:grid;padding-inline:1px}.pad-key-note {font-size:16px}}
 .kia-layout {grid-template-areas:"screen choices" "screen credits";grid-template-rows:auto 1fr;row-gap:24px;padding-top:18px;border-top:1px solid var(--rule)}
 .kia-screen {grid-area:screen;min-width:0}
 .kia-chooser {grid-area:choices}
