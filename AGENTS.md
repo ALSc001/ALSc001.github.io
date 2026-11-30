@@ -34,14 +34,21 @@ pnpm install --frozen-lockfile
 pnpm dev --host 127.0.0.1
 ```
 
-开发服务会显示实际地址。检查与 GitHub Pages 相同的静态 `.html` 链接时，可以在项目旁边建专用预览目录，再从生成结果打开网页。
+开发服务会显示实际地址。检查与 GitHub Pages 相同的静态 `.html` 链接时，两边使用各自的输出目录和端口，可以同时预览。Claude 在自己的目录运行以下命令。
 
 ```sh
 pnpm exec astro build --outDir ../Scout-Portfolio-Claude-preview
 python -m http.server 4391 --bind 127.0.0.1 --directory ../Scout-Portfolio-Claude-preview
 ```
 
-在该预览中，英文首页为 `http://127.0.0.1:4391/en.html?lang=en`，中文首页为 `http://127.0.0.1:4391/index.html?lang=zh`。配置里的常规构建目录是受版本管理的 `docs/`，日常协作用上面的专用目录，正式发布时再核对 `docs/` 的差异。
+Codex 在自己的目录运行以下命令。
+
+```sh
+pnpm exec astro build --outDir ../Scout-Portfolio-Codex-preview
+python -m http.server 4392 --bind 127.0.0.1 --directory ../Scout-Portfolio-Codex-preview
+```
+
+用自己的预览端口打开英文 `/en.html?lang=en` 或中文 `/index.html?lang=zh`。常规构建目录是受版本管理的 `docs/`，日常协作用各自的预览目录，正式发布时再核对 `docs/` 的差异。
 
 ## 页面做到什么程度可以交接
 
