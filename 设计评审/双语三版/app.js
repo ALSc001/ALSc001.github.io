@@ -227,7 +227,7 @@ function render(){
     const paper=root.querySelector('.paper-layout');
     const bounds=paper?.getBoundingClientRect();
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
-    const rbdSection=page==='rbd'&&[...root.querySelectorAll('#plate-cleanup,#environment-projection')].find(section=>{
+    const rbdSection=page==='rbd'&&[...root.querySelectorAll('#plate-cleanup,#environment-projection,#breakdown')].find(section=>{
       const rect=section.getBoundingClientRect();
       return rect.top<=mastHeight+80&&rect.bottom>mastHeight+60;
     });
