@@ -126,7 +126,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a data-fixed-view href="${href}">${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" href="${routes(id)}${id==='motion'?'#title-animation':'#full-film'}">${id==='motion'?t('片名拆解','Title breakdown'):id==='rbd'?t('播放完整镜头 · 2.5 秒','Play full shot · 2.5 s'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" href="${routes(id)}${id==='motion'?'#title-animation':'#full-film'}">${id==='motion'?t('片名拆解','Title breakdown'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){

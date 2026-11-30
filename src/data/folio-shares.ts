@@ -6,8 +6,8 @@ export const sharePages = [
   },
   {
     id: 'rbd', path: 'projects/free-guy',
-    en: {title: 'Free Guy shot recreation · Scout Liao', description: 'A personal Houdini RBD study by Scout Liao. Follow the red car through a collapsing wall and inspect both panels across 59 frames.'},
-    zh: {title: '《失控玩家》镜头复现 · Scout Liao', description: 'Scout Liao 独立完成的 Houdini 刚体练习。在 59 帧的左右对照中观察红车冲出碎墙时的碎片与尘雾。'}
+    en: {title: 'Free Guy shot recreation · Scout Liao', description: 'Watch Scout Liao’s 1:02 Houdini RBD breakdown. Explore the car materials, shot assembly, sparks, breaking glass and wall layers, then compare the 59-frame shot.'},
+    zh: {title: '《失控玩家》镜头复现 · Scout Liao', description: '观看 Scout Liao 的 1 分 02 秒 Houdini 刚体练习全片，分段查看车辆材质、镜头合成、火花、玻璃与墙体破碎，再逐帧对照 59 帧镜头。'}
   },
   {
     id: 'vfx', path: 'vfx-artist',
