@@ -1,6 +1,6 @@
 'use strict';
 
-const paperState={frame:4,column:57,mode:'split',camera:'29'};
+const paperState={frame:4,column:57,mode:'split',camera:'29',panel:'surface'};
 // Calibrated camera centres in the Gentle capture's Y-up world (X, Z).
 // All twelve entries have the same height and focal length in the source rig.
 const gentleCameras=[['29',3.29,1.62],['32',1.65,5.14],['35',-1.53,7.36],['02',-5.40,7.70],['05',-8.92,6.06],['08',-11.15,2.88],['11',-11.49,-.99],['14',-9.85,-4.51],['17',-6.67,-6.73],['20',-2.80,-7.07],['23',.72,-5.43],['26',2.95,-2.25]];
@@ -372,22 +372,23 @@ function reconstructionMethods(){
   return waterModelFlow()+waterModelComparison()+waterResults()+houdiniSolverSection(solver)+studyReader(t('模型资料','Model materials'),[],'water-slides',9,papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
 }
 function reconstructionEvidence(){
+  const panels=[['surface',t('水面对照','Surfaces')],['camera',t('相机输入','Cameras')],['profile',t('剖线读数','Transect')]];
+  const viewGroups=[
+    [t('单张高度图','Single maps'),[['reference',t('参考','Reference')],['reconstruction',t('重建','Reconstruction')],['delta',t('高度差','Height difference')]]],
+    [t('滑动对照','Wipe comparisons'),[['plan',t('俯视对照','Plan wipe')],['split',t('线框对照','Wireframe wipe')]]]
+  ];
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
     '<button type="button" data-sample="'+i+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span><small data-cell-delta></small></button>'
   ).join('');
   return `<section class="case-demo paper-lab" id="paper-evidence" data-reconstruction-lab data-tile-interactive aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
-    <div class="paper-tools"><h2>${t('水面对照','Surface comparison')}</h2>
-      <div class="paper-view-tools">
-        <div class="folio-modes" role="group" aria-label="${t('单张高度图','Single maps')}">
-          <button type="button" data-map="reference">${t('参考','Reference')}</button>
-          <button type="button" data-map="reconstruction">${t('重建','Reconstruction')}</button>
-          <button type="button" data-map="delta">${t('高度差','Height difference')}</button>
-        </div>
-        <div class="folio-modes" role="group" aria-label="${t('滑动对照','Wipe comparisons')}">
-          <button type="button" data-map="plan">${t('俯视对照','Plan wipe')}</button>
-          <button type="button" data-map="split">${t('线框对照','Wireframe wipe')}</button>
-        </div>
-      </div>
+    <div class="paper-panel-switch" role="group" aria-label="${t('查看同一采样帧','Inspect the same sample frame')}">
+      ${panels.map(([key,title])=>`<button type="button" data-paper-panel="${key}" aria-controls="evidence-${key}" aria-pressed="${paperState.panel===key}">${title}</button>`).join('')}
+    </div>
+    <div class="paper-workbench" data-panel="${paperState.panel}">
+    <section class="paper-surface" id="evidence-surface" aria-labelledby="paper-map-title">
+    <div class="paper-tools"><h2 id="paper-map-title">${t('水面对照','Surface comparison')}</h2>
+      <div class="paper-view-tools">${viewGroups.map(([group,views])=>`<div class="folio-modes" role="group" aria-label="${group}">${views.map(([key,label])=>`<button type="button" data-map="${key}">${label}</button>`).join('')}</div>`).join('')}</div>
+      <label class="paper-view-select">${t('水面视图','Surface view')} <select data-paper-map-select>${viewGroups.map(([group,views])=>`<optgroup label="${group}">${views.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</optgroup>`).join('')}</select></label>
     </div>
     <figure class="paper-plate">
       <figcaption><span>Gentle / Best_1027</span><strong data-frame-label></strong></figcaption>
@@ -399,16 +400,17 @@ function reconstructionEvidence(){
       </div>
       <div class="paper-map-key"><span data-map-names></span><span><i data-color-scale></i><span data-map-scale></span></span></div>
     </figure>
-    <section class="gentle-input" aria-labelledby="gentle-input-title"><div><h3 id="gentle-input-title">${t('这一帧，从相机里看','This frame through the camera')}</h3>
-      <p>${t('这是 Gentle 实验的原始 RGB 输入。换机位可看同一帧的另一侧；换帧时，上方参考水面、重建结果和下方剖线一起更新。','These are the original RGB inputs for Gentle. Switch cameras to see the same instant from another angle. Changing the frame updates the reference surface, reconstruction and transect together.')}</p>
-      <div class="gen-tools"><label>${t('输入机位','Input camera')} <select data-gentle-camera>${gentleCameras.map(([id])=>`<option value="${id}" ${paperState.camera===id?'selected':''}>camera${id}</option>`).join('')}</select></label>
-      <label>${t('采样帧','Sample frame')} <select data-gentle-frame>${window.oceanSamples.frames.map((f,i)=>`<option value="${i}">${f.id}</option>`).join('')}</select></label></div>
+    </section>
+    <section class="gentle-input" id="evidence-camera" aria-labelledby="gentle-input-title"><div><h3 id="gentle-input-title">${t('相机原始画面','Camera input')}</h3>
+      <label class="paper-camera-select">${t('输入机位','Camera')} <select data-gentle-camera>${gentleCameras.map(([id])=>`<option value="${id}" ${paperState.camera===id?'selected':''}>camera${id}</option>`).join('')}</select></label>
       <p data-gentle-calibration></p></div><figure><div class="gentle-picture" role="img" data-gentle-picture></div><figcaption data-gentle-caption></figcaption></figure></section>
-    <div class="paper-section">
+    <section class="paper-section" id="evidence-profile" aria-label="${t('沿剖线读数','Height along the transect')}">
       <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
       ${transectChart()}
+    </section>
     </div>
-    <div class="paper-strip-head"><h3>${t('同一格，九帧高度差','One cell across nine frames')}</h3><span data-strip-location></span></div>
+    <div class="paper-strip-head"><h3>${t('同一格，九帧高度差','One cell across nine frames')}</h3><span data-strip-location></span>
+      <label>${t('采样帧','Frame')} <select data-gentle-frame>${window.oceanSamples.frames.map((f,i)=>`<option value="${i}">${f.id}</option>`).join('')}</select></label></div>
     <div class="paper-strip" role="group" aria-label="${t('选择采样帧','Select a sample frame')}">${sampleButtons}</div>
     <div class="view-share paper-share"><span data-mean></span>
       <button type="button" data-share-paper>${t('复制此视图链接','Copy link to this view')}</button>
@@ -418,7 +420,7 @@ function reconstructionEvidence(){
 }
 
 function reconstructionEvidenceNotes(){
-  return `<details class="paper-sample-notes" data-tile-interactive><summary>${t('操作说明与样本来源','How to explore the sample and its sources')}</summary>
+  return `<details class="paper-sample-notes" data-tile-interactive><summary>${t('操作与样本来源','Guide & sources')}</summary>
 <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
     <li>${t('沿剖线拖动读数点，下方九帧会一起更新。指向一帧可预览，点选可固定并分享。','Drag the probe along the transect to read the same cell across nine frames. Hover to preview a frame, or select it to keep and share the view.')}</li>
@@ -868,6 +870,8 @@ function wireReconstructionEvidence(lab){
   const buttons=Array.from(lab.querySelectorAll('[data-sample]'));
   const readings=buttons.map(button=>button.querySelector('[data-cell-delta]'));
   const modes=Array.from(lab.querySelectorAll('[data-map]'));
+  const viewSelect=find('[data-paper-map-select]'),bench=find('.paper-workbench');
+  const panels=Array.from(lab.querySelectorAll('[data-paper-panel]'));
   const errors=window.oceanFrameErrors(),textureCache=new Map();
   let preview=null,probePreview=null,stripColumn=null;
   const current=()=>preview??paperState.frame;
@@ -914,7 +918,7 @@ function wireReconstructionEvidence(lab){
     overlay.hidden=split.hidden=marker.hidden=!wipe;
     if(wipe)updateSplit();
     map.dataset.mode=mode;
-    if(wireframe)drawPaperSurfaces(map,i);
+    if(wireframe){if(map.clientWidth)drawPaperSurfaces(map,i)}
     else {
       const layer=mode==='reference'?'a':delta?'delta':'b';
       paint(base,i,layer);
@@ -933,6 +937,7 @@ function wireReconstructionEvidence(lab){
     find('[data-color-scale]').hidden=wireframe;
     find('[data-map-scale]').textContent=wireframe?t('高度纵向放大','Height exaggerated'):delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
     modes.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.map===paperState.mode)));
+    viewSelect.value=mode;
     buttons.forEach((button,j)=>{
       button.setAttribute('aria-pressed',String(j===paperState.frame));
       button.classList.toggle('shown',j===i);
@@ -950,7 +955,14 @@ function wireReconstructionEvidence(lab){
   probe.oninput=pinColumn;
   probe.onclick=()=>{pinColumn();updateAddress()};
   probe.onkeydown=()=>{if(probePreview!==null){probePreview=null;drawTransect()}};
-  modes.forEach(button=>button.onclick=()=>{paperState.mode=button.dataset.map;draw();updateAddress()});
+  function setMap(mode){paperState.mode=mode;draw();updateAddress()}
+  modes.forEach(button=>button.onclick=()=>setMap(button.dataset.map));
+  viewSelect.onchange=()=>setMap(viewSelect.value);
+  panels.forEach(button=>button.onclick=()=>{
+    paperState.panel=button.dataset.paperPanel;bench.dataset.panel=paperState.panel;
+    panels.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    draw();updateAddress();
+  });
   function show(i){if(preview!==i){preview=i;draw()}}
   buttons.forEach((button,i)=>{
     paperTexture(button.querySelector('canvas'),i,'a',true);

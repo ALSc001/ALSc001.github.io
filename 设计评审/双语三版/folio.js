@@ -790,10 +790,10 @@ function folioWall(){
         footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',open(project.href,t('进入研究','Open study')))+'</article>';
     }
     if(p.id==='reconstruction'){
-      const caption=t('我们用 12 个机位同步观察 Gentle 海况，从多个视角重建海面高度。这里选取九帧，对照参考水面，找出被抬高或压低的波峰。进入研究页，可比较从已有观测外推波形的基线。','We reconstruct a moving sea surface from 12 synchronized camera views. Nine frames show where the recovered crests rise above or fall below the reference. Open the study to compare baselines for forecasting from earlier observations.');
+      const caption=t('用 12 个同步机位重建海面。从九个采样帧中选一帧，比较参考与重建的波峰高度。','We reconstruct the sea from 12 synchronized cameras. Pick one of nine frames to compare the height of a crest against the reference.');
       return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research"'+showGroup('research')+'>'+
-        mast(p.label,recordsById[p.id],p)+intro(p,p.title,caption)+reconstructionEvidence()+reconstructionEvidenceNotes()+
-        footer('',open(p.href,t('进入研究','Open study')))+'</article>';
+        mast(p.label,recordsById[p.id],p)+intro(p,p.title,caption)+reconstructionEvidence()+
+        '<div class="paper-card-foot">'+reconstructionEvidenceNotes()+footer('',open(p.href,t('进入研究','Open study')))+'</div></article>';
     }
     const reel=p.id==='reel';
     if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
