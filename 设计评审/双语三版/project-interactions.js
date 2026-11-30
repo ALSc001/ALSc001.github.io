@@ -223,6 +223,12 @@ function visitURL(href){
     }
   }
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
+  if(inverseURL&&page==='research'&&study==='inverse'){
+    const current=new URL(location.href);
+    for(const key of ['milkCamera','milkPosition','milkClipFrame']){
+      if(current.searchParams.has(key))url.searchParams.set(key,current.searchParams.get(key));
+    }
+  }
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
   const fxURL=siteBuild?/\/(?:fx-work|shot2-(?:en|zh))\.html$/.test(url.pathname):url.searchParams.get('p')==='fx';
   const cvURL=siteBuild?/\/cv(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='cv';

@@ -58,3 +58,18 @@ test('a wave candidate opens the matching replay and carries its frame to Houdin
   await expect(replay.locator('[data-inv-clock]')).toContainText('帧 1205');
   await expect(replay.locator('[data-col-a]')).toHaveText('C5');
 });
+
+test('the milk paper keeps its Houdini view when changing language', async ({ page }) => {
+  await page.goto('/projects/inverse-waves.html?lang=en#milk-gallery');
+  const gallery = page.locator('#milk-gallery');
+  await gallery.getByRole('combobox').selectOption('2');
+  await gallery.getByRole('button', { name: 'D · Validation' }).click();
+  await gallery.getByRole('slider').fill('11');
+  await page.locator('[data-language]').click();
+  await expect(gallery.getByRole('combobox')).toHaveValue('2');
+  await expect(gallery.getByRole('button', { name: 'D 机 · 验证' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(gallery.locator('output')).toHaveText('F1023');
+  const pipeline = page.locator('#milk-network');
+  await pipeline.getByRole('button', { name: /合并五帧/ }).click();
+  await expect(pipeline.locator('.chapter-note:visible')).toContainText('+4.1158 mm');
+});

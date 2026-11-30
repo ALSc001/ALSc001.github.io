@@ -81,8 +81,10 @@ function inverseContents(){
       ['wave-candidates',t('五组候选','Five candidate settings')],
       ['inverse-replay',t('同帧回放与误差','Replay and error')]]],
     ['milk-study',t('牛奶倾倒','Milk pours'),[
-      ['milk-workflow',t('喷口估计与回放','Nozzle estimate and replay')],
-      ['milk-field',t('接入真实视频','Filmed pours')]]],
+      ['milk-gallery',t('Houdini 生成与参数','Houdini simulations')],
+      ['milk-field',t('装置与拍摄计划','Capture setup and plan')],
+      ['milk-network',t('喷口位置模型','Nozzle position model')],
+      ['milk-workflow',t('插件回放与结果','Plugin replay and results')]]],
     ['inverse-materials',t('汇报与资料','Talks and materials')]
   ]);
 }
@@ -136,20 +138,50 @@ function waveStudy(){
     <div id="wave-generation">${oceanSweepGallery()}</div>${waveModel()}${parameterGuide('ocean')}${waveCandidateTable()}`;
 }
 
+function milkCapture(){
+  const phases=[
+    [t('到场标定','Set up'),t('锁定杯子、灯光和四台相机。拍标定板、灰卡和同步信号，实测杯沿与喷口。','Lock the glass, lights and four cameras. Film the calibration board, gray card and sync event. Measure the rim and nozzle.'),t('毫米尺度、机位、曝光和共同时间点','Scale in millimeters, camera poses, exposure and a shared time reference')],
+    [t('清水试拍','Rehearse with water'),t('喷口先居中，再右移，最后回到同一挡块。每条预装 60 mL，再倒入 80 mL。','Start centered, shift right, then return to the same stop. Start each take with 60 mL in the glass and add 80 mL.'),t('尺测行程、实际倒入量和回零偏差','Measured travel, delivered volume and return-to-zero error')],
+    [t('正式倒奶','Film the milk'),t('换原味巴氏全脂牛奶，保持已校准的布置和取景。四机同步记录每次独立倾倒。','Switch to pasteurized whole milk and keep the calibrated framing and rig. Record each independent pour on all four cameras.'),t('每条的位置真值、温度、批次与密度','Measured nozzle position per take, milk temperature, batch and density')],
+    [t('回放验证','Evaluate'),t('只用 A 机估计喷口位置，再分别用居中和预测位置重算。用保留的 D 机对齐同一时刻的杯沿。','Estimate position from A alone. Re-simulate both a centered baseline and the estimate, then align each replay with the held-out D view at the rim.'),t('每次倾倒的位置误差和杯沿落点误差','Position error and rim-crossing error for each pour')]
+  ];
+  return `<section id="milk-field" class="paper-overview milk-capture"><h2>${t('Studio B · 真实牛奶怎么拍','Studio B · filming a real pour')}</h2>
+    <p>${t('我准备用同一套杯子和喷口，把在 Houdini 里做过的实验搬到摄影棚。实拍正在准备接入，计划窗口是 2026 年 12 月 9 日至 2027 年 1 月 15 日，具体日期待现场排期确认。','I’m preparing to repeat the Houdini experiment with a physical glass and nozzle in Studio B. The planned capture window is December 9, 2026 through January 15, 2027. The shoot date still depends on studio scheduling.')}</p>
+    <div class="milk-rig-plates">${[
+      ['rig',t('供液与平移夹具','Supply and translation rig'),t('储液桶供液，夹具固定喷口倾角。平移喷口时，杯子留在同一标记上。','The reservoir feeds a nozzle held at a fixed tilt. The glass stays on its mark as the nozzle moves sideways.')],
+      ['floorplan',t('机位俯视图','Camera layout from above'),t('A 正面拍摄，B 检查前后偏移，C 检查杯沿遮挡，D 留作独立验证。','A gives the front view, B checks depth, C checks rim occlusion, and D is reserved for independent evaluation.')]
+    ].map(([file,title,description])=>`<figure><a href="${archiveAsset('studies/milk-studio-'+file+'.webp')}" target="_blank" rel="noopener" aria-label="${t('放大','Enlarge')} · ${title}"><img loading="lazy" src="${archiveAsset('studies/milk-studio-'+file+'.webp')}" alt="${title}"></a><figcaption><strong>${title}</strong><span>${description}</span></figcaption></figure>`).join('')}</div>
+    <p class="milk-figure-note">${t('两图来自同一版 Houdini 数字预演。机位和尺寸将在现场标定。','Both figures are from the same Houdini rehearsal. Camera poses and dimensions will be calibrated on set.')}</p>
+    <table class="milk-capture-plan"><caption>${t('拍摄顺序与记录','Capture sequence and measurements')}</caption><thead><tr><th scope="col">${t('阶段','Stage')}</th><th scope="col">${t('怎么做','Procedure')}</th><th scope="col">${t('留下什么','What I record')}</th></tr></thead><tbody>${phases.map(([step,action,record])=>`<tr><th scope="row">${step}</th><td>${action}</td><td data-label="${t('记录','Record')}">${record}</td></tr>`).join('')}</tbody></table>
+    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-field">${t('在工具里预览本机拍摄片段','Preview a local take in the tool')} →</a></div></section>`;
+}
+
+function milkNetwork(){
+  const roi=`<span class="milk-model-input" role="img" aria-label="${t('合成 A 机第 1017 帧，四条水平色带标出模型实际读取的区域','Synthetic camera A, frame 1017, with the four horizontal input strips marked')}" style="background-image:url('${archiveAsset('parameter-lab/milk-case/input-frames.webp')}')"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>`;
+  return `<section id="milk-network">${studyPipeline('milk-model',t('牛奶位置模型怎样读一段视频？','How does the model locate the nozzle?'),[
+    [t('选取输入','Select frames'),t('以留出的 p10 为例。输入是 A 机的一段 560 × 560 原速片。模型取第 1011、1013、1015、1017、1019 帧；同一次倾倒的 D 机片段一直留到回放时使用。','Take held-out pour p10. The input is a 560 × 560 clip from camera A at source speed. The model samples frames 1011, 1013, 1015, 1017 and 1019. Camera D from the same pour is set aside until replay.'),'A · 5 RGB'],
+    [t('提取局部对比','Extract contrast'),t('图中四条窄带是模型在喷口附近实际读取的范围。每条带沿竖向平均 RGB，再与邻列比较亮度，得到 12 条沿水平方向变化的信号。','The four marked strips are the actual input region around the nozzle. RGB is averaged vertically within each strip. Comparing neighboring columns yields 12 horizontal local-contrast signals.')+roi,'4 × RGB'],
+    [t('估计水平位置','Estimate position'),t('一维卷积网络给每个横向位置打分，把加权中心换算为毫米。这个牛奶专用模型有 1,231 个可训练参数。10 条独立轨迹按 6 条训练、2 条验证、2 条留出划分，同一条的所有帧和机位都在同一组。','A 1D convolutional network scores horizontal positions and converts their weighted center into millimeters. This milk-specific model has 1,231 trainable parameters. The ten independent trajectories were split six for training, two for validation and two held out, keeping all frames and views of each pour together.'),'1D CNN'],
+    [t('合并五帧','Combine estimates'),t('确认 A 机视角、有效帧数和读数波动后，取有效位置的中位数。p10 的五帧全部有效，得到向右 +4.1158 mm。封存的真实模拟设定是 +4.1000 mm。','After checking the A view, valid frame count and spread, the model takes the median of the valid estimates. All five p10 frames qualified, giving +4.1158 mm to the right. The held-back simulation setting was +4.1000 mm.'),'X · mm'],
+    [t('回填与验证','Replay and verify'),t('我把估计的 X 写回新的 Houdini 场景，重新运行 FLIP，渲染 D 机。在同一帧的杯沿量两条奶流中心的距离。这里检查的是画面里的落点，单位是像素。','I write the estimated X into a new Houdini scene, run FLIP again and render D. At matching frames I measure how far apart the two stream centers are at the rim. This checks the visible landing point in pixels.'),'FLIP → D']
+  ])}</section>`;
+}
+
 function milkStudy(){
   return `<section class="paper-overview" id="milk-study"><h2>${t('牛奶 · 从杯沿找回喷口位置','Milk pours · locating the nozzle from the rim')}</h2>
-    <p>${t('同一只梨形杯、同样的流速，只把喷口左右挪几毫米，奶流碰到杯沿的位置就会变。我让模型从 A 机估计喷口相对杯沿中心的水平偏移，把估计写回 Houdini 重算，再从训练时没用过的 D 机看落点是否对齐。','Moving the nozzle a few millimeters changes where the stream meets the glass. I keep the pear-shaped glass and flow rate fixed, estimate horizontal nozzle offset from camera A, and use it for a new Houdini simulation. Camera D gives me an independent view of where the stream lands.')}</p>
-    <p>${t('这组实验固定了 +8° 倾角和 0.68 m/s 流速。10 次独立 FLIP 模拟各渲染 A、D 两个机位，按模拟分为 6 次训练、2 次验证和 2 次留出测试。一个含 1,231 个参数的一维卷积网络从 A 机的局部亮度对比估计位置。两次留出测试的平均绝对位置误差为 0.0330 mm。','For this experiment I fixed the tilt at +8° and flow speed at 0.68 m/s. Ten independent FLIP simulations each produced an A and a D clip. I split the runs into six for training, two for validation and two held out for testing. A 1,231-parameter 1D convolutional network estimated position from local contrast in camera A. Mean absolute position error on the two held-out synthetic runs was 0.0330 mm.')}</p>
-    </section>${milkWalkthrough()}
+    <p>${t('只把喷口挪几毫米，奶流就会碰到杯沿的另一个位置。我想知道，看一段正面视频，能不能估回这个位移，再从另一个机位认出同一次倾倒？我先用有位置真值的合成镜头做检验，再把相同的测量带到实拍。','Moving the nozzle just a few millimeters changes where the stream meets the glass. Can I recover that shift from a front-view clip and reproduce the pour from a second angle? I started with synthetic footage where I know the nozzle position. I’m now preparing to repeat the measurement on filmed pours.')}</p></section>
+    ${milkPart('gallery')}
+    <dl class="milk-solve-settings">${[
+      [t('喷口倾角','Nozzle tilt'),'+8°'],[t('入口速度','Inlet speed'),'0.68 m/s'],[t('牛奶密度','Milk density'),'1,030 kg/m³'],[t('FLIP 粒子间距','FLIP particle separation'),'1.10 mm']
+    ].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    ${milkCapture()}${milkNetwork()}
+    ${milkWalkthrough()}
+    <p class="milk-result-note">${t('这两条留出合成轨迹上，喷口位置的平均绝对误差为 0.0330 mm。单看 p10，把估计值写回后，D 机杯沿偏差的中位绝对值从 7.41 px 降到 0.13 px。实拍会沿用这两种读数，现场结果仍待测量。','Across the two held-out synthetic pours, mean absolute nozzle-position error was 0.0330 mm. For p10, applying the estimate reduced median absolute rim-crossing error in camera D from 7.41 px to 0.13 px. I’ll use both measurements on filmed pours. Field results are pending.')}</p>
+    <div class="paper-overview-links"><a data-fixed-view href="${routes('labMilk')}&amp;milkStep=4#milk-case">${t('在插件里拖动分隔线，对照 D 机回放','Compare the D replay with the wipe in the plugin')} →</a></div>
     <details class="inv-speed-check"><summary>${t('只改流速，模型还找得回同一个喷口吗？','If flow speed changes, does the model still locate the same nozzle?')}</summary>
     <p>${t('我把喷口固定在 +1.750 mm，只改注入速度。牛奶位置模型在三段合成 A 机视频上都略微估向右侧。三次估计相差最多 0.029 mm；这组对照只覆盖这一个喷口位置。','I fixed the nozzle at +1.750 mm and changed only the inlet speed. On all three synthetic camera A clips, the milk model placed it slightly too far right. Its estimates spanned 0.029 mm at this one nozzle position.')}</p>
     <table class="inv-table"><thead><tr><th scope="col">${t('流速','Flow speed')} (m/s)</th><th scope="col">${t('估计位置','Estimated X')} (mm)</th><th scope="col">${t('偏差','Offset error')} (mm)</th></tr></thead>
-    <tbody>${[['0.51','1.764','+0.014'],['0.68','1.786','+0.036'],['0.85','1.757','+0.007']].map(([speed,x,error])=>`<tr><th scope="row">${speed}</th><td>${x}</td><td>${error}</td></tr>`).join('')}</tbody></table></details>
-    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-case">${t('在插件里逐帧对照杯沿','Inspect the rim frame by frame in the plugin')} →</a></div>
-    <section id="milk-field" class="paper-overview inv-field"><div><h2>${t('正在接入真实牛奶倾倒视频','Bringing filmed pours into the study')}</h2>
-    <p>${t('我现在要把合成实验里的测量搬到实拍。先同步两台相机，用杯沿标定尺寸，再只用 A 机估计偏移。D 机的画面留到回放完成后，用来量同一时刻奶流中心差了多少。实拍部分目前还没有可报告的误差。','I’m bringing the measurement from the synthetic setup into a filmed one. First I need to synchronize both cameras and calibrate scale at the rim. I’ll estimate the offset from A and keep D aside until the replay is ready, then measure the distance between the two stream centers at the same instant. I don’t have a filmed-error measurement to report yet.')}</p>
-    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-field">${t('查看拍摄方案与本机视频预览','Explore the capture plan and local clip preview')} →</a></div></div>
-    <figure><img loading="lazy" src="${archiveAsset('studies/milk-rig.webp')}" alt="${t('Studio B 杯子、喷口与机位的数字预演','Digital rehearsal of the Studio B glass, nozzle and cameras')}"><figcaption>${t('Studio B 拍摄装置 · 数字预演','Studio B capture setup · digital rehearsal')}</figcaption></figure></section>`;
+    <tbody>${[['0.51','1.764','+0.014'],['0.68','1.786','+0.036'],['0.85','1.757','+0.007']].map(([speed,x,error])=>`<tr><th scope="row">${speed}</th><td>${x}</td><td>${error}</td></tr>`).join('')}</tbody></table></details>`;
 }
 
 function inverseCase(){
