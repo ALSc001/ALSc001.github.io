@@ -25,6 +25,44 @@ body[data-page=rbd] :is(.full-film video,.fx-screen,.fx-picks img) {border-radiu
 .plate-dialog .plate-frame {aspect-ratio:2/1;max-height:68dvh}
 .plate-dialog .plate-frame img {object-position:46% 55%;transform:scale(1.8);transform-origin:46% 55%}
 html:has(.plate-dialog[open]) {overflow:hidden}
+.rbd-environment>p {max-width:72ch;margin:0 0 18px;line-height:1.55}
+.environment-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,22%);column-gap:clamp(14px,2.5vw,32px);align-items:start}
+.environment-choices {grid-area:1/2;display:grid;gap:6px}
+.environment-choices button {display:flex;align-items:center;gap:12px;min-height:48px;padding:7px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);text-align:start;font:inherit;cursor:pointer}
+.environment-choices img {width:clamp(44px,5.4vw,74px);aspect-ratio:16/9;object-fit:cover;border-radius:5px}
+.environment-choices button[aria-pressed=true] {color:var(--blue);background:#f4f5ff;border-color:var(--blue)}
+.environment-views {grid-area:1/1;min-width:0}
+.rbd-environment figure {margin:0}
+.environment-window {position:relative;overflow:hidden;border-radius:var(--film-radius);aspect-ratio:16/9;background:var(--edge)}
+.environment-window img {position:absolute;display:block;width:100%;max-width:none;height:auto}
+/* Frame the same part of the two original Maya viewports, which were captured at different UI scales. */
+.environment-window[data-view=before] img {width:134.43%;left:-17.54%;top:-29.43%}
+.environment-window[data-view=after] img {width:126.83%;left:-17.17%;top:-28.96%}
+.environment-views figcaption {display:flex;align-items:baseline;gap:0 14px;justify-content:space-between;flex-wrap:wrap}
+.environment-views figcaption p,.environment-sheets figcaption {margin:8px 0 0;line-height:1.5;color:var(--muted);font-size:15px}
+.environment-views figcaption p {flex:1 1 32ch}
+.environment-open,.environment-dialog button {background:transparent;color:var(--blue);min-height:44px;border:0;padding:4px 0;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.environment-materials {margin-top:12px;border-block:1px solid var(--edge)}
+.environment-materials summary {padding:12px 2px;min-height:44px;color:var(--blue);cursor:pointer}
+.environment-sheets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:6px 0 18px}
+.environment-sheets button {display:grid;gap:6px;width:100%;padding:0;border:0;background:transparent;color:var(--blue);font:inherit;text-align:start;cursor:zoom-in}
+.environment-sheets img {display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#f4f4f3;border-radius:var(--film-radius)}
+.environment-dialog header {flex-wrap:wrap;justify-content:flex-start;margin-bottom:8px;gap:0 16px}
+.environment-dialog h3 {flex:1}
+.environment-dialog button[aria-pressed=true] {color:var(--ink)}
+.environment-inspect {overflow:auto;overscroll-behavior:contain;max-height:74dvh;border-radius:var(--film-radius);background:#f4f4f3}
+.environment-inspect img {display:block;width:100%;height:68dvh;object-fit:contain}
+.environment-inspect.actual-size img {width:auto;max-width:none;height:auto;margin-inline:auto}
+@media(max-width:760px){
+  .environment-layout {display:flex;flex-direction:column;gap:10px}
+  .environment-choices {width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .environment-choices button {flex-direction:column;align-items:stretch;gap:4px;padding:5px;text-align:center;font-size:14px}
+  .environment-choices img {width:100%;height:40px;object-fit:cover}
+  .environment-views {width:100%}
+  .environment-sheets {grid-template-columns:minmax(0,1fr)}
+  .environment-inspect img {height:auto;max-height:68dvh}
+  .environment-inspect.actual-size img {max-height:none}
+}
 @media(max-width:600px){.plate-dialog .plate-frame {aspect-ratio:1.25}.plate-caption {gap:0 12px}}
 body[data-page=f1160] :is(.full-film video,.fx-screen,.fx-picks img) {border-radius:var(--film-radius)}
 .film-layout .paper-toc a {min-height:44px;align-content:center}

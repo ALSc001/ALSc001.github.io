@@ -291,13 +291,73 @@ function wirePlateCleanup(section){
   return ()=>{dialog.onclose=null;if(dialog.open)dialog.close()};
 }
 
+const environmentView={stage:0,materials:false};
+
+function freeGuyEnvironment(){
+  const plates=[
+    ['clay',t('建筑白模','Blockout'),t('屋顶边缘、管道和两栋楼之间的空隙构成了镜头的纵深。我先用简单几何把这些轮廓搭出来。','I blocked out the roofline, pipes and gap between the buildings to establish depth in the shot.')],
+    ['before',t('投影前','Before projection'),t('看左楼的四列窗户。Maya 视口里的蓝线勾出了窗框、楼板和屋顶管道的几何轮廓。','Look at the four window bays on the left. The blue wireframe in Maya outlines the windows, floors and rooftop pipes.')],
+    ['after',t('投影后','After projection'),t('在同一个机位，窗框仍贴着原来的蓝线。底片投影补上了玻璃的明暗、墙缝和混凝土上的污渍。','From the same camera, the window frames still follow the blue edges. The projected plate supplies the values in the glass, the wall seams and the stains on the concrete.')],
+    ['shader',t('Hypershade 材质节点','Hypershade network'),t('沿绿色连线从底片找到投影节点。右侧红框里可以看到透视投影和绑定的相机。','Follow the green connection from the plate to the projection node. The red box shows the perspective projection and the camera it uses.')],
+    ['uv',t('UV 贴图','UV texture'),t('展开的平面里，管道和墙面被拉成长条。贴回几何后，从投影相机看，它们又与底片里的建筑对齐。','The pipes and walls stretch across the flat texture. On the geometry, those pieces line up with the building when seen from the projection camera.')]
+  ];
+  const file=key=>fxMedia('free-guy-environment-'+key+'.webp');
+  const stages=plates.slice(0,3);
+  return `<section class="film-rig rbd-environment" id="environment-projection" data-paper-stop tabindex="-1" aria-labelledby="environment-title">
+    <h2 id="environment-title">${t('环境建模与相机投影','Environment modeling and camera projection')}</h2>
+    <p>${t('我用简化几何搭出两栋楼和前景屋顶，再从镜头相机把清理好的底片投回建筑表面。切换下面三张工作图，可以看到哪些细节来自模型，哪些来自底片。','I built the two buildings and the foreground roof from simple geometry, then projected the clean plate onto them from the shot camera. These three views show which details come from the model and which come from the plate.')}</p>
+    <div class="environment-layout">
+      <div class="environment-choices" role="group" aria-label="${t('选择制作阶段','Choose a production stage')}">
+        ${stages.map(([key,label],i)=>`<button type="button" data-env-stage="${i}" aria-pressed="${i===environmentView.stage}"><img src="${file(key)}" alt="" loading="lazy"><span>${label}</span></button>`).join('')}
+      </div>
+      <div class="environment-views">${stages.map(([key,label,note],i)=>`<figure data-env-panel="${i}" ${i===environmentView.stage?'':'hidden'}>
+        <div class="environment-window" data-view="${key}"><img src="${file(key)}" alt="${label}" loading="lazy"></div>
+        <figcaption><p>${note}</p><button type="button" class="environment-open" data-env-open="${key}" aria-haspopup="dialog" data-env-title="${label}">${t('看完整原图','View full image')} ↗</button></figcaption>
+      </figure>`).join('')}</div>
+    </div>
+    <details class="environment-materials" ${environmentView.materials?'open':''}><summary>${t('查看材质与 UV','Inspect material and UV')}</summary>
+      <div class="environment-sheets">${plates.slice(3).map(([key,label,note])=>`<figure>
+        <button type="button" data-env-open="${key}" data-env-title="${label}" aria-haspopup="dialog" aria-label="${t('放大','Enlarge')} ${label}"><img src="${file(key)}" alt="" loading="lazy"><span>${label} ↗</span></button><figcaption>${note}</figcaption>
+      </figure>`).join('')}</div>
+    </details>
+    <dialog class="plate-dialog environment-dialog" aria-labelledby="environment-detail"><header>
+      <h3 id="environment-detail"></h3><button type="button" data-env-zoom aria-pressed="false">${t('原始大小','Actual size')}</button>
+      <button type="button" data-env-close autofocus>${t('关闭','Close')} ×</button></header>
+      <div class="environment-inspect" tabindex="0" role="region" aria-labelledby="environment-detail"><img alt=""></div>
+    </dialog></section>`;
+}
+
+function wireEnvironment(section){
+  const choices=section.querySelectorAll('[data-env-stage]'),panels=section.querySelectorAll('[data-env-panel]');
+  const materials=section.querySelector('details'),dialog=section.querySelector('dialog');
+  const viewer=dialog.querySelector('.environment-inspect'),image=viewer.querySelector('img'),zoom=dialog.querySelector('[data-env-zoom]');
+  for(const choice of choices)choice.onclick=()=>{
+    environmentView.stage=Number(choice.dataset.envStage);
+    for(const button of choices)button.setAttribute('aria-pressed',String(choice===button));
+    for(const panel of panels)panel.hidden=Number(panel.dataset.envPanel)!==environmentView.stage;
+  };
+  function actualSize(enabled){
+    viewer.classList.toggle('actual-size',enabled);
+    zoom.setAttribute('aria-pressed',String(enabled));
+    viewer.scrollTo(0,0);
+  }
+  zoom.onclick=()=>actualSize(!viewer.classList.contains('actual-size'));
+  for(const open of section.querySelectorAll('[data-env-open]'))open.onclick=()=>{
+    image.src=fxMedia('free-guy-environment-'+open.dataset.envOpen+'.webp');
+    image.alt=dialog.querySelector('h3').textContent=open.dataset.envTitle;
+    actualSize(false);dialog.showModal();
+  };
+  dialog.querySelector('[data-env-close]').onclick=()=>dialog.close();
+  return ()=>{environmentView.materials=materials.open;if(dialog.open)dialog.close()};
+}
+
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
   return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):t('个人镜头复现 · Houdini RBD','Personal shot recreation · Houdini RBD')}</p><h1>${title}</h1><p>${copy}</p>
-      ${film?'':`<nav class="plate-jumps" aria-label="${t('镜头导航','Shot navigation')}"><a href="#full-film" data-astro-reload>${t('看完整镜头','Watch the shot')}</a><a href="#plate-cleanup" data-astro-reload>${t('看底片清理','Explore plate cleanup')}</a><a href="#breakdown" data-astro-reload>${t('逐帧拆解','Frame breakdown')}</a></nav>`}</header>
+      ${film?'':`<nav class="plate-jumps" aria-label="${t('镜头导航','Shot navigation')}"><a href="#full-film" data-astro-reload>${t('看完整镜头','Watch the shot')}</a><a href="#plate-cleanup" data-astro-reload>${t('看底片清理','Explore plate cleanup')}</a><a data-astro-reload href="#environment-projection">${t('环境建模与投影','Modeling and projection')}</a><a href="#breakdown" data-astro-reload>${t('逐帧拆解','Frame breakdown')}</a></nav>`}</header>
     ${film?`<div class="paper-layout film-layout">${paperContents([
       ['full-film',t('完整短片','Full film')],
       ['character-design',t('角色设计与材质','Character design and materials')],
@@ -307,8 +367,8 @@ function archiveFilmCase(){
       ['f1160-shot5',t('SHOT5 拆解 · 肩甲','SHOT5 breakdown · Shoulder armor')]
     ],t('本片目录','Film contents'))}<div class="paper-body">`:''}
     ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):fullFilm(t('完整练习 · 双幅同步','Full study · synchronized comparison'),'fx/free-guy-rbd.mp4','fx/free-guy-rbd-cover.webp','https://www.scoutl.com/raylux-2-1')}
-    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()}
-    ${fxDesk(projectShots())}${film?'</div></div>':studyReader(t('场景是怎样搭起来的','Building the shot'),[[t('环境建模','Environment model'),t('用简化几何还原建筑，让投影贴图承担表面细节。','I blocked out the building with simple geometry and used projected textures for surface detail.')],[t('相机投影','Camera projection'),t('展开模型 UV，从选定的相机投射清理后的图像。拖上方时间轴，观察汽车撞出后露出的立面。','I unwrapped the model and projected the clean plate from the shot camera. Scrub the timeline above to see the facade revealed by the impact.')]])}`;
+    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()}
+    ${fxDesk(projectShots())}${film?'</div></div>':''}`;
 }
 
 function fxCase(){
@@ -341,7 +401,7 @@ function fxDesk(shots){
           <div class="fx-passbar" data-fx-moments hidden><h3 id="fx-moments-heading">${t('关键帧','Key frames')}</h3><div class="fx-passes" data-fx-moment-list role="group" aria-labelledby="fx-moments-heading"></div></div>
           <p class="fx-pass-note" data-fx-pass-note aria-live="polite"></p>
         </div>
-        <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p>${page==='rbd'?`<a class="plate-return" data-astro-reload href="#plate-cleanup">${t('查看底片清理','See plate cleanup')} ↑</a>`:''}</div>
+        <section class="fx-notes"><div><h3>${t('镜头笔记','Shot notes')}</h3><p data-fx-note></p>${page==='rbd'?`<span class="plate-jumps"><a class="plate-return" data-astro-reload href="#plate-cleanup">${t('查看底片清理','See plate cleanup')} ↑</a><a data-astro-reload href="#environment-projection">${t('环境建模与投影','Modeling and projection')}</a></span>`:''}</div>
           <aside><h3>${t('制作来源','Credits')}</h3><p data-fx-credit></p>
             <a data-fx-cv href="${routes('cv')}" hidden>${t('查看 CV','View CV')} <span aria-hidden="true">→</span></a>
             <a data-fx-source target="_blank" rel="noopener" hidden>${t('看旧站制作过程','See the original breakdown')} ↗</a></aside></section>
@@ -852,6 +912,8 @@ function wireFxCase(desk){
   const chapters=desk.closest('.film-layout')?.querySelector('.paper-toc');
   const cleanup=root.querySelector('#plate-cleanup');
   const disposePlate=cleanup&&wirePlateCleanup(cleanup);
+  const environment=root.querySelector('#environment-projection');
+  const disposeEnvironment=environment&&wireEnvironment(environment);
   const disposeChapters=chapters&&wirePaperContents(chapters,target=>{
     const selected=shots.find(s=>s.id===target.id);
     if(selected){
@@ -866,6 +928,7 @@ function wireFxCase(desk){
   return ()=>{
     disposeChapters?.();
     disposePlate?.();
+    disposeEnvironment?.();
     if(chapters)window.removeEventListener('hashchange',syncShotAddress);
     detachVideo();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();
   };
