@@ -96,8 +96,8 @@ function updateAddress() {
       history.replaceState(history.state,'',routes(page)+(padSection?'#'+padSection:''));
       return;
     }
-    if(page==='kia'&&kiaState.section==='full-film'){
-      history.replaceState(history.state,'',routes('kia')+'&cut='+kiaState.cuts[kiaState.selected]+'#full-film');
+    if(page==='kia'&&kiaState.section!==kiaState.anchor){
+      history.replaceState(history.state,'',routes('kia')+'&cut='+kiaState.cuts[kiaState.selected]+'#'+kiaState.section);
       return;
     }
     if(page==='commercial'||page==='kia'){
@@ -235,13 +235,20 @@ function render(){
     const paper=root.querySelector('.paper-layout');
     const bounds=paper?.getBoundingClientRect();
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
-    const projectContents=['rbd','procedural','commercial'].includes(page);
+    const projectContents=['rbd','procedural','commercial','kia'].includes(page);
     const tocSpace=projectContents?(paper?.querySelector('.paper-toc-toggle')?.offsetHeight??0)+18:1;
-    const reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
+    let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
       :null;
     if(page==='commercial'&&reading)padSection=reading.slice(1);
-    const filmTop=(page==='f1160'||projectContents)&&reading?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
+    if(page==='kia'&&reading){
+      const section=document.getElementById(kiaState.section);
+      const rect=section.getBoundingClientRect();
+      if(rect.bottom>mastHeight+tocSpace&&rect.top<innerHeight)reading='#'+section.id;
+      else kiaState.section=reading.slice(1);
+    }
+    const keepOffset=(page==='f1160'||projectContents)&&reading&&reading!=='#kia-credits';
+    const filmTop=keepOffset?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
     lang=lang==='zh'?'en':'zh';
     try{localStorage.setItem('als-design-language',lang);}catch{}
     updateAddress();

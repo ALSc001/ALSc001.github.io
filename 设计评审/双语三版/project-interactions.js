@@ -123,7 +123,9 @@ function loadFolioState(){
     excerpts.selected=Math.max(0,excerpts.cuts.indexOf(query.get(excerpts.param)));
     if(page==='kia'){
       if(routeURL.hash==='#city-film'||routeURL.hash==='#forest-film')kiaState.selected=Number(routeURL.hash==='#forest-film');
-      kiaState.section=routeURL.hash==='#kia-shots'||(!routeURL.hash&&query.has('t'))?kiaState.anchor:'full-film';
+      const chapter=routeURL.hash.slice(1);
+      if(['kia-overview','kia-credits',kiaState.anchor].includes(chapter))kiaState.section=chapter;
+      else if(!chapter)kiaState.section=query.has('t')?kiaState.anchor:'kia-overview';
       const seconds=Number(query.get('t'));
       if(kiaState.section===kiaState.anchor&&Number.isFinite(seconds)&&seconds>=0)kiaState.times[kiaState.selected]=seconds;
     }
