@@ -776,6 +776,53 @@ function modelProcessCase(){
       <small>${t('原片时间','Source time')} <output data-process-clock>0:42</output></small>
     </figure></div></section>`;
 }
+const materialState={detail:'overall',cut:50};
+function materialDetails(){
+  return [
+    {id:'overall',label:t('全貌','Full model'),x:50,y:50,scale:1,
+      note:t('沿模型拖动分隔线，观察哪些高光来自造型，哪些在材质渲染后才出现。','Drag the divider across the model. Which highlights are present in clay, and which appear with the materials?')},
+    {id:'housing',label:t('外壳','Housing'),x:65,y:49,scale:2.8,
+      note:t('沿蓝灰色外壳的折面拖动，观察漆面亮部怎样衬出面板之间的暗缝。','Follow the folds in the blue-grey housing. The painted highlights make the dark gaps between panels easier to read.')},
+    {id:'metal',label:t('金属','Metal'),x:34,y:36,scale:3,
+      note:t('看银色圆筒上的亮带。在灰模上，它的弧度已经可见；加上金属材质后，亮带变得更窄、更清楚。','Watch the band of light on the silver cylinder. The curve is already visible in clay. The metal finish gives the highlight a narrower, sharper edge.')},
+    {id:'hose',label:t('软管','Hose'),x:56,y:77,scale:3,
+      note:t('沿底部弯管移到接头，对照深色软管上的柔光和接头上的亮边。','Trace the lower hose to its collar. Compare the soft highlight on the dark tubing with the bright rim of the collar.')}
+  ];
+}
+function modelMaterials(){
+  const details=materialDetails();
+  return `<section class="model-materials" id="model-materials" aria-labelledby="model-materials-title">
+    <h2 id="model-materials-title">${t('灰模与最终材质','Clay and final materials')}</h2>
+    <div class="material-picks" role="group" aria-label="${t('查看部位','Inspect a detail')}">${details.map(d=>`<button type="button" data-material-focus="${d.id}" aria-pressed="${d.id===materialState.detail}">${d.label}</button>`).join('')}</div>
+    <figure><div class="material-stage">
+      ${['final','clay'].map(layer=>`<div class="material-layer ${layer}"><img loading="lazy" src="${archiveAsset('sci-fi-gun/material-'+layer+'.webp')}" width="1980" height="1080" alt="${layer==='clay'?t('同一机位的灰模','Clay render from the matching camera'):t('Arnold 最终材质渲染','Final Arnold material render')}"></div>`).join('')}
+      <span class="material-tag clay">${t('灰模','Clay')}</span><span class="material-tag final">${t('最终材质','Final look')}</span>
+      <span class="material-divide" aria-hidden="true"><b>↔</b></span>
+      <input type="range" class="material-wipe" min="0" max="100" step="1" value="${materialState.cut}" aria-label="${t('灰模显示比例','Clay reveal')}">
+    </div><figcaption><p data-material-note aria-live="polite"></p><small>${t('原片','Source film')} · 00:26.00 / 00:28.25</small></figcaption></figure>
+    </section>`;
+}
+function wireModelMaterials(article){
+  const section=article.querySelector('#model-materials'),stage=section.querySelector('.material-stage');
+  const range=stage.querySelector('input'),details=materialDetails(),buttons=section.querySelectorAll('[data-material-focus]');
+  function focus(id){
+    const detail=details.find(item=>item.id===id);
+    materialState.detail=id;
+    stage.style.setProperty('--scale',detail.scale);
+    stage.style.setProperty('--offset-x',-detail.x+'%');
+    stage.style.setProperty('--offset-y',-detail.y+'%');
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.materialFocus===id)));
+    section.querySelector('[data-material-note]').textContent=detail.note;
+  }
+  function reveal(){
+    materialState.cut=Number(range.value);
+    stage.style.setProperty('--cut',range.value+'%');
+    range.setAttribute('aria-valuetext',range.value+'% '+t('灰模','clay'));
+  }
+  buttons.forEach(button=>button.onclick=()=>focus(button.dataset.materialFocus));
+  range.oninput=reveal;
+  focus(materialState.detail);reveal();
+}
 function modelCase(){
   const base=siteBuild?siteAsset('sci-fi-gun/'):'../../public/sci-fi-gun/';
   const marks=[[0,t('灰白模型','Clay model')],[modelClip.cover,t('最终材质','Final look')],[modelClip.comparison,t('HDA 参数对照','HDA comparison')],[120,t('轮廓变化','Silhouette change')]];
@@ -785,7 +832,12 @@ function modelCase(){
     [29,t('HDA 参数对照','HDA controls'),t('左边是模型，右边是工具面板。留意外轮廓随面板调整而改变的位置。','The model and its controls share the frame. Watch where the silhouette changes as the settings move.')],
     [40,t('Houdini 工程','Inside Houdini'),t('从 Process 字幕进入工程录屏，跟着视口与节点网络看模型的局部和整体。','The Process title leads into the project recording. Follow the viewport and node network from individual shapes back to the full model.')]
   ];
-  return `<article class="model-case">${modelIntro()}
+  const contents=paperContents([
+    ['model-looks',t('成品外观','Finished looks')],['full-film',t('完整演示','Full film')],
+    ['hda-comparison',t('参数对照','HDA comparison')],['hda-process',t('工程拆解','Inside Houdini')],
+    ['model-materials',t('材质对照','Material comparison')],['model-credits',t('制作署名','Credits')]
+  ],t('项目目录','Project contents'));
+  return `<article class="model-case"><div class="paper-layout">${contents}<div class="paper-body">${modelIntro()}
     ${chapterPlayer('full-film',t('完整建模演示','Full modeling film'),'films/hda-model',chapters,'sci-fi-gun/cover.jpg',true)}
     <div class="pad-layout model-layout" id="hda-comparison"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
       <h2>${t('参数与模型逐帧对照','Frame-by-frame HDA comparison')}</h2>
@@ -798,10 +850,13 @@ function modelCase(){
       <p class="model-error" role="status" hidden>${t('视频未能载入。','The excerpt could not be loaded.')} <a href="https://vimeo.com/951901327#t=26s">${t('打开原片','Open original film')} ↗</a></p>
       <a class="process-bridge" href="#hda-process" data-astro-reload>${t('从这一帧看 Houdini 工程','Explore this frame in Houdini')} ↓</a></section>
       <aside><h2>${t('镜头索引','Shot index')}</h2><nav class="model-marks" aria-label="${t('跳至原片时间','Jump to source time')}">${marks.map(([frame,label])=>`<button type="button" data-mark="${frame}"><time>${modelTime(frame)}</time>${label}</button>`).join('')}</nav>
-        <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
-        <a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></aside></div>
+      </aside></div>
     ${modelProcessCase()}
-    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></article>`;
+    ${modelMaterials()}
+    <section class="model-credits" id="model-credits">
+        <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
+      <div class="model-sources"><a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></div>
+    <nav class="case-path-links"><a href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></section></div></div></article>`;
 }
 function wireModelProcess(article,comparison,seek){
   const section=article.querySelector('#hda-process'),video=section.querySelector('video');
@@ -834,6 +889,8 @@ function wireModelProcess(article,comparison,seek){
 }
 function wireModelCase(article){
   wireModelLooks(article);
+  wireModelMaterials(article);
+  const stopContents=wirePaperContents(article.querySelector('.paper-toc'));
   const screen=article.querySelector('.model-screen'),video=screen.querySelector('video');
   const transport=article.querySelector('.model-transport');
   const slider=transport.querySelector('input'),readout=transport.querySelector('output'),play=transport.querySelector('[data-play]');
@@ -887,6 +944,7 @@ function wireModelCase(article){
   wireModelProcess(article,video,seek);
   const detach=attachFxClip(video,video.dataset.src);
   return ()=>{
+    stopContents();
     if(video.readyState>=1)modelState.playing=!video.paused&&!video.ended;
     cancelAnimationFrame(animation);video.onloadedmetadata=video.onplay=video.onpause=video.onended=video.onerror=null;detach();
   };
