@@ -128,15 +128,69 @@ function fullFilm(name,file,poster,original,id='full-film'){
 }
 const filmPlayback=new Map();
 let wallFilmView=null;
+let wallComparisonOpen=false;
+let wallBreakIndex=0;
+function wallBreaks(){
+  return [
+    ['car',142,t('车辆材质','Car look development'),t('看转台上的白车逐渐露出红漆、磨损和轮胎材质。','Follow the turntable as the white car takes on red paint, worn patches and tire materials.')],
+    ['environment',300,t('建筑与相机投影','Environment and projection'),t('屋顶、窗框和管道先以白模出现，再从拍摄机位看贴回建筑的实景细节。','The rooftops, window frames and pipes appear in clay before the projected plate brings back the location detail.')],
+    ['composite',414,t('破墙镜头合成','Shot assembly'),t('从分开的场景元素，到车身和碎块的白模，再看擦拭线怎样揭示同一帧的最终画面。','The isolated scene elements build into a clay render of the car and debris. A wipe reveals the finished shot at the same frame.')],
+    ['layers',571,t('特效分层','Isolated FX passes'),t('黑底上分别播放车身、建筑、火花与尘雾，可以把各层的运动与前一段成片对应起来。','The car, building, sparks and dust play separately on black. Match their motion to the preceding composite.')],
+    ['sparks',603,t('程序化火花 HDA','Procedural sparks HDA'),t('对照右侧的 Houdini 参数，看火花怎样沿弧线拖开，又怎样从一点向外迸散。','Watch the Houdini controls beside two spark patterns, a curved trail and a burst spreading from a point.')],
+    ['glass',921,t('玻璃破碎 HDA','Procedural breaking glass HDA'),t('从四个玻璃样本看到裂纹生长，再跟着面板观察裂纹的分支和宽度。','Four glass samples introduce the fracture patterns. Follow the controls as the cracks branch and widen.')],
+    ['wall',1208,t('左墙的四个模拟层','Four left-wall layers'),t('原片并排标出刚体、程序化裂纹、尘雾和颗粒。观察同一次破裂里四层各自怎样运动。','The reel isolates the left wall’s RBD, procedural crack, dust and grain layers. Compare their motion during the same break.')],
+    ['crack',1268,t('墙体程序化裂纹','Procedural wall cracks'),t('沿墙面追踪裂纹，再看右边的节点网络，观察分段墙板的破损边缘。','Trace the crack across the wall and compare the damaged panel edges with the node network on the right.')],
+    ['metal',1346,t('金属刚体','Metal RBD'),t('先看条状金属弯折，再看它回到镜头中时怎样随碎片运动。','Watch the strip of metal fold, then follow its motion among the debris in the wider shot.')]
+  ];
+}
+function wallBreakMedia(key){return fxMedia('free-guy-breakdown/'+key)}
+function freeGuyBreakdowns(){
+  const clips=wallBreaks(),[key,,label,note]=clips[wallBreakIndex];
+  return `<section id="post-breakdown" class="film-rig wall-breakdowns" aria-labelledby="wall-break-title">
+    <h2 id="wall-break-title">${t('后期制作拆解','Production breakdowns')}</h2>
+    <p>${t('选一段循环看制作过程。每个时间码对应它在完整影片里的位置。','Select a clip to loop that part of the process. The timecodes mark each clip’s place in the full film.')}</p>
+    <div class="wall-break-layout"><figure data-full-film>
+      <video controls playsinline loop muted preload="none" width="1280" height="720" src="${wallBreakMedia(key+'.mp4')}" poster="${wallBreakMedia(key+'.webp')}" aria-label="${label}"></video>
+      <figcaption><strong>${label}</strong><p>${note}</p></figcaption></figure>
+      <div class="wall-break-menu" role="group" aria-label="${t('选择拆解片段','Select a breakdown clip')}">${clips.map(([id,frame,name],i)=>
+        `<button type="button" data-wall-clip="${i}" aria-pressed="${i===wallBreakIndex}"><img loading="lazy" alt="" src="${wallBreakMedia(id+'.webp')}"><span><small>${guideClock(frame/24)}</small>${name}</span></button>`).join('')}</div>
+    </div></section>`;
+}
+function wireWallBreakdowns(section){
+  const clips=wallBreaks(),video=section.querySelector('video');
+  const menu=section.querySelector('.wall-break-menu');
+  menu.onclick=event=>{
+    const button=event.target.closest('button[data-wall-clip]');
+    if(!button)return;
+    const index=Number(button.dataset.wallClip);
+    const [key,,label,note]=clips[index];
+    if(index!==wallBreakIndex){
+      wallBreakIndex=index;
+      video.poster=wallBreakMedia(key+'.webp');
+      video.src=wallBreakMedia(key+'.mp4');
+      video.setAttribute('aria-label',label);
+      section.querySelector('figcaption strong').textContent=label;
+      section.querySelector('figcaption p').textContent=note;
+      for(const item of menu.children)item.setAttribute('aria-pressed',String(item===button));
+    }else video.currentTime=0;
+    video.play().catch(()=>{});
+    if(event.detail&&matchMedia('(max-width:760px)').matches&&video.getBoundingClientRect().top<0){
+      video.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  };
+}
 function freeGuyFilm(){
   const view=wallFilmView??(matchMedia('(max-width:760px)').matches?'left':'pair');
-  const title=t('完整镜头 · 2.5 秒','Full shot · 2.5 seconds');
+  const title=t('成片与完整制作拆解 · 1:02','Finished shot and full breakdown · 1:02');
   const views=[['left',t('左幅','Left panel')],['right',t('右幅','Right panel')],['pair',t('左右并排','Side by side')]];
-  return `<figure class="full-film wall-film" id="full-film" data-full-film data-view="${view}">
-    <figcaption><strong>${title}</strong><a href="https://www.scoutl.com/raylux-2-1" target="_blank" rel="noopener">${t('原项目','Original project')} ↗</a></figcaption>
-    <video controls playsinline preload="metadata" aria-label="${title}" poster="${fxMedia('free-guy-rbd-passes.webp')}" src="${fxMedia('free-guy-rbd.mp4')}"></video>
+  return `<section id="full-film" aria-labelledby="wall-full-title"><figure class="full-film wall-master" data-full-film>
+    <figcaption><strong id="wall-full-title">${title}</strong><a data-astro-reload href="#post-breakdown">${t('分段看拆解','Browse breakdowns')} ↓</a></figcaption>
+    <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="${title}" poster="${wallBreakMedia('full.webp')}" src="${wallBreakMedia('full.mp4')}"></video></figure>
+    <details class="wall-quick" ${wallComparisonOpen?'open':''}><summary>${t('双幅镜头对照 · 2.5 秒','Two-panel shot comparison · 2.5 s')}</summary>
+    <div class="full-film wall-film" data-full-film data-view="${view}">
+    <video controls playsinline preload="none" aria-label="${t('双幅镜头对照','Two-panel shot comparison')}" poster="${fxMedia('free-guy-rbd-passes.webp')}" src="${fxMedia('free-guy-rbd.mp4')}"></video>
     <div class="wall-views" role="group" aria-label="${t('完整镜头视图','Full shot view')}">${views.map(([key,label])=>`<button type="button" data-wall-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')}</div>
-  </figure>`;
+  </div></details></section>`;
 }
 function wireFullFilms(){
   const players=[...root.querySelectorAll('[data-full-film] video')];
@@ -152,6 +206,10 @@ function wireFullFilms(){
     }
   }
   root.addEventListener('play',pauseOtherFilms,true);
+  const breakdowns=root.querySelector('#post-breakdown');
+  if(breakdowns)wireWallBreakdowns(breakdowns);
+  const quick=root.querySelector('.wall-quick');
+  if(quick)quick.ontoggle=()=>{if(!quick.open)quick.querySelector('video').pause()};
   const wall=root.querySelector('.wall-film');
   if(wall)wall.querySelector('.wall-views').onclick=event=>{
     const button=event.target.closest('[data-wall-view]');
@@ -162,11 +220,15 @@ function wireFullFilms(){
   for(const video of players){
     const prior=filmPlayback.get(video.src);
     if(!prior)continue;
-    video.currentTime=prior.time;
+    if(prior.time>0){
+      video.preload='auto';
+      video.currentTime=prior.time;
+    }
     video.playbackRate=prior.rate;
     if(prior.playing)video.play().catch(()=>{});
   }
   return ()=>{
+    if(quick)wallComparisonOpen=quick.open;
     root.removeEventListener('play',pauseOtherFilms,true);
     stopTimelines.forEach(stop=>stop());
     for(const video of players){
@@ -390,7 +452,7 @@ function freeGuyFracture(){
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
-  const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
+  const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出墙面的镜头。全片先看成片，再拆开车辆材质、场景合成、火花、玻璃和墙体破碎。下方可以逐段播放，也可以停在同一帧对照两幅画面。','I recreated the shot of a red car breaking through a wall in Houdini. The reel opens with the finished shot, then breaks down the car materials, compositing, sparks, glass and wall destruction. Explore each clip below or compare the two panels at the same frame.');
   return `<a class="back-wall" href="${routes('home')}${film?'#archive':'#archive-rbd'}">← ${film?t('返回往期作品','Back to portfolio archive'):t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):t('个人镜头复现 · Houdini RBD','Personal shot recreation · Houdini RBD')}</p><h1>${title}</h1><p>${copy}</p>
     </header>
@@ -403,10 +465,10 @@ function archiveFilmCase(){
       ['f1160-shot5',t('SHOT5 拆解 · 肩甲','SHOT5 breakdown · Shoulder armor')]
     ]:[
       ['full-film',t('完整镜头','Full shot')],['plate-cleanup',t('底片清理','Plate cleanup')],
-      ['environment-projection',t('环境与投影','Environment and projection')],['breakdown',t('逐帧拆解','Frame breakdown')]
+      ['environment-projection',t('环境与投影','Environment and projection')],['post-breakdown',t('后期制作拆解','Production breakdowns')],['breakdown',t('逐帧拆解','Frame breakdown')]
     ],t('本片目录','Film contents'))}<div class="paper-body">
     ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):freeGuyFilm()}
-    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()+freeGuyFracture()}
+    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()+freeGuyFracture()+freeGuyBreakdowns()}
     ${fxDesk(projectShots())}</div></div>`;
 }
 

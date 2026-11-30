@@ -1,6 +1,28 @@
 body[data-page=f1160] {--film-radius:clamp(10px,1vw,16px)}
 body[data-page=rbd] {--film-radius:clamp(10px,1vw,16px)}
 body[data-page=rbd] :is(.full-film video,.fx-screen,.fx-picks img) {border-radius:var(--film-radius)}
+.wall-master {margin-bottom:8px}
+.wall-quick summary {display:list-item;align-content:center;min-height:44px;cursor:pointer;color:var(--blue)}
+.wall-quick .wall-film {margin:4px 0 0}
+.wall-breakdowns>p {margin:0 0 16px;color:var(--muted)}
+.wall-break-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,29%);gap:clamp(14px,2vw,28px);align-items:start}
+.wall-break-layout figure {min-width:0;margin:0;position:sticky;top:var(--paper-anchor-top)}
+.wall-break-layout video {display:block;aspect-ratio:16/9;width:100%;height:auto;border-radius:var(--film-radius);background:#131417}
+.wall-break-layout figcaption {margin-top:12px}
+.wall-break-layout figcaption strong {font:500 22px/1.2 var(--serif)}
+.wall-break-layout figcaption p {margin-top:6px;line-height:1.5}
+.wall-break-menu {display:grid;gap:2px}
+.wall-break-menu button {display:flex;align-items:center;gap:9px;width:100%;min-height:44px;border:0;border-inline-start:2px solid transparent;background:var(--paper);color:var(--ink);font:inherit;text-align:start;padding:4px 6px;cursor:pointer}
+.wall-break-menu button[aria-pressed=true] {color:var(--blue);border-color:currentColor;background:#f4f5ff}
+.wall-break-menu button img {width:52px;height:auto;aspect-ratio:16/9;border-radius:4px}
+.wall-break-menu small {display:block;color:var(--muted);font:11px/1.4 var(--folio-meta)}
+@media(max-width:760px){
+  .wall-break-layout {grid-template-columns:1fr}
+  .wall-break-layout figure {position:static}
+  .wall-break-menu {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .wall-break-menu button {font-size:14px}
+  .wall-break-menu button img {width:38px}
+}
 .wall-film.full-film video {width:100%;height:auto;max-height:none;aspect-ratio:2560/544;object-fit:contain}
 .wall-film:is([data-view=left],[data-view=right]) video {aspect-ratio:1280/544;object-fit:cover}
 .wall-film[data-view=left] video {object-position:left center}
