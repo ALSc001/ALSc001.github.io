@@ -123,7 +123,7 @@
 @media print {
   @page cvResume {size:A4;margin:11mm 14mm}
   .cv-head h1 {font-size:30pt;margin:0}
-  .cv-head .cv-bio,.cv-head .cv-kicker,#cv-work-title {display:none}
+  .cv-head .cv-kicker,#cv-work-title {display:none}
   .cv-work {align-items:start}
   .cv-highlights {margin-top:.4mm}
   .cv-skills dl+h2 {margin-top:2mm}
