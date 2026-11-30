@@ -34,3 +34,25 @@ for (const lang of ['en','zh']) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   });
 }
+
+for (const lang of ['en','zh']) {
+  test(`CV lists three research pages above the reel and credits each film in ${lang}`, async ({page}) => {
+    await page.goto(lang === 'zh' ? '/cv-zh.html?lang=zh' : '/cv.html?lang=en');
+    for (const id of ['reconstruction','inverse','gaussian']) {
+      await page.locator('[data-cv-study="'+id+'"]').click();
+      await expect(page.locator('body')).toHaveAttribute('data-study',id);
+      await expect(page.locator('html')).toHaveAttribute('lang',new RegExp('^'+lang));
+      await page.goBack();
+    }
+    const sections=page.locator('[data-cv-section]');
+    await expect(sections.first()).toHaveAttribute('data-cv-section','research');
+    await page.locator('[data-cv-filter="film"]').click();
+    await expect(sections.first()).toBeHidden();
+    const aim=page.locator('[data-cv-id="aim"]');
+    await expect(aim.locator('.cv-awards')).toContainText(lang==='zh'?'米兰':'Milan');
+    await expect(aim.locator('.cv-summary')).toHaveText(lang==='zh'?'视觉特效指导。':'Visual Effects Supervisor.');
+    await page.locator('[data-cv-filter="research"]').click();
+    await expect(aim).toBeHidden();
+    await expect(sections.first().locator('details')).toHaveCount(3);
+  });
+}
