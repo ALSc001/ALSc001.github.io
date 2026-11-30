@@ -70,3 +70,24 @@ test('return from client shots to the translated CV work experience', async ({pa
     await expect(experience).toContainText('IEG');
   }
 });
+
+test('CV files stay visible in both languages after entering from a project', async ({page}) => {
+  await page.goto('/projects/kia.html?lang=en');
+  const mast = page.locator('.folio-mast nav');
+  await expect(mast.getByRole('link', {name:'GitHub'})).toBeVisible();
+  await mast.locator('a[href*="cv"]').click();
+  const actions = page.locator('.cv-actions');
+  for (const lang of ['en','zh']) {
+    if (lang === 'zh') await page.locator('[data-language]').click();
+    await expect(page.locator('.folio-mast a, .folio-colophon a').filter({hasText:'GitHub'})).toHaveCount(0);
+    await expect(actions.locator('a, button')).toHaveCount(4);
+    await expect(actions.locator('.cv-pdf')).toHaveAttribute('download', 'ALSc001-CV-'+lang+'.pdf');
+    await expect(actions.locator('[data-print]')).toBeVisible();
+    for (const file of ['one-page','two-pages']) {
+      const preview = actions.locator('a[href$="Xuefan-Liao-'+file+'.pdf"]');
+      await expect(preview).toBeVisible();
+      await expect(preview).toHaveAttribute('target', '_blank');
+      expect(await preview.getAttribute('download')).toBeNull();
+    }
+  }
+});

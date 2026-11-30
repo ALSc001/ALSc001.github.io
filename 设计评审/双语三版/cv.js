@@ -184,12 +184,12 @@ function cvPage(){
       <p class="cv-bio">${t('我从动画和视觉特效制作转向技术美术与图形学研究。目前我和团队研究如何从多视角画面重建并预测海面，以及如何用 AI 从参考视频反推 Houdini 模拟参数。我开发工具来对照重建结果、回放模拟，检验推算出的参数。','I came to technical art and computer graphics research through animation and VFX production. My team and I study how to reconstruct and forecast ocean surfaces from multiple views and how to infer Houdini simulation parameters from reference footage using AI. I build tools to compare reconstructions and replay simulations to test those settings.')}</p>
       <p class="cv-contact"><a href="mailto:scoutl@tamu.edu">scoutl@tamu.edu</a> · <a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a> · <a href="${linkedIn}">LinkedIn</a></p>
 
-    </div><div class="cv-actions"><a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
+    </div><div class="cv-actions" role="group" aria-label="${t('简历 PDF','CV PDFs')}">
+      <a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
-      <details class="cv-file-list"><summary>${t('其他简历版本','Other résumé versions')}</summary>
-        <a href="${archiveAsset('cv/Xuefan-Liao-one-page.pdf')}" download>${t('作者原版 · 英文一页','Author’s original · one page')} ↓</a>
-        <a href="${archiveAsset('cv/Xuefan-Liao-two-pages.pdf')}" download>${t('详细原版 · 英文两页','Extended original · two pages')} ↓</a>
-        <a href="${archiveAsset('cv/Xuefan-Liao-archive.pdf')}" download>${t('旧版简历 · 英文','Earlier résumé · English')} ↓</a></details></div>
+      <a href="${archiveAsset('cv/Xuefan-Liao-one-page.pdf')}" target="_blank" rel="noopener">${t('预览英文原版 · 一页','Preview original · 1 page')} ↗</a>
+      <a href="${archiveAsset('cv/Xuefan-Liao-two-pages.pdf')}" target="_blank" rel="noopener">${t('预览英文详版 · 两页','Preview extended CV · 2 pages')} ↗</a>
+    </div>
       <p class="cv-print-links"><a href="https://alsc001.github.io/${lang==='en'?'en.html':''}?lang=${lang}">alsc001.github.io</a> · <a href="${linkedIn}">LinkedIn</a> · <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · HDA</a></p>
     </header>
     ${cvReels()}

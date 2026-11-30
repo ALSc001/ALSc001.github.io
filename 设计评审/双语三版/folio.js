@@ -27,11 +27,11 @@ function researchNext(href,label){
 function folioHeader(){
   return '<header class="mast folio-mast" data-astro-transition-persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href="'+routes('home')+'" aria-label="'+t('ALSc001 首页','ALSc001 home')+'">als'+inkDot+'</a>'+
     '<nav aria-label="'+t('主导航','Main navigation')+'"><a href="'+homeAnchor('work')+'">'+t('作品','work')+'</a><a href="'+routes('cv')+'" '+(page==='cv'?'aria-current="page"':'')+'>'+t('关于','about')+'</a>'+
-    (page==='home'?'':'<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub</a>')+'<a class="nav-contact" href="'+homeAnchor('contact')+'">'+t('联系','say hi')+'</a></nav>'+
+    (page==='home'||page==='cv'?'':'<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub</a>')+'<a class="nav-contact" href="'+homeAnchor('contact')+'">'+t('联系','say hi')+'</a></nav>'+
     '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></div></header>';
 }
 function folioFooter(){
-  return '<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="'+t('页脚','Footer')+'"><a href="'+routes('projects')+'">'+t('项目目录','Project index')+'</a><a href="'+routes('cv')+'">CV</a>'+(page==='home'?'':'<a href="'+githubProfile+'">GitHub ↗</a>')+'</nav></footer>';
+  return '<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="'+t('页脚','Footer')+'"><a href="'+routes('projects')+'">'+t('项目目录','Project index')+'</a><a href="'+routes('cv')+'">CV</a>'+(page==='home'||page==='cv'?'':'<a href="'+githubProfile+'">GitHub ↗</a>')+'</nav></footer>';
 }
 function folioHero(){
   const name=[...'ALSc001'].map((c,i)=>'<span style="--order:'+i+'">'+c+'</span>').join('');
