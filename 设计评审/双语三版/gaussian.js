@@ -170,10 +170,103 @@ function gaussianIntro(project){
     <p class="gs-next-question">${t('接下来，我们想用模拟数据给高斯一个更好的初始位置，再测试让高斯点随流体运动，能否更稳定地保留细节。','Next, we want to use simulation data to place the initial splats and test whether moving them with the flow preserves detail more consistently over time.')}</p>
   </header>`;
 }
+function gaussianPipeline(){
+  const id='gaussian-pipeline', selected=studyStages.get(id)??0;
+  const image=(name)=>'studies/gaussian-pipeline/'+name+'.webp';
+  const steps=[
+    {
+      name:t('源模拟','Source simulation'), title:t('在 Houdini 固定源帧','Freeze the source frame in Houdini'),
+      action:t('先选一个模拟时刻，让相机围着同一份缓存拍摄。烟雾例子用镜头第 1175 帧，对应缓存第 1223 帧。水体序列从第 1048 帧开始。','Choose an instant in the simulation and photograph the same cache from every camera. Smoke shot frame 1175 reads cache frame 1223. The water sequence starts at frame 1048.'),
+      input:t('烟雾体积缓存、水面模拟缓存','Smoke volume and water surface caches'),
+      output:t('可从不同角度重复渲染的源帧','A source frame that can be rendered from any camera'),
+      picture:image('sources'),caption:t('左为烟雾第 1175 帧，右为水体第 1048 帧。','Smoke shot frame 1175 on the left, water frame 1048 on the right.')
+    },
+    {
+      name:t('多机位采集','Capture views'),title:t('从 30 个方向拍同一团烟','Capture one plume from 30 viewpoints'),
+      action:t('固定烟雾，在三圈机位上用 Karma 渲染。侧面能看到的薄烟，在另一个方向可能完全叠进烟团里。','Hold the smoke still and render with Karma from three rings of cameras. A wisp visible from the side can disappear into the body of the plume from another angle.'),
+      input:t('第 1175 帧的体积和 30 台标定相机','The volume at shot frame 1175 and 30 calibrated cameras'),
+      output:t('同一时刻的 30 张 960 × 540 参考图','30 matched 960 × 540 reference views'),
+      picture:image('smoke-views'),caption:t('同一帧的 c00、c12、c24 机位，从左到右。','Left to right, cameras c00, c12 and c24 at the same instant.')
+    },
+    {
+      name:t('整理训练输入','Prepare inputs'),title:t('把薄烟的透明度交给模型','Keep the opacity of the wisps'),
+      action:t('让每张图跟自己的相机参数成对，保留连续变化的透明度。把机位分成训练、验证和测试三组，拟合后再从留出的方向检查。','Pair each image with its camera and keep the continuous alpha values. Reserve separate camera views for validation and testing so the fit can be inspected from a direction it did not train on.'),
+      input:t('Karma 的线性 RGBA 图像和相机标定','Linear RGBA renders and camera calibration'),
+      output:t('按机位划分的图像、透明度和相机参数','Images, alpha and cameras split by viewpoint'),
+      picture:image('smoke-input'),caption:t('c00 的颜色和对应的 Alpha。越亮的地方，烟越不透明。','Colour and alpha at c00. Brighter alpha means more opaque smoke.')
+    },
+    {
+      name:t('拟合烟雾','Fit smoke'),title:t('用自训高斯重现一帧烟雾','Fit one smoke frame with gsplat'),
+      action:t('我先在 Houdini 外用 Python 和 gsplat 拟合第 1175 帧的 20,000 个高斯点，再从相同机位回看。细看右上缘，能看到薄烟在拟合后留下多少。','In my first smoke test, I fitted 20,000 splats to frame 1175 outside Houdini using Python and gsplat. Compare the upper-right edge from the same camera to see how much of the wisp survives.'),
+      input:t('多视角颜色、透明度和标定相机','Multi-view colour, alpha and calibrated cameras'),
+      output:t('单帧高斯模型和同机位的回渲图','A single-frame splat model and a matched render'),
+      picture:image('smoke-fit'),caption:t('左为原 VDB 参考，右为我用 gsplat 回渲的结果。两图均取自 c00。','The original VDB reference and my gsplat render, both from camera c00.')
+    },
+    {
+      name:t('多机位采集','Capture views'),title:t('让水面停在同一个浪尖','Hold the wave crest still'),
+      action:t('在 Solaris 里固定水面、材质和环境光，再轮换相机。这样从不同方向看到的高光都属于同一个水面形状。','Lock the water frame, material and environment light in Solaris, then cycle through the cameras. Highlights can change with viewpoint while the shape of the wave stays fixed.'),
+      input:t('水面缓存、材质、灯光和相机阵列','Water cache, material, lighting and camera rig'),
+      output:t('同一源帧在多个方向上的渲染图','Rendered views of the same water frame'),
+      picture:image('water-views'),caption:t('水体第 1048 帧，依次为训练机位 000、021 和 042。','Water frame 1048 from training cameras 000, 021 and 042.')
+    },
+    {
+      name:t('整理训练输入','Prepare inputs'),title:t('把水面、遮罩和相机对齐','Register the surface, mask and camera'),
+      action:t('把每个机位的颜色图、对应遮罩和相机参数放进同一帧的数据包。遮罩划出水体占据的区域，机位编号让后续回渲可以找到原图。','Bundle the colour image, mask and camera parameters for each view by source frame. The mask identifies the water footprint. The camera ID links a later render back to its reference.'),
+      input:t('同一帧、同一机位的渲染与遮罩','Render and mask from the same frame and camera'),
+      output:t('按帧整理的图像、遮罩和标定相机','A per-frame set of images, masks and calibrated cameras'),
+      picture:image('water-input'),caption:t('第 1048 帧，021 机位的训练图和实际使用的遮罩。','The training image and its mask at frame 1048, camera 021.')
+    },
+    {
+      name:t('拟合水体','Fit water'),title:t('把 48 帧水面逐帧拟合','Fit the 48 water frames individually'),
+      action:t('在 LichtFeld Studio 中为每一帧拟合一份模型。三阶球谐系数让颜色可以随观察方向变化。用留出的 048 机位回渲，可以检查浪尖的高光。','Fit a separate model for each frame in LichtFeld Studio. Third-order spherical harmonics let the colour vary with viewing direction. Render from held-out camera 048 to inspect the highlights on the crests.'),
+      input:t('第 1048–1095 帧的多视角训练数据','Multi-view training sets for frames 1048–1095'),
+      output:t('48 份 PLY，每帧 100,000 个高斯点','48 PLY files, each containing 100,000 splats'),
+      picture:image('water-fit'),caption:t('第 1048 帧的高斯模型，从验证机位 048 回渲。','The fitted water at frame 1048, rendered from validation camera 048.')
+    },
+    {
+      name:t('Unreal 回放','Unreal playback'),title:t('把三种表示放回同一台相机','Replay three representations from a matched camera'),
+      action:t('烟雾在 Unreal 里回放体积、高斯和贴片。水体的三路是网格、高斯和贴片，按同一帧号在 048 机位循环两秒。先对上时间和视角，再观察轮廓和高光。','Replay the smoke as a volume, splats and a billboard in Unreal. For water, loop the mesh, splats and billboard for two seconds from camera 048. Match the time and viewpoint before inspecting silhouettes and highlights.'),
+      input:t('模拟参考、高斯序列和按机位渲染的 PNG','Simulation reference, splat sequence and camera-specific PNGs'),
+      output:t('可以在同一视角检查的三路回放','Three render variants to inspect from a matched view'),
+      picture:'studies/unreal-replays/water.webp',caption:t('Unreal 水体实录，从左往右是网格、高斯和 PNG 贴片。','Water in Unreal, with mesh, splats and PNG billboard from left to right.')
+    },
+    {
+      name:t('对照与测量','Compare & measure'),title:t('分开读画质和 GPU 耗时','Read image quality and GPU time separately'),
+      action:t('在相同机位看薄烟边缘、浪尖反光和帧间变化。测水体性能时，每种表示单独跑四轮，记录 GPU 帧耗时。三路同屏时画面上的 FPS 反映整个场景。','Inspect wisps, crest highlights and frame-to-frame changes from a matched view. For water timings, run each representation on its own four times and record GPU frame time. The live FPS in the three-way view covers the whole scene.'),
+      input:t('对齐的回放与各路线的独立测量','Matched replays and separate timing runs'),
+      output:t('画质对照、GPU 中位数和第 95 百分位','Visual comparison, median and 95th-percentile GPU time'),
+      picture:'studies/unreal-replays/gs.webp',caption:t('烟雾高斯单路运行时的 Unreal 读数。水体的独立测量见下方「表示对照」。','Live Unreal counters for the smoke splats alone. The water timings are in the representation study below.')
+    }
+  ];
+  function node(i,branch=''){
+    const step=steps[i], fullname=branch?branch+' · '+step.name:step.name;
+    return `<button type="button" data-stage="${i}" aria-pressed="${i===selected}" aria-label="${fullname}" aria-controls="${id}-detail-${i}">${step.name}</button>`;
+  }
+  function lane(label,indices){
+    return `<div class="gs-flow-lane"><h3>${label}</h3>${indices.map(i=>node(i,label)).join('')}</div>`;
+  }
+  return `<section id="${id}" class="gs-pipeline" data-study-pipeline="${id}" data-paper-stop aria-labelledby="${id}-title">
+    <header><h2 id="${id}-title">${t('从 Houdini 到 Unreal','From Houdini to Unreal')}</h2>
+      <p>${t('选一个节点，跟着一帧烟雾或水面，从源模拟走到 Unreal 里的测量结果。','Select a step to follow a smoke or water frame from its source simulation to the measurements in Unreal.')}</p></header>
+    <div class="gs-flow-layout">
+      <div class="gs-flow-map" role="group" aria-label="${t('烟雾和水体的制作流程','Smoke and water workflow')}">
+        ${node(0)}
+        <div class="gs-flow-branches">${lane(t('烟雾','Smoke'),[1,2,3])}${lane(t('水体','Water'),[4,5,6])}</div>
+        ${node(7)}${node(8)}
+      </div>
+      <div class="gs-flow-detail">${steps.map((s,i)=>`<section class="chapter-note" tabindex="-1" id="${id}-detail-${i}" aria-labelledby="${id}-heading-${i}" ${i===selected?'':'hidden'}>
+        <h3 id="${id}-heading-${i}">${s.title}</h3><p>${s.action}</p>
+        <figure><img src="${archiveAsset(s.picture)}" loading="lazy" alt="${s.caption}"><figcaption aria-hidden="true">${s.caption}</figcaption></figure>
+        <dl><div><dt>${t('输入','Input')}</dt><dd>${s.input}</dd></div><div><dt>${t('输出','Output')}</dt><dd>${s.output}</dd></div></dl>
+      </section>`).join('')}<button type="button" class="gs-flow-return">${t('↑ 回到流程图','↑ Back to the workflow')}</button></div>
+    </div></section>`;
+}
+
 function gaussianCase(project) {
   const modes = [['smoke',t('烟雾','Smoke')],['water',t('水体','Water')],['kernel',t('核宽示意','Kernel study')]];
   return `${gaussianIntro(project)}
   ${gaussianRecordings()}
+  ${gaussianPipeline()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选「局部放大」，把取景框移到薄烟边缘。选「原色高斯 / 调色高斯」可以在相同几何上检查调色效果。','Choose Detail ×3 and move the crop to the thin edge of the plume. Select Original / graded splats to inspect the colour change on the same geometry.')}</li>
     <li>${t('切到水体，拖到一帧有反光的画面，再切换高斯和 PNG 贴片。取景框留在原位，下方列出对应表示的实测 GPU 耗时。','Switch to Water and scrub to a reflection. Change between splats and the PNG billboard. The crop stays in place and the GPU table follows the selected representation.')}</li>
@@ -201,6 +294,19 @@ function gaussianCase(project) {
 
 function wireGaussianCase(lab) {
   const compact=lab.hasAttribute('data-gs-card');
+  if(!compact){
+    const diagram=root.querySelector('#gaussian-pipeline');
+    const map=diagram.querySelector('.gs-flow-map'), detail=diagram.querySelector('.gs-flow-detail');
+    map.addEventListener('click',event=>{
+      if(!event.target.closest('[data-stage]')||!matchMedia('(max-width:720px)').matches)return;
+      detail.querySelector('.chapter-note:not([hidden])').focus({preventScroll:true});
+      detail.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    diagram.querySelector('.gs-flow-return').onclick=()=>{
+      map.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      diagram.scrollIntoView({block:'start',behavior:'instant'});
+    };
+  }
   const stopRecording=compact?null:wireGaussianRecordings(root.querySelector('.gs-recordings'));
   const find = selector => lab.querySelector(selector);
   const layer = find('[data-gs-layer]'), slider = find('[data-gs-frame]'), play = find('[data-gs-play]');
