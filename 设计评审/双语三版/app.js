@@ -209,8 +209,10 @@ function render(){
   const homeView = ()=>layout==='folio'?folioWall():layout?alternateWall():projectWall();
   const mast=siteBuild?root.querySelector('.folio-mast:has([data-language])'):null;
   const focused=mast?.contains(document.activeElement)?document.activeElement:null;
-  root.innerHTML='<a class="skip" href="#content">'+t('跳至正文','Skip to content')+'</a><div class="sheet">'+header()+'<main id="content" tabindex="-1">'+(page==='home'?homeView():layout==='folio'?folioDetail():page==='ocean'?oceanPage():page==='tools'?toolPage():sectionPage())+'</main>'+(layout==='folio'?folioFooter():page==='home'?'':foot())+'</div>'+
+  const markup='<a class="skip" href="#content">'+t('跳至正文','Skip to content')+'</a><div class="sheet">'+header()+'<main id="content" tabindex="-1">'+(page==='home'?homeView():layout==='folio'?folioDetail():page==='ocean'?oceanPage():page==='tools'?toolPage():sectionPage())+'</main>'+(layout==='folio'?folioFooter():page==='home'?'':foot())+'</div>'+
     '<aside class="review-nav" aria-label="'+t('设计评审','Design review')+'"><a href="directions.html?lang='+lang+'">'+t('比较内页版式','Compare detail layouts')+' →</a>'+(page==='ocean'||page==='tools'?'<div>'+['a','b','c'].map(v=>'<a href="'+routes(page,v)+'" '+(v===edition?'aria-current="true"':'')+'>'+v.toUpperCase()+'</a>').join('')+'</div>':'')+'</aside>';
+  const reel=page==='motion'&&root.querySelector('#motion-reel iframe');
+  if(reel)translateMotionPage(markup,reel);else root.innerHTML=markup;
   if(mast){
     const incoming=root.querySelector('.folio-mast');
     // Keep the header and focused controls alive across Astro page swaps.
@@ -281,7 +283,7 @@ function render(){
     if(pluginLab)release=wireHoudiniCase(pluginLab);
     else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
     else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
-    else if(page==='motion')release=wireCaseVideo(root.querySelector('#title-animation video'));
+    else if(page==='motion')release=wireMotionPage();
     else if(page==='kia')release=wireKiaCase(root.querySelector('.kia-case'));
     else if(page==='procedural')release=wireModelCase(root.querySelector('.model-case'));
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));

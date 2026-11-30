@@ -104,9 +104,12 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
             <figcaption><strong>{tr('动态图形作品集','Motion Showreel')} · 1:20</strong><a href="https://vimeo.com/1137571589">Vimeo ↗</a></figcaption>
             <iframe title={tr('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
           </figure></noscript>
-          <h2>{tr('《凸变英雄X》片名动态设计','To Be Hero X title motion design')}</h2>
+          <nav aria-label={tr('本页作品','On this page')}><a href="#motion-2d">{tr('2D 动态设计','2D Motion Graphics')}</a> · <a href="#motion-3d">{tr('3D 动态设计','3D Motion Graphics')}</a></nav>
+          <h2 id="motion-2d">{tr('2D 动态设计','2D Motion Graphics')}</h2><h3>{tr('《凸变英雄X》片名动态设计','To Be Hero X title motion design')}</h3>
           <video controls playsinline preload="none" width="1280" height="720" aria-label={tr('《凸变英雄X》片名动画','To Be Hero X title animation')} poster={base+'motion-graphics/to-be-hero-x-title.webp'} src={base+'motion-graphics/to-be-hero-x-title.mp4'}></video>
-          <a href={base+'projects/oneplus-pad.html?lang='+edition}>OnePlus Pad →</a>
+          <h2 id="motion-3d">{tr('3D 动态设计','3D Motion Graphics')}</h2>
+          <noscript>{[['OPPO Monroe','oppo-monroe'],['OnePlus Buds 2','oneplus-buds2']].map(([label,file])=><figure><figcaption>{label}</figcaption><video controls playsinline preload="none" width="1280" height="720" poster={base+'motion-graphics/'+file+'.webp'} src={base+'motion-graphics/'+file+'.mp4'}></video></figure>)}</noscript>
+          <a href={base+'projects/oneplus-pad.html?lang='+edition+'#pad-shots'}>OnePlus Pad →</a>
         </section>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='home' && <noscript><a href={base+'projects/fx-work.html?lang='+edition+'#fx-reel'}>FX Demo Reel · 1:52 →</a></noscript>}

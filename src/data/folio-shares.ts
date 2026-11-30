@@ -16,8 +16,8 @@ export const sharePages = [
   },
   {
     id: 'motion', path: 'projects/motion-graphics',
-    en: {title: 'Motion Graphics · Scout Liao', description: 'Watch Scout Liao’s motion graphics showreel, play the To Be Hero X title animation and explore two shots from the OnePlus Pad commercial.'},
-    zh: {title: '动态图形 · Scout Liao', description: '观看 Scout Liao 的动态图形作品集、《凸变英雄X》的片名动画与 OnePlus Pad 的两段广告镜头。'}
+    en: {title: 'Motion Graphics · Scout Liao', description: 'Watch Scout Liao’s showreel and explore 2D title animation for To Be Hero X and 3D product shots for OPPO and OnePlus.'},
+    zh: {title: '动态图形 · Scout Liao', description: '观看 Scout Liao 的动态图形作品集，在同一页选看《凸变英雄X》等二维动画，以及 OPPO 和 OnePlus 的三维产品广告镜头。'}
   },
   {
     id: 'cv', path: 'cv',
