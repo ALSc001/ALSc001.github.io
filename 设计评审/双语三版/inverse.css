@@ -67,11 +67,43 @@
   .inv-compare-head {align-items:center}
 }
 .folio-grid [data-project-tile=inverse] .score-plot,.inv-pick .score-plot {view-transition-name:project-inverse}
-.inv-intro h1:has(span) {max-width:none}
-.inv-intro h1 span {display:inline-block;white-space:nowrap}
+.inverse-paper h1 {max-width:24ch}
+.inv-branches {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 28px}
+.inv-branches a {display:grid;grid-template-columns:minmax(56px,26%) 1fr auto;align-items:center;gap:12px;min-width:0;padding:10px;
+  border:1px solid var(--edge);color:var(--ink);text-decoration:none;border-radius:4px}
+.inv-branches a:is(:hover,:focus-visible) {color:var(--blue);border-color:var(--blue)}
+.inv-branches img,.inv-wave-thumb {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.inv-wave-thumb {overflow:hidden;position:relative;background:#111}
+.inv-wave-thumb img {position:absolute;width:200%;max-width:none;height:300%;left:-100%;top:-100%;object-fit:fill}
+.inv-branches strong,.inv-branches small {display:block}
+.inv-branches strong {font:500 clamp(20px,2.1vw,28px)/1.2 var(--serif)}
+.inv-branches small,.inv-field figcaption {color:var(--muted);font-size:14px;line-height:1.4;margin-top:3px}
+.inv-branches b {font-weight:400;color:var(--blue)}
+.inv-records {overflow-x:auto;margin:16px 0;font-variant-numeric:tabular-nums}
+.inv-records table {border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+.inv-records :is(th,td) {border-bottom:1px solid var(--edge);padding:9px 7px;font-weight:400}
+.inv-records thead th {font:13px/1.4 var(--folio-meta);color:var(--muted);white-space:normal}
+.inv-records :is(th,td):nth-child(-n+2) {text-align:start}
+.inv-records tbody :last-child {color:var(--blue)}
+.inv-records tbody button {border:0;background:none;padding:0 4px;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.inv-speed-check {margin:14px 0;border-block:1px solid var(--edge);padding:0 0 4px}
+.inv-speed-check summary {padding:12px 0;color:var(--blue);cursor:pointer}
+.inv-speed-check p {max-width:72ch;line-height:1.55}
+.inverse-paper .study-pipeline .chapter-steps {display:flex;flex-wrap:wrap}
+.inverse-paper .study-pipeline .chapter-steps button {flex:1 1 100px;min-height:44px}
+.inv-field {display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:20px}
+.inv-field h2 {margin:0;font:500 clamp(24px,3vw,38px)/1.2 var(--serif)}
+.inv-field p {font-size:clamp(16px,1.5vw,20px);line-height:1.6}
+.inv-field figure {margin:0}
+.inv-field img {display:block;width:100%;height:auto}
 .inv-surfaces figcaption {color:var(--ink)}
 @media(max-width:640px){
-  .inv-intro h1:has(span) {font-size:clamp(30px,9.8vw,48px)}
+  .inv-branches,.inv-field {grid-template-columns:minmax(0,1fr)}
+  .inv-branches {gap:6px}
+  .inv-branches a {grid-template-columns:72px 1fr auto}
+  .inv-records :is(th,td) {padding:6px 4px;font-size:13px}
+  .inv-records td:nth-child(2) {white-space:normal}
+  .inv-records thead th {font-size:11px}
   .inv-pick .score-readout small {margin-left:auto}
 }
 .wave-card-lab {display:grid;gap:12px;margin:4px 0 16px;color:var(--ink)}

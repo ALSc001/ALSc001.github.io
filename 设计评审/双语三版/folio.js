@@ -363,10 +363,12 @@ function wireViewCopy(section,share,anchor,pause){
   return ()=>clearTimeout(notice);
 }
 
+const studyStages=new Map();
 function studyPipeline(id,title,steps){
-  return `<section class="study-pipeline" data-study-pipeline aria-label="${title}"><h2>${title}</h2>
-    <div class="chapter-steps" role="group" aria-label="${t('选择流程阶段','Select a pipeline stage')}">${steps.map(([name],i)=>`<button type="button" data-stage="${i}" aria-controls="${id}-${i}" aria-pressed="${i===0}">${name}</button>`).join('')}</div>
-    ${steps.map(([name,detail],i)=>`<div id="${id}-${i}" class="chapter-note" ${i?'hidden':''}><h3>${name}</h3><p>${detail}</p></div>`).join('')}</section>`;
+  const selected=studyStages.get(id)??0;
+  return `<section class="study-pipeline" data-study-pipeline="${id}" aria-label="${title}"><h2>${title}</h2>
+    <div class="chapter-steps" role="group" aria-label="${t('选择流程阶段','Select a pipeline stage')}">${steps.map(([name,,signal],i)=>`<button type="button" data-stage="${i}" aria-controls="${id}-${i}" aria-pressed="${i===selected}">${signal?`<small>${signal}</small>`:''}${name}</button>`).join('')}</div>
+    ${steps.map(([name,detail],i)=>`<div id="${id}-${i}" class="chapter-note" ${i===selected?'':'hidden'}><h3>${name}</h3><p>${detail}</p></div>`).join('')}</section>`;
 }
 function studyPapers(items){
   return '<section class="study-references"><h3>'+t('相关汇报与图解','Related presentations')+'</h3><ul>'+items.map(([file,title,info])=>'<li><a href="'+archiveAsset('studies/'+file+'.pdf')+'" target="_blank" rel="noopener">'+title+' ↗</a><small>'+info+'</small></li>').join('')+'</ul></section>';
@@ -381,7 +383,10 @@ function studyReader(title,items,deck,count,extra=''){
 function wireStudyReaders(){
   for(const diagram of root.querySelectorAll('[data-study-pipeline]')){
     const buttons=diagram.querySelectorAll('[data-stage]'),notes=diagram.querySelectorAll('.chapter-note');
-    buttons.forEach((button,i)=>button.onclick=()=>buttons.forEach((item,j)=>{item.setAttribute('aria-pressed',String(i===j));notes[j].hidden=i!==j}));
+    buttons.forEach((button,i)=>button.onclick=()=>{
+      studyStages.set(diagram.dataset.studyPipeline,i);
+      buttons.forEach((item,j)=>{item.setAttribute('aria-pressed',String(i===j));notes[j].hidden=i!==j});
+    });
   }
   root.querySelectorAll('.report-deck').forEach(section=>{
     const img=section.querySelector('img'),slider=section.querySelector('input');

@@ -40,3 +40,21 @@ test('the paper outline follows reading position and restores a linked forecast'
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   }
 });
+
+test('a wave candidate opens the matching replay and carries its frame to Houdini', async ({ page }) => {
+  await page.goto('/projects/inverse-waves.html?lang=en#wave-candidates');
+  await page.locator('[data-open-candidate="4"]').click();
+  const replay = page.locator('#inverse-replay');
+  await expect(page).toHaveURL(url => url.hash === '#inverse-replay');
+  await expect(replay.locator('[data-col-a]')).toHaveText('C5');
+  await expect(replay.locator('[data-col-b]')).toHaveText('C3');
+  await replay.locator('[data-inv-frame]').fill('54');
+  await expect(replay.locator('[data-inv-clock]')).toContainText('1205');
+  const handoff = new URL(await page.locator('[data-open-wave-case]').getAttribute('href'));
+  expect(handoff.hash).toBe('#p05-flow');
+  expect(handoff.searchParams.get('labFlowSet')).toBe('5');
+  expect(handoff.searchParams.get('labFlowFrame')).toBe('54');
+  await page.locator('[data-language]').click();
+  await expect(replay.locator('[data-inv-clock]')).toContainText('帧 1205');
+  await expect(replay.locator('[data-col-a]')).toHaveText('C5');
+});
