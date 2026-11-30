@@ -151,8 +151,12 @@ function loadFolioState(){
   }
   if(siteBuild && (page==='home'||page==='labOcean')){
     sweepState.parameter=Math.max(0,sweepParameters.findIndex(p=>p.key===query.get('sweep')));
-    sweepState.level=bounded('sweepLevel',0,3,3);
+    sweepState.level=page==='home'?bounded('sweepLevel',0,2,1):bounded('sweepLevel',0,3,3);
     sweepState.frame=bounded('sweepSample',0,95,48);
+    if(page==='home'){
+      fluidCardState.panel=routeURL.hash==='#p05-replay'||query.get('labDemo')==='replay'?'replay':'sweep';
+      fluidCardState.view=['clay','pair'].includes(query.get('sweepView'))?query.get('sweepView'):'render';
+    }
   }
   if(page==='home'||page==='tools'||page==='labOcean'){
     p05Pair.other=bounded('versus',1,5,5)-1;
@@ -269,8 +273,12 @@ function visitURL(href){
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
   if(siteBuild && (page==='home'||page==='labOcean')&&(homeURL||pluginURL)){
     values.sweep=sweepState.parameter?sweepParameters[sweepState.parameter].key:null;
-    values.sweepLevel=sweepState.level!==3?sweepState.level:null;
+    values.sweepLevel=sweepState.level!==(homeURL?1:3)?sweepState.level:null;
     values.sweepSample=sweepState.frame!==48?sweepState.frame:null;
+    if(page==='home'&&homeURL){
+      values.labDemo=fluidCardState.panel==='replay'?'replay':null;
+      values.sweepView=fluidCardState.view==='render'?null:fluidCardState.view;
+    }
   }
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
   if(page==='procedural'&&(url.pathname.endsWith('/sci-fi-gun.html')||url.searchParams.get('p')==='procedural')){
