@@ -115,6 +115,7 @@ const filmPlayback=new Map();
 function wireFullFilms(){
   const players=[...root.querySelectorAll('[data-full-film] video')];
   if(!players.length)return ()=>{};
+  const stopTimelines=[...root.querySelectorAll('[data-film-test]')].map(wireFilmTestTimeline);
   function pauseOtherFilms(event){
     if(event.target.tagName!=='VIDEO')return;
     for(const video of players){
@@ -134,6 +135,7 @@ function wireFullFilms(){
   }
   return ()=>{
     root.removeEventListener('play',pauseOtherFilms,true);
+    stopTimelines.forEach(stop=>stop());
     for(const video of players){
       filmPlayback.set(video.src,{time:video.currentTime,rate:video.playbackRate,playing:!video.paused&&!video.ended});
       video.pause();
@@ -163,15 +165,84 @@ function trackedRobotRig(){
     </div></div>
   </section>`;
 }
+function filmAnimationTests(){
+  const tests=[
+    ['run',t('跑步循环','Run cycle'),700,1080,84],
+    ['look-up',t('抬头特写 · 白模','Looking up · Clay pass'),1920,818,101],
+    ['clay-motion',t('上半身动作 · 灰模','Upper body · Clay pass'),638,272,66],
+    ['weight-shift',t('全身迈步 · 带材质','Stepping · Textured'),700,1080,121]
+  ];
+  function card([file,title,width,height,frames]){
+    const src=fxMedia('f1160-tests/'+file);
+    return `<figure class="film-test" data-full-film data-film-test="${height>width?'portrait':'landscape'}" aria-labelledby="test-${file}">
+      <video controls loop playsinline preload="metadata" width="${width}" height="${height}" src="${src}.mp4" poster="${src}.webp" aria-label="${title}"></video>
+      <figcaption><h3 id="test-${file}">${title}</h3>
+        <div class="film-test-frames"><button type="button" data-test-play aria-label="${t('播放','Play')} · ${title}">▶</button><input type="range" min="1" max="${frames}" value="1" step="1" disabled aria-label="${title} · ${t('逐帧拖动','Scrub by frame')}"><span data-test-frame>1 / ${frames}</span></div>
+      </figcaption></figure>`;
+  }
+  return `<section id="animation-tests" class="film-tests" data-paper-stop aria-labelledby="film-tests-title">
+    <h2 id="film-tests-title">${t('角色动画测试','Character animation tests')}</h2>
+    <p>${t('播放一段测试可循环看动作，也可以拖动画面下方的时间轴，停在落脚、抬头或重心转移的那一帧。','Play a test on a loop, or drag the slider below it to stop on a footfall, a head turn or a shift in weight.')}</p>
+    <div class="film-test-row">${tests.slice(0,2).map(card).join('')}</div>
+    <div class="film-test-row">${tests.slice(2).map(card).join('')}</div>
+  </section>`;
+}
+function wireFilmTestTimeline(card){
+  const video=card.querySelector('video'),range=card.querySelector('input'),readout=card.querySelector('[data-test-frame]');
+  const play=card.querySelector('[data-test-play]'),title=card.querySelector('h3').textContent;
+  const total=Number(range.max),fps=24;
+  let animation=0;
+  function sync(){
+    range.disabled=video.readyState<1;
+    const frame=Math.min(total,Math.floor(video.currentTime*fps)+1);
+    range.value=String(frame);
+    const value=frame+' / '+total;
+    if(readout.textContent!==value||!range.hasAttribute('aria-valuetext')){
+      readout.textContent=value;
+      range.setAttribute('aria-valuetext',t('第 '+frame+' 帧，共 '+total+' 帧','Frame '+frame+' of '+total));
+    }
+  }
+  function follow(){
+    sync();
+    if(!video.paused)animation=requestAnimationFrame(follow);
+  }
+  function updatePlay(){
+    play.textContent=video.paused?'▶':'Ⅱ';
+    play.setAttribute('aria-label',(video.paused?t('播放','Play'):t('暂停','Pause'))+' · '+title);
+  }
+  function start(){updatePlay();cancelAnimationFrame(animation);follow()}
+  function stop(){updatePlay();cancelAnimationFrame(animation);sync()}
+  function seek(){
+    const frame=Number(range.value);
+    video.pause();
+    video.currentTime=frame===1?0:(frame-.5)/fps;
+    sync();
+  }
+  range.oninput=seek;
+  play.onclick=()=>{
+    if(video.paused)video.play().catch(()=>updatePlay());
+    else video.pause();
+  };
+  video.onplay=start;
+  video.onpause=stop;
+  video.onloadedmetadata=video.onseeked=sync;
+  sync();
+  return ()=>{
+    cancelAnimationFrame(animation);
+    video.onplay=video.onpause=video.onloadedmetadata=video.onseeked=null;
+    range.oninput=null;
+    play.onclick=null;
+  };
+}
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出碎墙的镜头，从清理背景、重建场景与相机投影，到刚体碎裂模拟。两幅画面共用 59 帧，可以停在同一帧分别检查车头、碎片和尘雾。','For this personal study I recreated the shot of a red car breaking through a wall, from background cleanup and environment modeling to camera projection and Houdini rigid-body simulation. Both panels share a 59-frame timeline so you can compare the debris around the car.');
   return `<a class="back-wall" href="${routes('home')}#archive">← ${t('返回往期作品','Back to portfolio archive')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):'Houdini RBD'}</p><h1>${title}</h1><p>${copy}</p>
-      ${film?`<nav class="film-chapter-links" aria-label="${t('制作过程','Making of')}"><a class="film-character-jump" href="#character-design">${t('角色设计与材质','Character design and materials')} ↓</a><a class="film-character-jump" href="#maya-rigging">${t('Maya 绑定','Maya rigging')} ↓</a></nav>`:''}</header>
+      ${film?`<nav class="film-chapter-links" aria-label="${t('制作过程','Making of')}"><a class="film-character-jump" href="#character-design">${t('角色设计与材质','Character design and materials')} ↓</a><a class="film-character-jump" href="#maya-rigging">${t('Maya 绑定','Maya rigging')} ↓</a><a class="film-character-jump" href="#animation-tests">${t('动画测试','Animation tests')} ↓</a></nav>`:''}</header>
     ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):fullFilm(t('完整练习 · 双幅同步','Full study · synchronized comparison'),'fx/free-guy-rbd.mp4','fx/free-guy-rbd-cover.webp','https://www.scoutl.com/raylux-2-1')}
-    ${film?f1160Characters()+trackedRobotRig():''}
+    ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():''}
     ${fxDesk(projectShots())}${film?'':studyReader(t('场景是怎样搭起来的','Building the shot'),[[t('清理底片','Clean plate'),t('从一帧照片中移走人物和已有特效，只保留建筑。','I painted out people and effects in a single frame to isolate the building.')],[t('环境建模','Environment model'),t('用简化几何还原建筑，让投影贴图承担表面细节。','I blocked out the building with simple geometry and used projected textures for surface detail.')],[t('相机投影','Camera projection'),t('展开模型 UV，从选定的相机投射清理后的图像。拖上方时间轴，观察汽车撞出后露出的立面。','I unwrapped the model and projected the clean plate from the shot camera. Scrub the timeline above to see the facade revealed by the impact.')]])}`;
 }
 
