@@ -51,7 +51,7 @@ for (const lang of ['en', 'zh']) {
     await expect(clips).toHaveCount(9);
     await open(clips.nth(7));
     const excerpt = station.locator('video');
-    await expect(excerpt).toHaveAttribute('src', /\/crack\.mp4$/);
+    await expect(excerpt).toHaveAttribute('data-clip', 'crack');
     await expect.poll(() => excerpt.evaluate(v => !v.paused && v.currentTime > 0.1)).toBe(true);
     await excerpt.evaluate(v => { v.pause(); v.currentTime = 1; });
     await open(page.locator('[data-language]'));

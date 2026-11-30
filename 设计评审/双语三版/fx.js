@@ -130,6 +130,7 @@ const filmPlayback=new Map();
 let wallFilmView=null;
 let wallComparisonOpen=false;
 let wallBreakIndex=0;
+let wallClipPlayback={time:0,playing:false};
 function wallBreaks(){
   return [
     ['car',142,t('车辆材质','Car look development'),t('看转台上的白车逐渐露出红漆、磨损和轮胎材质。','Follow the turntable as the white car takes on red paint, worn patches and tire materials.')],
@@ -150,7 +151,7 @@ function freeGuyBreakdowns(){
     <h2 id="wall-break-title">${t('后期制作拆解','Production breakdowns')}</h2>
     <p>${t('选一段循环看制作过程。每个时间码对应它在完整影片里的位置。','Select a clip to loop that part of the process. The timecodes mark each clip’s place in the full film.')}</p>
     <div class="wall-break-layout"><figure data-full-film>
-      <video controls playsinline loop muted preload="none" width="1280" height="720" src="${wallBreakMedia(key+'.mp4')}" poster="${wallBreakMedia(key+'.webp')}" aria-label="${label}"></video>
+      <video controls playsinline loop muted preload="auto" width="1280" height="720" data-clip="${key}" poster="${wallBreakMedia(key+'.webp')}" aria-label="${label}"></video>
       <figcaption><strong>${label}</strong><p>${note}</p></figcaption></figure>
       <div class="wall-break-menu" role="group" aria-label="${t('选择拆解片段','Select a breakdown clip')}">${clips.map(([id,frame,name],i)=>
         `<button type="button" data-wall-clip="${i}" aria-pressed="${i===wallBreakIndex}"><img loading="lazy" alt="" src="${wallBreakMedia(id+'.webp')}"><span><small>${guideClock(frame/24)}</small>${name}</span></button>`).join('')}</div>
@@ -159,6 +160,29 @@ function freeGuyBreakdowns(){
 function wireWallBreakdowns(section){
   const clips=wallBreaks(),video=section.querySelector('video');
   const menu=section.querySelector('.wall-break-menu');
+  let detach=null,pending=null;
+  function loadClip(time,playing){
+    video.onloadedmetadata=null;
+    detach?.();
+    pending={time,playing};
+    video.onloadedmetadata=()=>{
+      if(pending.time)video.currentTime=pending.time;
+      if(pending.playing)video.play().catch(()=>{});
+      pending=null;
+      video.onloadedmetadata=null;
+    };
+    detach=attachFxClip(video,wallBreakMedia(video.dataset.clip+'.mp4'));
+  }
+  const observer=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){
+      if(!detach)loadClip(wallClipPlayback.time,wallClipPlayback.playing);
+      observer.disconnect();
+    }
+  },{rootMargin:'160px 0px'});
+  observer.observe(video);
+  if(wallClipPlayback.time||wallClipPlayback.playing)loadClip(wallClipPlayback.time,wallClipPlayback.playing);
+  function cancelPendingPlay(event){if(pending&&event.target!==video)pending.playing=false}
+  root.addEventListener('play',cancelPendingPlay,true);
   menu.onclick=event=>{
     const button=event.target.closest('button[data-wall-clip]');
     if(!button)return;
@@ -167,16 +191,25 @@ function wireWallBreakdowns(section){
     if(index!==wallBreakIndex){
       wallBreakIndex=index;
       video.poster=wallBreakMedia(key+'.webp');
-      video.src=wallBreakMedia(key+'.mp4');
+      video.dataset.clip=key;
       video.setAttribute('aria-label',label);
       section.querySelector('figcaption strong').textContent=label;
       section.querySelector('figcaption p').textContent=note;
       for(const item of menu.children)item.setAttribute('aria-pressed',String(item===button));
-    }else video.currentTime=0;
-    video.play().catch(()=>{});
+      loadClip(0,true);
+    }else if(!detach)loadClip(0,true);
+    else if(pending){pending.time=0;pending.playing=true}
+    else {video.currentTime=0;video.play().catch(()=>{})}
     if(event.detail&&matchMedia('(max-width:760px)').matches&&video.getBoundingClientRect().top<0){
       video.scrollIntoView({block:'center',behavior:'instant'});
     }
+  };
+  return ()=>{
+    wallClipPlayback=pending??{time:video.currentTime,playing:!video.paused&&!video.ended};
+    observer.disconnect();
+    root.removeEventListener('play',cancelPendingPlay,true);
+    video.onloadedmetadata=null;
+    detach?.();
   };
 }
 function freeGuyFilm(){
@@ -207,7 +240,8 @@ function wireFullFilms(){
   }
   root.addEventListener('play',pauseOtherFilms,true);
   const breakdowns=root.querySelector('#post-breakdown');
-  if(breakdowns)wireWallBreakdowns(breakdowns);
+  const stopWallBreaks=breakdowns&&wireWallBreakdowns(breakdowns);
+  const wallClip=breakdowns?.querySelector('video');
   const quick=root.querySelector('.wall-quick');
   if(quick)quick.ontoggle=()=>{if(!quick.open)quick.querySelector('video').pause()};
   const wall=root.querySelector('.wall-film');
@@ -218,6 +252,7 @@ function wireFullFilms(){
     wall.querySelectorAll('[data-wall-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   };
   for(const video of players){
+    if(video===wallClip)continue;
     const prior=filmPlayback.get(video.src);
     if(!prior)continue;
     if(prior.time>0){
@@ -230,8 +265,10 @@ function wireFullFilms(){
   return ()=>{
     if(quick)wallComparisonOpen=quick.open;
     root.removeEventListener('play',pauseOtherFilms,true);
+    stopWallBreaks?.();
     stopTimelines.forEach(stop=>stop());
     for(const video of players){
+      if(video===wallClip)continue;
       filmPlayback.set(video.src,{time:video.currentTime,rate:video.playbackRate,playing:!video.paused&&!video.ended});
       video.pause();
     }
