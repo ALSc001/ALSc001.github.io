@@ -1,14 +1,14 @@
 // The nine plates follow the order of the original F1160 character gallery.
 const f1160Plates=[
-  ['人形机器人 · 灰模三视图','Humanoid · clay model, three views'],
-  ['人形机器人 · 暗背景材质测试','Humanoid · material study on black'],
-  ['人形机器人 · 正面机械结构','Humanoid · exposed mechanisms, front view'],
-  ['人形机器人 · 背部装甲','Humanoid · back armor'],
-  ['人形机器人 · 正面装甲','Humanoid · front armor'],
-  ['履带机器人 · 后侧','Tracked robot · rear three-quarter view'],
-  ['履带机器人 · 正面','Tracked robot · front view'],
-  ['履带机器人 · 侧面','Tracked robot · side view'],
-  ['人形机器人 · 三向结构图','Humanoid · structure from three angles']
+  ['人形机器人 · 灰模三视图','Humanoid · clay model, three views',603],
+  ['人形机器人 · 暗背景材质测试','Humanoid · material study on black',259],
+  ['人形机器人 · 正面机械结构','Humanoid · exposed mechanisms, front view',214],
+  ['人形机器人 · 背部装甲','Humanoid · back armor',259],
+  ['人形机器人 · 正面装甲','Humanoid · front armor',259],
+  ['履带机器人 · 后侧','Tracked robot · rear three-quarter view',268],
+  ['履带机器人 · 正面','Tracked robot · front view',268],
+  ['履带机器人 · 侧面','Tracked robot · side view',259],
+  ['人形机器人 · 三向结构图','Humanoid · structure from three angles',588]
 ];
 let f1160StripPosition=0;
 
@@ -24,21 +24,21 @@ function f1160Characters(){
     <h2 id="character-title">${t('角色设计与材质','Character design and materials')}</h2>
     <div class="character-feature">
       <div class="character-notes">
-        <h3>${t('建模与贴图','Modeling &amp; texturing')}</h3>
+        <div><h3>${t('建模与贴图','Modeling &amp; texturing')}</h3>
         <p>${t('我在 Blender 里制作了两台机器人，再用 Substance 3D Painter 绘制贴图。人形机器人露出细长的关节，矮小的履带机器人则用黄色外壳包住底盘。','I modeled both robots in Blender and textured them in Substance 3D Painter. The humanoid exposes its slender joints. The smaller tracked robot has a yellow shell around its chassis.')}</p>
-        <h3>${t('材质与灯光','Look development')}</h3>
+        </div><div><h3>${t('材质与灯光','Look development')}</h3>
         <p>${t('我用 Blender Cycles 检查材质。黄色漆面边缘露出的金属会接住亮光，下方的深色履带则让轮廓沉下来。','I checked the materials in Blender Cycles. Bare metal catches the light along the edges of the yellow paint, while the dark treads give the base a heavier silhouette.')}</p>
+        </div>
       </div>
       <img class="character-portrait" src="${fxMedia('f1160-characters/hero.webp')}" width="1200" height="2007" alt="${t('黄色履带机器人，方形显示屏和带磨痕的金属外壳','Yellow tracked robot with a square display and worn metal housing')}" loading="lazy">
     </div>
     <div class="character-gallery">
-      <header><h3>${galleryTitle}</h3><span>${t('9 张','9 images')}</span></header>
-      <div class="character-strip-wrap">
+      <header><h3>${galleryTitle}</h3><div class="character-gallery-tools"><span>${t('9 张','9 images')}</span>
         ${arrow('data-strip-step',-1,t('向前翻图集','Scroll gallery back'))}
-        <div class="character-strip">
-          ${f1160Plates.map((plate,i)=>`<button type="button" class="character-thumb" data-plate="${i}" aria-haspopup="dialog" aria-label="${t('查看','Open')} ${i+1} / 9 · ${t(...plate)}"><img src="${characterPlate(i,true)}" width="220" height="510" alt="" loading="lazy"></button>`).join('')}
-        </div>
         ${arrow('data-strip-step',1,t('向后翻图集','Scroll gallery forward'))}
+      </div></header>
+      <div class="character-strip">
+        ${f1160Plates.map(([zh,en,width],i)=>`<button type="button" class="character-thumb" data-plate="${i}" aria-haspopup="dialog" aria-label="${t('查看','Open')} ${i+1} / 9 · ${t(zh,en)}" title="${t(zh,en)}"><img src="${characterPlate(i,true)}" width="${width}" height="460" alt="" loading="lazy"></button>`).join('')}
       </div>
     </div>
     <dialog class="character-lightbox" aria-label="${galleryTitle}">
@@ -60,9 +60,7 @@ function wireF1160Characters(section){
     forward.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
   }
   function scrollStrip(direction){
-    const stride=thumbs[1].offsetLeft-thumbs[0].offsetLeft;
-    const step=Math.max(1,Math.floor(strip.clientWidth/stride));
-    strip.scrollBy({left:direction*step*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    strip.scrollBy({left:direction*strip.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   function show(number){
     index=(number+thumbs.length)%thumbs.length;
