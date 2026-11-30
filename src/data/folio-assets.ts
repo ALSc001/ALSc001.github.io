@@ -8,6 +8,7 @@ import paper from '../../设计评审/双语三版/reconstruction.js?raw';
 import spectrum from '../../设计评审/双语三版/inverse-spectrum.js?raw';
 import inverse from '../../设计评审/双语三版/inverse.js?raw';
 import gaussian from '../../设计评审/双语三版/gaussian.js?raw';
+import gaussianTraining from '../../设计评审/双语三版/gaussian-training.js?raw';
 import fx from '../../设计评审/双语三版/fx.js?raw';
 import cv from '../../设计评审/双语三版/cv.js?raw';
 import interactions from '../../设计评审/双语三版/project-interactions.js?raw';
@@ -28,7 +29,7 @@ import gaussianStyle from '../../设计评审/双语三版/gaussian.css?raw';
 import fxStyle from '../../设计评审/双语三版/fx.css?raw';
 import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 
-const pageScript = [wall, folio, labUI, sweeps, paper, spectrum, inverse, gaussian, fx, cv, interactions, app].join('\n;\n');
+const pageScript = [wall, folio, labUI, sweeps, paper, spectrum, inverse, gaussian, gaussianTraining, fx, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
   const labChapters = ${JSON.stringify(labCopy)};
   const localizedSharePaths = ${JSON.stringify(sharePaths)};

@@ -267,6 +267,7 @@ function gaussianCase(project) {
   return `${gaussianIntro(project)}
   ${gaussianRecordings()}
   ${gaussianPipeline()}
+  ${gaussianTrainingSection()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('选「局部放大」，把取景框移到薄烟边缘。选「原色高斯 / 调色高斯」可以在相同几何上检查调色效果。','Choose Detail ×3 and move the crop to the thin edge of the plume. Select Original / graded splats to inspect the colour change on the same geometry.')}</li>
     <li>${t('切到水体，拖到一帧有反光的画面，再切换高斯和 PNG 贴片。取景框留在原位，下方列出对应表示的实测 GPU 耗时。','Switch to Water and scrub to a reflection. Change between splats and the PNG billboard. The crop stays in place and the GPU table follows the selected representation.')}</li>
@@ -308,6 +309,7 @@ function wireGaussianCase(lab) {
     };
   }
   const stopRecording=compact?null:wireGaussianRecordings(root.querySelector('.gs-recordings'));
+  const trainingReplays=compact?[]:[...root.querySelectorAll('[data-training-study]')].map(wireTrainingReplay);
   const find = selector => lab.querySelector(selector);
   const layer = find('[data-gs-layer]'), slider = find('[data-gs-frame]'), play = find('[data-gs-play]');
   const plates = find('.gs-plates');
@@ -462,7 +464,7 @@ function wireGaussianCase(lab) {
   const observer=compact?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&playback!==null){stop();updateAddress()}}):null;
   observer?.observe(lab);
   sync();
-  return ()=>{stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  return ()=>{trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function wireGaussianBrush(kernel, drawBoth) {
