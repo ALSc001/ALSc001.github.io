@@ -595,13 +595,29 @@ function excerptShotURL(state){
 function excerptShareControl(){
   return `<div class="view-share"><button type="button" data-${page==='kia'?'kia':'pad'}-share>${t('复制镜头与当前时间','Copy shot at current time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('镜头分享链接','Shot sharing link')}"></div>`;
 }
+function padCampaignFilm(){
+  const title=t('完整广告','Campaign film');
+  const shots=[
+    [23,30.76,'clip-1',t('刻字与扬声器','Engraving & speakers')],
+    [46,53.48,'clip-2',t('手写笔与键盘','Stylus & keyboard')]
+  ];
+  return `<section class="pad-campaign" id="full-film" data-guide data-full-film aria-labelledby="pad-campaign-title">
+    <header><h2 id="pad-campaign-title">${title}</h2><span>1:00</span></header>
+    <video id="pad-campaign-player" controls playsinline preload="metadata" width="1280" height="720" poster="${archiveAsset('oneplus-pad/campaign-poster.webp')}" data-chapter-src="${archiveAsset('films/oneplus-pad.mp4')}" aria-label="OnePlus Pad · ${title}"></video>
+    <div class="pad-cues" role="group" aria-labelledby="pad-cues-title"><h3 id="pad-cues-title">${t('我的镜头','My shots')}</h3>
+      ${shots.map(([start,end,image,label])=>`<button type="button" data-time="${start}" data-end="${end}" aria-controls="pad-campaign-player" aria-pressed="false">
+        <img width="160" height="90" alt="" src="${archiveAsset('oneplus-pad/'+image+'.webp')}"><span><small>0${guideClock(start)} <i aria-hidden="true">▶</i></small><strong>${label}</strong></span>
+      </button>`).join('')}
+    </div></section>`;
+}
 function padCase(){
   const labels=[t('机身边缘与刻字','Chassis edge and engraving'),t('笔尖与屏幕反射','Stylus and screen reflection')];
   const notes=[t('机身沿画面转动时，看掠过金属边缘的高光如何带出刻字。三维制作使用 Cinema 4D，合成使用 After Effects。','Follow the highlight along the metal edge as the engraving comes into view. The 3D work was done in Cinema 4D and composited in After Effects.'),t('观察笔尖落向屏幕时的倒影，以及接触位置的亮线。此段使用 Octane 渲染。','Watch the reflection as the stylus approaches the screen and the bright line at the contact point. This excerpt was rendered in Octane.')];
   const file=n=>(siteBuild?siteAsset('oneplus-pad/'):'../../public/oneplus-pad/')+'clip-'+n;
-  return `<article class="pad-case" data-pad-case><header class="case-head ocean-head"><p class="artist-role">The Mill · 2023</p><h1>OnePlus Pad</h1>
-    <p>${t('Scout Liao · The Mill 动态设计团队。所示两段镜头负责灯光、动画与合成。','Scout Liao · Motion design team at The Mill. Lighting, animation and compositing on the two excerpts shown here.')}</p></header>
-    ${fullFilm(t('OnePlus Pad · 完整广告','OnePlus Pad · Campaign film'),'films/oneplus-pad.mp4','oneplus-pad/clip-1.webp','https://www.scoutl.com/raylux-1-1')}
+  return `<article class="pad-case" data-pad-case><header class="case-head pad-intro">
+    <div><p class="artist-role">${t('产品广告','Product film')} · The Mill · 2023</p><h1>OnePlus Pad</h1></div>
+    <p>${t('这是 The Mill 为 OnePlus 制作的平板广告。我是动态设计团队成员，负责下方两段镜头的灯光、动画与合成。','I worked on The Mill’s motion design team for this OnePlus campaign. I lit, animated and composited the two sequences below.')}</p></header>
+    ${padCampaignFilm()}
     <div class="pad-layout"><div id="pad-shots"><div class="pad-choices" role="group" aria-label="${t('选择镜头','Select an excerpt')}">${labels.map((label,i)=>`<button type="button" data-pad-select="${i}" aria-pressed="${i===padState.selected}">${label}</button>`).join('')}</div>
     ${labels.map((label,i)=>`<figure data-pad-clip="${i}" ${i===padState.selected?'':'hidden'}><video playsinline controls preload="none" width="1920" height="1080" aria-label="${label}" poster="${file(i+1)}.webp" src="${file(i+1)}.mp4"></video><figcaption>${notes[i]}</figcaption></figure>`).join('')}
     ${excerptShareControl()}</div>
@@ -631,6 +647,20 @@ function kiaCase(){
     </div><nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('commercial')}">OnePlus Pad →</a></nav></article>`;
 }
 
+let padSection;
+function wirePadCase(article){
+  padSection??=routeURL.hash.slice(1)||(query.has('padClip')?'pad-shots':'');
+  function rememberSection(event){
+    const section=event.target.closest('#full-film,#pad-shots');
+    if(section)padSection=section.id;
+  }
+  const controller=new AbortController();
+  for(const event of ['pointerdown','click','play','keydown']){
+    article.addEventListener(event,rememberSection,{capture:true,signal:controller.signal});
+  }
+  const stop=wireExcerptCase(article,padState);
+  return ()=>{controller.abort();stop()};
+}
 function wireExcerptCase(article,state){
   const buttons=[...article.querySelectorAll('.pad-choices button')],figures=[...article.querySelectorAll('.pad-layout figure')];
   const share=article.querySelector('.view-share button');
