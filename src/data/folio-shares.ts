@@ -21,8 +21,8 @@ export const sharePages = [
   },
   {
     id: 'cv', path: 'cv',
-    en: {title: 'Scout Liao · Curriculum Vitae', description: 'Explore Scout Liao’s work in Houdini FX, motion design at The Mill, and graphics research. View selected projects or download the one-page CV.'},
-    zh: {title: 'Scout Liao · 个人履历', description: '了解 Scout Liao 的 Houdini 特效作品、在 The Mill 的动态设计经历与图形学研究。可查看代表项目，或下载一页 A4 简历。'}
+    en: {title: 'Scout Liao · Curriculum Vitae', description: 'Scout Liao is a VFX artist and visualization master’s student at Texas A&M. Explore work in animation, technical art, ocean reconstruction and AI-assisted Houdini tools.'},
+    zh: {title: 'Scout Liao · 个人履历', description: 'Scout Liao 是 VFX 艺术家、Texas A&M 大学可视化硕士研究生。查看动画视效作品、海面重建与预测研究，以及用于反推 Houdini 参数的工具。'}
   },
   {
     id: 'reconstruction', path: 'projects/ocean-reconstruction',
