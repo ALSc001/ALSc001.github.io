@@ -56,3 +56,17 @@ for (const lang of ['en','zh']) {
     await expect(sections.first().locator('details')).toHaveCount(3);
   });
 }
+
+test('return from client shots to the translated CV work experience', async ({page}) => {
+  await page.goto('/cv.html?lang=en#cv-experience');
+  await page.locator('[data-language]').click();
+  const experience = page.locator('#cv-experience');
+  await expect(experience.locator('h2')).toHaveText('工作经历');
+  for (const hash of ['pad-shots', 'kia-shots']) {
+    await experience.locator('a[href$="#'+hash+'"]').click();
+    await expect(page.locator('#'+hash+' video').first()).toBeVisible();
+    await page.goBack({waitUntil:'domcontentloaded'});
+    await expect(experience.locator('h2')).toBeInViewport();
+    await expect(experience).toContainText('IEG');
+  }
+});
