@@ -444,8 +444,7 @@ function reconstructionEvidenceNotes(){
   </section></details>`;
 }
 
-function paperContents(){
-  const groups=[
+function paperContents(groups=[
     ['study-overview',t('研究概览','Study overview'),[['reconstruction-demo',t('50 秒重建演示','50-second demo')]]],
     ['data-generation',t('训练数据','Training data'),[
       ['coastal-slides',t('多机位同步图解','Synchronized views')],['capture-outputs',t('数据清单','Data inventory')],
@@ -455,8 +454,8 @@ function paperContents(){
     ['model-results',t('结果对照','Results'),[['wr-pane-0',t('逐帧重建','Frame comparisons')],['wr-pane-1',t('半秒与一秒预测','0.5 s and 1 s forecasts')]]],
     ['houdini-solver',t('Houdini 求解器实验','Houdini solver study')],
     ['study-materials',t('研究资料','Research materials')]
-  ];
-  const link=([id,label])=>`<a href="#${id}">${label}</a>`;
+  ]){
+  const link=([id,label])=>`<a data-astro-reload href="#${id}">${label}</a>`;
   return `<nav class="paper-toc" aria-label="${t('论文目录','Paper contents')}">
     <div class="paper-toc-title">${t('论文目录','Contents')}</div>
     <button class="paper-toc-toggle" type="button" aria-expanded="false" aria-controls="paper-toc-list"><span>${t('目录','Contents')}</span><strong data-toc-current></strong><span class="paper-toc-chevron" aria-hidden="true">⌄</span></button>

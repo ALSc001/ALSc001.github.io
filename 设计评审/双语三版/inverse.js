@@ -71,40 +71,92 @@ function wireInverseCard(card){
   return ()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
-function inverseMethods(){
-  const pipeline=studyPipeline('inverse-pipeline',t('从参考视频到一组可编辑的参数','From a reference clip to editable controls'),[
-    [t('准备观测','Prepare input'),t('海洋模型读取一段同步的 RGB 序列；牛奶实验固定杯子和流量，从 A 机位观察喷口相对杯沿的位置。','The wave model reads an RGB sequence. The milk study fixes the glass and flow rate and uses camera A to observe the nozzle position relative to the rim.')],
-    [t('估计参数','Infer settings'),t('海洋分支将逐帧 CNN 特征输入时序网络，预测振幅、风速与风向。当前牛奶实验估计喷口位置。','For waves, a temporal network reads framewise CNN features and predicts amplitude, wind speed and direction. The current milk experiment estimates nozzle position.')],
-    [t('返回 Houdini','Replay in Houdini'),t('把估计值还原为可编辑的场景参数，重新模拟。海浪案例保留五套候选，便于艺术家逐帧比较。','Translate estimates into editable scene controls and simulate again. Five wave candidates are available for an artist to compare frame by frame.')],
-    [t('评价回放','Evaluate replay'),t('海洋比较 96 帧的频谱误差；牛奶把 D 机位留作评估，比较合成轨迹的回放与参考。','Score wave spectra across 96 frames. For milk, reserve camera D to compare replay and reference on held-out synthetic trajectories.')]
+function inverseContents(){
+  return paperContents([
+    ['inverse-overview',t('研究概览','Study overview')],
+    ['wave-study',t('海浪','Ocean waves'),[
+      ['wave-generation',t('生成数据与三项参数','Simulations and controls')],
+      ['wave-network',t('神经网络流程','Neural network')],
+      ['native-walkthrough',t('回到 Houdini','Back in Houdini')],
+      ['wave-candidates',t('五组候选','Five candidate settings')],
+      ['inverse-replay',t('同帧回放与误差','Replay and error')]]],
+    ['milk-study',t('牛奶倾倒','Milk pours'),[
+      ['milk-workflow',t('喷口估计与回放','Nozzle estimate and replay')],
+      ['milk-field',t('接入真实视频','Filmed pours')]]],
+    ['inverse-materials',t('汇报与资料','Talks and materials')]
   ]);
-  const papers=studyPapers([
-    ['inverse-zh',t('海浪反演 · 数据、网络与频谱误差','Wave inference · dataset, network and spectral error'),'中文 · 7 pp.'],
-    ['inverse-methods',t('FFT 方法与实验详解','FFT method and experiments in depth'),'中文 · 34 pp.'],
-    ['artist-study',t('艺术家调参与 Studio B 实验设计','Artist tuning and Studio B study design'),'EN · 8 pp.']
-  ]);
-
-  const ocean=chapterPlayer('wave-generation',t('海面训练数据 · 三档风速','Ocean training data · three wind speeds'),'generation/wind_speed',[
-    [0,t('固定输入','Hold inputs fixed'),t('同一时间、相机和光照下同时观察三档风速，记录模拟标签和 RGB 帧。','Compare three wind settings at matched times, camera and lighting. Save the simulation labels alongside the RGB frames.')],
-    [4,t('观察波形','Inspect the waves'),t('在同一时刻横向比较三列，观察起伏幅度、细节与前进方向。','Read across the three columns at the same instant and compare wave strength, small features and direction.')],
-    [8,t('生成回放','Generate a replay'),t('模型给出可回填的参数，Houdini 重算后比较网格和频谱。下方实验可切换 C1–C5。','The model supplies editable settings. Re-simulate in Houdini, then compare grids and spectra in the C1–C5 experiment below.')]
-  ]);
-  return pipeline+studyReader(t('从参考视频反推模拟参数','Inferring simulation settings from video'),[
-    [t('海洋 · 参数、数据与网络','Ocean · parameters, data and network'),t('五组候选是五套可回放的设置。11 月的 RGB 模型估计三个量：振幅 A、风速 U、风向 θ。31 个有效工况按整次模拟拆为 27 个训练、4 个已观察验证。每例取第 4–12 秒的 96 帧；空间 CNN 将每帧编码为 32 维，六层 TCN 汇总时间特征后回归三个参数。','C1–C5 are five editable candidate settings. The November RGB model predicts three quantities: amplitude A, wind speed U and direction θ. Of 31 usable simulations, 27 were used for training and four for observed validation. Each supplies 96 frames from seconds 4–12. A spatial CNN encodes each frame in 32 dimensions; a six-layer TCN aggregates the sequence and regresses the three parameters.')],
-    [t('海洋 · 参数误差与海面误差','Ocean · parameter and replay errors'),t('四个验证工况上的参数 MAE 为 A 0.118、U 0.220、θ 2.07°。离线比较重算后的高度频谱、起伏强度和局部波峰。P05 的 96 帧实验可在下方逐帧复核。','Across the four validation cases, parameter MAE was 0.118 for A, 0.220 for U and 2.07° for θ. Offline replay checks compare height spectra, amplitude and local crest placement. Inspect all 96 P05 samples in the lab below.')],
-    [t('牛奶 · 数据生成与盲测','Milk · generation and held-out testing'),t('v005 固定梨形杯、+8° 倾角和 0.68 m/s 流速，改变喷口水平位置。10 次独立 FLIP、20 段 A/D 成片按求解分为 6/2/2。1,231 参数的一维 CNN 从 A 机局部 RGB 对比预测 X。两条合成测试轨迹平均绝对误差 0.0330 mm。真实视频迁移仍待独立检验。','v005 fixes the pear-shaped glass, +8° tilt and 0.68 m/s flow while varying horizontal nozzle position. Ten FLIP simulations produced 20 A/D clips, split 6/2/2 by simulation. A 1,231-parameter 1D CNN predicts X from local RGB contrast in A. Mean absolute error was 0.0330 mm on two held-out synthetic trajectories. Transfer to real footage awaits independent evaluation.')],
-    [t('Studio B · 实拍装置','Studio B · planned physical capture'),t('A 机用于估计喷口位置；D 机保留给回放评价。固定杯、光源、相机、喷口倾角和流速，记录相对于杯沿中心的毫米偏移。下图是数字预演布局。','Use camera A for inference and reserve D for replay evaluation. Fix the glass, light, cameras, tilt and flow rate. Log the nozzle offset from the rim center in millimeters. The diagram shows the digital rehearsal.')+'<img loading="lazy" style="display:block;width:100%;max-width:650px" src="'+archiveAsset('studies/milk-rig.webp')+'" alt="'+t('Studio B 数字装置布局','Studio B digital rig layout')+'">']
-  ],'inverse-slides',10,papers)+ocean+'<div id="milk-study">'+milkWalkthrough()+'</div>';
 }
-function inverseCase(project){
+
+function waveModel(){
+  const steps=[
+    [t('取样','Sample video'),t('我在 Houdini 里保存每次模拟的三个参数，再从固定机位的 RGB 成片取第 4 到 12 秒的 96 帧。画面大小为 960 × 540，模型读取其中同一块 66 × 16 像素的海面。31 次完整模拟中有 27 次用于训练，另外 4 次用于验证。','I save the three settings for each Houdini simulation and take 96 samples across seconds 4–12 from its rendered RGB clip. The camera stays fixed. The model reads the same 66 × 16 pixel patch in each 960 × 540 frame. I split the 31 complete simulations into 27 training runs and four validation runs.'),'96 RGB'],
+    [t('编码单帧','Encode each frame'),t('同一个空间卷积网络逐帧读取这块海面。每张图变成 32 个特征值，96 帧的先后顺序保留下来。这样下一步既能看到波峰当时的外观，也能比较它前后怎样变化。','A shared spatial convolutional network encodes each patch into 32 features. Keeping all 96 sets in order lets the next stage compare how a crest looks from one frame to the next.'),'CNN · 32'],
+    [t('读取运动','Read the motion'),t('六层时序卷积网络沿时间轴读取特征。随后对时间特征求均值和标准差，把整段浪的起伏汇总为一份描述。','A six-layer temporal convolutional network reads the ordered features. Their temporal means and standard deviations summarize how the water moves over the clip.'),'TCN × 6'],
+    [t('预测三参','Predict controls'),t('回归层输出整段视频的一组振幅、风速和风向。在四个已观察的验证工况上，三项平均绝对误差分别为 0.118、0.220 和 2.07°。四次风速估计都偏低。','The regression head returns one amplitude, wind speed and wind direction for the clip. Across the four observed validation runs, mean absolute errors were 0.118, 0.220 and 2.07° respectively. Wind speed was underestimated in all four runs.'),'A · U · θ'],
+    [t('重新模拟','Simulate again'),t('这三个数可以直接填回 Houdini。我固定随机种子和取样时段，重新生成水面与参考逐帧比较。下面用一个有五组候选的插件案例展示这一步。','I put the three values back into Houdini, keep the seed and sampling window fixed, and simulate a fresh surface for frame-by-frame comparison. The plugin case below shows this step with five candidate settings.'),'Houdini']
+  ];
+  return `<div id="wave-network">${studyPipeline('inverse-pipeline',t('模型怎样从一段视频读出三个数？','How does a clip become three settings?'),steps)}</div>`;
+}
+
+function waveCandidateTable(){
+  const names=[t('网络基准','Network estimate'),t('三项一起调整','Joint adjustment'),t('三项一起调整','Joint adjustment'),t('仅调振幅','Amplitude only'),t('仅调风速','Wind speed only')];
+  const headings=[t('候选','Set'),t('与 C1 相比','Relative to C1'),t('振幅 A','Amplitude A'),t('风速 U','Wind U'),t('风向 θ','Direction θ'),t('频谱误差','Spectral error')];
+  return `<section id="wave-candidates" class="paper-overview"><h2>${t('五套设置会生成怎样的浪？','What do the five settings produce?')}</h2>
+    <p>${t('从模型给出的 C1 出发，插件保留四组附近的设置。C4 只提高振幅，C5 只提高风速，适合看单一参数的影响。表中是每套设置重算后，连续 96 个采样帧的平均频谱误差。','C1 is the model estimate. The plugin keeps four nearby settings for comparison. C4 raises only amplitude and C5 raises only wind speed, so each isolates one change. The final column averages spectral error over 96 sampled frames of each new simulation.')}</p>
+    <div class="inv-records"><table><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${records.map(([a,u,dir,err],i)=>`<tr><th scope="row"><button type="button" data-open-candidate="${i}" aria-label="${t('查看回放 C','Inspect replay C')+(i+1)}">C${i+1} ↓</button></th><td>${names[i]}</td><td>${a.toFixed(3)}</td><td>${u.toFixed(3)}</td><td>${dir.toFixed(2)}°</td><td>${err.toFixed(2)}%</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function inverseMaterials(){
+  const papers=studyPapers([
+    ['inverse-zh',t('海浪反演实验报告','Wave inference report'),'中文 · 7 pp.'],
+    ['inverse-methods',t('水面频谱的计算与实验','Height spectra and replay experiments'),'中文 · 34 pp.'],
+    ['artist-study',t('艺术家调参与 Studio B 拍摄设计','Artist tuning and Studio B capture design'),'EN · 8 pp.']
+  ]);
+  return `<div id="inverse-materials">${studyReader(t('汇报与研究资料','Presentations and research materials'),[], 'inverse-slides',10,papers)}</div>`;
+}
+
+function inverseIntro(){
+  return `<header class="case-head ocean-head research-head inv-intro" id="inverse-overview">
+    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
+    <h1>${t('从海浪与牛奶视频反推 Houdini 参数','Inferring Houdini settings from waves and milk pours')}</h1>
+    <p>${t('做流体特效时，我常常手里有一段参考视频，却不知道该从哪个参数调起。我想让模型先看运动，给出一组能在 Houdini 里继续改的数值，再重新模拟，看看能不能找回参考里的那个浪峰，或是牛奶碰到杯沿的那个位置。','When I work from a fluid reference, the motion I want is right there in the footage. Choosing the first simulation setting to change is harder. I’m training models to suggest editable Houdini settings, then running the simulation again to see whether a crest forms in the same place or a stream of milk meets the same spot on a glass.')}</p>
+    <div class="paper-contribution"><h2>${t('目前进展','Where the study stands')}</h2>
+    <p>${t('海浪已经可以从视频估计三个参数，并逐帧比较五组候选回放。牛奶已在合成镜头中验证喷口位置，现在我正在接入真实牛奶倾倒视频。','For waves, I can estimate three controls and compare five replays frame by frame. For milk, I’ve tested nozzle placement on synthetic pours and am now integrating footage of real pours.')}</p>
+    <p>${t('我做了 ','I built ')}<a href="${routes('tools')}">Fluid Parameter Lab</a>${t('，在同一个插件里看参考、挑参数、检查回放。',' to bring reference footage, editable settings and replay checks into one plugin.')}</p></div>
+    </header>
+    <nav class="inv-branches" aria-label="${t('选择实验','Choose an experiment')}">
+      <a data-astro-reload href="#wave-study"><span class="inv-wave-thumb"><img width="160" height="90" alt="" src="${archiveAsset('parameter-lab/sweeps/A.webp')}"></span><span><strong>${t('海浪','Ocean waves')}</strong><small>${t('振幅、风速与风向','Amplitude, wind speed and direction')}</small></span><b aria-hidden="true">↓</b></a>
+      <a data-astro-reload href="#milk-study"><img width="160" height="90" alt="" src="${archiveAsset('parameter-lab/milk-case/p04-A.webp')}"><span><strong>${t('牛奶倾倒','Milk pours')}</strong><small>${t('喷口位置与杯沿落点','Nozzle position and rim crossing')}</small></span><b aria-hidden="true">↓</b></a>
+    </nav>`;
+}
+
+function waveStudy(){
+  return `<section id="wave-study" class="paper-overview"><h2>${t('海浪 · 从参考里找回风和浪','Ocean waves · finding the wind in a reference')}</h2>
+    <p>${t('对着同一段浪，加大振幅和提高风速都可能让人觉得海面更有力。我先在 Houdini 里每次只改一项，同时保存相机成片和水面高度。这样训练时知道每段浪是怎样生成的，回放时也能检查模型是否把不同的变化混在了一起。','Increasing amplitude and raising wind speed can both make the sea look rougher. I change one control at a time in Houdini and save both the rendered footage and the surface heights. That gives me labels for training and a reference for checking which kinds of change the model can tell apart.')}</p></section>
+    <div id="wave-generation">${oceanSweepGallery()}</div>${waveModel()}${parameterGuide('ocean')}${waveCandidateTable()}`;
+}
+
+function milkStudy(){
+  return `<section class="paper-overview" id="milk-study"><h2>${t('牛奶 · 从杯沿找回喷口位置','Milk pours · locating the nozzle from the rim')}</h2>
+    <p>${t('同一只梨形杯、同样的流速，只把喷口左右挪几毫米，奶流碰到杯沿的位置就会变。我让模型从 A 机估计喷口相对杯沿中心的水平偏移，把估计写回 Houdini 重算，再从训练时没用过的 D 机看落点是否对齐。','Moving the nozzle a few millimeters changes where the stream meets the glass. I keep the pear-shaped glass and flow rate fixed, estimate horizontal nozzle offset from camera A, and use it for a new Houdini simulation. Camera D gives me an independent view of where the stream lands.')}</p>
+    <p>${t('这组实验固定了 +8° 倾角和 0.68 m/s 流速。10 次独立 FLIP 模拟各渲染 A、D 两个机位，按模拟分为 6 次训练、2 次验证和 2 次留出测试。一个含 1,231 个参数的一维卷积网络从 A 机的局部亮度对比估计位置。两次留出测试的平均绝对位置误差为 0.0330 mm。','For this experiment I fixed the tilt at +8° and flow speed at 0.68 m/s. Ten independent FLIP simulations each produced an A and a D clip. I split the runs into six for training, two for validation and two held out for testing. A 1,231-parameter 1D convolutional network estimated position from local contrast in camera A. Mean absolute position error on the two held-out synthetic runs was 0.0330 mm.')}</p>
+    </section>${milkWalkthrough()}
+    <details class="inv-speed-check"><summary>${t('只改流速，模型还找得回同一个喷口吗？','If flow speed changes, does the model still locate the same nozzle?')}</summary>
+    <p>${t('我把喷口固定在 +1.750 mm，只改注入速度。牛奶位置模型在三段合成 A 机视频上都略微估向右侧。三次估计相差最多 0.029 mm；这组对照只覆盖这一个喷口位置。','I fixed the nozzle at +1.750 mm and changed only the inlet speed. On all three synthetic camera A clips, the milk model placed it slightly too far right. Its estimates spanned 0.029 mm at this one nozzle position.')}</p>
+    <table class="inv-table"><thead><tr><th scope="col">${t('流速','Flow speed')} (m/s)</th><th scope="col">${t('估计位置','Estimated X')} (mm)</th><th scope="col">${t('偏差','Offset error')} (mm)</th></tr></thead>
+    <tbody>${[['0.51','1.764','+0.014'],['0.68','1.786','+0.036'],['0.85','1.757','+0.007']].map(([speed,x,error])=>`<tr><th scope="row">${speed}</th><td>${x}</td><td>${error}</td></tr>`).join('')}</tbody></table></details>
+    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-case">${t('在插件里逐帧对照杯沿','Inspect the rim frame by frame in the plugin')} →</a></div>
+    <section id="milk-field" class="paper-overview inv-field"><div><h2>${t('正在接入真实牛奶倾倒视频','Bringing filmed pours into the study')}</h2>
+    <p>${t('我现在要把合成实验里的测量搬到实拍。先同步两台相机，用杯沿标定尺寸，再只用 A 机估计偏移。D 机的画面留到回放完成后，用来量同一时刻奶流中心差了多少。实拍部分目前还没有可报告的误差。','I’m bringing the measurement from the synthetic setup into a filmed one. First I need to synchronize both cameras and calibrate scale at the rim. I’ll estimate the offset from A and keep D aside until the replay is ready, then measure the distance between the two stream centers at the same instant. I don’t have a filmed-error measurement to report yet.')}</p>
+    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-field">${t('查看拍摄方案与本机视频预览','Explore the capture plan and local clip preview')} →</a></div></div>
+    <figure><img loading="lazy" src="${archiveAsset('studies/milk-rig.webp')}" alt="${t('Studio B 杯子、喷口与机位的数字预演','Digital rehearsal of the Studio B glass, nozzle and cameras')}"><figcaption>${t('Studio B 拍摄装置 · 数字预演','Studio B capture setup · digital rehearsal')}</figcaption></figure></section>`;
+}
+
+function inverseCase(){
   const names=[t('振幅','Amplitude'),t('风速','Wind speed'),t('风向','Wind angle')];
   const options=records.map((_,i)=>'<option value="'+i+'">C'+(i+1)+'</option>').join('');
-  return `<header class="case-head ocean-head research-head inv-intro">
-    <div class="ocean-status"><span>${t('研究进行中','Research in progress')}</span></div>
-    <h1>${t('<span>从海浪与牛奶视频</span><span>反推 Houdini 参数</span>','Ocean and milk parameter inference')}</h1>
-    <p>${t('给定一段海浪，哪些振幅、风速和风向能重现它的起伏？在 P05 实验中，五组参数各自生成一段水面，逐帧与同一参考比较。','Which amplitude, wind speed and wind angle reproduce a reference wave? In experiment P05, five parameter sets generate five surfaces. Each replay is compared with the same reference, frame by frame.')}</p>
-  </header>
-  ${inverseMethods()}
+  return `<div class="paper-layout inverse-paper">${inverseContents()}<div class="paper-body">
+  ${inverseIntro()}${waveStudy()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
     <li>${t('从第 1193 帧的标记处看起。切到「高度差」，观察 C3 和 C5 在这个位置分别比参考偏低还是偏高。','Start at the marker in frame 1193. Switch to Height difference to see which replay falls below the reference there and which rises above it.')}</li>
     <li>${t('点图可把三个标记移到同一位置。沿频谱曲线拖动时间轴，再比较当前帧与整段回放的评分。','Click any map to move all three markers together. Scrub the spectral curves and compare the score at that frame with the mean across the replay.')}</li>
@@ -137,7 +189,8 @@ function inverseCase(project){
     <p>${t('两组候选同时改变了多个参数。要单独观察振幅或风速，可分别比较 C1 与 C4、C1 与 C5。','Several settings differ between C3 and C5. To isolate an amplitude change, compare C1 with C4. To isolate wind speed, compare C1 with C5.')}</p>
   </div><aside><h3>${t('回放条件','Replay conditions')}</h3>
     <p>${t('五组回放使用同一份 P05 参考和固定种子。从第 4 秒起每秒采样 12 次，共 96 帧，最后一次采样在 11.92 秒。曲线显示各帧的频谱误差，右侧均值列取同一候选全部 96 次评分的算术平均。','All five runs use the same P05 reference and a fixed seed. Sampling starts at 4 seconds and runs at 12 samples per second for 96 frames, ending at 11.92 seconds. Each curve shows one score per frame. The mean column averages all 96 scores for that candidate.')}</p>
-    <a href="${routes('tools')}">${t('在 Houdini 插件页查看当前候选','Inspect this candidate on the Houdini plugin page')} →</a></aside></section>`;
+    <a data-fixed-view data-open-wave-case href="${routes('labOcean')}#p05-flow">${t('在插件里查看这组参数','Open this set in the plugin')} →</a></aside></section>
+  ${milkStudy()}${inverseMaterials()}</div></div>`;
 }
 
 function wireInverseCase(lab){
@@ -173,6 +226,10 @@ function wireInverseCase(lab){
   };
   function drawFrame(){
     const i=preview??state.p05Index,frame=1097+2*i;
+    const target=new URL(routes('labOcean'),location.href);
+    target.searchParams.set('labFlowStep','4');target.searchParams.set('labFlowSet',String(first+1));
+    target.searchParams.set('labFlowFrame',String(i));target.searchParams.set('labFlowLoaded','1');target.hash='p05-flow';
+    openCase.href=target.href;
     const stamp=t('帧 ','Frame ')+frame+' · '+(4+i/12).toFixed(2)+' s';
     find('[data-inv-clock]').textContent=stamp;slider.value=i;slider.setAttribute('aria-valuetext',stamp);
     const marker=find('[data-inv-mark]');marker.setAttribute('x1',i*10);marker.setAttribute('x2',i*10);
@@ -230,6 +287,15 @@ function wireInverseCase(lab){
   const visibility=()=>{if(document.hidden&&timer)pause()};
   const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&timer)pause()});
   observer.observe(lab);document.addEventListener('visibilitychange',visibility);
+  const openCase=root.querySelector('[data-open-wave-case]');
+  for(const button of root.querySelectorAll('[data-open-candidate]')){
+    button.onclick=()=>{
+      const index=Number(button.dataset.openCandidate),range=find('[data-mini="inverse"] input');
+      if(index===inverseComparison)inverseComparison=index===4?2:4;
+      range.value=String(index+1);range.dispatchEvent(new Event('input',{bubbles:true}));
+      updateAddress();location.hash='inverse-replay';lab.focus({preventScroll:true});lab.scrollIntoView({block:'start'});
+    };
+  }
   drawProbe();showLayer();
   return {showCandidate,dispose(){stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);disposeShare()}};
 }
