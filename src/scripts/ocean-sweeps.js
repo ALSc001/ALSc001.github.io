@@ -7,18 +7,74 @@ const sweepParameters = [
     note:['风向是相对 X 轴的角度。播放三组画面，观察波峰向哪个方向移动。','Wind direction is measured from the X axis. Play the three runs and follow the direction of the moving crests.']}
 ];
 const sweepState = {parameter:0, level:3, frame:48};
+const fluidCardState = {panel:'sweep', view:'render'};
+
+function fluidCardDemo(){
+  const replay=fluidCardState.panel==='replay';
+  const controls=[['sweep',t('参数实验','Wave settings')],['replay',t('候选对照','Compare replays')]];
+  return `<div class="fluid-modes" role="group" aria-label="${t('演示模式','Demo mode')}" data-tile-interactive>
+    ${controls.map(([key,label])=>`<button type="button" data-fluid-mode="${key}" aria-controls="fluid-${key}" aria-pressed="${key===fluidCardState.panel}">${label}</button>`).join('')}</div>
+    <div id="fluid-sweep" ${replay?'hidden':''}>${compactSweep()}</div>
+    <div id="fluid-replay" ${replay?'':'hidden'}>${oceanReplayLab(true)}</div>`;
+}
+
+function sweepParameterChoices(){
+  return `<div class="sweep-choices" role="group" aria-label="${t('选择参数','Select a parameter')}">${sweepParameters.map((v,i)=>`<button type="button" data-sweep-param="${i}"><b>${v.symbol}</b> ${t(...v.name)}</button>`).join('')}</div>`;
+}
+
+function sweepTransport(){
+  return `<div class="sweep-transport"><button type="button" data-sweep-play>▶</button><input type="range" min="0" max="95" step="1" value="${sweepState.frame}" aria-label="${t('模拟采样帧','Simulation frame')}"><output data-sweep-clock></output></div>`;
+}
+
+function compactSweep(){
+  const p=sweepParameters[sweepState.parameter];
+  return `<section id="ocean-data" class="ocean-sweep compact-sweep" data-card-sweep data-tile-interactive aria-label="${t('海浪参数实验','Wave settings')}">
+    ${sweepParameterChoices()}
+    <p class="sweep-note" data-sweep-note></p>
+    <div class="sweep-view-choices" role="group" aria-label="${t('画面','View')}">${[['render',t('渲染','Render')],['clay',t('白模','Clay')],['pair',t('同帧并排','Side by side')]].map(([key,label])=>`<button type="button" data-sweep-view="${key}">${label}</button>`).join('')}</div>
+    <div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${labAsset('sweeps/'+p.key+'.webp')}" aria-label="${t('海浪模拟回放','Wave simulation replay')}"></video><span class="sweep-overlay" data-sweep-readout></span></div>
+    ${sweepTransport()}
+    <div class="sweep-strip-label"><span>${t('选择模拟组','Select a run')}</span><small>${t('白模预览','Clay previews')} · F1193</small></div>
+    <div class="sweep-strip" role="group" aria-label="${t('模拟组','Simulation level')}">${[0,1,2].map(i=>`<button type="button" data-sweep-run="${i}"><span class="sweep-still" aria-hidden="true"></span><span data-run-label></span></button>`).join('')}</div>
+    <div class="sweep-strip-foot"><small class="sweep-held" data-sweep-fixed></small><a data-fixed-view data-sweep-all href="${routes('labOcean')}#ocean-data">${t('三组同看','Compare all runs')} →</a></div>
+    <span role="status" data-sweep-status></span>
+    </section>`;
+}
+
+function wireFluidCard(card){
+  const buttons=[...card.querySelectorAll('[data-fluid-mode]')];
+  let dispose;
+  function show(panel){
+    dispose?.();
+    fluidCardState.panel=panel;
+    for(const button of buttons){
+      const active=button.dataset.fluidMode===panel;
+      button.setAttribute('aria-pressed',String(active));
+      card.querySelector('#'+button.getAttribute('aria-controls')).hidden=!active;
+    }
+    dispose=panel==='sweep'?wireOceanSweep(card.querySelector('[data-card-sweep]')):wireHoudiniCase(card.querySelector('[data-p05-lab]'));
+  }
+  for(const button of buttons)button.onclick=()=>{
+    if(button.dataset.fluidMode===fluidCardState.panel)return;
+    show(button.dataset.fluidMode);
+    if(['#p05-replay','#ocean-data'].includes(location.hash))history.replaceState(history.state,'','#houdini-card');
+    updateAddress();
+  };
+  show(fluidCardState.panel);
+  return ()=>dispose?.();
+}
 function oceanSweepGallery(){
   const p=sweepParameters[sweepState.parameter];
   const base=labAsset('sweeps/'+p.key);
   return `<section id="ocean-data" class="ocean-sweep" data-ocean-sweep data-tile-interactive aria-labelledby="sweep-title">
     <h2 id="sweep-title">${t('三个参数怎样改变海面？','How do three settings shape the sea?')}</h2>
     <p>${t('振幅 A 控制风浪的起伏，风速 U 改变海浪的频谱，风向 θ 决定风吹向哪里。七组模拟共用一组基准，每次只改一个参数。','Amplitude A scales wave height, wind speed U shapes the wave spectrum, and wind direction θ sets the heading. Seven simulations share one baseline. Each variation changes one setting.')}</p>
-    <div class="sweep-choices" role="group" aria-label="${t('选择参数','Select a parameter')}">${sweepParameters.map((v,i)=>`<button type="button" data-sweep-param="${i}"><b>${v.symbol}</b> ${t(...v.name)}</button>`).join('')}</div>
+    ${sweepParameterChoices()}
     <p class="sweep-note" data-sweep-note></p>
     <div class="sweep-levels"><label>${t('模拟组','Simulation')} <select data-sweep-level></select></label><span data-sweep-fixed></span></div>
     <div class="sweep-captions"><span>${t('水面白模','Clay surface')}</span><span>${t('相机渲染','Camera render')}</span></div>
     <div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${base}.webp" aria-label="${t('同步播放的白模和 RGB 渲染','Synchronized clay and RGB renders')}"></video><div data-sweep-rows aria-hidden="true"></div></div>
-    <div class="sweep-transport"><button type="button" data-sweep-play>▶</button><input type="range" min="0" max="95" step="1" value="${sweepState.frame}" aria-label="${t('模拟采样帧','Simulation frame')}"><output data-sweep-clock></output></div>
+    ${sweepTransport()}
     <p class="sweep-credit">${t('白模由同帧采样的水面高度重绘，RGB 取自原始相机渲染。两种视角共用帧号。','The clay view is drawn from each frame’s sampled surface heights. RGB comes from the original camera render. The two viewpoints share frame numbers.')}</p>
     <details class="sweep-originals"><summary>${t('原始 RGB 影片','Original RGB clips')} · 960 × 540</summary><div data-sweep-originals></div></details>
     <span role="status" data-sweep-status></span></section>`;
@@ -27,9 +83,20 @@ function wireOceanSweep(section){
   const find=q=>section.querySelector(q), video=find('video'), levels=find('select');
   const slider=find('input'), play=find('[data-sweep-play]'), viewport=find('.sweep-viewport');
   const buttons=[...section.querySelectorAll('[data-sweep-param]')];
+  const runs=[...section.querySelectorAll('[data-sweep-run]')];
+  const views=[...section.querySelectorAll('[data-sweep-view]')];
+  const allRuns=find('[data-sweep-all]');
   const labels=[t('低值','Low'),t('基准','Baseline'),t('高值','High'),t('三组同看','All three')];
   let wanted=false, pending=null, request=0, disposed=false;
   const selected=()=>sweepParameters[sweepState.parameter];
+  function linkAllRuns(){
+    const url=new URL(routes('labOcean'),location.href);
+    url.searchParams.set('sweep',selected().key);
+    url.searchParams.set('sweepLevel','3');
+    url.searchParams.set('sweepSample',sweepState.frame);
+    url.hash='ocean-data';
+    allRuns.href=url.href;
+  }
   function controls(){
     slider.value=sweepState.frame;
     const frame='F'+(1097+2*sweepState.frame);
@@ -37,19 +104,33 @@ function wireOceanSweep(section){
     play.textContent=wanted?'Ⅱ':'▶';play.setAttribute('aria-label',wanted?t('暂停模拟','Pause simulations'):t('播放模拟','Play simulations'));
   }
   function level(){
+    const p=selected();
+    if(runs.length){
+      viewport.dataset.view=fluidCardState.view;
+      viewport.style.setProperty('--crop',(-100*sweepState.level)+'%');
+      views.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sweepView===fluidCardState.view)));
+      runs.forEach((b,i)=>{
+        b.setAttribute('aria-pressed',String(i===sweepState.level));
+        b.querySelector('[data-run-label]').textContent=labels[i]+' · '+p.symbol+' '+p.values[i];
+      });
+      find('[data-sweep-readout]').textContent=p.symbol+' '+p.values[sweepState.level]+(fluidCardState.view==='pair'?t(' · 白模 / 渲染',' · Clay / render'):'');
+      return;
+    }
     const all=sweepState.level===3;
     levels.value=sweepState.level;viewport.classList.toggle('sweep-all',all);
     viewport.style.setProperty('--crop',all?'0%':(-100*sweepState.level)+'%');
-    const p=selected();
     find('[data-sweep-rows]').innerHTML=all?p.values.map((v,i)=>`<span>${labels[i]} · ${p.symbol} ${v}</span>`).join(''):'';
   }
   function describe(){
     const p=selected();
+    if(allRuns)linkAllRuns();
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sweepState.parameter)));
     find('[data-sweep-note]').textContent=t(...p.note);
     find('[data-sweep-fixed]').textContent=t('固定 ','Held at ')+sweepParameters.filter(v=>v!==p).map(v=>v.symbol+' = '+v.values[1]).join(' · ');
-    levels.innerHTML=labels.map((l,i)=>`<option value="${i}">${l}${i<3?' · '+p.symbol+' '+p.values[i]:''}</option>`).join('');
-    find('[data-sweep-originals]').innerHTML=[p.key+'_low','base',p.key+'_high'].map((key,i)=>
+    if(runs.length)section.style.setProperty('--sweep-sheet','url("'+labAsset('sweeps/'+p.key+'.webp')+'")');
+    if(levels)levels.innerHTML=labels.map((l,i)=>`<option value="${i}">${l}${i<3?' · '+p.symbol+' '+p.values[i]:''}</option>`).join('');
+    const originals=find('[data-sweep-originals]');
+    if(originals)originals.innerHTML=[p.key+'_low','base',p.key+'_high'].map((key,i)=>
       `<a data-fixed-view href="${labAsset('sweeps/original/'+key+'.mp4')}" target="_blank" rel="noopener">${labels[i]} · ${p.symbol} ${p.values[i]} ↗</a>`
     ).join('');
     level();controls();
@@ -83,7 +164,10 @@ function wireOceanSweep(section){
     sweepState.parameter=i;video.poster=labAsset('sweeps/'+selected().key+'.webp');
     find('[data-sweep-status]').textContent='';describe();loadFrame();updateAddress();
   });
-  levels.onchange=()=>{sweepState.level=Number(levels.value);level();updateAddress()};
+  if(levels)levels.onchange=()=>{sweepState.level=Number(levels.value);level();updateAddress()};
+  runs.forEach((b,i)=>b.onclick=()=>{sweepState.level=i;level();updateAddress()});
+  views.forEach(b=>b.onclick=()=>{fluidCardState.view=b.dataset.sweepView;level();updateAddress()});
+  if(allRuns)allRuns.onfocus=allRuns.onpointerdown=allRuns.onclick=linkAllRuns;
   slider.oninput=()=>{const frame=Number(slider.value);pause();sweepState.frame=frame;controls();loadFrame()};
   slider.onchange=updateAddress;
   play.onclick=()=>{

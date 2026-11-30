@@ -535,11 +535,13 @@ function milkWalkthrough(){
     [8,t('独立回放验证','Verify from D'),t('将预测写入 Houdini，重新解算，从保留的 D 机比较。此例的杯沿处中位绝对偏移由居中基线的 7.41 px 降到 0.13 px。','Write the prediction to Houdini and re-simulate. At the rim in the held-out D view, median absolute offset falls from 7.41 px for the centered baseline to 0.13 px in this case.')]
   ],'parameter-lab/milk-panel.webp')+'<p>'+t('这个工具把视频测量转换为艺术家可以复查、修改和回放的参数。牛奶分支已验证固定合成布景中的位置插值；实拍迁移和面向艺术家的用户研究仍在筹备。','The tool turns video measurements into settings artists can inspect, edit and replay. The milk branch has been evaluated on position interpolation in a fixed synthetic setup. Transfer to filmed pours and an artist user study are planned.')+'</p>'+ (page==='tools'?'<nav class="case-path-links"><a href="'+routes('research',edition,'inverse')+'#milk-study">'+t('查看海洋与牛奶参数反演研究','Read the ocean and milk inversion study')+' →</a></nav>':'');
 }
-function oceanReplayLab(){
+function oceanReplayLab(compact=false){
   const native=archiveAsset('parameter-lab/ocean-panel.webp');
   const options=records.map((_,i)=>`<option value="${i}">C${i+1}</option>`).join('');
-  return `    <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol><li>${t('从 C1 和 C5 开始。两组只改了风速，先在第 1193 帧选一处波峰，再切到「高度差」看它在两组回放中偏高还是偏低。','Start with C1 and C5. Only wind speed changes. Pick a crest in frame 1193, then switch to Height difference to see where each replay rises above or falls below the reference.')}</li>
-    <li>${t('拖动时间轴看这处差异如何变化，再用下方的 96 帧均值比较整段回放。','Scrub to follow the difference through time, then compare the 96-frame means below the viewer.')}</li></ol></aside>
+  const hint=compact?'':`<aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol><li>${t('从 C1 和 C5 开始。两组只改了风速，先在第 1193 帧选一处波峰，再切到「高度差」看它在两组回放中偏高还是偏低。','Start with C1 and C5. Only wind speed changes. Pick a crest in frame 1193, then switch to Height difference to see where each replay rises above or falls below the reference.')}</li>
+    <li>${t('拖动时间轴看这处差异如何变化，再用下方的 96 帧均值比较整段回放。','Scrub to follow the difference through time, then compare the 96-frame means below the viewer.')}</li></ol></aside>`;
+  const tables='<div class="p05-tables" data-p05-tables></div>';
+  return `${hint}
     <section class="case-demo p05-lab" id="p05-replay" data-p05-lab data-tile-interactive aria-labelledby="p05-title">
       <div class="p05-pair-head"><h2 id="p05-title">${t('候选回放对照','Compare replays')}</h2><div class="p05-selects">
       ${['a','b'].map(s=>`<label>${t('候选 ','Candidate ')+s.toUpperCase()} <select data-p05-select="${s}">${options}</select></label>`).join('')}</div></div>
@@ -550,7 +552,7 @@ function oceanReplayLab(){
       <div class="p05-legend"><i aria-hidden="true"></i><span>${t('蓝负 · 白零 · 红正','Blue − · white 0 · red +')}</span><span data-p05-scale></span></div></div>
       <div class="p05-transport"><button type="button" data-p05-play></button><label for="p05-frame">${t('当前帧','Current frame')}</label><input id="p05-frame" type="range" min="0" max="95" step="1" value="${state.p05Index}"><output for="p05-frame" data-p05-clock></output></div>
       <p class="p05-frame-score"><span>${t('当前帧频谱误差','Spectral error at this frame')}</span> <strong data-frame-score></strong></p>
-      <div class="p05-tables" data-p05-tables></div>
+      ${compact?`<details class="fluid-scores"><summary>${t('回放参数与 96 帧评分','Replay settings and 96-frame scores')}</summary>${tables}</details>`:tables}
       <div class="view-share"><button type="button" data-p05-share>${t('复制对照链接','Copy comparison link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('对照链接','Comparison link')}"></div>
     </section>`+(page==='home'?'':`
     <section class="p05-notes"><div><h2>${t('只改风速，会看见什么？','What changes with wind speed?')}</h2><p>${t('C1 与 C5 的振幅和风向相同。风速从 4.997 调到 5.077，平均频谱误差从 12.73% 降到 12.38%，但 C1 的起伏强度比 1.005 更接近参考值 1。','C1 and C5 share the same amplitude and wind direction. Increasing wind speed from 4.997 to 5.077 brings mean spectral error down from 12.73% to 12.38%. C1’s amplitude ratio of 1.005 is closer to the reference value of 1.')}</p>
@@ -765,9 +767,9 @@ function folioWall(){
     footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>',open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
-    mast(entries[1].label,t('候选回放','Candidate replays'))+
-    intro(plugin,'Fluid Parameter Lab',siteBuild?t('先看三个参数怎样改变海面，再用同帧回放检验反推的参数。','See how three settings shape a wave, then test the inferred settings against a reference.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
-    (siteBuild?oceanSweepGallery()+oceanReplayLab():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
+    mast(entries[1].label,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
+    intro(plugin,'Fluid Parameter Lab',siteBuild?t('调节海浪，再用同一帧的参考水面检验反推参数。','Adjust the waves, then test inferred settings against the same reference frame.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('选择实验','Choose a lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
   const captions={reel:t('我独立完成的毕业短片。从机器人抬头切到雪地全景，再看肩甲近景。选「SHOT2 同帧对照」可拖动中线，比较白模与成片。','My solo graduation film. The robot looks up, the view opens onto the snow, then cuts to the weathered armor. Select SHOT2 comparison to reveal the clay and final renders at the same frame.')};
@@ -808,7 +810,7 @@ function folioWall(){
 function wireFolio(){
   wireViewer();
   const stopViewer=release;
-  const stopCard=siteBuild?wireHoudiniCase(root.querySelector('[data-p05-lab]')):wireP05Card(root.querySelector('#houdini-card'));
+  const stopCard=siteBuild?wireFluidCard(root.querySelector('#houdini-card')):wireP05Card(root.querySelector('#houdini-card'));
   const stopGaussian=wireGaussianCase(root.querySelector('[data-gs-card]'));
   const stopInverse=wireInverseCard(root.querySelector('#inverse-card'));
   const stopEvidence=wireReconstructionEvidence(root.querySelector('[data-reconstruction-lab]'));
