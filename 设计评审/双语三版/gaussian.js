@@ -458,6 +458,13 @@ function wireGaussianCase(lab) {
   document.addEventListener('visibilitychange',visibility);
   const observer=compact?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&playback!==null){stop();updateAddress()}}):null;
   observer?.observe(lab);
+  if(compact){
+    const link=lab.closest('#gaussian-card').querySelector('[data-gs-continue]');
+    const refreshLink=()=>{link.href=visitURL(link.href)};
+    // Keep native copy/drag links in sync after edits. Navigation also samples
+    // the current frame on activation if the water replay is still running.
+    for(const type of ['click','input','keyup','lostpointercapture'])lab.addEventListener(type,refreshLink);
+  }
   sync();
   return ()=>{trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }

@@ -271,6 +271,8 @@
 .gs-plates[data-view=solo],.gs-card-demo .gs-plates[data-view=detail] {grid-template-columns:minmax(0,1fr)}
 .gs-plates[data-view=solo] figure:first-child,.gs-card-demo .gs-plates[data-view=detail] figure:first-child {display:none}
 #gaussian-card {scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
+#gaussian-card .folio-foot,.gs-card-actions {display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.gs-card-actions .folio-link {min-height:44px}
 .gs-card-demo {margin:4px 0 16px}
 .gs-card-demo .gs-modes {border-bottom:0;gap:12px;margin-bottom:8px}
 .gs-card-demo .gs-modes button {font-size:18px;padding-inline:5px}
