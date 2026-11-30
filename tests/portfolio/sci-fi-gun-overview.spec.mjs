@@ -21,9 +21,11 @@ for (const lang of ['en', 'zh']) {
     await open(page.locator('[data-language]'));
     await expect(choices.nth(2)).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => strip.evaluate(e => Math.round(e.scrollLeft / e.clientWidth))).toBe(2);
-    await open(page.locator('.model-watch'));
     const film = page.locator('#full-film');
     const video = film.locator('video');
+    const originalPlayer = await video.elementHandle();
+    await open(page.locator('.model-watch'));
+    await expect(page).toHaveURL(url => url.hash === '#full-film');
     const chapters = film.locator('[data-time]');
     await expect.poll(() => video.evaluate(v => v.duration)).toBeGreaterThan(81);
     for (const seconds of [29, 40, 0]) {
@@ -32,6 +34,8 @@ for (const lang of ['en', 'zh']) {
       await expect(selected).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => video.evaluate((v, start) => !v.paused && !v.seeking && v.currentTime > start && v.currentTime < start + 5, seconds)).toBe(true);
     }
+    expect(await originalPlayer.evaluate(el => el.isConnected)).toBe(true);
+    await expect(choices.nth(2)).toHaveAttribute('aria-pressed', 'true');
     await video.evaluate(v => { v.pause(); v.currentTime = 33.25; });
     await expect(chapters.nth(1)).toHaveAttribute('aria-pressed', 'true');
     await open(page.locator('[data-language]'));
