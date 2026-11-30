@@ -711,7 +711,7 @@ function modelIntro(){
   return `<header class="model-intro" id="model-looks"><div class="model-intro-copy">
     <p class="artist-role">${t('个人项目 · 程序化建模','Personal project · Procedural modeling')}</p><h1>Sci-Fi Gun</h1>
     <p>${t('我在 Houdini 里做了一个数字资产（HDA），用同一套工具生成不同轮廓的科幻道具。我为模型绘制贴图、调整材质，再用 Arnold 渲染出这三种外观。','I built a Houdini Digital Asset (HDA) to create a family of sci-fi props with different silhouettes. I textured the models, developed their materials and rendered these three looks in Arnold.')}</p>
-    <a class="model-watch" href="#full-film">${t('看完整演示','Watch the full film')} <span>1:21 ↓</span></a></div>
+    <a class="model-watch" href="#full-film" data-astro-reload>${t('看完整演示','Watch the full film')} <span>1:21 ↓</span></a></div>
     <div class="model-gallery" role="group" aria-label="${t('Arnold 成品渲染','Arnold renders')}">
       <div class="model-look-strip">${looks.map(([key,,alt])=>`<div class="model-look-slide"><img src="${image(key)}" alt="${alt}" draggable="false"></div>`).join('')}</div>
       <div class="model-look-picks" role="group" aria-label="${t('选择成品外观','Choose a look')}">${looks.map(([key,label],i)=>`<button type="button" data-look="${i}" aria-pressed="${i===modelLookIndex}"><img src="${image(key)}" alt=""><span>${label}</span></button>`).join('')}</div>
