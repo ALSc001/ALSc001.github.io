@@ -43,7 +43,7 @@
 
 .fluid-modes {
   display:flex;
-  margin:0 0 12px;
+  margin:0 0 4px;
   border-bottom:1px solid var(--rule);
 }
 .fluid-modes button,.sweep-view-choices button,.sweep-strip button {
@@ -56,7 +56,7 @@
 }
 .fluid-modes button {padding:6px 15px;border-bottom:2px solid transparent}
 .fluid-modes button[aria-pressed=true] {color:var(--blue);border-color:currentColor}
-#houdini-card .compact-sweep {margin:0 0 18px}
+#houdini-card .compact-sweep {margin:0 0 3px}
 .compact-sweep .sweep-choices {gap:4px;border:0;margin:0 0 6px}
 .compact-sweep .sweep-choices button {border:1px solid transparent;border-radius:4px;line-height:1.15}
 .compact-sweep .sweep-choices button[aria-pressed=true] {background:#f1f2ff;border-color:#c6cafa}
@@ -81,6 +81,30 @@
 .sweep-still {display:block;aspect-ratio:16/9;margin-bottom:4px;background:#293038 var(--sweep-sheet) 0 0/200% 300% no-repeat}
 .sweep-strip button:nth-child(2) .sweep-still {background-position:0 50%}
 .sweep-strip button:nth-child(3) .sweep-still {background-position:0 100%}
+.sweep-bench,.sweep-player,.sweep-run-picker {min-width:0}
+.sweep-bench .sweep-transport {margin-top:2px}
+.sweep-run-picker .sweep-strip-label {padding-top:3px;margin:0 0 3px}
+@container(min-width:400px) {
+  .sweep-bench {
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(84px,20%,126px);
+    gap:clamp(8px,2cqw,14px);align-items:start;
+  }
+  .sweep-run-picker .sweep-strip-label {display:block;border:0;padding:0;font-size:14px}
+  .sweep-strip-label small {display:block;font-size:11px}
+  .sweep-run-picker .sweep-strip {grid-template-columns:1fr;gap:4px}
+  .sweep-strip button {padding:0 0 2px;font-size:13px}
+  .sweep-still {margin:0}
+}
+@container(max-width:399px) {
+  .sweep-run-picker .sweep-strip {gap:5px}
+  .sweep-strip button {
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:1px 4px;padding:1px 0;font-size:12px;
+  }
+  .sweep-strip .sweep-still {width:clamp(32px,11cqw,42px);margin:0}
+  #houdini-card .folio-foot {gap:2px 7px;flex-wrap:wrap;padding-top:2px}
+  #houdini-card .folio-foot a {font-size:13px;padding-left:5px;min-height:44px}
+}
 .sweep-strip-foot {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px}
 .sweep-strip-foot a {display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--blue)}
 #houdini-card .p05-lab {margin:2px 0 14px;padding:0;border:0}
