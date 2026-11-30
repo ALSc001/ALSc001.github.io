@@ -85,6 +85,7 @@ function inverseContents(){
       ['milk-field',t('装置与拍摄计划','Capture setup and plan')],
       ['milk-network',t('喷口位置模型','Nozzle position model')],
       ['milk-workflow',t('插件回放与结果','Plugin replay and results')]]],
+    ['future-plan',t('未来计划','Future Plan')],
     ['inverse-materials',t('汇报与资料','Talks and materials')]
   ]);
 }
@@ -106,6 +107,30 @@ function waveCandidateTable(){
   return `<section id="wave-candidates" class="paper-overview"><h2>${t('五套设置会生成怎样的浪？','What do the five settings produce?')}</h2>
     <p>${t('从模型给出的 C1 出发，插件保留四组附近的设置。C4 只提高振幅，C5 只提高风速，适合看单一参数的影响。表中是每套设置重算后，连续 96 个采样帧的平均频谱误差。','C1 is the model estimate. The plugin keeps four nearby settings for comparison. C4 raises only amplitude and C5 raises only wind speed, so each isolates one change. The final column averages spectral error over 96 sampled frames of each new simulation.')}</p>
     <div class="inv-records"><table><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${records.map(([a,u,dir,err],i)=>`<tr><th scope="row"><button type="button" data-open-candidate="${i}" aria-label="${t('查看回放 C','Inspect replay C')+(i+1)}">C${i+1} ↓</button></th><td>${names[i]}</td><td>${a.toFixed(3)}</td><td>${u.toFixed(3)}</td><td>${dir.toFixed(2)}°</td><td>${err.toFixed(2)}%</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function inverseFuturePlan(){
+  const id='future-plan', selected=studyStages.get(id)??0;
+  const stages=[
+    [t('当前原型','Current prototype'),t('从视频推荐参数','Recommend settings from video'),
+      `<p>${t('我先让模型从参考视频给出一组可编辑的 Houdini 参数，再通过回放决定要不要用它。海浪案例可以比较五组设置。牛奶案例从 A 机估计喷口位置，再看 D 机里的奶流有没有落在参考的杯沿位置。','I start with editable Houdini settings estimated from a reference clip, then replay the simulation to decide which settings to keep. The wave case offers five sets to compare. For milk, I estimate the nozzle position from camera A and check where the stream meets the rim in camera D.')}</p>
+       <div class="paper-overview-links"><a data-astro-reload href="#wave-candidates">${t('看五组海浪回放','Compare the five wave replays')} ↑</a><a data-astro-reload href="#milk-workflow">${t('看牛奶喷口验证','Watch the milk nozzle check')} ↑</a></div>`],
+    [t('下一步','Next experiment'),t('按我的描述修改','Edit from an artist’s note'),
+      `<blockquote>${t('“让浪峰再高一点，风向保持现在这样。”','“Raise the crests a little and keep the wind direction as it is.”')}</blockquote>
+       <p>${t('我想先在海浪上测试这样的改动。插件会建议调高振幅，保留风向和风速，把准备修改的数值给我看。我确认后再重算，在同一帧检查浪峰有没有升高。','I want to test this kind of edit on waves first. The plugin would propose raising amplitude, hold wind direction and speed fixed, and show me the change before I approve a replay. I could then check the crest against the previous version at the same frame.')}</p>
+       <p>${t('我会把它和手动调参放在一起比较，记录达到同一要求各要试几轮。','I’ll compare that workflow with editing the controls by hand and count the attempts needed to satisfy the same note.')}</p>`],
+    [t('后续研究','Longer-term research'),t('根据参考迭代','Refine against the reference'),
+      `<p>${t('我希望工具看完第一版回放后，能找出它和参考差在哪里，据此提出下一组参数。每一轮都保留用过的设置和对应画面，我可以挑回更合适的版本。','I’d like the tool to inspect its first replay, identify where it differs from the reference, and propose the next settings. Each pass would keep its settings and images together so I could return to an earlier version.')}</p>
+       <ol class="plan-loop">${[t('对齐参考与回放','Align reference and replay'),t('量出差异','Measure the difference'),t('调整参数','Adjust settings'),t('重算并复查','Replay and check again')].map(s=>`<li>${s}</li>`).join('')}</ol>
+       <p>${t('我会从同一组推荐参数出发，让手动调整和自动迭代各跑相同次数，再比较哪种更接近参考。海浪同时看片段频谱和局部波峰。牛奶用 A 机指导调整，最后用留出的 D 机检验。','Starting from the same recommendation, I’ll give manual and automatic edits the same number of simulation runs and compare how closely each matches the reference. For waves I’ll check both the spectrum and individual crests. For milk, only A would guide the edits. D would stay held out for the final check.')}</p>`]
+  ];
+  return `<section id="${id}" class="paper-overview inverse-plan" data-study-pipeline="${id}">
+    <h2>${t('未来计划','Future Plan')}</h2>
+    <p>${t('现在我可以用一段参考视频，在 Houdini 里得到第一版回放。如果浪峰偏低，我希望能直接告诉工具该怎么改。再往后，我想试试工具能不能自己对照参考，找出下一步要调的参数。','I can now turn a reference clip into a first replay in Houdini. If the crests look too low, I’d like to tell the tool how to change them. After that, could it find the next adjustment by looking at the reference itself?')}</p>
+    <div class="plan-stages">${stages.map(([status,label,body],i)=>`<button type="button" data-stage="${i}" id="plan-choice-${i}" aria-controls="plan-detail-${i}" aria-pressed="${i===selected}"><small>${status}</small><span>${label}</span></button>
+      <div id="plan-detail-${i}" class="chapter-note" role="region" aria-labelledby="plan-choice-${i}" ${i===selected?'':'hidden'}>${body}</div>`).join('')}</div>
+    <div class="paper-overview-links"><a href="${archiveAsset('studies/artist-study.pdf')}#page=4" target="_blank" rel="noopener">${t('研究路线原图 · 汇报第 4 页','Original roadmap · presentation slide 4')} ↗</a></div>
+  </section>`;
 }
 
 function inverseMaterials(){
@@ -222,7 +247,7 @@ function inverseCase(){
   </div><aside><h3>${t('回放条件','Replay conditions')}</h3>
     <p>${t('五组回放使用同一份 P05 参考和固定种子。从第 4 秒起每秒采样 12 次，共 96 帧，最后一次采样在 11.92 秒。曲线显示各帧的频谱误差，右侧均值列取同一候选全部 96 次评分的算术平均。','All five runs use the same P05 reference and a fixed seed. Sampling starts at 4 seconds and runs at 12 samples per second for 96 frames, ending at 11.92 seconds. Each curve shows one score per frame. The mean column averages all 96 scores for that candidate.')}</p>
     <a data-fixed-view data-open-wave-case href="${routes('labOcean')}#p05-flow">${t('在插件里查看这组参数','Open this set in the plugin')} →</a></aside></section>
-  ${milkStudy()}${inverseMaterials()}</div></div>`;
+  ${milkStudy()}${inverseFuturePlan()}${inverseMaterials()}</div></div>`;
 }
 
 function wireInverseCase(lab){
