@@ -788,11 +788,12 @@ function folioWall(){
         footer('<span>'+t('P05 · 96 帧','P05 · 96 frames')+'</span>',open(project.href,t('进入研究','Open study')))+'</article>';
     }
     if(p.id==='gaussian'){
-      const project={...p,href:p.href+'#gs-compare'};
+      const compareHref=visitURL(p.href+'#gs-compare');
+      const actions=`<div class="gs-card-actions"><a class="folio-link" data-fixed-view href="${p.href}">${t('阅读论文','Read study')} <span aria-hidden="true">→</span></a><a class="folio-link" data-gs-continue href="${compareHref}">${t('继续对照','Continue comparison')} <span aria-hidden="true">→</span></a></div>`;
       const caption=t('一缕薄烟、一片浪尖的反光，高斯表示能保留多少细节？切换下方两组渲染，找一处放大看。','How much detail do splats retain at the edge of a plume or in a wave’s reflection? Switch between the renders and zoom in on a detail.');
       return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="research"'+showGroup('research')+'>'+
-        mast(p.label,'3D Gaussian Splatting',project)+intro(project,p.title,caption)+gaussianCard()+
-        footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',open(project.href,t('进入研究','Open study')))+'</article>';
+        mast(p.label,'3D Gaussian Splatting',p)+intro(p,p.title,caption)+gaussianCard()+
+        footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',actions)+'</article>';
     }
     if(p.id==='reconstruction'){
       const caption=t('用 12 个同步机位重建海面。从九个采样帧中选一帧，比较参考与重建的波峰高度。','We reconstruct the sea from 12 synchronized cameras. Pick one of nine frames to compare the height of a crest against the reference.');
