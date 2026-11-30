@@ -908,6 +908,10 @@ function wirePaperContents(nav,revealHidden){
       if(entry.section.getBoundingClientRect().top>line)break;
       here=entry;
     }
+    // A short final section can be fully visible before its heading reaches the sticky bar.
+    const last=entries.at(-1),rect=last.section.getBoundingClientRect();
+    const atBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    if(atBottom&&rect.height&&rect.top<innerHeight&&rect.bottom>line)here=last;
     mark(here);
   }
   function queue(){if(!frame)frame=requestAnimationFrame(sync)}

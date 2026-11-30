@@ -16,7 +16,7 @@ for (const lang of ['en', 'zh']) {
       await open(choices.nth(i));
       await expect(choices.nth(i)).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => strip.evaluate(e => Math.round(e.scrollLeft / e.clientWidth))).toBe(i);
-      expect(await strip.locator('img').nth(i).evaluate(img => img.complete && img.naturalWidth)).toBe(1600);
+      await expect(strip.locator('img').nth(i)).toHaveJSProperty('naturalWidth',1600);
     }
     await open(page.locator('[data-language]'));
     await expect(choices.nth(2)).toHaveAttribute('aria-pressed', 'true');

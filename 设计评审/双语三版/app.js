@@ -227,11 +227,11 @@ function render(){
     const paper=root.querySelector('.paper-layout');
     const bounds=paper?.getBoundingClientRect();
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
-    const tocSpace=page==='rbd'?(paper?.querySelector('.paper-toc-toggle')?.offsetHeight??0)+18:1;
+    const tocSpace=(page==='rbd'||page==='procedural')?(paper?.querySelector('.paper-toc-toggle')?.offsetHeight??0)+18:1;
     const reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
       :null;
-    const filmTop=(page==='f1160'||page==='rbd')&&reading?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
+    const filmTop=(page==='f1160'||page==='rbd'||page==='procedural')&&reading?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
     lang=lang==='zh'?'en':'zh';
     try{localStorage.setItem('als-design-language',lang);}catch{}
     updateAddress();
