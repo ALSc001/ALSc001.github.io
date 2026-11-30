@@ -768,21 +768,99 @@ function vfxArtistRoutes(){
     </nav>`;
 }
 
+const motionSelection = { flat: 0, product: 0 };
+
+function motionClips(group){
+  const clip = (file, label, credit) => ({ file:'motion-graphics/'+file+'.mp4', poster:'motion-graphics/'+file+'.webp', label, credit });
+  if(group==='product')return [
+    clip('oppo-monroe','OPPO Monroe',t('手机镜头。我用 Cinema 4D 和 After Effects 制作动画、灯光与合成。','Phone shot. I worked on animation, lighting and compositing in Cinema 4D and After Effects.')),
+    clip('oneplus-buds2','OnePlus Buds 2',t('耳机与充电盒镜头。我负责所示镜头的灯光、动画与合成，使用 Cinema 4D、Octane 和 After Effects。','Earbuds and charging case. I handled lighting, animation and compositing for the featured shot using Cinema 4D, Octane and After Effects.'))
+  ];
+  return [
+    {file:'films/to-be-hero-x.mp4',poster:'motion-graphics/to-be-hero-x-title.webp',label:t('《凸变英雄X》','To Be Hero X'), credit:t('我为《凸变英雄X》制作的动态设计片段。下方可以逐拍查看片名动画。','A selection of my motion design work for To Be Hero X. Explore the title animation beat by beat below.')},
+    clip('type-a',t('排名字样 I','Rank typography I'),t('《凸变英雄X》字体动态设计。','Kinetic typography for To Be Hero X.')),
+    clip('type-b',t('排名字样 II','Rank typography II'),t('《凸变英雄X》另一段排名字样的动态设计。','A second ranking graphic I animated for To Be Hero X.')),
+    clip('pmv-character',t('PMV 片尾','PMV ending'),t('我在 After Effects 中制作了片尾角色动态。','I animated the character at the end of the PMV in After Effects.')),
+    clip('compositing',t('笔触合成','Paint composite'),t('我在 After Effects 中完成动态图形与画面合成。','I created the motion graphics and composited the shot in After Effects.')),
+    clip('background',t('背景动态','Background motion'),t('我在 After Effects 中制作并合成了这段二维动态背景。','I animated and composited the 2D background in After Effects.')),
+    clip('anime-title',t('金色字标','Gold emblem'),t('动画片名字标的动态设计，使用 After Effects。','Animated title design for an anime sequence, made in After Effects.')),
+    clip('hero-composite',t('彩色字标','Colour lettering'),t('《凸变英雄X》镜头，由我在 After Effects 中制作动画与合成。','For this To Be Hero X shot I handled animation and compositing in After Effects.'))
+  ];
+}
+
+function motionGallery(group){
+  const clips=motionClips(group), index=motionSelection[group], active=clips[index];
+  return `<div class="motion-gallery" data-motion-gallery="${group}" data-full-film ${group==='flat'?'id="full-film"':''}>
+    <div class="motion-gallery-bar"><strong data-motion-label>${active.label}</strong>
+      <label>${t('选择片段','Select clip')} <select>${clips.map((c,i)=>`<option value="${i}" ${i===index?'selected':''}>${c.label}</option>`).join('')}</select></label></div>
+    <video controls playsinline preload="metadata" aria-label="${active.label}" poster="${archiveAsset(active.poster)}" src="${archiveAsset(active.file)}"></video>
+    <div class="motion-credit"><p data-motion-credit aria-live="polite">${active.credit}</p><a target="_blank" rel="noopener" href="${group==='flat'?'https://www.scoutl.com/raylux-1-1-2':'https://www.scoutl.com/raylux-1-1'}">${t('旧站作品与署名','Original work and credits')} ↗</a></div>
+  </div>`;
+}
+
+function wireMotionPage(){
+  const stopTitle=wireCaseVideo(root.querySelector('#title-animation video'));
+  for(const gallery of root.querySelectorAll('[data-motion-gallery]')){
+    const group=gallery.dataset.motionGallery, clips=motionClips(group), video=gallery.querySelector('video');
+    gallery.querySelector('select').onchange=event=>{
+      const index=Number(event.target.value), clip=clips[index];
+      motionSelection[group]=index;
+      video.pause();
+      video.poster=archiveAsset(clip.poster);
+      video.src=archiveAsset(clip.file);
+      video.setAttribute('aria-label',clip.label);
+      gallery.querySelector('[data-motion-label]').textContent=clip.label;
+      gallery.querySelector('[data-motion-credit]').textContent=clip.credit;
+    };
+  }
+  const reel=root.querySelector('#motion-reel iframe');
+  const pauseReel=()=>reel.contentWindow?.postMessage({method:'pause'},'https://player.vimeo.com');
+  root.addEventListener('play',pauseReel,true);
+  return ()=>{root.removeEventListener('play',pauseReel,true);stopTitle()};
+}
+
+// Leave the live iframe attached so translating its surroundings keeps Vimeo's playback session.
+function translateMotionPage(markup, player){
+  const template=document.createElement('template');
+  template.innerHTML=markup;
+  let translated=template.content.querySelector('#motion-reel iframe');
+  player.title=translated.title;
+  for(let live=player;live!==root;live=live.parentNode){
+    const parent=translated.parentNode, siblings=[...parent.childNodes], pos=siblings.indexOf(translated);
+    for(const node of [...live.parentNode.childNodes])if(node!==live)node.remove();
+    live.before(...siblings.slice(0,pos));
+    live.after(...siblings.slice(pos+1));
+    translated=parent;
+  }
+}
+
 function motionGraphics(){
+  const pad=routes('commercial')+'#pad-shots';
   return `<a class="back-wall" href="${routes('vfx')}">← ${t('返回 VFX Artist','Back to VFX Artist')}</a>
-    <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1></header>
+    <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1>
+      <p>${t('从《凸变英雄X》的动态字标，到手机与耳机广告的产品镜头，这是我在二维动画与三维动态设计中的作品。','From animated lettering for To Be Hero X to product shots for phones and earbuds, these are selections from my work in 2D and 3D motion design.')}</p></header>
     <figure class="full-film" id="motion-reel">
       <figcaption><strong>${t('动态图形作品集','Motion Showreel')} · 1:20</strong><a href="https://vimeo.com/1137571589" target="_blank" rel="noopener">Vimeo ↗</a></figcaption>
       <iframe title="${t('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} · 2022–2025" src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
     </figure>
-    ${fullFilm(t('《凸变英雄X》· 完整动态设计作品','To Be Hero X · Full motion design film'),'films/to-be-hero-x.mp4','motion-graphics/to-be-hero-x-title.webp','https://www.scoutl.com/raylux-1-1-2')}
+    <nav class="motion-index" aria-label="${t('本页作品','On this page')}">
+      <a href="#motion-2d"><img alt="" src="${archiveAsset('motion-graphics/type-a.webp')}"><span><strong>${t('2D 动态设计','2D Motion Graphics')}</strong><small>${t('片名、字体与背景','Titles, type and backgrounds')}</small></span><b aria-hidden="true">↓</b></a>
+      <a href="#motion-3d"><img alt="" src="${archiveAsset('motion-graphics/oneplus-buds2.webp')}"><span><strong>${t('3D 动态设计','3D Motion Graphics')}</strong><small>${t('手机、耳机与平板广告','Phone, earbuds and tablet campaigns')}</small></span><b aria-hidden="true">↓</b></a>
+    </nav>
+    <section class="motion-work" id="motion-2d"><header><h2>${t('2D 动态设计','2D Motion Graphics')}</h2><a href="#title-animation">${t('看片名拆解','Title breakdown')} ↓</a></header>
+    ${motionGallery('flat')}
     ${chapterPlayer('title-animation',t('逐拍看片名动画','Break down the title animation'),'motion-graphics/to-be-hero-x-title',[
       [0,t('字形入场','Letter reveal'),t('红色笔画分段出现。把时间轴往回拖，可以看到横条如何组成字形。','Scrub through the opening to see strips of red type assemble the letterforms.')],
       [1,t('色彩反转','Palette reversal'),t('绿色字标与红色底面把轮廓推到前景。','A green wordmark against red brings the silhouette forward.')],
       [2,t('错位','Horizontal offset'),t('水平色块短暂错开，把字标拆成数条。','Horizontal strips slide out of register and break the wordmark apart.')],
       [3,t('定版','Final lockup'),t('色块归位，白色片名与红色 X 落在黑底上。','The pieces settle into a white title and a red X against black.')]
     ])}
-    <nav class="case-path-links" aria-label="${t('相关项目','Related work')}"><a class="case-next" href="${routes('commercial')}">${t('看 OnePlus Pad 的灯光、动画与合成','See lighting, animation and compositing for OnePlus Pad')} →</a><a href="${routes('cv')}">CV →</a></nav>`;
+    </section>
+    <section class="motion-work" id="motion-3d"><header><h2>${t('3D 动态设计','3D Motion Graphics')}</h2><a href="${pad}">OnePlus Pad →</a></header>
+    ${motionGallery('product')}
+    <a class="motion-pad" href="${pad}"><img loading="lazy" src="${archiveAsset('oneplus-pad/clip-1-f029.webp')}" alt=""><span><strong>OnePlus Pad</strong><small>${t('The Mill 动态设计团队 · 查看我负责的两段镜头','The Mill motion design team · Explore my two shots')}</small></span><b aria-hidden="true">→</b></a>
+    </section>
+    <nav class="case-path-links"><a href="${routes('home')}#archive-motion">← ${t('回到首页动态图形卡片','Back to the Motion Graphics card')}</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 function folioDetail(){

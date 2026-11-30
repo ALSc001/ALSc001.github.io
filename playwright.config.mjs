@@ -12,7 +12,8 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'python -m http.server 4173 --bind 127.0.0.1 --directory dist',
+    // Serve video byte ranges so native seeking behaves like the published site.
+    command: 'node node_modules/astro/astro.js preview --host 127.0.0.1 --port 4173',
     stderr: 'ignore',
     url: 'http://127.0.0.1:4173/en.html',
   },
