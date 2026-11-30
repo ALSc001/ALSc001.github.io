@@ -26,7 +26,6 @@ function demoHint(id){
 function miniDemo(id,plate=false){
   const n=miniState[id];
   if(id==='reel')return fxPreview(fxShots().find(s=>s.id===homeFxShot));
-  if(id==='reconstruction')return reconstructionPreview();
   if(id==='inverse'){
     const readout=plate?'<div class="score-readout"><span>'+t('频谱误差','Spectral error')+'</span><output for="plate-candidate"></output><small data-choice></small></div>':'';
     return '<div class="mini-demo" data-mini="'+id+'">'+readout+'<div class="mini-picture score-plot" data-tile-interactive>'+errorPlot()+'</div>'+
@@ -82,8 +81,6 @@ function wireMiniDemos(showInverseCandidate){
     const id=el.dataset.mini,range=el.querySelector('input');
     if(id==='reel'){
       clean.push(wireFxPreview(el));
-    }else if(id==='reconstruction'){
-      clean.push(wireReconstructionPreview(el));
     }else if(id==='inverse'){
       const svg=el.querySelector('svg'),choice=el.querySelector('[data-choice]');
       function display(n){
@@ -170,7 +167,7 @@ function loadFolioState(){
     oceanProbe.row=bounded('row',1,window.oceanSamples.height,23)-1;
     oceanProbe.column=bounded('column',1,window.oceanSamples.width,58)-1;
   }
-  paperState.frame=sample<0?4:sample;paperState.column=page==='home'?57:bounded('column',1,window.oceanSamples.width,58)-1;
+  paperState.frame=sample<0?4:sample;paperState.column=bounded(page==='home'?'paperColumn':'column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
@@ -220,7 +217,6 @@ function visitURL(href){
       if(key.startsWith('milk'))url.searchParams.set(key,value);
     }
   }
-  const paperURL=siteBuild?/\/ocean-reconstruction(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='reconstruction';
   const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
   const fxURL=siteBuild?/\/(?:fx-work|shot2-(?:en|zh))\.html$/.test(url.pathname):url.searchParams.get('p')==='fx';
@@ -261,10 +257,12 @@ function visitURL(href){
     versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL||homeArchive?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
     p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:(pluginURL||homeArchive)&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
-    sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:(paperURL||(homeURL&&page==='home'))&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
+    sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:homeArchive&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
     row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
-    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:paperURL&&paperState.column!==57?paperState.column+1:null,map:(paperURL||(homeURL&&page==='home'))&&paperState.mode!=='split'?paperState.mode:null,
-    inputCamera:(paperURL||(homeURL&&page==='home'))&&paperState.camera!=='29'?paperState.camera:null,
+    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:null,
+    map:homeArchive&&paperState.mode!=='split'?paperState.mode:null,
+    paperColumn:homeArchive&&paperState.column!==57?paperState.column+1:null,
+    inputCamera:homeArchive&&paperState.camera!=='29'?paperState.camera:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:inverseURL?paperCandidate:miniState.inverse||null,

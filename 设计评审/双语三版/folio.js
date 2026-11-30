@@ -567,7 +567,7 @@ function houdiniCase(){
     <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
     ${milkWalkthrough()}
     ${oceanReplayLab()}
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('research',edition,'reconstruction')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('home')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 let caseVideoPlayback;
@@ -787,10 +787,10 @@ function folioWall(){
         footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',open(project.href,t('进入研究','Open study')))+'</article>';
     }
     if(p.id==='reconstruction'){
-      const project={...p,href:p.href+'#paper-evidence'};
       const caption=t('我们用 12 个机位同步观察 Gentle 海况，从多个视角重建海面高度。这里选取九帧，对照参考水面，找出被抬高或压低的波峰。进入研究页，可比较从已有观测外推波形的基线。','We reconstruct a moving sea surface from 12 synchronized camera views. Nine frames show where the recovered crests rise above or fall below the reference. Open the study to compare baselines for forecasting from earlier observations.');
       return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research"'+showGroup('research')+'>'+
-        mast(p.label,recordsById[p.id],project)+intro(project,p.title,caption,reconstructionInput())+miniDemo(p.id,true)+'</article>';
+        mast(p.label,recordsById[p.id],p)+intro(p,p.title,caption)+reconstructionEvidence()+reconstructionEvidenceNotes()+
+        footer('',open(p.href,t('进入研究','Open study')))+'</article>';
     }
     const reel=p.id==='reel';
     if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
@@ -811,6 +811,7 @@ function wireFolio(){
   const stopCard=siteBuild?wireHoudiniCase(root.querySelector('[data-p05-lab]')):wireP05Card(root.querySelector('#houdini-card'));
   const stopGaussian=wireGaussianCase(root.querySelector('[data-gs-card]'));
   const stopInverse=wireInverseCard(root.querySelector('#inverse-card'));
+  const stopEvidence=wireReconstructionEvidence(root.querySelector('[data-reconstruction-lab]'));
   const stopArchive=wireArchiveTiles();
   wireFolioModes();
   const archiveToggle=root.querySelector('[data-archive-toggle]');
@@ -843,5 +844,5 @@ function wireFolio(){
     root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
     updateAddress();
   });
-  return ()=>{stopViewer();stopCard();stopInverse();stopGaussian();stopArchive()};
+  return ()=>{stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive()};
 }

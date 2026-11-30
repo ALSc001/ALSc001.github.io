@@ -53,6 +53,20 @@ let category = ['tools','research','fx'].includes(query.get('filter')) ? query.g
 const studyIds = ['reconstruction','inverse','gaussian'];
 const requestedStudy = siteBuild ? document.body.dataset.study : query.get('study');
 let study = studyIds.includes(requestedStudy) ? requestedStudy : studyIds[0];
+if(siteBuild && page==='research' && study==='reconstruction' && routeURL.hash==='#paper-evidence'){
+  const target=new URL(routes('home'));
+  target.search=routeURL.search;
+  target.searchParams.set('lang',lang);
+  if(query.has('column')){
+    target.searchParams.set('paperColumn',query.get('column'));
+    target.searchParams.delete('column');
+  }
+  target.hash='paper-evidence';
+  location.replace(target.href);
+}
+if(page==='home' && ['#paper-evidence','#reconstruction-card'].includes(routeURL.hash) && category!=='all'){
+  category='research';
+}
 function routes(p, otherEdition=edition, paper=study) {
   const params=new URLSearchParams({lang});
   if(query.get('paper')==='ivory')params.set('paper','ivory');
@@ -242,7 +256,7 @@ function render(){
     else if(root.querySelector('[data-cv-sheet]'))release=wireCV(root.querySelector('[data-cv-sheet]'));
     else if(root.querySelector('[data-fx-desk]'))release=wireFxCase(root.querySelector('[data-fx-desk]'));
     else if(root.querySelector('[data-gs-lab]'))release=wireGaussianCase(root.querySelector('[data-gs-lab]'));
-    else if(root.querySelector('[data-reconstruction-lab]'))release=wireReconstructionCase(root.querySelector('[data-reconstruction-lab]'));
+    else if(root.querySelector('#model-pipeline'))release=wireReconstructionCase();
     else wireViewer();
     if(layout==='folio')wireFolioModes();
   }

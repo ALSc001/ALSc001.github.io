@@ -9,8 +9,6 @@
 .paper-view-tools .folio-modes+.folio-modes {border-inline-start:1px solid var(--edge);padding-inline-start:16px}
 .paper-tools .folio-modes button {min-height:36px;font-size:15px}
 .paper-plate {margin:0;background:var(--night);color:#edf1ff;border-radius:3px;padding:clamp(10px,1.4vw,18px)}
-.folio-grid .water-split {view-transition-name:project-reconstruction}
-.water-split canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
 .paper-map[data-mode=split] :is(.paper-cross,.paper-point),.paper-map-key i[hidden] {display:none}
 .paper-plate figcaption {font:12px/1.45 var(--folio-meta);margin:0 0 10px;color:#d1dcde}
 .paper-plate figcaption strong {font-weight:500}

@@ -15,58 +15,6 @@ function gentleView(image,id,index){
   return label;
 }
 
-function reconstructionInput(){
-  return `<figure class="card-camera" data-tile-interactive><figcaption><label>${t('同步相机输入','Camera input')}
-    <select data-card-camera>${gentleCameras.map(([id])=>'<option value="'+id+'" '+(id===paperState.camera?'selected':'')+'>Cam '+id+'</option>').join('')}</select>
-    </label></figcaption><div class="gentle-picture" role="img" data-card-photo></div></figure>`;
-}
-
-function reconstructionPreview(){
-  return `<div class="mini-demo reconstruction-preview" data-mini="reconstruction" data-tile-interactive>
-    <div class="folio-modes" role="group" aria-label="${t('水面视图','Surface view')}"><button type="button" data-card-map="split">${t('线框对照','Wireframe wipe')}</button><button type="button" data-card-map="delta">${t('高度差','Height difference')}</button></div>
-    <div class="water-split paper-map" role="group" aria-label="${t('同帧参考与重建水面','Matched reference and reconstructed surfaces')}">
-      <canvas data-main-map aria-hidden="true"></canvas><canvas class="reference" data-reference-map aria-hidden="true"></canvas><i class="paper-point" hidden aria-hidden="true"></i>
-      <span class="split-mark" aria-hidden="true"></span><input class="split-input" type="range" min="0" max="100" aria-label="${t('参考水面占比','Reference surface share')}">
-    </div><p class="reconstruction-key" data-card-key></p>
-    <div class="reconstruction-transport"><label><span>${t('采样帧','Sample frame')}</span><output data-card-frame></output>
-      <input data-card-seek type="range" min="0" max="${window.oceanSamples.frames.length-1}" aria-label="${t('选择采样帧','Select a sample frame')}"></label>
-      <span>1001 – 1096</span></div>
-    <div class="reconstruction-readout"><span>${t('第 23 行 · 第 58 列','Row 23 · Column 58')}</span><span>${t('重建 − 参考','Reconstruction − reference')} <strong data-card-delta></strong></span></div>
-  </div>`;
-}
-
-function wireReconstructionPreview(el){
-  const card=el.closest('article'),camera=card.querySelector('[data-card-camera]'),photo=card.querySelector('[data-card-photo]');
-  const stage=el.querySelector('.paper-map'),base=stage.querySelector('[data-main-map]');
-  const wipeControls=stage.querySelectorAll('[data-reference-map],.split-mark,.split-input');
-  const modes=el.querySelectorAll('[data-card-map]'),frame=el.querySelector('[data-card-seek]');
-  const restoreSplit=wireSurfaceDivider(stage);
-  let lastPaint='';
-  function draw(){
-    const i=paperState.frame,id=window.oceanSamples.frames[i].id,delta=paperState.mode==='delta';
-    stage.dataset.mode=delta?'delta':'split';
-    const box=stage.getBoundingClientRect(),key=[i,delta,box.width,box.height,devicePixelRatio].join('/');
-    if(box.width&&box.height&&lastPaint!==key){
-      if(delta)paperTexture(base,i,'delta');else drawPaperSurfaces(stage,i);
-      lastPaint=key;
-    }
-    for(const node of wipeControls)node.hidden=delta;
-    stage.querySelector('.paper-point').hidden=!delta;
-    if(!delta)restoreSplit();
-    for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.cardMap===stage.dataset.mode));
-    el.querySelector('[data-card-key]').textContent=delta?t('俯视高度差 · 蓝色偏低，红色偏高 · 色标 ±0.12','Top view · blue lower, red higher · scale ±0.12'):t('拖动分隔线 · 左为参考，右为重建','Drag the divider · reference left, reconstruction right');
-    frame.value=i;frame.setAttribute('aria-valuetext',t('第 '+id+' 帧','Frame '+id));el.querySelector('[data-card-frame]').textContent=id;
-    const at=sectionRow*window.oceanSamples.width+57,d=window.oceanHeightGrid(i,'heightB')[at]-window.oceanHeightGrid(i,'heightA')[at];
-    el.querySelector('[data-card-delta]').textContent=Number.isFinite(d)?(d>0?'+':'')+d.toFixed(3).replace('-','−'):'—';
-    gentleView(photo,paperState.camera,i);
-  }
-  camera.onchange=()=>{paperState.camera=camera.value;draw();updateAddress()};
-  frame.oninput=()=>{paperState.frame=Number(frame.value);draw()};
-  for(const button of modes)button.onclick=()=>{paperState.mode=button.dataset.cardMap;draw();updateAddress()};
-  const observer=new ResizeObserver(draw);observer.observe(stage);draw();
-  return ()=>observer.disconnect();
-}
-
 function drawPaperSurfaces(stage,index){
   for(const [selector,layer] of [['[data-main-map]','heightB'],['[data-reference-map]','heightA']]){
     const canvas=stage.querySelector(selector);
@@ -227,22 +175,22 @@ function resultFilms(){return [
 ]}
 
 function waterResults(){
- const state=waterResultView, routes=resultRoutes(), films=resultFilms();
+ const state=waterResultView, pipelines=resultRoutes(), films=resultFilms();
  const tabs=[t('重建','Reconstruction'),t('预测','Forecasting')];
  return `<section id="model-results" class="water-results" aria-labelledby="water-results-title">
  <h2 id="water-results-title">${t('结果 · 波峰还在同一个位置吗？','Results · where does the crest land?')}</h2>
  <div class="wr-tabs" role="group" aria-label="${t('选择结果','Select results')}">${tabs.map((s,i)=>`<button type="button" data-wr-mode="${i}" aria-controls="wr-pane-${i}" aria-pressed="${i===state.mode}">${s}</button>`).join('')}</div>
  <div id="wr-pane-0" ${state.mode===0?'':'hidden'}>
  <div class="wr-head"><div><h3>${t('同一帧，五条重建路线','One frame, five reconstructions')}</h3><p>${t('验证场景 07。拖动到浪峰出现的位置，再切路线。两边始终显示同一模拟帧。','Validation scene 07. Scrub to a crest, then change pipelines. Both surfaces stay on the same simulation frame.')}</p></div>
- <label>${t('重建路线','Reconstruction pipeline')}<select data-wr-route>${routes.map((r,i)=>`<option value="${i}" ${state.route===i?'selected':''}>${r[1]}</option>`).join('')}</select></label></div>
- <div class="wr-frames">${[t('模拟参考水面','Simulation reference'),routes[state.route][1]].map((s,i)=>`<figure><figcaption ${i?'data-wr-route-name':''}>${s}</figcaption><canvas width="304" height="144" role="img" aria-label="${i?t('所选路线的重建水面','Selected reconstructed surface'):t('同帧参考水面','Same-frame reference surface')}"></canvas></figure>`).join('')}</div>
+ <label>${t('重建路线','Reconstruction pipeline')}<select data-wr-route>${pipelines.map((r,i)=>`<option value="${i}" ${state.route===i?'selected':''}>${r[1]}</option>`).join('')}</select></label></div>
+ <div class="wr-frames">${[t('模拟参考水面','Simulation reference'),pipelines[state.route][1]].map((s,i)=>`<figure><figcaption ${i?'data-wr-route-name':''}>${s}</figcaption><canvas width="304" height="144" role="img" aria-label="${i?t('所选路线的重建水面','Selected reconstructed surface'):t('同帧参考水面','Same-frame reference surface')}"></canvas></figure>`).join('')}</div>
  <div class="wr-scrub"><button type="button" data-wr-play></button><input data-wr-seek type="range" min="1001" max="1096" step="1" value="${state.frame}" aria-label="${t('两幅水面的共同帧','Shared surface frame')}"><output data-wr-frame></output></div>
  <small data-wr-status role="status"></small><p class="wr-stat" data-wr-score></p>
  <div class="wr-findings"><h3>${t('OceanScope 在浪峰处看到了什么？','What does OceanScope see at the crests?')}</h3>
  <p>${t('后续实验固定 12 个机位、场景 07 和局部拟合方法，把第 2,800 步的深度换成 Jiayi 的深度。两种输入都能重建的位置上，高度更准了；模拟里存在的浪峰，却有更多没被覆盖。','A follow-up held the 12 cameras, scene 07 and the local fitter fixed, and replaced the step-2,800 depths with Jiayi’s depths. Heights improved where both methods returned a surface, while more of the simulated crests went missing.')}</p>
  <dl>${[[t('共同有效格的高度 MAE','Height MAE on shared cells'),'0.05811 → 0.04609'],[t('浪峰覆盖率','Crest coverage'),'92.23% → 81.03%'],[t('真值最高点缺失','Frames missing the reference peak'),'39 / 96 → 51 / 96']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
  <p class="wr-note">${t('每帧取参考水面最高的 10% 格点计算浪峰覆盖率。Jiayi 的完整高度模型在这次对照中覆盖了 99.98% 的浪峰，96 帧的最高点都有读数。高度误差以场景长度单位计。','Crest coverage uses the highest 10% of reference cells in each frame. In this comparison Jiayi’s full height model covered 99.98% of those crests and returned a value at the reference peak in all 96 frames. Height errors use scene-length units.')}</p>
- <a href="#paper-evidence">${t('在独立样例中沿剖线读数','Inspect a transect in a separate sample')} ↓</a></div>
+ <a href="${routes('home')}#paper-evidence">${t('在独立样例中沿剖线读数','Inspect a transect in a separate sample')} →</a></div>
  <details class="wr-films" ${state.filmsOpen?'open':''}><summary>${t('播放会议与流体实验室的原始对比视频','Play the original meeting and lab comparisons')}</summary>
  <label>${t('选择录屏','Choose recording')}<select data-wr-film>${films.map(([_,s],i)=>`<option value="${i}" ${i===state.film?'selected':''}>${s}</option>`).join('')}</select></label>
  <video data-wr-video controls playsinline preload="none" aria-label="${t('原始对比录屏','Original comparison recording')}"></video></details></div>
@@ -423,38 +371,11 @@ function reconstructionMethods(){
   ]);
   return waterModelFlow()+waterModelComparison()+waterResults()+houdiniSolverSection(solver)+studyReader(t('模型资料','Model materials'),[],'water-slides',9,papers+'<a href="'+archiveAsset('studies/water-report.pdf')+'">'+t('阅读两页研究报告','Read the two-page research report')+' ↗</a>');
 }
-function reconstructionCase(project){
+function reconstructionEvidence(){
   const sampleButtons=window.oceanSamples.frames.map((frame,i)=>
     '<button type="button" data-sample="'+i+'"><canvas aria-hidden="true"></canvas><span>'+frame.id+'</span><small data-cell-delta></small></button>'
   ).join('');
-  return `<header class="case-head ocean-head research-head">
-    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
-    <h1>${project.title}</h1>
-    <p>${t('我和导师及团队成员一起研究如何从多个机位的视频中重建运动海面的三维形状，并根据已经观测到的变化，预测波峰接下来会移到哪里、会有多高。','My advisor, our research team and I are studying how to reconstruct a moving ocean surface in 3D from multiple camera views and predict where its crests will travel and how high they will rise.')}</p>
-    <div class="paper-contribution"><h2>${t('我的工作','My contribution')}</h2>
-      <p>${t('我主要负责在 Houdini 中生成研究数据，包括同步的多机位视频、水面掩码，以及每一帧对应的参考几何。我也协助团队开展模型训练，参与了部分水面重建网络的微调实验。','My main responsibility is data generation. In Houdini, I render synchronized camera views and water masks and export the matching 3D surface for each frame. I also support the team’s model training and contribute to selected fine-tuning experiments for surface reconstruction.')}</p>
-      <p>${t('我开发了评估工具 ','I built ')}<a href="${routes('ocean')}">OceanScope</a>${t('，让团队能在同一帧、同一位置叠合参考与重建水面，在穿过波峰的剖面上量出高度差。',', an evaluation tool our team can use to overlay the reference and reconstructed surfaces at the same frame, take a cross-section through a crest and measure the height difference.')}</p>
-    </div>
-  </header>
-  <section class="paper-overview" aria-labelledby="paper-overview-title"><h2 id="paper-overview-title">${t('论文简介','Paper overview')}</h2>
-    <p>${t('浪尖会遮住后方的水面，反光也会随着视角移动。我们把不同相机在同一时刻拍到的画面对齐，用可见的水面估计深度，再把这些观测合成一张水面高度图。Houdini 保留了同一时刻的模拟几何，因此可以逐帧检查模型恢复了哪些波峰，又在哪里把尖锐的浪脊抹平了。','A crest can hide the water behind it, and reflections shift with the viewpoint. We align images taken at the same instant, estimate the depth of the visible water and combine the observations into a surface height map. The simulation gives us a reference for each frame, so we can see which crests the model recovers and where it smooths away a sharp ridge.')}</p>
-    <p>${t('短时预测实验只使用此前的观测，向前推演最多一秒，再与随后时刻的模拟水面比较。下面这段演示聚焦重建。先看波峰的运动，再看相机输入，最后沿一条剖线检查误差。','For short-term forecasting, we use only earlier observations to predict the surface up to one second ahead, then compare it with the simulation at that later instant. The demo below focuses on reconstruction. Follow a moving crest, see the camera views behind it, then inspect the error along a cross-section.')}</p>
-    ${chapterPlayer('reconstruction-demo',t('重建演示 · 50 秒','Reconstruction demo · 50 seconds'),'studies/water-review',[
-      [0,t('参考与重建','Reference and reconstruction'),t('两边播放同一时刻的水面。跟住一个波峰，看它在两幅画面里的位置和高度。','Both surfaces play in sync. Follow a crest and compare its position and height in the two views.')],
-      [8,t('同步机位','Synchronized views'),t('三个机位从不同方向观察同一片浪。下方的模拟水面给出了这一帧的参考形状。','Three cameras observe the same wave from different angles. The simulated surface below shows the reference shape for this frame.')],
-      [18,t('波峰细节','Crest detail'),t('同一区域放大后，可以看到重建保留了主波峰，但细小的浪脊变得更平滑。','The close-up shows the main crest in both surfaces. Some finer ridges are smoother in the reconstruction.')],
-      [26,t('高度误差','Height error'),t('这组数值汇总了两段验证序列。平均误差描述整体表现，局部形状还需要逐帧看。','These values summarize two validation sequences. The mean error describes overall performance. Individual frames show which features were lost.')],
-      [34,t('剖面读数','Crest cross-section'),t('图上的亮线和右侧曲线对应同一条剖面。对齐波峰的位置，便能读出模型在这里估高或估低了多少。','The marked line and the plotted curves follow the same cross-section. Compare their heights at the crest to see the local over- or underestimate.')]
-    ])}
-    <nav class="paper-overview-links" aria-label="${t('继续了解论文','Explore the study')}"><a href="${archiveAsset('studies/water-report.pdf')}">${t('阅读两页研究概述（英文 PDF）','Read the two-page research brief (PDF)')} ↗</a><a href="#data-generation">${t('看数据生成与机位实验','Explore data generation and camera setups')} ↓</a></nav>
-  </section>
-  ${generationSection()}
-  ${reconstructionMethods()}
-  <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
-    <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
-    <li>${t('沿剖线拖动读数点，下方九帧会一起更新。指向一帧可预览，点选可固定并分享。','Drag the probe along the transect to read the same cell across nine frames. Hover to preview a frame, or select it to keep and share the view.')}</li>
-  </ol></aside>
-  <section class="case-demo paper-lab" id="paper-evidence" data-reconstruction-lab aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
+  return `<section class="case-demo paper-lab" id="paper-evidence" data-reconstruction-lab data-tile-interactive aria-label="${t('水面重建交互图','Interactive surface reconstruction')}">
     <div class="paper-tools"><h2>${t('水面对照','Surface comparison')}</h2>
       <div class="paper-view-tools">
         <div class="folio-modes" role="group" aria-label="${t('单张高度图','Single maps')}">
@@ -493,7 +414,15 @@ function reconstructionCase(project){
       <button type="button" data-share-paper>${t('复制此视图链接','Copy link to this view')}</button>
       <span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}">
     </div>
-  </section>
+  </section>`;
+}
+
+function reconstructionEvidenceNotes(){
+  return `<details class="paper-sample-notes" data-tile-interactive><summary>${t('操作说明与样本来源','How to explore the sample and its sources')}</summary>
+<aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
+    <li>${t('选第 1049 帧，在「参考」「重建」「高度差」之间切换。白色圆点始终标在同一个格点。','Select frame 1049 and switch between Reference, Reconstruction and Height difference. The white marker stays on the same grid cell.')}</li>
+    <li>${t('沿剖线拖动读数点，下方九帧会一起更新。指向一帧可预览，点选可固定并分享。','Drag the probe along the transect to read the same cell across nine frames. Hover to preview a frame, or select it to keep and share the view.')}</li>
+  </ol></aside>
   <section class="ocean-notes paper-notes"><div>
     <h2>${t('这条剖线穿过了什么？','What does this transect cross?')}</h2>
     <p>${t('在第 23 行、第 58 列，第 1049 帧的参考高度为 −0.060，重建高度为 +0.362。重建多出一个凸起。选中第 1061 帧再看，同一格的高度差已从 +0.422 降到 +0.006。','At row 23, column 58 in frame 1049, the reference sits at −0.060 and the reconstruction reaches +0.362. A crest appears in the reconstruction. Select frame 1061 and the difference at that cell falls from +0.422 to +0.006.')}</p>
@@ -501,7 +430,34 @@ function reconstructionCase(project){
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
     <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
-  </section><nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+  </section></details>`;
+}
+
+function reconstructionCase(project){
+  return `<header class="case-head ocean-head research-head">
+    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
+    <h1>${project.title}</h1>
+    <p>${t('我和导师及团队成员一起研究如何从多个机位的视频中重建运动海面的三维形状，并根据已经观测到的变化，预测波峰接下来会移到哪里、会有多高。','My advisor, our research team and I are studying how to reconstruct a moving ocean surface in 3D from multiple camera views and predict where its crests will travel and how high they will rise.')}</p>
+    <div class="paper-contribution"><h2>${t('我的工作','My contribution')}</h2>
+      <p>${t('我主要负责在 Houdini 中生成研究数据，包括同步的多机位视频、水面掩码，以及每一帧对应的参考几何。我也协助团队开展模型训练，参与了部分水面重建网络的微调实验。','My main responsibility is data generation. In Houdini, I render synchronized camera views and water masks and export the matching 3D surface for each frame. I also support the team’s model training and contribute to selected fine-tuning experiments for surface reconstruction.')}</p>
+      <p>${t('我开发了评估工具 ','I built ')}<a href="${routes('ocean')}">OceanScope</a>${t('，让团队能在同一帧、同一位置叠合参考与重建水面，在穿过波峰的剖面上量出高度差。',', an evaluation tool our team can use to overlay the reference and reconstructed surfaces at the same frame, take a cross-section through a crest and measure the height difference.')}</p>
+    </div>
+  </header>
+  <section class="paper-overview" aria-labelledby="paper-overview-title"><h2 id="paper-overview-title">${t('论文简介','Paper overview')}</h2>
+    <p>${t('浪尖会遮住后方的水面，反光也会随着视角移动。我们把不同相机在同一时刻拍到的画面对齐，用可见的水面估计深度，再把这些观测合成一张水面高度图。Houdini 保留了同一时刻的模拟几何，因此可以逐帧检查模型恢复了哪些波峰，又在哪里把尖锐的浪脊抹平了。','A crest can hide the water behind it, and reflections shift with the viewpoint. We align images taken at the same instant, estimate the depth of the visible water and combine the observations into a surface height map. The simulation gives us a reference for each frame, so we can see which crests the model recovers and where it smooths away a sharp ridge.')}</p>
+    <p>${t('短时预测实验只使用此前的观测，向前推演最多一秒，再与随后时刻的模拟水面比较。下面这段演示聚焦重建。先看波峰的运动，再看相机输入，最后沿一条剖线检查误差。','For short-term forecasting, we use only earlier observations to predict the surface up to one second ahead, then compare it with the simulation at that later instant. The demo below focuses on reconstruction. Follow a moving crest, see the camera views behind it, then inspect the error along a cross-section.')}</p>
+    ${chapterPlayer('reconstruction-demo',t('重建演示 · 50 秒','Reconstruction demo · 50 seconds'),'studies/water-review',[
+      [0,t('参考与重建','Reference and reconstruction'),t('两边播放同一时刻的水面。跟住一个波峰，看它在两幅画面里的位置和高度。','Both surfaces play in sync. Follow a crest and compare its position and height in the two views.')],
+      [8,t('同步机位','Synchronized views'),t('三个机位从不同方向观察同一片浪。下方的模拟水面给出了这一帧的参考形状。','Three cameras observe the same wave from different angles. The simulated surface below shows the reference shape for this frame.')],
+      [18,t('波峰细节','Crest detail'),t('同一区域放大后，可以看到重建保留了主波峰，但细小的浪脊变得更平滑。','The close-up shows the main crest in both surfaces. Some finer ridges are smoother in the reconstruction.')],
+      [26,t('高度误差','Height error'),t('这组数值汇总了两段验证序列。平均误差描述整体表现，局部形状还需要逐帧看。','These values summarize two validation sequences. The mean error describes overall performance. Individual frames show which features were lost.')],
+      [34,t('剖面读数','Crest cross-section'),t('图上的亮线和右侧曲线对应同一条剖面。对齐波峰的位置，便能读出模型在这里估高或估低了多少。','The marked line and the plotted curves follow the same cross-section. Compare their heights at the crest to see the local over- or underestimate.')]
+    ])}
+    <nav class="paper-overview-links" aria-label="${t('继续了解论文','Explore the study')}"><a href="${archiveAsset('studies/water-report.pdf')}">${t('阅读两页研究概述（英文 PDF）','Read the two-page research brief (PDF)')} ↗</a><a href="#data-generation">${t('看数据生成与机位实验','Explore data generation and camera setups')} ↓</a></nav>
+  </section>
+  ${generationSection()}
+  ${reconstructionMethods()}
+  <nav class="case-path-links"><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 const generationState={parameter:1,time:0,playing:null,scene:'A02',camera:0,view:null};
@@ -892,11 +848,15 @@ function drawHeightProfile(chart,index,row,col,wave=null){
   }
 }
 
-function wireReconstructionCase(lab){
+function wireReconstructionCase(){
   wireWaterModel(document.getElementById('model-pipeline'),document.getElementById('model-experiments'));
   const disposeSolver=wireHoudiniSolver(document.getElementById('houdini-solver'));
   const disposeResults=wireWaterResults(document.getElementById('model-results'));
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
+  return ()=>{disposeSolver();disposeResults();disposeGeneration()};
+}
+
+function wireReconstructionEvidence(lab){
   const find=selector=>lab.querySelector(selector);
   const inputCam=find('[data-gentle-camera]'),inputFrame=find('[data-gentle-frame]'),inputImage=find('[data-gentle-picture]');
   inputCam.onchange=()=>{paperState.camera=inputCam.value;draw();updateAddress()};
@@ -1007,5 +967,5 @@ function wireReconstructionCase(lab){
   strip.onfocusout=e=>{if(!strip.contains(e.relatedTarget))show(null)};
   const resize=new ResizeObserver(draw);resize.observe(chart);resize.observe(map);
   const disposeShare=wireViewCopy(lab,find('[data-share-paper]'),'paper-evidence',()=>{preview=null;probePreview=null;draw()});
-  draw();return ()=>{disposeSolver();disposeResults();disposeGeneration();disposeShare();resize.disconnect();textureCache.clear()};
+  draw();return ()=>{disposeShare();resize.disconnect();textureCache.clear()};
 }

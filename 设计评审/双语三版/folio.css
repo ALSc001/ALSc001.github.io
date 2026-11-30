@@ -194,12 +194,9 @@ body[data-layout=folio][data-paper=ivory] {--paper:#fbf6f1;--sheet-fill:linear-g
 .mini-buttons button {border:0;border-radius:0;border-bottom:2px solid transparent;padding:5px 2px}
 .mini-buttons button[aria-pressed=true] {color:var(--blue);border-bottom-color:var(--blue)}
 .mini-legend {justify-content:space-between;color:var(--muted)}
-.water-split img {position:absolute;inset:0;object-position:center}
-.water-split .reference {clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
 .split-mark {position:absolute;left:var(--cut);top:0;bottom:0;border-left:2px solid white;filter:drop-shadow(0 0 2px #182f46);font-size:0}
 .split-mark::after {content:'↔';position:absolute;left:-13px;top:calc(50% - 11px);width:24px;height:22px;text-align:center;background:#fbf7f0;border-radius:3px;color:#173894;font:16px/22px var(--serif)}
 .split-input {position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
-.water-split:focus-within {outline:3px solid #b96907;outline-offset:2px}
 .score-plot {background:#f3f1eb;cursor:crosshair}
 .score-plot svg,.density-plate canvas {display:block;width:100%;height:100%}
 .score-plot .active {stroke:var(--blue);stroke-width:2;fill:white}
@@ -295,7 +292,6 @@ body[data-layout=folio][data-page] .folio-mast {
 @media(min-width:761px){
   .folio-grid [data-project-tile=reconstruction],
   .folio-grid [data-project-tile=reel] {grid-column:1 / -1}
-  .folio-grid .folio-small .water-split {height:clamp(200px,23vw,344px)}
   .folio-grid [data-project-tile=reel] .folio-small-info {flex:0}
   .folio-grid [data-mini=reel] {display:flex;flex-direction:column;flex:1}
 }
@@ -396,29 +392,13 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1;grid-row:3;margin:14px 12px 0 0}
 .f1160-project {grid-column:2;grid-row:3;align-self:center;display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:.2em}
 .folio-grid .mini-buttons button {min-height:32px;padding:4px 6px;font-size:14px}
-.folio-grid [data-project-tile=reconstruction] {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,2fr);column-gap:clamp(15px,3vw,52px)}
-.folio-grid [data-project-tile=reconstruction] .plate-mast {grid-column:1/-1}
-.folio-grid [data-project-tile=reconstruction] .folio-intro {display:flex;flex-direction:column;align-items:flex-start;margin:0;border-right:1px solid var(--edge);padding-right:clamp(10px,2vw,28px)}
-.folio-grid [data-project-tile=reconstruction] h2 {font-size:clamp(30px,4.5cqw,65px);text-wrap:balance}
+.folio-grid [data-project-tile=reconstruction] .folio-intro {margin:0 0 15px}
 .score-readout>span,.kernel-pair figcaption {font:13px/1.4 var(--serif);color:var(--muted)}
 #reconstruction-card,#inverse-card {scroll-margin-top:calc(var(--mast-size,64px) + 12px)}
 #reconstruction-card .folio-intro h2 {font-size:clamp(28px,3.7cqw,48px)}
-.card-camera {width:100%;margin-top:18px}
-.card-camera label,.reconstruction-transport,.reconstruction-key,.reconstruction-readout {display:flex;justify-content:space-between;align-items:center;gap:8px 14px;font:12px/1.4 var(--folio-meta)}
-.card-camera label {padding:3px 0;border-top:1px solid var(--edge)}
-.card-camera select {min-height:32px;background:var(--paper);font:inherit}
-.card-camera .gentle-picture {background-color:#152333}
-.reconstruction-preview {min-width:0;display:flex;flex-direction:column}
-.reconstruction-preview .folio-modes button {min-height:38px}
-.folio-grid .reconstruction-preview .paper-map {flex:1;min-height:190px;height:auto}
-.reconstruction-key {margin:6px 0 12px;color:var(--muted)}
-.reconstruction-transport {border-block:1px solid var(--edge);gap:10px}
-.reconstruction-transport label {flex:1;min-width:0;display:flex;align-items:center;gap:10px}
-.reconstruction-transport input {width:0;min-width:35px;flex:1;accent-color:var(--blue);touch-action:pan-y;height:44px}
-.reconstruction-transport output,.reconstruction-readout strong {font:500 23px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--blue)}
-.reconstruction-transport>span,.reconstruction-readout>span:first-child {color:var(--muted)}
-.reconstruction-readout {flex-wrap:wrap;padding-top:8px}
-.reconstruction-readout strong {margin-left:5px}
+#reconstruction-card .paper-lab {background:var(--paper);min-width:0}
+.paper-sample-notes {margin:12px 0}
+.paper-sample-notes summary {cursor:pointer;padding:10px 0;min-height:44px}
 .folio-grid .mini-legend {border-bottom:1px solid var(--edge);gap:7px}
 .folio-grid .mini-legend>span:nth-child(2) {font-size:12px}
 .folio-grid [data-mini=inverse] {display:grid;grid-template-columns:minmax(85px,.38fr) minmax(0,1fr);column-gap:10px;align-items:center;margin-top:auto}
@@ -509,17 +489,8 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
   .folio-ocean .folio-intro .mini-caption {border:0;padding:0}
 }
 @media(max-width:760px){
-  .folio-grid [data-project-tile=reconstruction] {grid-template-columns:minmax(0,1fr)}
-  .folio-grid [data-project-tile=reconstruction] .folio-intro {display:block;border:0;padding:0;margin:0 0 12px}
-  .folio-grid [data-project-tile=reconstruction] .mini-caption {grid-column:1}
-  .card-camera {margin-top:12px}
-  .card-camera select,.reconstruction-preview .folio-modes button {min-height:44px}
-  .folio-grid .reconstruction-preview .paper-map {min-height:0;flex:none;aspect-ratio:1.9}
-  .reconstruction-transport {display:grid;grid-template-columns:auto auto 1fr;gap:0 10px;padding-top:6px}
-  .reconstruction-transport label {display:contents}
-  .reconstruction-transport label>span,.reconstruction-transport output {grid-row:1}
-  .reconstruction-transport>span {grid-column:3;grid-row:1;justify-self:end}
-  .reconstruction-transport input {grid-row:2;grid-column:1/-1;width:100%;margin:0}
+  /* Let the moved panel share the card edges on a phone. */
+  #reconstruction-card .paper-lab {margin-inline:-17px}
 }
 @container (max-width:450px){
   .folio-grid [data-project-tile=reel] .folio-intro {grid-column:1/-1;margin-right:0}
