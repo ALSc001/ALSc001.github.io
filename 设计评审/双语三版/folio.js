@@ -768,55 +768,75 @@ function vfxArtistRoutes(){
     </nav>`;
 }
 
-const motionSelection = { flat: 0, product: 0 };
-
-function motionClips(group){
-  const clip = (file, label, credit) => ({ file:'motion-graphics/'+file+'.mp4', poster:'motion-graphics/'+file+'.webp', label, credit });
-  if(group==='product')return [
-    clip('oppo-monroe','OPPO Monroe',t('手机镜头。我用 Cinema 4D 和 After Effects 制作动画、灯光与合成。','Phone shot. I worked on animation, lighting and compositing in Cinema 4D and After Effects.')),
-    clip('oneplus-buds2','OnePlus Buds 2',t('耳机与充电盒镜头。我负责所示镜头的灯光、动画与合成，使用 Cinema 4D、Octane 和 After Effects。','Earbuds and charging case. I handled lighting, animation and compositing for the featured shot using Cinema 4D, Octane and After Effects.'))
-  ];
-  return [
-    {file:'films/to-be-hero-x.mp4',poster:'motion-graphics/to-be-hero-x-title.webp',label:t('《凸变英雄X》','To Be Hero X'), credit:t('我为《凸变英雄X》制作的动态设计片段。下方可以逐拍查看片名动画。','A selection of my motion design work for To Be Hero X. Explore the title animation beat by beat below.')},
-    clip('type-a',t('排名字样 I','Rank typography I'),t('《凸变英雄X》字体动态设计。','Kinetic typography for To Be Hero X.')),
-    clip('type-b',t('排名字样 II','Rank typography II'),t('《凸变英雄X》另一段排名字样的动态设计。','A second ranking graphic I animated for To Be Hero X.')),
-    clip('pmv-character',t('PMV 片尾','PMV ending'),t('我在 After Effects 中制作了片尾角色动态。','I animated the character at the end of the PMV in After Effects.')),
-    clip('compositing',t('笔触合成','Paint composite'),t('我在 After Effects 中完成动态图形与画面合成。','I created the motion graphics and composited the shot in After Effects.')),
-    clip('background',t('背景动态','Background motion'),t('我在 After Effects 中制作并合成了这段二维动态背景。','I animated and composited the 2D background in After Effects.')),
-    clip('anime-title',t('金色字标','Gold emblem'),t('动画片名字标的动态设计，使用 After Effects。','Animated title design for an anime sequence, made in After Effects.')),
-    clip('hero-composite',t('彩色字标','Colour lettering'),t('《凸变英雄X》镜头，由我在 After Effects 中制作动画与合成。','For this To Be Hero X shot I handled animation and compositing in After Effects.'))
-  ];
+let openMotionClip='';
+const motionPause={};
+function motionPaused(group){
+  return motionPause[group]??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 function motionGallery(group){
-  const clips=motionClips(group), index=motionSelection[group], active=clips[index];
-  return `<div class="motion-gallery" data-motion-gallery="${group}" data-full-film ${group==='flat'?'id="full-film"':''}>
-    <div class="motion-gallery-bar"><strong data-motion-label>${active.label}</strong>
-      <label>${t('选择片段','Select clip')} <select>${clips.map((c,i)=>`<option value="${i}" ${i===index?'selected':''}>${c.label}</option>`).join('')}</select></label></div>
-    <video controls playsinline preload="metadata" aria-label="${active.label}" poster="${archiveAsset(active.poster)}" src="${archiveAsset(active.file)}"></video>
-    <div class="motion-credit"><p data-motion-credit aria-live="polite">${active.credit}</p><a target="_blank" rel="noopener" href="${group==='flat'?'https://www.scoutl.com/raylux-1-1-2':'https://www.scoutl.com/raylux-1-1'}">${t('旧站作品与署名','Original work and credits')} ↗</a></div>
+  const paused=motionPaused(group), pad=routes('commercial')+'#pad-shots';
+  const cards=motionCatalog[group].map(clip=>{
+    const {id}=clip, name=t(...clip.title), credit=t(...clip.credit);
+    const loop=archiveAsset('motion-graphics/loops/'+id), poster=archiveAsset(clip.poster||'motion-graphics/'+id+'.webp');
+    const picture=`<picture><source data-still media="${paused?'all':'not all'}" srcset="${poster}"><source type="image/webp" srcset="${loop}.webp"><img src="${loop}.gif" alt="" loading="lazy" decoding="async" width="480" height="270"></picture>`;
+    if(clip.project)return `<figure class="motion-tile"><a class="motion-preview motion-pad" href="${pad}" aria-label="${t('查看 OnePlus Pad 镜头拆解','Open the OnePlus Pad shot breakdown')}">${picture}<span>${t('看拆解','Breakdown')} →</span></a><figcaption><h3>${name}</h3><p>${credit}</p></figcaption></figure>`;
+    const active=id===openMotionClip, file=archiveAsset(clip.file||'motion-graphics/'+id+'.mp4');
+    return `<figure class="motion-tile" data-clip="${id}" data-full-film>
+      <button class="motion-preview" type="button" data-play-original ${active?'hidden':''} aria-label="${t('播放原片','Play original')} · ${name}">${picture}<span>▶ ${t('原片','Original')}</span></button>
+      <video controls playsinline preload="none" src="${file}" poster="${poster}" aria-label="${name}" ${active?'':'hidden'}></video>
+      <figcaption><h3>${name}</h3><button class="motion-back" type="button" ${active?'':'hidden'}>${t('返回动图','Back to loop')}</button><p>${credit}</p></figcaption>
+    </figure>`;
+  }).join('');
+  return `<div class="motion-gallery" data-motion-gallery="${group}" ${group==='flat'?'id="full-film"':''}>
+    <div class="motion-grid">${cards}</div>
+    <a class="motion-source" href="${group==='flat'?'https://www.scoutl.com/raylux-1-1-2':'https://www.scoutl.com/raylux-1-1'}" target="_blank" rel="noopener">${t('旧站作品与署名','Original work and credits')} ↗</a>
   </div>`;
+}
+
+function motionPauseButton(group){
+  return `<button type="button" class="motion-pause" data-pause-group="${group}" aria-pressed="${motionPaused(group)}">${t('暂停动图','Pause previews')}</button>`;
 }
 
 function wireMotionPage(){
   const stopTitle=wireCaseVideo(root.querySelector('#title-animation video'));
-  for(const gallery of root.querySelectorAll('[data-motion-gallery]')){
-    const group=gallery.dataset.motionGallery, clips=motionClips(group), video=gallery.querySelector('video');
-    gallery.querySelector('select').onchange=event=>{
-      const index=Number(event.target.value), clip=clips[index];
-      motionSelection[group]=index;
-      video.pause();
-      video.poster=archiveAsset(clip.poster);
-      video.src=archiveAsset(clip.file);
-      video.setAttribute('aria-label',clip.label);
-      gallery.querySelector('[data-motion-label]').textContent=clip.label;
-      gallery.querySelector('[data-motion-credit]').textContent=clip.credit;
-    };
+  function showOriginal(tile,show){
+    tile.querySelector('[data-play-original]').hidden=show;
+    tile.querySelector('.motion-back').hidden=!show;
+    const video=tile.querySelector('video');
+    video.hidden=!show;
+    if(!show)video.pause();
+    return video;
+  }
+  function onMotionClick(event){
+    const toggle=event.target.closest('[data-pause-group]');
+    if(toggle){
+      const group=toggle.dataset.pauseGroup, paused=!motionPaused(group);
+      motionPause[group]=paused;
+      toggle.setAttribute('aria-pressed',String(paused));
+      root.querySelectorAll(`[data-motion-gallery="${group}"] [data-still]`).forEach(source=>{source.media=paused?'all':'not all'});
+      return;
+    }
+    const tile=event.target.closest('[data-clip]');
+    if(!tile)return;
+    if(event.target.closest('[data-play-original]')){
+      const previous=root.querySelector('[data-clip="'+openMotionClip+'"]');
+      if(previous&&previous!==tile)showOriginal(previous,false);
+      openMotionClip=tile.dataset.clip;
+      const video=showOriginal(tile,true);
+      video.focus({preventScroll:true});
+      video.play().catch(()=>{});
+    }else if(event.target.closest('.motion-back')){
+      openMotionClip='';
+      showOriginal(tile,false);
+      tile.querySelector('[data-play-original]').focus({preventScroll:true});
+    }
   }
   const reel=root.querySelector('#motion-reel iframe');
   const pauseReel=()=>reel.contentWindow?.postMessage({method:'pause'},'https://player.vimeo.com');
+  root.addEventListener('click',onMotionClick);
   root.addEventListener('play',pauseReel,true);
-  return ()=>{root.removeEventListener('play',pauseReel,true);stopTitle()};
+  return ()=>{root.removeEventListener('click',onMotionClick);root.removeEventListener('play',pauseReel,true);stopTitle()};
 }
 
 // Leave the live iframe attached so translating its surroundings keeps Vimeo's playback session.
@@ -835,7 +855,6 @@ function translateMotionPage(markup, player){
 }
 
 function motionGraphics(){
-  const pad=routes('commercial')+'#pad-shots';
   return `<a class="back-wall" href="${routes('vfx')}">← ${t('返回 VFX Artist','Back to VFX Artist')}</a>
     <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1>
       <p>${t('从《凸变英雄X》的动态字标，到手机与耳机广告的产品镜头，这是我在二维动画与三维动态设计中的作品。','From animated lettering for To Be Hero X to product shots for phones and earbuds, these are selections from my work in 2D and 3D motion design.')}</p></header>
@@ -847,7 +866,7 @@ function motionGraphics(){
       <a href="#motion-2d"><img alt="" src="${archiveAsset('motion-graphics/type-a.webp')}"><span><strong>${t('2D 动态设计','2D Motion Graphics')}</strong><small>${t('片名、字体与背景','Titles, type and backgrounds')}</small></span><b aria-hidden="true">↓</b></a>
       <a href="#motion-3d"><img alt="" src="${archiveAsset('motion-graphics/oneplus-buds2.webp')}"><span><strong>${t('3D 动态设计','3D Motion Graphics')}</strong><small>${t('手机、耳机与平板广告','Phone, earbuds and tablet campaigns')}</small></span><b aria-hidden="true">↓</b></a>
     </nav>
-    <section class="motion-work" id="motion-2d"><header><h2>${t('2D 动态设计','2D Motion Graphics')}</h2><a href="#title-animation">${t('看片名拆解','Title breakdown')} ↓</a></header>
+    <section class="motion-work" id="motion-2d"><header><h2>${t('2D 动态设计','2D Motion Graphics')}</h2><div class="motion-tools">${motionPauseButton('flat')}<a href="#title-animation">${t('看片名拆解','Title breakdown')} ↓</a></div></header>
     ${motionGallery('flat')}
     ${chapterPlayer('title-animation',t('逐拍看片名动画','Break down the title animation'),'motion-graphics/to-be-hero-x-title',[
       [0,t('字形入场','Letter reveal'),t('红色笔画分段出现。把时间轴往回拖，可以看到横条如何组成字形。','Scrub through the opening to see strips of red type assemble the letterforms.')],
@@ -856,9 +875,8 @@ function motionGraphics(){
       [3,t('定版','Final lockup'),t('色块归位，白色片名与红色 X 落在黑底上。','The pieces settle into a white title and a red X against black.')]
     ])}
     </section>
-    <section class="motion-work" id="motion-3d"><header><h2>${t('3D 动态设计','3D Motion Graphics')}</h2><a href="${pad}">OnePlus Pad →</a></header>
+    <section class="motion-work" id="motion-3d"><header><h2>${t('3D 动态设计','3D Motion Graphics')}</h2>${motionPauseButton('product')}</header>
     ${motionGallery('product')}
-    <a class="motion-pad" href="${pad}"><img loading="lazy" src="${archiveAsset('oneplus-pad/clip-1-f029.webp')}" alt=""><span><strong>OnePlus Pad</strong><small>${t('The Mill 动态设计团队 · 查看我负责的两段镜头','The Mill motion design team · Explore my two shots')}</small></span><b aria-hidden="true">→</b></a>
     </section>
     <nav class="case-path-links"><a href="${routes('home')}#archive-motion">← ${t('回到首页动态图形卡片','Back to the Motion Graphics card')}</a><a href="${routes('cv')}">CV →</a></nav>`;
 }

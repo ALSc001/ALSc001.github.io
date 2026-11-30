@@ -1,6 +1,7 @@
 ---
 import { projects } from '../data/folio-pages';
 import { sharePages, sharePaths } from '../data/folio-shares';
+import motionClips from '../data/motion-clips.json';
 import kiaFrames from '../data/kia-frames.json';
 import { styleVersion, scriptVersion } from '../data/folio-assets';
 import { ClientRouter } from 'astro:transitions';
@@ -105,11 +106,19 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
             <iframe title={tr('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
           </figure></noscript>
           <nav aria-label={tr('本页作品','On this page')}><a href="#motion-2d">{tr('2D 动态设计','2D Motion Graphics')}</a> · <a href="#motion-3d">{tr('3D 动态设计','3D Motion Graphics')}</a></nav>
-          <h2 id="motion-2d">{tr('2D 动态设计','2D Motion Graphics')}</h2><h3>{tr('《凸变英雄X》片名动态设计','To Be Hero X title motion design')}</h3>
-          <video controls playsinline preload="none" width="1280" height="720" aria-label={tr('《凸变英雄X》片名动画','To Be Hero X title animation')} poster={base+'motion-graphics/to-be-hero-x-title.webp'} src={base+'motion-graphics/to-be-hero-x-title.mp4'}></video>
-          <h2 id="motion-3d">{tr('3D 动态设计','3D Motion Graphics')}</h2>
-          <noscript>{[['OPPO Monroe','oppo-monroe'],['OnePlus Buds 2','oneplus-buds2']].map(([label,file])=><figure><figcaption>{label}</figcaption><video controls playsinline preload="none" width="1280" height="720" poster={base+'motion-graphics/'+file+'.webp'} src={base+'motion-graphics/'+file+'.mp4'}></video></figure>)}</noscript>
-          <a href={base+'projects/oneplus-pad.html?lang='+edition+'#pad-shots'}>OnePlus Pad →</a>
+          <noscript>{(['flat','product'] as const).map(group=><section id={group==='flat'?'motion-2d':'motion-3d'}>
+            <h2>{group==='flat'?tr('2D 动态设计','2D Motion Graphics'):tr('3D 动态设计','3D Motion Graphics')}</h2>
+            <div class="motion-grid">{motionClips[group].map(clip=>{
+              const name=clip.title[en?1:0], poster=base+('poster' in clip?clip.poster:'motion-graphics/'+clip.id+'.webp');
+              const href='project' in clip?base+'projects/oneplus-pad.html?lang='+edition+'#pad-shots':base+('file' in clip?clip.file:'motion-graphics/'+clip.id+'.mp4');
+              const loop=base+'motion-graphics/loops/'+clip.id;
+              return <figure class="motion-tile"><a class="motion-preview" href={href} aria-label={name}><picture>
+                <source media="(prefers-reduced-motion: reduce)" srcset={poster}/><source type="image/webp" srcset={loop+'.webp'}/>
+                <img src={loop+'.gif'} loading="lazy" decoding="async" width="480" height="270" alt=""/>
+              </picture></a><figcaption><h3>{name}</h3><p>{clip.credit[en?1:0]}</p></figcaption></figure>
+            })}</div>
+            {group==='flat'&&<a id="title-animation" href={base+'motion-graphics/to-be-hero-x-title.mp4'}>{tr('看片名动画','Watch the title animation')} →</a>}
+          </section>)}</noscript>
         </section>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='home' && <noscript><a href={base+'projects/fx-work.html?lang='+edition+'#fx-reel'}>FX Demo Reel · 1:52 →</a></noscript>}

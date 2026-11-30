@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import motionClips from './motion-clips.json';
 import { sharePaths } from './folio-shares';
 import { researchFigures, steps as oceanSteps } from './oceanscope-guide';
 import surface from '../../设计评审/双语三版/surface.js?raw';
@@ -33,6 +34,7 @@ import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 
 const pageScript = [wall, folio, labUI, sweeps, paper, spectrum, inverse, gaussian, gaussianTraining, gaussianConclusions, fx, filmCharacters, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
+  const motionCatalog = ${JSON.stringify(motionClips)};
   const labChapters = ${JSON.stringify(labCopy)};
   const localizedSharePaths = ${JSON.stringify(sharePaths)};
   const oceanResearchFigures = ${JSON.stringify(researchFigures)};

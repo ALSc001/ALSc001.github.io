@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for(const lang of ['en','zh']){
-  test(`Motion Graphics keeps its 2D and 3D collections on one page in ${lang}`,async({page,isMobile})=>{
+  test(`Motion Graphics lists the animated clips on one page in ${lang}`,async({page,isMobile})=>{
     test.setTimeout(90000);
     const open=loc=>isMobile?loc.tap():loc.click();
     const opposite=lang==='en'?'zh':'en';
@@ -12,34 +12,53 @@ for(const lang of ['en','zh']){
     await reel.evaluate(el=>{window.motionReelWindow=el.contentWindow});
     await open(page.locator('.motion-index a[href="#motion-2d"]'));
     await expect(page).toHaveURL(u=>u.hash==='#motion-2d');
-    const gallery=page.locator('[data-motion-gallery="flat"]');
-    const select=gallery.locator('select');
-    await expect(select.locator('option')).toHaveCount(8);
-    async function playClip(container,index){
-      await container.locator('select').selectOption(String(index));
-      const video=container.locator('video');
-      await video.evaluate(v=>{v.muted=true;return v.play()});
-      await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(.05);
-      await video.evaluate(v=>{v.pause();v.currentTime=1.2});
-      await expect.poll(()=>video.evaluate(v=>!v.seeking&&Math.abs(v.currentTime-1.2)<.08)).toBe(true);
+    const flat=page.locator('[data-motion-gallery="flat"]'),product=page.locator('[data-motion-gallery="product"]');
+    await expect(flat.locator('.motion-preview')).toHaveCount(8);
+    await expect(product.locator('.motion-preview')).toHaveCount(3);
+    await expect(page.locator('.motion-gallery select')).toHaveCount(0);
+    const cards=flat.locator('.motion-tile');
+    const boxes=await Promise.all([cards.nth(0).boundingBox(),cards.nth(1).boundingBox()]);
+    expect(Math.abs(boxes[0].y-boxes[1].y)<2).toBe(!isMobile);
+
+    const toggle=page.locator('[data-pause-group="flat"]'),image=cards.first().locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(()=>image.evaluate(i=>i.complete&&i.naturalWidth>0&&i.currentSrc.includes('/loops/'))).toBe(true);
+    await open(toggle);
+    await expect(toggle).toHaveAttribute('aria-pressed','true');
+    await expect.poll(()=>image.evaluate(i=>i.complete&&i.currentSrc.endsWith('to-be-hero-x-title.webp'))).toBe(true);
+    await open(toggle);
+    await expect.poll(()=>image.evaluate(i=>i.complete&&i.currentSrc.includes('/loops/'))).toBe(true);
+
+    async function playOriginals(group){
+      const tiles=group.locator('[data-clip]');
+      for(const tile of await tiles.all()){
+        await open(tile.locator('[data-play-original]'));
+        const video=tile.locator('video');
+        await expect(video).toBeVisible();
+        await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(.05);
+        await video.evaluate(v=>{v.pause();v.currentTime=1.2});
+        await expect.poll(()=>video.evaluate(v=>!v.seeking&&Math.abs(v.currentTime-1.2)<.08)).toBe(true);
+      }
+      await expect(page.locator('.motion-tile video:visible')).toHaveCount(1);
+      return tiles.last();
     }
-    for(let i=0;i<8;i++)await playClip(gallery,i);
+    const flatLast=await playOriginals(flat);
     await open(page.locator('[data-language]'));
     await expect(page).toHaveURL(u=>u.searchParams.get('lang')===opposite&&u.hash==='#motion-2d');
-    await expect(select).toHaveValue('7');
-    await expect.poll(()=>gallery.locator('video').evaluate(v=>v.currentTime)).toBeCloseTo(1.2,1);
+    await expect(flatLast.locator('video')).toBeVisible();
+    await expect.poll(()=>flatLast.locator('video').evaluate(v=>v.currentTime)).toBeCloseTo(1.2,1);
     expect(await reel.evaluate(el=>el.contentWindow===window.motionReelWindow)).toBe(true);
+    await open(flatLast.locator('.motion-back'));
+    await expect(flatLast.locator('.motion-preview')).toBeVisible();
     await expect(page.locator('#title-animation button')).toHaveCount(4);
     await open(page.locator('.motion-index a[href="#motion-3d"]'));
     await expect(page).toHaveURL(u=>u.hash==='#motion-3d');
-    const product=page.locator('[data-motion-gallery="product"]');
-    await expect(product.locator('select option')).toHaveCount(2);
-    for(let i=0;i<2;i++)await playClip(product,i);
+    const last=await playOriginals(product);
     await open(page.locator('[data-language]'));
-    await expect(product.locator('select')).toHaveValue('1');
-    await expect.poll(()=>product.locator('video').evaluate(v=>v.currentTime)).toBeCloseTo(1.2,1);
+    await expect(last.locator('video')).toBeVisible();
+    await expect.poll(()=>last.locator('video').evaluate(v=>v.currentTime)).toBeCloseTo(1.2,1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await open(page.locator('.motion-pad'));
+    await open(product.locator('.motion-pad'));
     await expect(page).toHaveURL(u=>u.pathname.includes('oneplus-pad')&&u.hash==='#pad-shots'&&u.searchParams.get('lang')===lang);
     await expect(page.locator('#pad-shots')).toBeVisible();
   });

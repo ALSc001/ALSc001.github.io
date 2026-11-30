@@ -1,0 +1,131 @@
+{
+  "flat": [
+    {
+      "id": "to-be-hero-x",
+      "title": [
+        "《凸变英雄X》",
+        "To Be Hero X"
+      ],
+      "credit": [
+        "我为《凸变英雄X》制作的动态设计片段。下方可以逐拍查看片名动画。",
+        "A selection of my motion design work for To Be Hero X. Explore the title animation beat by beat below."
+      ],
+      "file": "films/to-be-hero-x.mp4",
+      "poster": "motion-graphics/to-be-hero-x-title.webp"
+    },
+    {
+      "id": "type-a",
+      "title": [
+        "排名字样 I",
+        "Rank typography I"
+      ],
+      "credit": [
+        "《凸变英雄X》字体动态设计。",
+        "Kinetic typography for To Be Hero X."
+      ]
+    },
+    {
+      "id": "type-b",
+      "title": [
+        "排名字样 II",
+        "Rank typography II"
+      ],
+      "credit": [
+        "《凸变英雄X》另一段排名字样的动态设计。",
+        "A second ranking graphic I animated for To Be Hero X."
+      ]
+    },
+    {
+      "id": "pmv-character",
+      "title": [
+        "PMV 片尾",
+        "PMV ending"
+      ],
+      "credit": [
+        "我在 After Effects 中制作了片尾角色动态。",
+        "I animated the character at the end of the PMV in After Effects."
+      ]
+    },
+    {
+      "id": "compositing",
+      "title": [
+        "笔触合成",
+        "Paint composite"
+      ],
+      "credit": [
+        "我在 After Effects 中完成动态图形与画面合成。",
+        "I created the motion graphics and composited the shot in After Effects."
+      ]
+    },
+    {
+      "id": "background",
+      "title": [
+        "背景动态",
+        "Background motion"
+      ],
+      "credit": [
+        "我在 After Effects 中制作并合成了这段二维动态背景。",
+        "I animated and composited the 2D background in After Effects."
+      ]
+    },
+    {
+      "id": "anime-title",
+      "title": [
+        "金色字标",
+        "Gold emblem"
+      ],
+      "credit": [
+        "动画片名字标的动态设计，使用 After Effects。",
+        "Animated title design for an anime sequence, made in After Effects."
+      ]
+    },
+    {
+      "id": "hero-composite",
+      "title": [
+        "彩色字标",
+        "Colour lettering"
+      ],
+      "credit": [
+        "《凸变英雄X》镜头，由我在 After Effects 中制作动画与合成。",
+        "For this To Be Hero X shot I handled animation and compositing in After Effects."
+      ]
+    }
+  ],
+  "product": [
+    {
+      "id": "oppo-monroe",
+      "title": [
+        "OPPO Monroe",
+        "OPPO Monroe"
+      ],
+      "credit": [
+        "手机镜头。我用 Cinema 4D 和 After Effects 制作动画、灯光与合成。",
+        "Phone shot. I worked on animation, lighting and compositing in Cinema 4D and After Effects."
+      ]
+    },
+    {
+      "id": "oneplus-buds2",
+      "title": [
+        "OnePlus Buds 2",
+        "OnePlus Buds 2"
+      ],
+      "credit": [
+        "耳机与充电盒镜头。我负责所示镜头的灯光、动画与合成，使用 Cinema 4D、Octane 和 After Effects。",
+        "Earbuds and charging case. I handled lighting, animation and compositing for the featured shot using Cinema 4D, Octane and After Effects."
+      ]
+    },
+    {
+      "id": "oneplus-pad",
+      "title": [
+        "OnePlus Pad",
+        "OnePlus Pad"
+      ],
+      "credit": [
+        "The Mill 动态设计团队 · 查看我负责的两段镜头。",
+        "The Mill motion design team · Explore my two shots."
+      ],
+      "poster": "oneplus-pad/clip-1-f029.webp",
+      "project": true
+    }
+  ]
+}
