@@ -454,10 +454,10 @@ function paperContents(groups=[
     ['model-results',t('结果对照','Results'),[['wr-pane-0',t('逐帧重建','Frame comparisons')],['wr-pane-1',t('半秒与一秒预测','0.5 s and 1 s forecasts')]]],
     ['houdini-solver',t('Houdini 求解器实验','Houdini solver study')],
     ['study-materials',t('研究资料','Research materials')]
-  ]){
+  ],title){
   const link=([id,label])=>`<a data-astro-reload href="#${id}">${label}</a>`;
-  return `<nav class="paper-toc" aria-label="${t('论文目录','Paper contents')}">
-    <div class="paper-toc-title">${t('论文目录','Contents')}</div>
+  return `<nav class="paper-toc" aria-label="${title??t('论文目录','Paper contents')}">
+    <div class="paper-toc-title">${title??t('论文目录','Contents')}</div>
     <button class="paper-toc-toggle" type="button" aria-expanded="false" aria-controls="paper-toc-list"><span>${t('目录','Contents')}</span><strong data-toc-current></strong><span class="paper-toc-chevron" aria-hidden="true">⌄</span></button>
     <ul id="paper-toc-list">${groups.map(([id,label,children])=>`<li>${link([id,label])}${children?`<ul>${children.map(item=>'<li>'+link(item)+'</li>').join('')}</ul>`:''}</li>`).join('')}</ul></nav>`;
 }
@@ -880,7 +880,7 @@ function drawHeightProfile(chart,index,row,col,wave=null){
   }
 }
 
-function wirePaperContents(nav,selectResults){
+function wirePaperContents(nav,revealHidden){
   const toggle=nav.querySelector('.paper-toc-toggle'),current=nav.querySelector('[data-toc-current]');
   const mast=root.querySelector('.folio-mast'),body=nav.nextElementSibling;
   const entries=Array.from(nav.querySelectorAll('a[href^="#"]'),link=>{
@@ -913,10 +913,9 @@ function wirePaperContents(nav,selectResults){
   function queue(){if(!frame)frame=requestAnimationFrame(sync)}
   function close(){toggle.setAttribute('aria-expanded','false')}
   function reveal(target){
-    if(!target?.hidden)return false;
-    const button=body.querySelector('[data-wr-mode][aria-controls="'+target.id+'"]');
-    if(!button)return false;
-    selectResults(Number(button.dataset.wrMode));return true;
+    if(!target?.hidden||!revealHidden)return false;
+    revealHidden(target);
+    return !target.hidden;
   }
   function onHash(){
     const entry=entries.find(item=>item.link.hash===location.hash);
@@ -944,13 +943,15 @@ function wirePaperContents(nav,selectResults){
   document.addEventListener('pointerdown',dismiss);
   document.addEventListener('keydown',escape);
   window.addEventListener('hashchange',onHash);
+  window.addEventListener('popstate',onHash);
   window.addEventListener('scroll',queue,{passive:true});
   const resize=new ResizeObserver(queue);resize.observe(body);resize.observe(mast);
   mark(entries[0]);onHash();
   return ()=>{
     resize.disconnect();cancelAnimationFrame(frame);
     document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape);
-    window.removeEventListener('hashchange',onHash);window.removeEventListener('scroll',queue);
+    window.removeEventListener('hashchange',onHash);window.removeEventListener('popstate',onHash);
+    window.removeEventListener('scroll',queue);
   };
 }
 
@@ -959,7 +960,10 @@ function wireReconstructionCase(){
   const disposeSolver=wireHoudiniSolver(document.getElementById('houdini-solver'));
   const results=wireWaterResults(document.getElementById('model-results'));
   const disposeGeneration=wireGeneration(document.getElementById('data-generation'));
-  const disposeContents=wirePaperContents(root.querySelector('.paper-toc'),results.selectMode);
+  const disposeContents=wirePaperContents(root.querySelector('.paper-toc'),target=>{
+    const button=root.querySelector('[data-wr-mode][aria-controls="'+target.id+'"]');
+    if(button)results.selectMode(Number(button.dataset.wrMode));
+  });
   return ()=>{disposeContents();disposeSolver();results.dispose();disposeGeneration()};
 }
 

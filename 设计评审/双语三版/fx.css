@@ -1,7 +1,10 @@
 body[data-page=f1160] {--film-radius:clamp(10px,1vw,16px)}
 body[data-page=f1160] :is(.full-film video,.fx-screen,.fx-picks img) {border-radius:var(--film-radius)}
-.film-character-jump {display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:4px}
-.film-chapter-links {display:flex;flex-wrap:wrap;gap:0 24px}
+.film-layout .paper-toc a {min-height:44px;align-content:center}
+.film-layout .fx-desk {display:block;scroll-margin-top:var(--paper-anchor-top)}
+.film-layout .fx-shot {min-height:calc(100svh - var(--paper-anchor-top))}
+.film-layout .fx-picks {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-bottom:20px}
+.film-layout .fx-picks button {grid-template-columns:minmax(48px,74px) minmax(0,1fr)}
 .film-rig,.film-tests {margin:clamp(28px,4vw,54px) 0;scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
 .film-rig>h2,.film-tests>h2 {margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--rule);font:500 clamp(27px,3.4vw,43px)/1.12 var(--serif);letter-spacing:-.035em}
 .film-tests>p {max-width:72ch;margin:0 0 18px;color:var(--muted);line-height:1.55}
