@@ -420,6 +420,12 @@ function wireChapterPlayers(){
     const prior=nativeMemory?null:guideMemory.get(section.id);
     const source=video.dataset.chapterSrc;
     let pending=source?prior:null;
+    function holdGuide(event){
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!event.target.closest('[data-hold-guide]'))return;
+      if(pending)pending.playing=false;
+      video.pause();
+    }
+    section.addEventListener('click',holdGuide);
     function display(index){
       buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));notes[i].hidden=i!==index});
     }
@@ -459,6 +465,7 @@ function wireChapterPlayers(){
     video.ontimeupdate=video.onseeked=sync;
     releases.push(()=>{
       video.ontimeupdate=video.onseeked=null;
+      section.removeEventListener('click',holdGuide);
       video.removeEventListener('loadedmetadata',restoreCue);
       if(scrub){video.removeEventListener('loadedmetadata',sync);scrub.oninput=null}
       if(nativeMemory)return;
