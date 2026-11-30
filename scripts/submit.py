@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -57,6 +58,14 @@ def main():
             "body": "Portfolio update from `" + branch + "`. Desktop and mobile checks run on GitHub.",
         })
     print(pull["html_url"], flush=True)
+    pull_path = base + "/pulls/" + str(pull["number"])
+    for _ in range(10):
+        if pull["head"]["sha"] == head or pull["state"] != "open":
+            break
+        if git("ls-remote", "origin", "refs/heads/" + branch).split()[0] != head:
+            break
+        time.sleep(2)
+        pull = github("GET", pull_path, token)
     if pull["head"]["sha"] != head:
         sys.exit("The remote branch moved. Review the newer commit and submit again.")
     if pull["draft"]:
@@ -76,13 +85,12 @@ def main():
     if result.get("errors"):
         # When checks already passed, GitHub can offer an immediate merge only.
         # The normal merge endpoint enforces the same branch rules and the exact head.
-        state = github("GET", base + "/pulls/" + str(pull["number"]), token)
+        state = github("GET", pull_path, token)
         if state["merged"]:
             return
         if state["mergeable_state"] != "clean" or state["head"]["sha"] != head:
             sys.exit(result["errors"][0]["message"])
-        github("PUT", base + "/pulls/" + str(pull["number"]) + "/merge", token,
-               {"sha": head, "merge_method": "merge"})
+        github("PUT", pull_path + "/merge", token, {"sha": head, "merge_method": "merge"})
 
 
 if __name__ == "__main__":
