@@ -1,4 +1,24 @@
 .gs-intro h1 {max-width:22ch}
+.gs-intro-copy,.gs-intro-studies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,58px)}
+.gs-intro-copy {align-items:start;margin:18px 0 24px}
+.gs-intro-copy .gs-question {margin:0;color:var(--ink);text-wrap:pretty}
+.gs-intro-copy .paper-contribution {margin:0}
+.gs-intro-copy .paper-contribution p,.gs-intro-studies p {margin:5px 0 0;font-size:clamp(15px,1.2vw,18px);line-height:1.5}
+.gs-intro-studies {border-block:1px solid var(--edge)}
+.gs-intro-studies section {display:grid;grid-template-columns:clamp(88px,9vw,140px) minmax(0,1fr);gap:16px;align-items:start;padding:18px 0 8px}
+.gs-intro-thumb {position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.gs-intro-thumb img {display:block;width:100%;height:100%;object-fit:cover}
+/* The atlas is eight columns by six rows. Its last column in row three is frame 1071. */
+.gs-intro-water img {position:absolute;inset:0;width:800%;height:600%;max-width:none;transform:translate(-87.5%,-33.333333%);object-fit:fill}
+.gs-intro-studies h2 {margin:0;font:500 clamp(21px,2vw,28px)/1.1 var(--serif)}
+.gs-intro-studies a {display:inline-flex;align-items:center;gap:.4em;min-height:44px;color:var(--blue);text-underline-offset:3px}
+.gs-intro .gs-next-question {margin:12px 0 0;font-size:clamp(15px,1.2vw,18px);max-width:82ch}
+@media(max-width:760px){
+  .gs-intro-copy,.gs-intro-studies {grid-template-columns:1fr}
+  .gs-intro-copy {row-gap:14px;margin:14px 0 18px}
+  .gs-intro-studies section {grid-template-columns:clamp(84px,24vw,130px) minmax(0,1fr);gap:12px;padding:14px 0 3px}
+  .gs-intro-studies section+section {border-top:1px solid var(--edge)}
+}
 .gs-lab [hidden] {display:none!important}
 .gs-toolbar,.gs-settings,.gs-settings>div,.gs-camera-options,.gs-modes {display:flex;align-items:center;flex-wrap:wrap}
 .gs-toolbar {justify-content:space-between;gap:12px 18px;margin-bottom:16px}
