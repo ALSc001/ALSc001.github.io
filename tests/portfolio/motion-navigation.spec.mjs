@@ -6,7 +6,9 @@ for(const lang of ['en','zh']){
     const open=loc=>isMobile?loc.tap():loc.click();
     const opposite=lang==='en'?'zh':'en';
     await page.goto((lang==='en'?'/en.html':'/index.html')+'?lang='+lang+'#archive-motion',{waitUntil:'domcontentloaded'});
-    await open(page.locator('#archive-motion .archive-open'));
+    const browse=page.locator('#archive-motion .archive-film-link');
+    await expect(browse).toHaveAttribute('href',/#motion-2d$/);
+    await open(lang==='zh'?browse:page.locator('#archive-motion .archive-open'));
     const reel=page.locator('#motion-reel iframe');
     await expect(reel).toHaveAttribute('src',/1137571589/);
     await reel.evaluate(el=>{window.motionReelWindow=el.contentWindow});
@@ -50,7 +52,8 @@ for(const lang of ['en','zh']){
     expect(await reel.evaluate(el=>el.contentWindow===window.motionReelWindow)).toBe(true);
     await open(flatLast.locator('.motion-back'));
     await expect(flatLast.locator('.motion-preview')).toBeVisible();
-    await expect(page.locator('#title-animation button')).toHaveCount(4);
+    await expect(flat.locator('[data-clip="to-be-hero-x"] video')).toHaveAttribute('src',/films\/to-be-hero-x\.mp4$/);
+    await expect(page.locator('.chapter-player, a[href="#title-animation"]')).toHaveCount(0);
     await open(page.locator('.motion-index a[href="#motion-3d"]'));
     await expect(page).toHaveURL(u=>u.hash==='#motion-3d');
     const last=await playOriginals(product);

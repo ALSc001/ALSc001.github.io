@@ -86,7 +86,7 @@ function archiveProjects(){
       views:[{name:t('城市篇','City'),image:'kia/city.webp',query:'&cut=city'},
         {name:t('森林篇','Forest'),image:'kia/forest.webp',query:'&cut=forest'}]},
     {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('个人作品集 · 2022–2025','Showreel · 2022–2025'),
-      note:t('在 1 分 20 秒里看我的动态图形作品，再逐拍看《凸变英雄X》的片名如何成形。','Watch 80 seconds of my motion design work, then see how the To Be Hero X title comes together beat by beat.'),
+      note:t('看 1 分 20 秒的作品集，或直接浏览《凸变英雄X》等二维动画和三维产品广告。','Watch my 80-second showreel or browse the 2D animation and 3D product shots, including my work on To Be Hero X.'),
       views:[{name:'Motion Showreel',image:'motion-graphics/showreel.webp'}]}
   ];
 }
@@ -111,7 +111,7 @@ function archiveBreakdown(project,index){
 }
 function archiveFilmURL(project,index){
   if(project.id==='kia')return routes('kia')+project.views[index].query+'#full-film';
-  return routes(project.id)+(project.id==='motion'?'#title-animation':'#full-film');
+  return routes(project.id)+(project.id==='motion'?'#motion-2d':'#full-film');
 }
 function archiveTile(project){
   const {id,title,kind,note,views}=project;
@@ -132,7 +132,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('片名拆解','Title breakdown'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -424,8 +424,7 @@ function wireChapterPlayers(){
   const releases=[];
   root.querySelectorAll('[data-guide]').forEach(section=>{
     const video=section.querySelector('video'),buttons=[...section.querySelectorAll('[data-time]')],notes=section.querySelectorAll('.chapter-note');
-    const nativeMemory=page==='motion'&&section.id==='title-animation';
-    const prior=nativeMemory?null:guideMemory.get(section.id);
+    const prior=guideMemory.get(section.id);
     const source=video.dataset.chapterSrc;
     let pending=source?prior:null;
     function holdGuide(event){
@@ -483,7 +482,6 @@ function wireChapterPlayers(){
       section.removeEventListener('click',holdGuide);
       video.removeEventListener('loadedmetadata',restoreCue);
       if(scrub){video.removeEventListener('loadedmetadata',sync);scrub.oninput=null}
-      if(nativeMemory)return;
       const time=pending?.time??video.currentTime;
       guideMemory.set(section.id,{time,index:indexAt(time),playing:pending?.playing??(!video.paused&&!video.ended)});
       if(detach)detach();else video.pause();
@@ -799,7 +797,6 @@ function motionPauseButton(group){
 }
 
 function wireMotionPage(){
-  const stopTitle=wireCaseVideo(root.querySelector('#title-animation video'));
   function showOriginal(tile,show){
     tile.querySelector('[data-play-original]').hidden=show;
     tile.querySelector('.motion-back').hidden=!show;
@@ -836,7 +833,7 @@ function wireMotionPage(){
   const pauseReel=()=>reel.contentWindow?.postMessage({method:'pause'},'https://player.vimeo.com');
   root.addEventListener('click',onMotionClick);
   root.addEventListener('play',pauseReel,true);
-  return ()=>{root.removeEventListener('click',onMotionClick);root.removeEventListener('play',pauseReel,true);stopTitle()};
+  return ()=>{root.removeEventListener('click',onMotionClick);root.removeEventListener('play',pauseReel,true)};
 }
 
 // Leave the live iframe attached so translating its surroundings keeps Vimeo's playback session.
@@ -866,14 +863,8 @@ function motionGraphics(){
       <a href="#motion-2d"><img alt="" src="${archiveAsset('motion-graphics/type-a.webp')}"><span><strong>${t('2D 动态设计','2D Motion Graphics')}</strong><small>${t('片名、字体与背景','Titles, type and backgrounds')}</small></span><b aria-hidden="true">↓</b></a>
       <a href="#motion-3d"><img alt="" src="${archiveAsset('motion-graphics/oneplus-buds2.webp')}"><span><strong>${t('3D 动态设计','3D Motion Graphics')}</strong><small>${t('手机、耳机与平板广告','Phone, earbuds and tablet campaigns')}</small></span><b aria-hidden="true">↓</b></a>
     </nav>
-    <section class="motion-work" id="motion-2d"><header><h2>${t('2D 动态设计','2D Motion Graphics')}</h2><div class="motion-tools">${motionPauseButton('flat')}<a href="#title-animation">${t('看片名拆解','Title breakdown')} ↓</a></div></header>
+    <section class="motion-work" id="motion-2d"><header id="title-animation"><h2>${t('2D 动态设计','2D Motion Graphics')}</h2>${motionPauseButton('flat')}</header>
     ${motionGallery('flat')}
-    ${chapterPlayer('title-animation',t('逐拍看片名动画','Break down the title animation'),'motion-graphics/to-be-hero-x-title',[
-      [0,t('字形入场','Letter reveal'),t('红色笔画分段出现。把时间轴往回拖，可以看到横条如何组成字形。','Scrub through the opening to see strips of red type assemble the letterforms.')],
-      [1,t('色彩反转','Palette reversal'),t('绿色字标与红色底面把轮廓推到前景。','A green wordmark against red brings the silhouette forward.')],
-      [2,t('错位','Horizontal offset'),t('水平色块短暂错开，把字标拆成数条。','Horizontal strips slide out of register and break the wordmark apart.')],
-      [3,t('定版','Final lockup'),t('色块归位，白色片名与红色 X 落在黑底上。','The pieces settle into a white title and a red X against black.')]
-    ])}
     </section>
     <section class="motion-work" id="motion-3d"><header><h2>${t('3D 动态设计','3D Motion Graphics')}</h2>${motionPauseButton('product')}</header>
     ${motionGallery('product')}
