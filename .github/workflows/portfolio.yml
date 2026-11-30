@@ -48,18 +48,30 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
+    outputs:
+      published: ${{ steps.deployment.outcome == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check this is still the current main revision
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" == "$GITHUB_SHA" ]]; then echo 'current=true' >> "$GITHUB_OUTPUT"; fi
       - id: deployment
+        if: steps.revision.outputs.current == 'true'
         uses: actions/deploy-pages@v4
 
   release:
     name: Verify live revision and save version
     needs: deploy
+    if: needs.deploy.outputs.published == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
