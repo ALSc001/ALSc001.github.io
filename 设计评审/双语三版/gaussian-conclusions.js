@@ -52,7 +52,7 @@ function gaussianConclusionPlate(study,route){
 function gaussianConclusionArticle(study){
   const {medium,settings,reference}=study;
   const state=gsConclusionSelection[medium], active=study.routes.find(r=>r.key===state.route);
-  return `<article class="gs-verdict" data-verdict="${medium}">
+  return `<article class="gs-verdict" id="gs-${medium}-verdict" data-verdict="${medium}">
     <header><p>${study.title}</p><h3>${study.takeaway}</h3></header>
     <div class="gs-verdict-body">
       <div><h4>${t('同帧画面对照','Matched-frame comparison')}</h4>

@@ -444,6 +444,9 @@ function reconstructionEvidenceNotes(){
   </section></details>`;
 }
 
+function paperResultsLink(id){
+  return `<a class="paper-results-link" href="#${id}"><span>${t('直接看结果','View results')}</span> <i aria-hidden="true">↓</i></a>`;
+}
 function paperContents(groups=[
     ['study-overview',t('研究概览','Study overview'),[['reconstruction-demo',t('50 秒重建演示','50-second demo')]]],
     ['data-generation',t('训练数据','Training data'),[
@@ -465,7 +468,7 @@ function paperContents(groups=[
 function reconstructionCase(project){
   return `<div class="paper-layout">${paperContents()}<div class="paper-body">
   <header class="case-head ocean-head research-head" id="study-overview">
-    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
+    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span>${paperResultsLink('wr-pane-0')}</div>
     <h1>${project.title}</h1>
     <p>${t('我和导师及团队成员用同步的多机位视频重建运动海面的三维形状，再用此前的观测预测波峰的位置和高度。','My advisor, our team and I use synchronized camera views to reconstruct a moving sea surface in 3D. We then use earlier observations to forecast where its crests will travel and how high they will rise.')}</p>
     <div class="paper-contribution"><h2>${t('我的工作','My contribution')}</h2>

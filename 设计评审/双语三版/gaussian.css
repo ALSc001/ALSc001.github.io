@@ -167,6 +167,7 @@
   .gs-record-transport {gap:5px}
   .gs-record-distance {gap:4px 8px}
 }
+.gaussian-paper .gs-intro > * {grid-column:1/-1}
 .gs-intro h1 {max-width:22ch}
 .gs-intro-copy,.gs-intro-studies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,58px)}
 .gs-intro-copy {align-items:start;margin:18px 0 24px}
