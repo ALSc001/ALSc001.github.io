@@ -1,5 +1,10 @@
 export const sharePages = [
   {
+    id: 'projects', path: 'projects',
+    en: {title: 'Project index · Scout Liao', description: 'Explore Scout Liao’s tools, research in progress, films and commercial work, with a frame and a production credit for each project.'},
+    zh: {title: '项目目录 · Scout Liao', description: '按工具、在研论文、影视与商业作品浏览 Scout Liao 的项目，查看代表画面和个人分工。'}
+  },
+  {
     id: 'f1160', path: 'projects/f1160',
     en: {title: 'F1160 · Scout Liao', description: 'A solo graduation film by Scout Liao. Watch the short and compare the final and clay renders of two robot shots frame by frame.'},
     zh: {title: 'F1160 · Scout Liao', description: 'Scout Liao 独立完成的毕业短片。观看完整短片，在两个机器人镜头中逐帧比较成片与白模。'}
