@@ -6,6 +6,7 @@ import kiaFrames from '../data/kia-frames.json';
 import { styleVersion, scriptVersion } from '../data/folio-assets';
 import { ClientRouter } from 'astro:transitions';
 import EntryText from './EntryText.astro';
+import ProjectDirectory from './ProjectDirectory.astro';
 import languageResolver from '../scripts/folio-language.js?raw';
 const { page='home', study='', base='./', entryLanguage='', entryShot='' } = Astro.props;
 const cgReel=page==='cg';
@@ -90,7 +91,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
           <div class="application-research"><a href={base+sharePaths.tools+suffix}><strong>Technical Artist / Research</strong><span><EntryText zh="Houdini AI 插件演示 →" en="Houdini AI plug-in demo →" /></span></a>
           <a class="research-demos" href={base+sharePaths.reconstruction+suffix+'#parameter-comparison'}><EntryText zh="看研究演示 →" en="Research demos →" /></a></div>
         </nav>
-        <a class="scroll-cue" href="#work"><EntryText zh="向下浏览 ↓" en="Scroll ↓" /></a></section> : <><h1>{page==='vfx'?'VFX Artist':title}</h1><p>{description}</p></>}
+        <a class="scroll-cue" href="#work"><EntryText zh="向下浏览 ↓" en="Scroll ↓" /></a></section> : page==='projects' ? <ProjectDirectory base={base} edition={edition} /> : <><h1>{page==='vfx'?'VFX Artist':title}</h1><p>{description}</p></>}
         {page==='tools' && <nav aria-label={tr('选择实验','Choose a lab')}>
           <a href={base+sharePaths.labOcean+suffix}>{tr('海洋','Ocean')} →</a>
           <a href={base+sharePaths.labMilk+suffix}>{tr('牛奶','Milk')} →</a>
@@ -127,10 +128,10 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         </section></noscript>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
-        <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>
+        {page!=='projects' && <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>
           {projects.map(entry => <a href={base+'projects/'+entry.slug+(sharePaths[entry.study || entry.page]?suffix:'.html')+(entry.page==='motion'?'#motion-reel':'')}>{entry.titleEn ? <EntryText zh={entry.title} en={entry.titleEn} /> : entry.title}</a>)}
           <a href={cvPath}>CV</a>
-        </nav>
+        </nav>}
         <noscript><EntryText zh="启用 JavaScript 可操作演示及切换语言。" en="Enable JavaScript to use interactive demos and switch languages." /></noscript>
       </main>
     </div></div>

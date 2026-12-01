@@ -881,6 +881,13 @@ function folioDetail(){
   const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
   if(siteBuild && page==='tools')return back+parameterLabHub();
   if(siteBuild && (page==='labOcean'||page==='labMilk'))return parameterBranch(page==='labOcean'?'ocean':'milk');
+  if(siteBuild && page==='projects'){
+    const directory=root.querySelector('.project-directory');
+    for(const link of directory.querySelectorAll('[data-directory-page]')){
+      link.href=routes(link.dataset.directoryPage,edition,link.dataset.study)+link.hash;
+    }
+    return back+directory.outerHTML;
+  }
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
     all.push({label:t('动态图形','Motion design'),title:'Motion Graphics',href:routes('motion'),summary:t('个人 Showreel 与《凸变英雄X》片名动画。','The motion graphics showreel and title animation for To Be Hero X.')});

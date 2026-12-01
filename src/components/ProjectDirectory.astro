@@ -1,0 +1,97 @@
+---
+import EntryText from './EntryText.astro';
+import { projects } from '../data/folio-pages';
+import { sharePaths } from '../data/folio-shares';
+
+const { base, edition } = Astro.props;
+type Card = [slug: string, image: string, zh: string, en: string];
+const groups: {id: string; zh: string; en: string; cards: Card[]}[] = [
+  { id: 'tools', zh: '工具', en: 'Tools', cards: [
+    ['oceanscope','reference-1049.webp','我开发了这个浏览器工具，可以沿同一条剖线测量参考水面与重建水面的高度差。','I built a browser tool to measure how far a reconstructed wave sits above or below the reference along a chosen profile.'],
+    ['ocean-parameter-lab','parameter-lab/ocean-panel.webp','我把参数反演接进 Houdini，让研究团队可以回放海浪和牛奶倾倒，对照参考画面。','I built a Houdini panel for replaying inferred settings and comparing waves and milk pours with their references.'],
+    ['sci-fi-gun','sci-fi-gun/cover.jpg','我在 Houdini 制作程序化建模工具，并完成模型贴图和 Arnold 渲染。','I built the procedural modeling tool in Houdini, textured the model and rendered it in Arnold.']
+  ]},
+  { id: 'research', zh: '在研论文', en: 'Research in progress', cards: [
+    ['ocean-reconstruction','studies/water-model/surface.webp','我为团队生成多视角海洋数据、协助模型训练，并用自己开发的 OceanScope 评估重建结果。','I generate multiview ocean data for our team, help train the model and evaluate the reconstructions with OceanScope.'],
+    ['inverse-waves','studies/milk-replay.webp','我用自己开发的插件回放五组海浪参数，并从不同机位检查模拟牛奶的落点。','I use my Houdini plug-in to replay five wave settings and check where a simulated milk stream lands from different views.'],
+    ['gaussian-media','gaussian/conclusions/smoke-splats.webp','我生成烟雾与水体的多视角训练数据，完成首次烟雾拟合，并参与 Unreal 渲染对照。','I generated multiview training data, trained my first smoke fit and helped compare smoke and water renders in Unreal.']
+  ]},
+  { id: 'film', zh: '影视与商业作品', en: 'Film & commercial work', cards: [
+    ['cg-demo-reel','cg-reel/cover.webp','我把角色、特效和广告镜头剪成了一支 2 分 24 秒的 CG 综合作品集。','My 2:24 reel brings together character work, effects and commercial shots.'],
+    ['f1160','fx/f1160-shot2-thumb.webp','我独立完成的毕业短片，从两台机器人的建模与绑定，到动画和最终镜头。','I made this graduation film independently, from modeling and rigging both robots to animation and final shots.'],
+    ['free-guy','fx/free-guy-rbd-cover.webp','我用 Houdini 刚体模拟复现红车破墙的镜头，再把碎墙、玻璃和火花合成进画面。','I recreated the car breaking through the wall with Houdini rigid bodies and composited the debris, glass and sparks.'],
+    ['fx-work','fx/explosion-thumb.webp','我把爆炸、刚体破碎与烟水模拟拆成制作层，可逐帧查看。','I break my explosion, destruction, smoke and water work into passes you can inspect frame by frame.'],
+    ['oneplus-pad','oneplus-pad/clip-2.webp','在 The Mill 动态设计团队，我负责所示两段产品镜头的灯光、动画与合成。','At The Mill, I lit, animated and composited the two product shots shown here.'],
+    ['kia','kia/city.webp','在 The Mill，我为城市篇和森林篇的部分镜头制作贴图、灯光、动画与特效合成。','At The Mill, I handled texturing, lighting, animation and FX compositing on selected City and Forest shots.'],
+    ['motion-graphics','motion-graphics/to-be-hero-x-title.webp','我的二维片名动画和三维产品动效，包括《凸变英雄X》和 OnePlus 项目。','I created animated titles and 3D product motion, including work for To Be Hero X and OnePlus.']
+  ]}
+];
+const entries = new Map(projects.map(p => [p.slug,p]));
+---
+<div class="project-directory">
+  <header class="directory-head">
+    <h1><EntryText zh="项目目录" en="Project index" /><span class="ink-dot" aria-hidden="true">.</span></h1>
+    <nav aria-labelledby="directory-jumps">
+      <span id="directory-jumps" class="directory-sr"><EntryText zh="跳至分类" en="Jump to a category" /></span>
+      {groups.map(g => <a href={'#directory-'+g.id}><EntryText zh={g.zh} en={g.en} /><span aria-hidden="true">↓</span></a>)}
+    </nav>
+  </header>
+  {groups.map(g => <section class="directory-group" id={'directory-'+g.id} aria-labelledby={'directory-heading-'+g.id}>
+    <h2 id={'directory-heading-'+g.id}><EntryText zh={g.zh} en={g.en} /></h2>
+    <ul class="directory-grid">{g.cards.map(([slug, image, zh, en], i) => {
+      const p = entries.get(slug)!;
+      const shared = sharePaths[p.study || p.page];
+      const pathname = shared ? shared+(edition==='zh'?'-zh.html':'.html') : 'projects/'+slug+(p.page==='ocean' && edition==='en'?'-en.html':'.html');
+      const anchor = p.page==='cg'?'#cg-reel':'';
+      return <li><a class="directory-card" href={base+pathname+'?lang='+edition+anchor} data-directory-page={p.page} data-study={p.study} aria-labelledby={'dir-name-'+slug} aria-describedby={i===0?'dir-pick-'+g.id:undefined}>
+        <div class="directory-frame"><img src={base+image} loading={g.id==='tools'?'eager':'lazy'} decoding="async" width="640" height="320" alt="" /></div>
+        <div class="directory-caption">
+          {i===0 && <mark id={'dir-pick-'+g.id}><EntryText zh="推荐起点" en="Start here" /></mark>}
+          <h3 id={'dir-name-'+slug}><EntryText zh={p.title} en={p.titleEn || p.title} /><span class="directory-arrow" aria-hidden="true">→</span></h3>
+          <p><EntryText zh={zh} en={en} /></p>
+        </div>
+      </a></li>;
+    })}</ul>
+  </section>)}
+</div>
+<style>
+  .project-directory {margin-block:clamp(22px,3vw,45px) 50px}
+  .directory-head h1 {font:500 clamp(44px,6.9vw,106px)/1.08 var(--serif);letter-spacing:-.05em;margin:0}
+  .directory-head nav {display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
+  .directory-head a {display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font:16px/1.35 var(--serif);text-decoration:underline;text-underline-offset:.22em}
+  .directory-group {margin-top:clamp(24px,4.4vw,64px);scroll-margin-top:calc(var(--mast-size,60px) + 14px)}
+  .directory-group h2 {border-top:1px solid var(--rule);padding-top:14px;margin:0 0 16px;font:500 clamp(26px,3vw,42px)/1.15 var(--serif);letter-spacing:-.03em}
+  .directory-grid {margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,23px)}
+  .directory-card {display:flex;flex-direction:column;height:100%;padding:clamp(10px,1vw,16px);border:1px solid var(--edge);border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none}
+  .directory-frame {overflow:hidden;border-radius:6px;aspect-ratio:2/1;background:#eef0f4}
+  .directory-frame img {display:block;width:100%;height:100%;object-fit:cover}
+  .directory-caption {display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:12px 2px 3px}
+  .directory-caption mark {order:1;display:inline-block;align-self:flex-start;margin-top:12px;padding:0 3px;background:linear-gradient(transparent 40%,#ffeb90 40%,#ffeb90 90%,transparent 90%);color:var(--ink);font:13px/1.25 var(--serif)}
+  .directory-caption h3 {display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;margin:0;font:500 clamp(21px,2.05vw,31px)/1.12 var(--serif);letter-spacing:-.025em}
+  .directory-arrow {flex:none;color:var(--blue);font-size:.78em}
+  .directory-caption p {margin:8px 0 0;color:var(--muted);font:15px/1.48 var(--serif)}
+  .directory-card:hover,.directory-card:focus-visible {border-color:var(--blue)}
+  .directory-card:hover h3,.directory-card:focus-visible h3 {color:var(--blue)}
+  .directory-card:focus-visible,.directory-head a:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+  .directory-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(min-width:761px) {
+    #directory-film li:first-child {grid-column:1/-1}
+    #directory-film li:first-child a {display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:clamp(16px,3vw,48px)}
+    #directory-film li:first-child .directory-frame {aspect-ratio:2.65/1}
+    #directory-film li:first-child .directory-caption {max-width:36ch;padding:8px 12px 8px 0}
+  }
+  @media(max-width:760px) {
+    .directory-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:560px) {
+    .directory-head nav {gap:0 14px;margin-top:8px}
+    .directory-head a {font-size:14px;gap:4px}
+    .directory-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+    .directory-card {display:grid;grid-template-columns:clamp(78px,25vw,126px) minmax(0,1fr);gap:12px;align-items:start;padding:10px}
+    .directory-frame {aspect-ratio:1.25}
+    .directory-caption {padding:0}
+    .directory-caption h3 {font-size:21px}
+    .directory-caption p {font-size:14px;line-height:1.43;margin-top:5px}
+    .directory-caption mark {margin-top:7px}
+  }
+</style>
