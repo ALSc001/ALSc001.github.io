@@ -494,7 +494,7 @@ function oceanCase(){
   const status=t('公开演示','Public demo');
   const lead=t('同一片海面，重建保留了哪些波峰？逐帧对照参考水面与重建结果。','Which crests survive reconstruction? Compare the reference and reconstructed surfaces, one frame at a time.');
   return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span><a href="'+oceanRepo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
-    '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
+    '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a class="case-next" href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
     (typeof oceanResearchFigures==='undefined'?'':'<section class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
     chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),'oceanscope-guide/tool-demo',
       typeof oceanCaseSteps==='undefined'?[[0,'Gentle · F1049',lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
@@ -634,10 +634,10 @@ function houdiniCase(){
     <ul class="ocean-stack" aria-label="${t('插件技术','Plugin technology')}"><li>Houdini FX</li><li>Python Panel</li></ul></header>
     <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
     <video data-playback-key="houdini-native" controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
+    <nav class="case-path-links"><a class="case-next" data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
     ${milkWalkthrough()}
     ${oceanReplayLab()}
-    <nav class="case-path-links"><a data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('home')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
+    <nav class="case-path-links"><a class="case-next" data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('home')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
 
 let caseVideoPlayback;
@@ -870,7 +870,7 @@ function motionGraphics(){
     <section class="motion-work" id="motion-3d"><header><h2>${t('3D 动态设计','3D Motion Graphics')}</h2>${motionPauseButton('product')}</header>
     ${motionGallery('product')}
     </section>
-    <nav class="case-path-links"><a href="${routes('home')}#archive-motion">← ${t('回到首页动态图形卡片','Back to the Motion Graphics card')}</a><a href="${routes('cv')}">CV →</a></nav>`;
+    <nav class="case-path-links"><a href="${routes('home')}#archive-motion">← ${t('回到首页动态图形卡片','Back to the Motion Graphics card')}</a><a class="case-next" href="${routes('cv')}">CV →</a></nav>`;
 }
 
 function folioDetail(){
