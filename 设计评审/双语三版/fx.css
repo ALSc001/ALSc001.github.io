@@ -556,3 +556,33 @@ a.reel-poster {display:block}
 .model-sources a,.model-credits .case-path-links a {display:inline-flex;align-items:center;min-height:44px}
 @media(min-width:1100px){#content:has(>.model-case) {max-width:1320px}}
 @media(max-width:600px){.material-picks {gap:3px}.material-picks button {padding-inline:9px}}
+
+.reel-sources {display:contents}
+@media screen and (max-width:760px), screen and (pointer:coarse) {
+  .back-wall, .case-path-links a, .case-related .all-projects,
+  .folio-colophon a, .fx-notes [data-fx-source]:not([hidden]) {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    min-width:44px;
+  }
+  .back-wall {margin-bottom:9px}
+  .view-share button {min-height:44px;min-width:44px}
+  .case-path-links {gap:4px 18px}
+  .case-path-links .case-next {color:var(--ink);font-weight:600}
+  .reel-paths {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reel-paths .case-next {grid-column:1 / -1;text-decoration:none}
+  .reel-paths .case-next span {
+    background:linear-gradient(transparent 64%,#ffeb90 64%,#ffeb90 94%,transparent 94%);
+  }
+  .reel-paths .case-next:is(:hover,:focus-visible) span {color:var(--blue);text-decoration:underline}
+  .reel-sources {
+    display:flex;
+    grid-column:1 / -1;
+    flex-wrap:wrap;
+    gap:0 18px;
+    padding-top:4px;
+    border-top:1px solid var(--edge);
+  }
+  .reel-sources a {color:var(--muted);font-size:14px;text-underline-offset:.2em}
+}
