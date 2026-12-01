@@ -243,6 +243,17 @@ function render(){
     let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
       :null;
+    if(page==='home' && location.hash==='#selected-work'){
+      const section=root.querySelector('#selected-work');
+      if(section){
+        const card=section.getBoundingClientRect().bottom<=mastHeight &&
+          [...root.querySelectorAll('.archive-tile')].find(tile=>{
+            const box=tile.getBoundingClientRect();
+            return box.bottom>mastHeight && box.top<innerHeight;
+          });
+        reading=card?'#'+card.id:'#selected-work';
+      }
+    }
     if(page==='commercial'&&reading)padSection=reading.slice(1);
     if(page==='kia'&&reading){
       const section=document.getElementById(kiaState.section);

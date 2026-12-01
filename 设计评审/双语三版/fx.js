@@ -490,7 +490,7 @@ function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
   const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出墙面的镜头。全片先看成片，再拆开车辆材质、场景合成、火花、玻璃和墙体破碎。下方可以逐段播放，也可以停在同一帧对照两幅画面。','I recreated the shot of a red car breaking through a wall in Houdini. The reel opens with the finished shot, then breaks down the car materials, compositing, sparks, glass and wall destruction. Explore each clip below or compare the two panels at the same frame.');
-  return `<a class="back-wall" href="${routes('home')}${film?'#archive':'#archive-rbd'}">← ${film?t('返回往期作品','Back to portfolio archive'):t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>
+  return `<a class="back-wall" href="${routes('home')}${film?'#selected-work':'#archive-rbd'}">← ${film?t('返回精选作品','Back to selected work'):t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):t('个人镜头复现 · Houdini RBD','Personal shot recreation · Houdini RBD')}</p><h1>${title}</h1><p>${copy}</p>
     </header>
     <div class="paper-layout film-layout">${paperContents(film?[

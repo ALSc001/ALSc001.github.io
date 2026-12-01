@@ -270,11 +270,15 @@ body[data-layout=folio][data-page] .folio-mast {
 .artist-intro {min-height:calc(90svh - var(--mast-size));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(65px,16svh,210px) 0 clamp(38px,4.8svh,70px)}
 .artist-role,.folio-directory>span,.scroll-cue {font:400 clamp(11px,.93vw,15px)/1.5 var(--folio-meta);color:var(--muted);letter-spacing:.115em;text-transform:uppercase}
 .artist-intro h1 {font:500 clamp(80px,12.4vw,208px)/.99 var(--serif);letter-spacing:-.065em;margin:clamp(14px,1.5vw,25px) 0 0;white-space:nowrap;overflow:hidden}
+.artist-byline {font-size:clamp(14px,1.15vw,18px);font-weight:600;text-transform:none;color:var(--ink);letter-spacing:.035em;white-space:nowrap}
 .artist-bio {margin:clamp(22px,2.25vw,38px) 0 0;font:400 clamp(19px,1.6vw,26px)/1.55 var(--serif);max-width:42ch;color:#49484a;text-wrap:balance}
 :lang(zh-CN) .artist-bio {max-width:21em}
 .artist-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:clamp(24px,2.65vw,43px)}
 .artist-actions>a,.artist-status,.artist-actions>button {display:inline-flex;align-items:center;gap:9px;min-height:37px;padding:7px 13px;font:400 13px/1.25 var(--folio-meta);border:1px solid var(--edge);border-radius:5px;text-decoration:none;background:var(--paper);color:var(--ink)}
 .artist-actions>a:hover,.artist-actions>button:hover {border-color:var(--blue);color:var(--blue)}
+.artist-actions .selected-work-link {min-height:44px;color:var(--blue)}
+.selected-work-link>span {background:linear-gradient(transparent 62%,#ffeb90 62%,#ffeb90 94%,transparent 94%)}
+.selected-work-link i {font-style:normal}
 .artist-actions .artist-status {color:var(--blue);border-color:#b7c2df;background:#f1f0ef;border-radius:24px}
 .artist-status i {width:6px;height:6px;border-radius:50%;background:currentColor}
 .scroll-cue {display:inline-flex;align-items:center;gap:12px;min-height:32px;margin-top:clamp(30px,4vw,66px);letter-spacing:.055em;text-decoration:none}
@@ -430,6 +434,7 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-actions button,.archive-actions a {font:16px/1.4 var(--serif)}
 .archive-actions button {padding:7px 13px;background:var(--blue);border:1px solid var(--blue);border-radius:3px;color:white;cursor:pointer}
 .archive-actions a {color:var(--blue);text-underline-offset:3px}
+#selected-work {scroll-margin-top:calc(var(--mast-size) + 12px);margin:0;padding:16px clamp(18px,1.8vw,32px);border-top:1px solid var(--edge);font:500 clamp(25px,2.5vw,40px)/1.12 var(--serif);letter-spacing:-.035em}
 .archive-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:1px 0 0;background:var(--edge)}
 .archive-tile {display:flex;flex-direction:column;align-items:stretch;min-width:0;background:var(--paper);padding:clamp(18px,1.8vw,32px);scroll-margin-top:85px}
 .archive-tile > header {container-type:inline-size}
