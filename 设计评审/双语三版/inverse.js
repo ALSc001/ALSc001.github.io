@@ -144,7 +144,7 @@ function inverseMaterials(){
 
 function inverseIntro(){
   return `<header class="case-head ocean-head research-head inv-intro" id="inverse-overview">
-    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span></div>
+    <div class="ocean-status"><span>${t('在研论文','Paper in progress')}</span>${paperResultsLink('inverse-replay')}</div>
     <h1>${t('从海浪与牛奶视频反推 Houdini 参数','Inferring Houdini settings from waves and milk pours')}</h1>
     <p>${t('做流体特效时，我常常手里有一段参考视频，却不知道该从哪个参数调起。我想让模型先看运动，给出一组能在 Houdini 里继续改的数值，再重新模拟，看看能不能找回参考里的那个浪峰，或是牛奶碰到杯沿的那个位置。','When I work from a fluid reference, the motion I want is right there in the footage. Choosing the first simulation setting to change is harder. I’m training models to suggest editable Houdini settings, then running the simulation again to see whether a crest forms in the same place or a stream of milk meets the same spot on a glass.')}</p>
     <div class="paper-contribution"><h2>${t('目前进展','Where the study stands')}</h2>

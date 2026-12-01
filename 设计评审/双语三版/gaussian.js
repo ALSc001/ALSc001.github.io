@@ -146,8 +146,8 @@ function wireGaussianRecordings(section){
 }
 function gaussianIntro(project){
   const studyURL=routes('research',edition,'gaussian');
-  return `<header class="case-head ocean-head research-head gs-intro">
-    <div class="ocean-status"><span>${t('在研论文','Research in progress')}</span></div>
+  return `<header class="case-head ocean-head research-head gs-intro" id="gaussian-overview">
+    <div class="ocean-status"><span>${t('在研论文','Research in progress')}</span>${paperResultsLink('gaussian-conclusions')}</div>
     <h1>${project.title}</h1>
     <div class="gs-intro-copy">
       <p class="gs-question">${t('把一团烟、一道浪从 Houdini 带进 Unreal，换成逐帧的三维高斯，能保留多少细节，又能省下多少渲染时间？我们用同一段模拟生成不同版本，在同一机位看画面，再分别测量运行开销。','How much of a smoke plume or a wave crest survives when we render it with 3D Gaussian splats, and how much render time do we save? We take the same Houdini simulation into Unreal, compare the versions from a matched camera, and time each one separately.')}</p>
@@ -168,7 +168,6 @@ function gaussianIntro(project){
       </section>
     </div>
     <p class="gs-next-question">${t('接下来，我们想用模拟数据给高斯一个更好的初始位置，再测试让高斯点随流体运动，能否更稳定地保留细节。','Next, we want to use simulation data to place the initial splats and test whether moving them with the flow preserves detail more consistently over time.')}</p>
-    <a class="gs-to-conclusions" href="#gaussian-conclusions">${t('看画质与 GPU 耗时结论','See image quality and GPU results')} ↓</a>
   </header>`;
 }
 function gaussianPipeline(){
@@ -265,7 +264,18 @@ function gaussianPipeline(){
 
 function gaussianCase(project) {
   const modes = [['smoke',t('烟雾','Smoke')],['water',t('水体','Water')],['kernel',t('核宽示意','Kernel study')]];
-  return `${gaussianIntro(project)}
+  const contents=paperContents([
+    ['gaussian-overview',t('研究概览','Study overview')],
+    ['smoke-capture',t('Unreal 实录','Unreal recordings')],
+    ['gaussian-pipeline',t('制作与评估流程','From simulation to evaluation')],
+    ['houdini-training',t('Houdini 采集与训练','Capture and training'),[
+      ['smoke-training',t('烟雾训练','Smoke training')],['water-training',t('水体训练','Water training')]]],
+    ['gs-compare',t('表示对照','Compare representations')],
+    ['gaussian-conclusions',t('画质与 GPU 耗时','Image quality and GPU time'),[
+      ['gs-smoke-verdict',t('烟雾结论','Smoke findings')],['gs-water-verdict',t('水体结论','Water findings')]]],
+    ['gs-materials',t('团队汇报','Team presentation')]
+  ]);
+  return `<div class="paper-layout gaussian-paper">${contents}<div class="paper-body">${gaussianIntro(project)}
   ${gaussianRecordings()}
   ${gaussianPipeline()}
   ${gaussianTrainingSection()}
@@ -284,7 +294,7 @@ function gaussianCase(project) {
     <div class="view-share"><button type="button" data-share-gs>${t('复制此视图链接','Copy link to this view')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>
   </section>
   ${gaussianConclusions()}
-  ${studyReader(t('团队汇报','Team presentation'),[],'gaussian-slides',22)}`;
+  <div id="gs-materials">${studyReader(t('团队汇报','Team presentation'),[],'gaussian-slides',22)}</div></div></div>`;
 }
 
 function wireGaussianCase(lab) {
@@ -303,6 +313,7 @@ function wireGaussianCase(lab) {
       diagram.scrollIntoView({block:'start',behavior:'instant'});
     };
   }
+  const stopContents=compact?null:wirePaperContents(root.querySelector('.gaussian-paper .paper-toc'));
   const stopRecording=compact?null:wireGaussianRecordings(root.querySelector('.gs-recordings'));
   const trainingReplays=compact?[]:[...root.querySelectorAll('[data-training-study]')].map(wireTrainingReplay);
   const find = selector => lab.querySelector(selector);
@@ -466,7 +477,7 @@ function wireGaussianCase(lab) {
     for(const type of ['click','input','keyup','lostpointercapture'])lab.addEventListener(type,refreshLink);
   }
   sync();
-  return ()=>{trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  return ()=>{stopContents?.();trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function wireGaussianBrush(kernel, drawBoth) {

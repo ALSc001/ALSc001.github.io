@@ -5,6 +5,11 @@
   align-items:start;column-gap:clamp(24px,3.5vw,54px);
 }
 .paper-body {min-width:0}
+.research-head .ocean-status {flex-wrap:wrap;align-items:center}
+.research-head .paper-results-link {display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 4px;margin-inline-start:auto;border:0;color:var(--blue);font:500 16px/1.3 var(--serif);text-decoration:underline;text-underline-offset:.2em}
+.paper-results-link span {background:linear-gradient(transparent 64%,#ffeb90 64%,#ffeb90 94%,transparent 94%)}
+.paper-results-link i {font-style:normal}
+.paper-results-link:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
 #content .paper-body [data-paper-stop] {scroll-margin-top:var(--paper-anchor-top)}
 .paper-body [data-paper-stop]:focus:not(:focus-visible) {outline:none}
 .paper-body .research-head {margin-top:0}
