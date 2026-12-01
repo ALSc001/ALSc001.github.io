@@ -21,7 +21,8 @@ const homeSelection = ['f1160','rbd','procedural','commercial','kia','motion'];
 const project = projects.find(p => p.page===page && (!study || p.study===study));
 const title = localizedCopy?.title ?? (entryShot?tr('F1160 · SHOT2 镜头拆解','F1160 · SHOT2 breakdown'):project?.title || (page==='projects' ? '项目目录' : tr('Scout Liao · 作品与研究','Scout Liao · FX & graphics research')));
 const description = localizedCopy?.description ?? (entryShot?tr('Scout Liao 独立完成的毕业短片。逐帧切换成片和白模，观察机器人抬头时的轮廓与金属反光。','A solo graduation film by Scout Liao. Scrub the robot shot and compare final and clay passes on the same frame.'):en&&page==='ocean'?'Explore sampled ocean surfaces with Scout Liao. Compare reference and reconstruction along the same transect.':project?.description || tr('Scout Liao（ALSc001）的 FX 作品、动态图形、Houdini 工具与图形学研究。','Interactive FX breakdowns, Houdini tools and ocean graphics research by Scout Liao.'));
-const card=cgReel?'cg-reel':entryShot?'shot2':page==='home'?'home':page==='ocean'?'ocean':'';
+const card=share?.cover ?? (cgReel?'cg-reel':entryShot?'shot2':page==='home'?'home':page==='ocean'?'ocean':'');
+const imageAlt=localizedCopy?.imageAlt ?? title;
 const shareImage=new URL('share/'+card+'.jpg',Astro.site).href;
 const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':entryShot?'projects/shot2-'+entryLanguage+'.html':page==='home'?(entryLanguage==='en'?'en.html':''):('projects/oceanscope'+(en?'-en':'')+'.html');
 ---
@@ -49,12 +50,12 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
     })();`} />}
     <meta name="description" content={description} />
     <title>{title} · ALSc001</title>
-    {share && (['en','zh'] as const).map(l=><link rel="alternate" hreflang={l} href={new URL(share.path+(l==='en'?'.html':'-zh.html'),Astro.site).href} data-share-title={share[l].title} data-share-description={share[l].description}/>)}
+    {share && (['en','zh'] as const).map(l=><link rel="alternate" hreflang={l} href={new URL(share.path+(l==='en'?'.html':'-zh.html'),Astro.site).href} data-share-title={share[l].title} data-share-description={share[l].description} data-share-image-alt={share[l].imageAlt}/>)}
     {(share || card) && <><meta property="og:type" content="website"/><meta property="og:site_name" content="Scout Liao · ALSc001"/>
       <meta property="og:locale" content={en?'en_US':'zh_CN'}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/>
       <meta property="og:url" content={new URL(cardPath,Astro.site).href}/>
       <meta name="twitter:card" content={card?'summary_large_image':'summary'}/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/>
-      {card && <><meta property="og:image" content={shareImage}/><meta property="og:image:width" content={cgReel?'1280':'1200'}/><meta property="og:image:height" content={cgReel?'720':'630'}/><meta property="og:image:alt" content={title}/><meta name="twitter:image" content={shareImage}/></>}</>}
+      {card && <><meta property="og:image" content={shareImage}/><meta property="og:image:width" content={cgReel?'1280':'1200'}/><meta property="og:image:height" content={cgReel?'720':'630'}/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:alt" content={imageAlt}/><meta name="twitter:image" content={shareImage}/><meta name="twitter:image:alt" content={imageAlt}/></>}</>}
     {page==='ocean' && <script is:inline>
       if(location.hash==='#ocean-viewer'){
         const old=new URL(location.href),zh=old.searchParams.get('lang')?old.searchParams.get('lang')==='zh':!old.pathname.endsWith('-en.html');
@@ -112,7 +113,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
             <h2 id={group==='flat'?'title-animation':undefined}>{group==='flat'?tr('2D 动态设计','2D Motion Graphics'):tr('3D 动态设计','3D Motion Graphics')}</h2>
             <div class="motion-grid">{motionClips[group].map(clip=>{
               const name=clip.title[en?1:0], poster=base+('poster' in clip?clip.poster:'motion-graphics/'+clip.id+'.webp');
-              const href='project' in clip?base+'projects/oneplus-pad.html?lang='+edition+'#pad-shots':base+('file' in clip?clip.file:'motion-graphics/'+clip.id+'.mp4');
+              const href='project' in clip?base+sharePaths.commercial+suffix+'?lang='+edition+'#pad-shots':base+('file' in clip?clip.file:'motion-graphics/'+clip.id+'.mp4');
               const loop=base+'motion-graphics/loops/'+clip.id;
               return <figure class="motion-tile"><a class="motion-preview" href={href} aria-label={name}><picture>
                 <source media="(prefers-reduced-motion: reduce)" srcset={poster}/><source type="image/webp" srcset={loop+'.webp'}/>
