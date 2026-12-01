@@ -36,12 +36,12 @@ function folioFooter(){
 function folioHero(){
   const name=[...'ALSc001'].map((c,i)=>'<span style="--order:'+i+'">'+c+'</span>').join('');
   const entrance=introSeen?'':' enter';introSeen=true;
-  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role">'+t('VFX 艺术家 · 图形学学习者','VFX Artist · Computer Graphics Student')+'</p>'+
+  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · '+t('VFX 艺术家 · 图形学学习者','VFX Artist · Computer Graphics Student')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
-    '<p class="artist-bio">'+t('我是 Scout Liao，一名 VFX Artist，目前在 Texas A&amp;M University 攻读可视化硕士学位。','I’m Scout Liao, a VFX Artist currently pursuing a master’s in Visualization at Texas A&amp;M University.')+'</p>'+
+    '<p class="artist-bio">'+t('我目前在 Texas A&amp;M University 攻读可视化硕士学位。','I’m pursuing a master’s in Visualization at Texas A&amp;M University.')+'</p>'+
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
-    '<a href="#archive">'+t('往期作品','Portfolio archive')+' ↓</a></div>'+
+    '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
     '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('CG、特效与动态图形','CG, FX &amp; motion graphics')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
@@ -53,14 +53,15 @@ function archiveCard(){
   const cover=siteBuild?siteAsset('fx/f1160-cover.webp'):'../../public/fx/f1160-cover.webp';
   return `<section id="archive" class="archive-card" tabindex="-1" aria-labelledby="archive-heading">
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
-    <div class="archive-copy"><p class="artist-role">Scout Liao / scoutl.com</p>
-    <h2 id="archive-heading">${t('往期作品','Portfolio archive')}${inkDot}</h2>
+    <div class="archive-copy">
+    <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
       <p>${t('从我独立完成的毕业短片《F1160》，到产品广告和动画片名。选一支 Reel 连续观看，或在下方六个项目里挑一个镜头，细看它的制作过程。','From my solo graduation film F1160 to product commercials and animated titles. Watch a reel, or explore the shots and production notes in the six projects below.')}</p>
-    <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('在本页浏览','Browse here')} ↓</button>
-    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('打开原站','Open original site')} ↗</a></div>
+    <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
+    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div>
       <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
     <div id="archive-view" hidden></div>
-      <div class="archive-grid">${archiveProjects().map(archiveTile).join('')}</div></section>`;
+    <h2 id="selected-work" tabindex="-1">${t('精选作品','Selected work')}</h2>
+    <div class="archive-grid">${archiveProjects().map(archiveTile).join('')}</div></section>`;
 }
 
 function archiveProjects(){
@@ -987,7 +988,7 @@ function wireFolio(){
     const open=archiveView.hidden;
     archiveView.hidden=!open;
     archiveToggle.setAttribute('aria-expanded',String(open));
-    archiveToggle.textContent=open?t('收起旧站 ↑','Close archive ↑'):t('在本页浏览 ↓','Browse here ↓');
+    archiveToggle.textContent=open?t('收起旧站 ↑','Close previous site ↑'):t('预览旧站 ↓','Preview previous site ↓');
     if(open){
       const frame=document.createElement('iframe');
       frame.title=t('Scout Liao 旧版作品集','Scout Liao’s original portfolio');
