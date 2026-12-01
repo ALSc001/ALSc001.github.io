@@ -240,14 +240,14 @@ function visitURL(href){
       if(key.startsWith('milk'))url.searchParams.set(key,value);
     }
   }
-  const inverseURL=siteBuild?url.pathname.endsWith('/inverse-waves.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
+  const inverseURL=siteBuild?/\/inverse-waves(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='inverse';
   if(inverseURL&&page==='research'&&study==='inverse'){
     const current=new URL(location.href);
     for(const key of ['milkCamera','milkPosition','milkClipFrame']){
       if(current.searchParams.has(key))url.searchParams.set(key,current.searchParams.get(key));
     }
   }
-  const gaussianURL=siteBuild?url.pathname.endsWith('/gaussian-media.html'):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
+  const gaussianURL=siteBuild?/\/gaussian-media(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='research'&&url.searchParams.get('study')==='gaussian';
   const fxURL=siteBuild?/\/(?:fx-work|shot2-(?:en|zh))\.html$/.test(url.pathname):url.searchParams.get('p')==='fx';
   const cvURL=siteBuild?/\/cv(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='cv';
   const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
@@ -307,7 +307,7 @@ function visitURL(href){
     }
   }
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
-  if(page==='procedural'&&(url.pathname.endsWith('/sci-fi-gun.html')||url.searchParams.get('p')==='procedural')){
+  if(page==='procedural'&&(/\/sci-fi-gun(?:-zh)?\.html$/.test(url.pathname)||url.searchParams.get('p')==='procedural')){
     if(modelState.frame!==modelClip.cover)url.searchParams.set('hdaFrame',modelState.frame);
     if(modelState.view!=='full')url.searchParams.set('view',modelState.view);
   }

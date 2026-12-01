@@ -1,5 +1,30 @@
 export const sharePages = [
   {
+    id: 'commercial', path: 'projects/oneplus-pad', cover: 'oneplus-pad',
+    en: {title: 'OnePlus Pad · Scout Liao', description: 'Two shots from the OnePlus Pad campaign. On The Mill’s motion design team, Scout Liao handled lighting, animation and compositing for the shots shown.', imageAlt: 'The stylus tip and its reflection on the OnePlus Pad screen.'},
+    zh: {title: 'OnePlus Pad 广告镜头 · Scout Liao', description: 'OnePlus Pad 广告中的两段产品镜头。Scout Liao 在 The Mill 动态设计团队负责所示镜头的灯光、动画与合成。', imageAlt: '触控笔尖与它在 OnePlus Pad 屏幕上的倒影。'}
+  },
+  {
+    id: 'kia', path: 'projects/kia', cover: 'kia',
+    en: {title: 'KIA · City and Forest · Scout Liao', description: 'Explore the City and Forest films for KIA. At The Mill, Scout Liao contributed texturing, lighting, animation and FX compositing to selected shots.', imageAlt: 'A white KIA crosses a city street lit by blue reflections.'},
+    zh: {title: 'KIA 城市篇与森林篇 · Scout Liao', description: '查看 KIA 城市篇与森林篇的广告镜头。Scout Liao 在 The Mill 负责所示镜头的贴图、灯光、动画与特效合成。', imageAlt: '城市篇中的白色 KIA 驶过映着蓝光的街道。'}
+  },
+  {
+    id: 'procedural', path: 'projects/sci-fi-gun', cover: 'sci-fi-gun',
+    en: {title: 'Sci-Fi Gun · Procedural modeling · Scout Liao', description: 'Scout Liao built a Houdini Digital Asset for a sci-fi prop, textured the model and rendered it in Arnold. Scrub the demo to see how the controls change its silhouette.', imageAlt: 'Arnold render of Scout Liao’s sci-fi prop with its final metal materials.'},
+    zh: {title: 'Sci-Fi Gun 程序化建模 · Scout Liao', description: 'Scout Liao 在 Houdini 中制作程序化道具工具，完成模型贴图、材质与 Arnold 渲染。拖动演示时间轴，可以对照 HDA 参数与道具轮廓的变化。', imageAlt: '科幻道具的 Arnold 成品渲染，可见最终金属材质。'}
+  },
+  {
+    id: 'inverse', path: 'projects/inverse-waves', cover: 'inverse-waves',
+    en: {title: 'Ocean and milk parameter inference · Scout Liao', description: 'A study in progress on estimating editable Houdini settings from video. Compare five wave simulations and see how Scout Liao tests nozzle placement in synthetic milk pours.', imageAlt: 'A simulated ocean surface beside the glass from the milk-pour study.'},
+    zh: {title: '海洋与牛奶参数反演 · Scout Liao', description: '这项在研工作从视频反推可编辑的 Houdini 参数。对照五组海浪回放，再看 Scout Liao 如何用模拟倾倒镜头检验牛奶喷口的位置。', imageAlt: '左边是模拟海浪，右边是牛奶倾倒实验中的玻璃杯。'}
+  },
+  {
+    id: 'gaussian', path: 'projects/gaussian-media', cover: 'gaussian-media',
+    en: {title: 'Gaussian representations of smoke and water · Scout Liao', description: 'Scout Liao generated multiview data and trained an early smoke model. Explore the team’s Unreal comparisons of smoke detail, wave reflections and GPU frame time.', imageAlt: 'Gaussian renders of a smoke plume and a moving water surface.'},
+    zh: {title: '烟雾与水体的高斯表示 · Scout Liao', description: 'Scout Liao 生成多机位训练数据并训练早期烟雾模型。查看团队在 Unreal 中对烟雾边缘、浪面反光和 GPU 每帧耗时的对照。', imageAlt: '三维高斯渲染的烟团与起伏水面。'}
+  },
+  {
     id: 'projects', path: 'projects',
     en: {title: 'Project index · Scout Liao', description: 'Explore Scout Liao’s tools, research in progress, films and commercial work, with a frame and a production credit for each project.'},
     zh: {title: '项目目录 · Scout Liao', description: '按工具、在研论文、影视与商业作品浏览 Scout Liao 的项目，查看代表画面和个人分工。'}

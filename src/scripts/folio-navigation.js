@@ -6,8 +6,11 @@ function syncShareEdition(){
   const editions=[...document.querySelectorAll('link[rel=alternate][data-share-title]')];
   const selected=editions.find(link=>link.hreflang===document.documentElement.lang.slice(0,2));
   if(!selected)return;
-  const {shareTitle,shareDescription}=selected.dataset;
+  const {shareTitle,shareDescription,shareImageAlt}=selected.dataset;
   document.title=shareTitle;
+  if(shareImageAlt){
+    for(const tag of document.querySelectorAll('meta[property="og:image:alt"],meta[name="twitter:image:alt"]'))tag.content=shareImageAlt;
+  }
   for(const tag of document.querySelectorAll('meta[name=description],meta[property="og:description"],meta[name="twitter:description"]'))tag.content=shareDescription;
   for(const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]'))tag.content=shareTitle;
   document.querySelector('meta[property="og:locale"]').content=selected.hreflang==='en'?'en_US':'zh_CN';
