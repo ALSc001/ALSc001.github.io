@@ -38,7 +38,7 @@ function folioHero(){
   const entrance=introSeen?'':' enter';introSeen=true;
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · '+t('VFX 艺术家 · 图形学学习者','VFX Artist · Computer Graphics Student')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
-    '<p class="artist-bio">'+t('我目前在 Texas A&amp;M University 攻读可视化硕士学位。','I’m pursuing a master’s in Visualization at Texas A&amp;M University.')+'</p>'+
+    '<p class="artist-bio">'+t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。我为团队生成训练数据，用于从多视角画面重建海面、预测海浪变化。我也开发工具来评估重建结果，并在 Houdini 里回放模拟，检验 AI 从参考视频反推的参数。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University, where I generate training data for our team’s work on multiview ocean reconstruction and forecasting. I build tools to evaluate reconstructions and replay Houdini simulations to test the parameters AI infers from reference footage.')+'</p>'+
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
