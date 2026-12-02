@@ -17,7 +17,10 @@ for (const lang of ['en', 'zh']) {
     await shortcut.click();
     await expect(heading).toBeInViewport({ ratio: 1 });
     await expect(first.locator('.archive-screen')).toBeInViewport();
-    await expect(page.locator('.archive-tile')).toHaveCount(8);
+    const tiles = page.locator('.archive-tile');
+    await expect(tiles).toHaveCount(8);
+    const widths = await tiles.evaluateAll(cards => cards.map(card => card.getBoundingClientRect().width));
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
     await expect(page.locator('.archive-actions a')).toHaveAttribute('href', 'https://www.scoutl.com/');
     await first.locator('h3 a').click();
     await expect(page.locator('#full-film video').first()).toBeAttached();
