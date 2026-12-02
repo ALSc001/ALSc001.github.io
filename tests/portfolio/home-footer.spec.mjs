@@ -5,7 +5,7 @@ for (const lang of ['en', 'zh']) {
     const entry = lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh';
     await page.goto(entry + '#contact');
     const footer = page.getByRole('contentinfo');
-    const heading = footer.getByRole('heading', { name: lang === 'en' ? 'Get in touch' : '项目交流', exact: true });
+    const heading = footer.getByRole('heading', { name: lang === 'en' ? 'Get in touch' : '联系我', exact: true });
     await expect(heading).toBeInViewport();
     const about = footer.locator('section').filter({ has: page.getByRole('heading', { name: lang === 'en' ? 'About' : '关于我', exact: true }) });
     const bio = await about.locator('p').innerText();
@@ -26,7 +26,7 @@ for (const lang of ['en', 'zh']) {
     }
     for (const [label, destination] of [
       ['Fluid Parameter Lab', 'tools'],
-      [lang === 'en' ? 'View CV' : '查看履历', 'cv'],
+      [lang === 'en' ? 'View CV' : '看履历', 'cv'],
       [lang === 'en' ? 'Project index' : '项目目录', 'projects']
     ]) {
       await footer.getByRole('link', { name: label, exact: true }).click();

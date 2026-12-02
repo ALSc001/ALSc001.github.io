@@ -400,7 +400,7 @@ function reconstructionEvidence(){
       <label class="paper-view-select">${t('水面视图','Surface view')} <select data-paper-map-select>${viewGroups.map(([group,views])=>`<optgroup label="${group}">${views.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</optgroup>`).join('')}</select></label>
     </div>
     <figure class="paper-plate">
-      <figcaption><span>Gentle / Best_1027</span><strong data-frame-label></strong></figcaption>
+      <figcaption><span>${t('平缓海况 · Best_1027 重建','Gentle sea · Best_1027 run')}</span><strong data-frame-label></strong></figcaption>
       <div class="paper-map" style="view-transition-name:project-reconstruction" role="group" aria-label="${t('水面高度对照','Matched surface heights')}">
         <canvas data-main-map aria-hidden="true"></canvas><canvas data-reference-map aria-hidden="true"></canvas>
         <span class="paper-cross" aria-hidden="true"></span><i class="paper-point" aria-hidden="true"></i>
@@ -414,11 +414,11 @@ function reconstructionEvidence(){
       <label class="paper-camera-select">${t('输入机位','Camera')} <select data-gentle-camera>${gentleCameras.map(([id])=>`<option value="${id}" ${paperState.camera===id?'selected':''}>camera${id}</option>`).join('')}</select></label>
       <p data-gentle-calibration></p></div><figure><div class="gentle-picture" role="img" data-gentle-picture></div><figcaption data-gentle-caption></figcaption></figure></section>
     <section class="paper-section" id="evidence-profile" aria-label="${t('沿剖线读数','Height along the transect')}">
-      <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 源高度单位','Row 23 · source height units')}</span></div>
+      <div class="paper-section-title"><h3>${t('沿剖线读数','Height along the transect')}</h3><span>${t('第 23 行 · 场景单位','Row 23 · scene units')}</span></div>
       ${transectChart()}
     </section>
     </div>
-    <div class="paper-strip-head"><h3>${t('同一格，九帧高度差','One cell across nine frames')}</h3><span data-strip-location></span>
+    <div class="paper-strip-head"><h3>${t('同一位置在九帧里的高度差','The same spot across nine frames')}</h3><span data-strip-location></span>
       <label>${t('采样帧','Frame')} <select data-gentle-frame>${window.oceanSamples.frames.map((f,i)=>`<option value="${i}">${f.id}</option>`).join('')}</select></label></div>
     <div class="paper-strip" role="group" aria-label="${t('选择采样帧','Select a sample frame')}">${sampleButtons}</div>
     <div class="view-share paper-share"><span data-mean></span>
@@ -439,7 +439,7 @@ function reconstructionEvidenceNotes(){
     <p>${t('在第 23 行、第 58 列，第 1049 帧的参考高度为 −0.060，重建高度为 +0.362。重建多出一个凸起。选中第 1061 帧再看，同一格的高度差已从 +0.422 降到 +0.006。','At row 23, column 58 in frame 1049, the reference sits at −0.060 and the reconstruction reaches +0.362. A crest appears in the reconstruction. Select frame 1061 and the difference at that cell falls from +0.422 to +0.006.')}</p>
     <h3>${t('从重建到预测','From reconstruction to forecasting')}</h3>
     <p>${t('每一帧都用同一时刻的参考水面检验重建。预测要回答另一个问题：只给定过去的观测，能否预报下一段时间的波峰位置和高度？这需要留出后续帧单独验证。','Each reconstruction is checked against the reference surface at the same instant. Forecasting asks whether earlier observations can predict the positions and heights of later crests. Testing that requires holding out future frames.')}</p></div>
-    <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列有 96 帧，本页抽取其中 9 帧。显示网格为 75 × 43，高度量化到 0.001。斜纹标出缺少配对数据的区域。帧均差取共同有效格点上高度差的绝对值再平均。','This page samples 9 of the 96 published frames on a 75 × 43 grid, with heights quantized to 0.001. Hatching marks missing pairs. The frame mean is the mean absolute height difference over paired grid cells.')}</p>
+    <aside><h3>${t('关于这些样本','About these samples')}</h3><p>${t('公开序列共 96 帧，本页抽取 9 帧。水面切成 75 × 43 的网格，高度精确到 0.001 场景单位。斜纹处缺少可比较的数据。「平均相差」是两张水面都有数据的格点上，高度差绝对值的平均。','This page samples 9 of the 96 published frames. The surface is split into a 75 × 43 grid, with heights rounded to 0.001 scene units. Hatching marks cells with nothing to compare. The mean difference averages the absolute height difference over cells where both surfaces have data.')}</p>
     <a href="${actualDemo()}" target="_blank" rel="noopener">${t('在 OceanScope 查看完整序列','Explore the full sequence in OceanScope')} ↗</a><a href="${oceanRepo}" target="_blank" rel="noopener">${t('公开样本与来源','Public samples and sources')} ↗</a></aside>
   </section></details>`;
 }
@@ -1051,12 +1051,12 @@ function wireReconstructionEvidence(lab){
     find('[data-gentle-caption]').textContent=gentleView(inputImage,id,i);
     find('[data-gentle-calibration]').textContent=t('相机位置','Camera position')+' (X / Y / Z)  '+x.toFixed(2)+' / 8.94 / '+z.toFixed(2)+' · 35 mm';
     const {mean,count}=errors[i];
-    find('[data-mean]').textContent=t('本帧 '+count+' 个有效配对格点 · 平均绝对高度差 ','This frame · '+count+' paired cells · mean absolute difference ')+(mean===null?'—':mean.toFixed(4));
+    find('[data-mean]').textContent=t('本帧比较了 '+count+' 个格点 · 平均相差 ','This frame · '+count+' cells compared · mean difference ')+(mean===null?'—':mean.toFixed(4));
     const names=wipe?t('左为参考 · 右为重建','Reference left · reconstruction right'):mode==='reference'?t('参考水面高度','Reference surface height'):t('重建水面高度','Reconstructed surface height');
     find('[data-map-names]').textContent=delta?t('重建 − 参考 · 蓝低红高','Reconstruction − reference · blue lower, red higher'):names;
     find('[data-color-scale]').classList.toggle('delta',delta);
     find('[data-color-scale]').hidden=wireframe;
-    find('[data-map-scale]').textContent=wireframe?t('高度纵向放大','Height exaggerated'):delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
+    find('[data-map-scale]').textContent=wireframe?t('高度已放大显示','Height exaggerated'):delta?'≤ −0.12 … 0 … ≥ +0.12':'−0.45 … +0.76';
     modes.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.map===paperState.mode)));
     viewSelect.value=mode;
     buttons.forEach((button,j)=>{
