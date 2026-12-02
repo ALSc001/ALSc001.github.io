@@ -50,6 +50,7 @@ const variantName = () => ({
 })[edition];
 const actualDemo = () => 'https://alsc001.github.io/oceanscope-demo-v2/?lang='+lang;
 let category = ['tools','research','fx'].includes(query.get('filter')) ? query.get('filter') : 'all';
+let directoryQuery = page==='projects' ? (query.get('q')||'').slice(0,120) : '';
 const studyIds = ['reconstruction','inverse','gaussian'];
 const requestedStudy = siteBuild ? document.body.dataset.study : query.get('study');
 let study = studyIds.includes(requestedStudy) ? requestedStudy : studyIds[0];
@@ -106,10 +107,11 @@ function updateAddress() {
     }
     const url=layout==='folio'?visitURL(routes(page)):new URL(routes(page),location.href).href;
     const target=new URL(url);
+    if(page==='projects' && directoryQuery.trim())target.searchParams.set('q',directoryQuery);
     if(page==='cv'&&cvPlayback)target.searchParams.set('demo',cvPlayback.id);
     const useSharePath=siteBuild && (['home','fx','ocean'].includes(page)||localizedSharePaths[page==='research'?study:page]);
     const hiddenCard=page==='home'&&document.getElementById(location.hash.slice(1))?.closest('[data-section][hidden]');
-    history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+(hiddenCard?'#work':location.hash));
+    history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+(hiddenCard?'#work':page==='projects'&&document.getElementById(location.hash.slice(1))?.matches('.directory-group[hidden]')?'':location.hash));
   }
 }
 const records = [
@@ -313,6 +315,7 @@ function render(toolReadingTop=null){
     else wireViewer();
     if(layout==='folio')wireFolioModes();
   }
+  if(siteBuild && page==='projects')wireProjectDirectory();
   if(layout==='folio'){
     const inverseLab=root.querySelector('[data-inverse-lab]');
     const inverse=inverseLab?wireInverseCase(inverseLab):null;

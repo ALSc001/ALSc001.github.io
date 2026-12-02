@@ -312,7 +312,21 @@ html:has(.character-lightbox[open]) {overflow:hidden}
 .vfx-routes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-bottom:clamp(28px,5vw,72px)}
 .vfx-routes a {display:block;min-width:0;padding:clamp(12px,1.7vw,22px);border:1px solid var(--edge);border-radius:8px;text-decoration:none;color:var(--ink)}
 .vfx-routes a:is(:hover,:focus-visible) {border-color:var(--blue)}
-.vfx-route-preview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:2px;aspect-ratio:960/409;overflow:hidden;background:var(--paper)}
+.vfx-route-preview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.vfx-route-preview figure {margin:0;min-width:0}
+.vfx-crop {aspect-ratio:480/409;border-radius:6px;overflow:hidden;background:var(--edge)}
+.vfx-route-preview figcaption {padding-top:7px;color:var(--muted);font:.79rem/1.35 var(--folio-meta)}
+.vfx-route-preview figcaption span {background:linear-gradient(var(--folio-marker),var(--folio-marker)) left 95%/0 .24em no-repeat;transition:background-size .18s ease-out}
+.vfx-routes a:focus-visible figcaption span {background-size:100% .24em}
+.vfx-routes h2 span {transition:transform .18s ease-out}
+.vfx-routes a:focus-visible h2 span {transform:translateX(3px)}
+@media (hover:hover) {
+  .vfx-routes a:hover figcaption span {background-size:100% .24em}
+  .vfx-routes a:hover h2 span {transform:translateX(3px)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .vfx-route-preview figcaption span,.vfx-routes h2 span {transition:none}
+}
 .vfx-route-preview img {display:block;width:100%;height:100%;object-fit:cover}
 .vfx-frame-pair {overflow:hidden}
 .vfx-frame-pair img {height:200%;object-position:72% center}
