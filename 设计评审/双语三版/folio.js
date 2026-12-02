@@ -106,7 +106,7 @@ function archiveProjects(){
       views:[{name:t('左幅','Left panel'),image:'archive/free-guy-f30.webp',crop:'left',query:'&pass=left'},
         {name:t('右幅','Right panel'),image:'archive/free-guy-f30.webp',crop:'right',query:'&pass=right'}]},
     {id:'procedural',title:'Sci-Fi Gun',kind:t('程序化建模 · Houdini HDA','Procedural modeling · Houdini HDA'),
-      note:t('2024 年在 Think Tank 学习时，我做了一个 Houdini 工具来生成这件科幻道具。我把外形做成可调参数，也完成了贴图、打光和 Arnold 渲染。','I built this procedural prop in 2024 while studying at Think Tank. I designed the Houdini controls that shape it, painted its textures and lit and rendered it in Arnold.'),
+      note:t('2024 年，我在 Houdini 开发了一个程序化科幻道具建模工具。同一套控件可以改变模型轮廓。贴图、灯光和 Arnold 渲染也由我完成。','In 2024 I built a Houdini tool for modeling sci-fi props. One set of controls changes the silhouette. I also created the materials, lit the model and rendered it in Arnold.'),
       views:[{name:t('最终材质','Final look'),image:'sci-fi-gun/cover.jpg',query:'&hdaFrame=54'},
         {name:t('参数对照','HDA comparison'),image:'archive/hda-29.webp',query:'&hdaFrame=72'}]},
     {id:'commercial',title:'OnePlus Pad',kind:t('产品广告 · The Mill','Product film · The Mill'),

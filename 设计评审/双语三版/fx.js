@@ -1032,12 +1032,14 @@ function modelIntro(){
   const looks=[
     ['teal',t('青色 · 长轮廓','Teal · Long profile'),t('青色侧视渲染，长轮廓横贯画面。','Teal side view with an elongated silhouette.')],
     ['jade',t('绿色 · 短轮廓','Green · Short profile'),t('绿色紧凑变体的斜侧视图，可见叠放的外壳和弧形线缆。','Green compact variant in three-quarter view, with overlapping panels and curved cables.')],
-    ['amber',t('橙色 · 反向视角','Amber · Reverse angle'),t('从另一侧看橙色变体，橙色面板与深色框架相间。','Amber variant from the opposite side, with orange panels against a dark frame.')]
+    ['amber',t('橙色 · 反向视角','Amber · Reverse angle'),t('从另一侧看橙色变体，橙色面板与深色框架相间。','Amber variant from the opposite side, with orange panels against a dark frame.')],
+    ['arched',t('青色 · 弧形','Teal · Arched'),t('青色短轮廓，上方的弧形面板衬出一段银色曲面。','Short teal variation with an arched panel above the silver surface.')],
+    ['open',t('青色 · 镂空','Teal · Open frame'),t('青色紧凑变体，银色曲面外的深色框架留出更多空隙。','Compact teal variation with open spaces around the silver centre.')]
   ];
   const image=key=>archiveAsset('sci-fi-gun/look-'+key+'.webp');
   return `<header class="model-intro" id="model-looks"><div class="model-intro-copy">
-    <p class="artist-role">${t('个人项目 · 程序化建模','Personal project · Procedural modeling')}</p><h1>Sci-Fi Gun</h1>
-    <p>${t('我在 Houdini 里做了一个数字资产（HDA），用同一套工具生成不同轮廓的科幻道具。我为模型绘制贴图、调整材质，再用 Arnold 渲染出这三种外观。','I built a Houdini Digital Asset (HDA) to create a family of sci-fi props with different silhouettes. I textured the models, developed their materials and rendered these three looks in Arnold.')}</p>
+    <p class="artist-role">${t('个人项目 · 2024','Personal project · 2024')}</p><h1>Sci-Fi Gun</h1>
+    <p>${t('我以 Eddie Mendoza 的概念设计为起点，在 Houdini 里制作了一个数字资产（HDA）。几组控件就能改变道具的比例和轮廓。我也完成了材质、灯光和渲染。','Starting from a concept by Eddie Mendoza, I built a Houdini Digital Asset (HDA) that lets me vary the proportions and silhouette of this prop. I also created the materials, lighting and renders.')}</p>
     <a class="model-watch" href="#full-film" data-astro-reload>${t('看完整演示','Watch the full film')} <span>1:21 ↓</span></a></div>
     <div class="model-gallery" role="group" aria-label="${t('Arnold 成品渲染','Arnold renders')}">
       <div class="model-look-strip">${looks.map(([key,,alt])=>`<div class="model-look-slide"><img src="${image(key)}" alt="${alt}" draggable="false"></div>`).join('')}</div>
@@ -1085,6 +1087,24 @@ function modelProcessSteps(){
       note:t('原图右下是节点网络。看录屏最后几秒，视口从单独显示的曲线部件切回完整灰模，再回看成品的侧面轮廓。','The node network is at the lower right of the still. In the final seconds, the viewport switches from an isolated curved piece to the assembled model. Compare its profile with the finished render.')}
   ];
 }
+function modelPlate(file,title,caption,alt,width,height){
+  const url=archiveAsset('sci-fi-gun/'+file+'.webp');
+  return `<figure class="model-plate"><a href="${url}" target="_blank" rel="noopener" aria-label="${t('打开大图','Open full-size image')} · ${title}">
+    <img src="${url}" loading="lazy" width="${width}" height="${height}" alt="${alt}"></a>
+    <figcaption><h3>${title}</h3><p>${caption}</p></figcaption></figure>`;
+}
+function modelDesign(){
+  return `<section id="model-design" class="model-design" aria-labelledby="model-design-title">
+    <h2 id="model-design-title">${t('从概念到轮廓','From concept to silhouette')}</h2>
+    <div class="model-plate-pair">
+      ${modelPlate('visual-references',t('美术参考板（局部）','Visual reference board · detail'),
+        t('我把美术参考并排摆放，先看大轮廓，再看外壳如何包住内层。上方浅色面板之间的空隙，和下方绿色外壳的分块，是两种不同的轮廓节奏。','I compared the gaps between the pale panels at the top with the blocks of green below. The board helped me decide which shapes needed to read from a distance.'),
+        t('参考板节选，上方是蓝白色概念造型，下方是绿色科幻道具的多角度图。','A crop of the reference board with a blue-and-white concept above several views of a green prop.'),890,890)}
+      ${modelPlate('isolated-shape',t('在 Houdini 里拆分形体','Isolating a shape in Houdini'),
+        t('我先把外壳、弧形线条和重复的细节拆开建模，再把比例、倒角和凹槽的变化收进同一个 HDA。右边是这块局部造型的节点。','I modeled the shells, curves and repeating details separately. I brought their proportions, bevels and recessed details together as controls in one HDA. The nodes on the right belong to the isolated form.'),
+        t('Houdini 截图，左边单独显示带重复凹槽的曲面，右边是对应的造型节点。','Houdini viewport showing a single ridged surface beside its modeling nodes.'),1400,986)}
+    </div></section>`;
+}
 function modelProcessCase(){
   const steps=modelProcessSteps(),selected=guideMemory.get('hda-process')?.index??0;
   const title=t('Houdini 工程拆解','Inside the Houdini project');
@@ -1127,7 +1147,14 @@ function modelMaterials(){
       <span class="material-divide" aria-hidden="true"><b>↔</b></span>
       <input type="range" class="material-wipe" min="0" max="100" step="1" value="${materialState.cut}" aria-label="${t('灰模显示比例','Clay reveal')}">
     </div><figcaption><p data-material-note aria-live="polite"></p><small>${t('原片','Source film')} · 00:26.00 / 00:28.25</small></figcaption></figure>
-    </section>`;
+    <div class="model-plate-pair model-shading">
+      ${modelPlate('triplanar',t('三向投射与粗糙度','Triplanar mapping and roughness'),
+        t('我从三个方向投射纹理，让它跨过弯曲的外壳。投射控制纹理的大小和位置，噪声打散重复的表面花纹。图中这组节点控制高光的强弱和粗糙度。','I projected textures from three directions so they would wrap around curved shells. Projection set the scale and placement, and noise broke up repeated patterns. This part of the shader controls specular gain and roughness.'),
+        t('材质节点局部，三向投射的输出连到高光强度和粗糙度节点。','A triplanar node feeding specular gain and roughness in the material graph.'),1146,635)}
+      ${modelPlate('material-pass',t('Solaris 中的 Arnold 灯光','Lighting with Arnold in Solaris'),
+        t('我在 Solaris 里布置相机和灯光，用 Arnold 做材质测试。这张制作中的渲染保留了右侧的浅色灰模，可以看清棚灯在银色曲面上留下的亮带。','I set up the cameras and lights in Solaris and rendered material tests with Arnold. In this work-in-progress still, the pale housing on the right makes it easy to follow the studio highlight across the adjacent metal.'),
+        t('材质测试渲染，银色金属和青色表面旁保留浅灰色外壳。','Material test render with silver and teal surfaces next to a pale, untextured housing.'),1280,670)}
+    </div></section>`;
 }
 function wireModelMaterials(article){
   const section=article.querySelector('#model-materials'),stage=section.querySelector('.material-stage');
@@ -1161,11 +1188,12 @@ function modelCase(){
   ];
   const contents=paperContents([
     ['model-looks',t('成品外观','Finished looks')],['full-film',t('完整演示','Full film')],
-    ['hda-comparison',t('参数对照','HDA comparison')],['hda-process',t('工程拆解','Inside Houdini')],
+    ['model-design',t('造型参考','Design references')],['hda-comparison',t('参数对照','HDA comparison')],['hda-process',t('工程拆解','Inside Houdini')],
     ['model-materials',t('材质对照','Material comparison')],['model-credits',t('制作署名','Credits')]
   ],t('项目目录','Project contents'));
   return `<article class="model-case"><div class="paper-layout">${contents}<div class="paper-body">${modelIntro()}
     ${chapterPlayer('full-film',t('完整建模演示','Full modeling film'),'films/hda-model',chapters,'sci-fi-gun/cover.jpg',true)}
+    ${modelDesign()}
     <div class="pad-layout model-layout" id="hda-comparison"><section class="model-player" aria-label="${t('程序化建模演示','Procedural modeling demo')}">
       <h2>${t('参数与模型逐帧对照','Frame-by-frame HDA comparison')}</h2>
       <div class="model-toolbar"><div role="group" class="model-views" aria-label="${t('查看区域','Viewing area')}">${views.map(([view,label])=>`<button type="button" data-view="${view}">${label}</button>`).join('')}</div><span>24 fps</span></div>
@@ -1181,8 +1209,10 @@ function modelCase(){
     ${modelProcessCase()}
     ${modelMaterials()}
     <section class="model-credits" id="model-credits">
-        <h2>${t('制作署名','Production credits')}</h2><p>${t('《程序化建模 · Sci-Fi Gun》｜Scout Liao 个人项目。在 Houdini 中创建程序化建模工具（HDA），完成模型的贴图与材质外观开发，并使用 Arnold 渲染。','Procedural Modeling: Sci-Fi Gun — a personal project by Scout Liao. Created the procedural modeling tool as a Houdini Digital Asset (HDA), textured the model, developed its look, and rendered it in Arnold.')}</p>
-      <div class="model-sources"><a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></div>
+      <h2>${t('制作署名','Production credits')}</h2>
+      <p>${t('Scout Liao · 程序化建模、HDA、材质、灯光与渲染。概念设计来自 Eddie Mendoza。','Scout Liao · Procedural modeling, HDA, materials, lighting and rendering. Concept design by Eddie Mendoza.')}</p>
+      <p class="model-dates">${t('2024 年制作 · 2025 年 4 月 12 日投稿 Rookie Awards','Created in 2024 · Entered the Rookie Awards on April 12, 2025')}</p>
+      <div class="model-sources"><a href="https://www.therookies.co/entries/36167" target="_blank" rel="noopener">${t('The Rookies 投稿原文','Original entry on The Rookies')} ↗</a><a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></div>
     <nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></section></div></div></article>`;
 }
 function wireModelProcess(article,comparison,seek){
