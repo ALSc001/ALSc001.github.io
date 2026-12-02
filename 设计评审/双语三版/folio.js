@@ -699,8 +699,8 @@ function p05Tables(){
 
 const panelFilmPath='parameter-lab/panel-v005';
 const milkPanelStart=115;
-function panelTracks(){
-  return ['zh','en'].map(code=>`<track kind="captions" srclang="${code}" label="${code==='zh'?'中文':'English'}" src="${archiveAsset(panelFilmPath+'-'+code+'.vtt')}" ${lang==='zh'&&code==='zh'?'default':''}>`).join('');
+function panelTracks(film=panelFilmPath){
+  return ['zh','en'].map(code=>`<track kind="captions" srclang="${code}" label="${code==='zh'?'中文':'English'}" src="${archiveAsset(film+'-'+code+'.vtt')}" ${lang==='zh'&&code==='zh'?'default':''}>`).join('');
 }
 function panelFilm(id,milk=false){
   const chapters=[

@@ -76,8 +76,8 @@ export const sharePages = [
   },
   {
     id: 'labOcean', path: 'projects/parameter-lab-ocean',
-    en: {title: 'Ocean · Fluid Parameter Lab', description: 'Compare wave parameters in five Houdini replays with a narrated P05 panel walkthrough.'},
-    zh: {title: '海洋 · Fluid Parameter Lab', description: '在 P05 面板中对比五组海浪回放，结合图解与语音检查振幅、风速和风向。'}
+    en: {title: 'Ocean · Fluid Parameter Lab', description: 'Replay inferred wave settings in Houdini and compare them with the reference surface, frame by frame.'},
+    zh: {title: '海洋 · Fluid Parameter Lab', description: '在 Houdini 里回放模型推荐的海浪参数，逐帧对照参考水面，检查振幅、风速和风向。'}
   },
   {
     id: 'labMilk', path: 'projects/parameter-lab-milk',

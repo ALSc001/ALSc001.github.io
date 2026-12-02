@@ -2,6 +2,7 @@
   "ocean": [
     {
       "time": 0,
+      "still": "ocean-v005-reference.webp",
       "name": [
         "载入参考",
         "Load reference"
@@ -13,6 +14,7 @@
     },
     {
       "time": 55,
+      "still": "ocean-v005-candidate.webp",
       "name": [
         "选择候选",
         "Choose a candidate"
@@ -23,7 +25,8 @@
       ]
     },
     {
-      "time": 65,
+      "time": 66,
+      "still": "ocean-v005-replay.webp",
       "name": [
         "检验回放",
         "Evaluate replay"
