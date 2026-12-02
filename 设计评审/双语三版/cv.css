@@ -37,7 +37,8 @@
 .cv-entry[open] summary::after {content:'−'}
 .cv-entry summary strong {color:var(--ink);font:500 clamp(20px,1.85vw,29px)/1.18 var(--serif)}
 .cv-project-heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.cv-project-role {color:var(--ink);font:600 14px/1.45 var(--serif);background:linear-gradient(transparent 64%,var(--folio-marker,#ffeb90) 64%,var(--folio-marker,#ffeb90) 94%,transparent 94%)}
+.cv-project-role {font:600 14px/1.45 var(--serif)}
+.cv-project-role,.cv-summary mark,.cv-volunteering mark {color:var(--ink);background:linear-gradient(transparent 64%,var(--folio-marker,#ffeb90) 64%,var(--folio-marker,#ffeb90) 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone;print-color-adjust:exact}
 .cv-entry summary:hover strong,.cv-entry summary:focus-visible strong {color:var(--blue)}
 .cv-detail {padding:0 24px 15px 13px;border-left:2px solid var(--blue);margin:0 0 13px}
 .cv-detail p {color:var(--ink)}
@@ -180,7 +181,7 @@
 }
 
 @media print {
-  @page cvResume {size:A4;margin:9mm 11mm}
+  @page cvResume {size:A4;margin:8mm 9mm}
   .cv-head {padding-bottom:1.5mm}
   .cv-reel-row h2 {flex:0 0 23mm;min-width:0}
   .cv-columns {grid-template-columns:.84fr 1.16fr;margin-top:2mm;row-gap:2mm}
@@ -199,7 +200,7 @@
   .cv-entry-kind {float:none;display:block;margin:0}
   .cv-entry summary strong {margin-bottom:.3mm}
   .cv-project-heading {gap:0 2mm}
-  .cv-project-role {font-size:8pt;line-height:1.25;print-color-adjust:exact}
+  .cv-project-role {font-size:8pt;line-height:1.25}
   .cv-entry .cv-summary,.cv-project-intro,.cv-awards {font-size:8.5pt;line-height:1.19}
 }
 
@@ -209,12 +210,37 @@
 .cv-client-work dt {color:var(--muted)}
 .cv-client-work dd {margin:0}
 .cv-client-work a {color:var(--blue);text-underline-offset:.18em}
+.cv-volunteering {scroll-margin-top:calc(var(--mast-size,60px) + 12px);padding-top:18px;border-top:1px solid var(--rule)}
+.cv-volunteering h2 small {margin-inline-start:.5em;vertical-align:middle;font:12px var(--folio-meta);letter-spacing:.04em;color:var(--muted)}
+.cv-volunteering dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0}
+.cv-volunteering dl div {padding:12px 0;border-top:1px solid var(--edge)}
+.cv-volunteering dt {font:500 18px/1.3 var(--serif)}
+.cv-volunteering dd {margin:4px 0 0;color:var(--muted);font:15px/1.4 var(--serif)}
+.cv-volunteering dd span {white-space:nowrap}
 @media(max-width:620px){
   .cv-client-work > div {grid-template-columns:minmax(4.8em,auto) minmax(0,1fr);gap:8px}
+  .cv-volunteering dl {grid-template-columns:1fr}
 }
 @media print {
   .cv-client-work {margin:.6mm 0 0;font:9pt/1.18 var(--serif)}
   .cv-client-work > div,.cv-client-work dd {display:inline;padding:0}
   .cv-client-work dt {display:none}
   .cv-client-work a {color:#1c3184}
+  .cv-head > div:first-child {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);column-gap:6mm;align-items:start}
+  .cv-head h1 {grid-column:1;grid-row:1}
+  .cv-head .cv-role {grid-column:1;grid-row:2;margin:0;font-size:11pt}
+  .cv-head .cv-bio {grid-column:2;grid-row:1 / 3;margin:0}
+  .cv-contact {grid-column:1 / -1;margin:1mm 0 0}
+  .cv-columns {margin-bottom:2mm}
+  .cv-study-links {column-gap:2mm}
+  .cv-project-group .cv-detail a {margin:0 1mm 0 0}
+  .cv-reels .cv-reel-row h2 {margin:0}
+  .cv-skills dl,.cv-position,.cv-entry {font-size:9pt;line-height:1.22}
+  .cv-skills dl div,.cv-position {padding:.5mm 0}
+  .cv-volunteering {padding:1mm 0 0;break-inside:avoid}
+  .cv-volunteering dl {grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm}
+  .cv-volunteering dl div {padding:.8mm 0 0}
+  .cv-volunteering dt {font-size:9pt;line-height:1.15}
+  .cv-volunteering dd {margin:.6mm 0 0;font-size:8.5pt;line-height:1.18}
+  .cv-volunteering h2 small {font-size:8pt}
 }
