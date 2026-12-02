@@ -44,6 +44,38 @@ for (const lang of ['en','zh']) {
   });
 }
 
+for (const lang of ['en', 'zh']) {
+  test(`home identity links lead to the VFX routes and two current studies in ${lang}`, async ({page, isMobile}) => {
+    const home = lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh';
+    const activate = locator => isMobile ? locator.tap() : locator.press('Enter');
+    await page.goto(home);
+    const roles = page.locator('.artist-identities a');
+    await expect(page.locator('.artist-bio > p')).toHaveCount(2);
+    await expect(page.locator('.artist-bio > p').last()).toContainText('OceanScope');
+    await expect(roles).toHaveCount(2);
+    for (const role of await roles.all()) {
+      expect((await role.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    await activate(roles.first());
+    await expect(page.locator('body')).toHaveAttribute('data-page', 'vfx');
+    for (const name of ['CG Generalist', 'FX Artist', 'Motion Graphics']) {
+      await expect(page.getByRole('link', {name: new RegExp(name)}).first()).toBeVisible();
+    }
+    await page.goBack();
+    await activate(roles.last());
+    const studies = page.locator('#current-studies');
+    await expect(studies).toBeInViewport();
+    await expect(studies.getByRole('link')).toHaveCount(2);
+    await activate(studies.getByRole('link').last());
+    await expect(page.locator('body')).toHaveAttribute('data-study', 'inverse');
+    await page.goBack();
+    await expect(studies).toBeInViewport();
+    await expect(page.locator('#archive-reels small')).toHaveText(['1:52','2:24','1:20']);
+    await expect(page.locator('#fx-shot2')).toContainText(lang === 'en' ? 'current cut' : '当前剪辑');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
 test('ocean and milk tours seek within the same subtitled recording', async ({page}) => {
   for(const [medium,anchor,start] of [['ocean','native-walkthrough',0],['milk','milk-workflow',115]]){
     await page.goto('/projects/parameter-lab-'+medium+'-zh.html?lang=zh#'+anchor, {waitUntil:'domcontentloaded'});
