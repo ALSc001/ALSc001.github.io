@@ -874,6 +874,7 @@ function motionGraphics(){
 }
 
 function folioDetail(){
+  if(page==='apple')return appleProject();
   if(page==='f1160'||page==='rbd')return archiveFilmCase();
   if(page==='vfx')return vfxArtistRoutes();
   if(page==='motion')return motionGraphics();

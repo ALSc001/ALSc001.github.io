@@ -11,6 +11,8 @@ import inverse from '../../设计评审/双语三版/inverse.js?raw';
 import gaussian from '../../设计评审/双语三版/gaussian.js?raw';
 import gaussianTraining from '../../设计评审/双语三版/gaussian-training.js?raw';
 import gaussianConclusions from '../../设计评审/双语三版/gaussian-conclusions.js?raw';
+import appleProject from '../scripts/apple-commercial.js?raw';
+import appleStyle from '../styles/apple-commercial.css?raw';
 import fx from '../../设计评审/双语三版/fx.js?raw';
 import filmCharacters from '../../设计评审/双语三版/f1160-characters.js?raw';
 import cv from '../../设计评审/双语三版/cv.js?raw';
@@ -32,7 +34,7 @@ import gaussianStyle from '../../设计评审/双语三版/gaussian.css?raw';
 import fxStyle from '../../设计评审/双语三版/fx.css?raw';
 import cvStyle from '../../设计评审/双语三版/cv.css?raw';
 
-const pageScript = [wall, folio, labUI, sweeps, paper, spectrum, inverse, gaussian, gaussianTraining, gaussianConclusions, fx, filmCharacters, cv, interactions, app].join('\n;\n');
+const pageScript = [wall, folio, labUI, sweeps, paper, spectrum, inverse, gaussian, gaussianTraining, gaussianConclusions, fx, filmCharacters, appleProject, cv, interactions, app].join('\n;\n');
 export const script = `(() => {
   const motionCatalog = ${JSON.stringify(motionClips)};
   const labChapters = ${JSON.stringify(labCopy)};
@@ -47,7 +49,7 @@ export const script = `(() => {
   }
   ${navigation}
 })();`;
-export const style = [base, cards, folioStyle, paperStyle, inverseStyle, gaussianStyle, fxStyle, cvStyle, labStyle, sweepStyle].join('\n');
+export const style = [base, cards, folioStyle, paperStyle, inverseStyle, gaussianStyle, fxStyle, appleStyle, cvStyle, labStyle, sweepStyle].join('\n');
 const fingerprint = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 12);
 export const scriptVersion = fingerprint(script);
 export const styleVersion = fingerprint(style);

@@ -122,6 +122,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
             })}</div>
           </section>)}</noscript>
         </section>}
+        {page==='apple' && <noscript><figure class="full-film"><video controls playsinline preload="metadata" width="1920" height="1080" poster={base+'apple-commercial/poster.webp'} src={base+'apple-commercial/film.mp4'} aria-label={title}></video><figcaption><a href="https://www.scoutl.com/raylux-1-2-2">{tr('旧站制作过程','Original production notes')} ↗</a></figcaption></figure></noscript>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='home' && <noscript><a href={base+'projects/fx-work.html?lang='+edition+'#fx-reel'}>FX Demo Reel · 1:52 →</a></noscript>}
         {page==='fx' && !entryShot && <noscript><section class="reel-case" id="fx-reel">

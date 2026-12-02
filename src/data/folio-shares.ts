@@ -1,5 +1,10 @@
 export const sharePages = [
   {
+    id: 'apple', path: 'projects/apple-commercial', cover: 'apple-commercial',
+    en: {title: 'Recreating an Apple commercial · Scout Liao', description: 'Watch my 34-second Unreal Engine 5 recreation of an iPhone privacy commercial. Explore the MetaHuman clothing, performance capture, camera rig, Houdini destruction and end-title animation.', imageAlt: 'A character holding a phone indoors in Scout Liao’s Unreal recreation.'},
+    zh: {title: 'Apple 广告复现 · Scout Liao', description: '观看我用 Unreal Engine 5 独立复现的 34 秒 iPhone 隐私广告，了解角色服装、表演捕捉、摄像头绑定、Houdini 破碎与片尾动效。', imageAlt: 'Unreal 复现镜头中，角色在室内拿着手机。'}
+  },
+  {
     id: 'commercial', path: 'projects/oneplus-pad', cover: 'oneplus-pad',
     en: {title: 'OnePlus Pad · Scout Liao', description: 'Two shots from the OnePlus Pad campaign. On The Mill’s motion design team, Scout Liao handled lighting, animation and compositing for the shots shown.', imageAlt: 'The stylus tip and its reflection on the OnePlus Pad screen.'},
     zh: {title: 'OnePlus Pad 广告镜头 · Scout Liao', description: 'OnePlus Pad 广告中的两段产品镜头。Scout Liao 在 The Mill 动态设计团队负责所示镜头的灯光、动画与合成。', imageAlt: '触控笔尖与它在 OnePlus Pad 屏幕上的倒影。'}

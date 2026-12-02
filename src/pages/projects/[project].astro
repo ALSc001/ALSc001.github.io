@@ -8,7 +8,7 @@ export function getStaticPaths() {
     ...projects.filter(entry=>sharePaths[entry.study || entry.page]).map(entry=>({
       params:{project:entry.slug+'-zh'},props:{page:entry.page,study:entry.study,entryLanguage:'zh'}
     })),
-    ...['labOcean','labMilk'].flatMap(page=>['en','zh'].map(entryLanguage=>({
+    ...['labOcean','labMilk','apple'].flatMap(page=>['en','zh'].map(entryLanguage=>({
       params:{project:sharePaths[page].split('/').pop()+(entryLanguage==='zh'?'-zh':'')},
       props:{page,entryLanguage}
     }))),

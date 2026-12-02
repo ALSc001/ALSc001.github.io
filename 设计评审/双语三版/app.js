@@ -12,7 +12,7 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd','apple']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
 if(siteBuild && (page==='tools'||page==='labOcean') && routeURL.hash==='#p05-replay'){
@@ -42,7 +42,7 @@ function initialLanguage(){
 let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
-  f1160:'F1160',rbd:t('《失控玩家》镜头复现','Free Guy shot recreation'),
+  apple:t('Apple 广告复现','Recreating an Apple commercial'),f1160:'F1160',rbd:t('《失控玩家》镜头复现','Free Guy shot recreation'),
   labOcean:t('海洋','Ocean'),labMilk:t('牛奶','Milk'),home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({
@@ -238,7 +238,7 @@ function render(){
     const paper=root.querySelector('.paper-layout');
     const bounds=paper?.getBoundingClientRect();
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
-    const projectContents=['rbd','procedural','commercial','kia'].includes(page);
+    const projectContents=['rbd','procedural','commercial','kia','apple'].includes(page);
     const tocSpace=projectContents?(paper?.querySelector('.paper-toc-toggle')?.offsetHeight??0)+18:1;
     let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
@@ -295,6 +295,7 @@ function render(){
     if(pluginLab)release=wireHoudiniCase(pluginLab);
     else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
     else if(page==='cg')release=wireCGReel(root.querySelector('#cg-reel'));
+    else if(page==='apple')release=wireAppleProject(root.querySelector('.apple-project'));
     else if(page==='motion')release=wireMotionPage();
     else if(page==='kia')release=wireKiaCase(root.querySelector('.kia-case'));
     else if(page==='procedural')release=wireModelCase(root.querySelector('.model-case'));
