@@ -3,13 +3,17 @@
 let cvFocus='all';
 let cvExpanded=new Set(['aim']);
 
+function cvWaveStudyTitle(){
+  return t('Houdini 海浪参数估计','Ocean Wave Parameter Estimation in Houdini');
+}
+
 function cvDemoLibrary(){
   const reel='cv/research-reel.mp4';
   return [
     {id:'oceanscope',title:'OceanScope',duration:'1:34',file:'oceanscope-guide/tool-demo.mp4',project:routes('ocean')+'#ocean-workflow',caption:t('在 OceanScope 中载入水面，沿同一条剖线检查参考与重建高度。','Load a surface in OceanScope and inspect reference and reconstructed heights along the same profile.')},
     {id:'fluid-lab',title:'Fluid Parameter Lab',duration:'0:22',file:'parameter-lab/ocean-v002.mp4',project:routes('labOcean')+'#native-walkthrough',caption:t('在 Houdini 海洋面板中查看候选参数、回放水面并比较结果。','Inspect candidate settings in the Houdini ocean panel, replay the surface and compare the results.')},
     {id:'reconstruction',title:t('海洋重建与预测','Ocean reconstruction and forecasting'),start:0,caption:t('比较五条重建路线，再看同一目标时刻的模拟、重建与两种提前量的预测。','Compare five reconstruction routes, then inspect the simulation, reconstruction and two forecast horizons at one target instant.'),project:routes('research',edition,'reconstruction')+'#model-results',file:reel},
-    {id:'inverse',title:t('海洋与牛奶参数反演','Ocean and milk parameter inference'),start:8,caption:t('比较不同风速下的海面，再看同一机位拍到的三组模拟牛奶倾倒。','Compare the ocean at different wind speeds, then three simulated milk pours from the same camera.'),project:routes('research',edition,'inverse')+'#inverse-replay',file:reel},
+    {id:'inverse',title:cvWaveStudyTitle(),start:8,caption:t('比较不同风速下的海面，再看同一机位拍到的三组模拟牛奶倾倒。','Compare the ocean at different wind speeds, then three simulated milk pours from the same camera.'),project:routes('research',edition,'inverse')+'#inverse-replay',file:reel},
     {id:'gaussian',title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),start:18,caption:t('从九个机位检查我首次拟合的烟雾，再看 48 帧水体回放。','Inspect my first smoke fit from nine views, then watch a 48-frame water replay.'),project:routes('research',edition,'gaussian')+'#gs-compare',file:reel}
   ];
 }
@@ -105,9 +109,9 @@ function cvPage(){
         links:[[t('研究页面','Study'),routes('research',edition,'reconstruction')],['OceanScope',routes('ocean')],[t('研究片段','Reel chapter'),cvDemoURL('reconstruction')]]
       },
       {
-        id:'inverse',title:t('海洋与牛奶参数反演','Ocean and milk parameter inference'),kind:'Houdini',
-        credit:t('我开发 Fluid Parameter Lab，在 Houdini 里回放推算出的参数，对照目标海面和模拟牛奶的倾倒轨迹。','I develop Fluid Parameter Lab to replay inferred settings in Houdini and compare ocean surfaces and simulated milk pours against their targets.'),
-        detail:t('海洋实验比较五组候选参数。牛奶实验从合成回放起步，正在准备接入实拍视频。','The ocean study compares five candidate settings. The milk study uses synthetic pours while we prepare to bring in real footage.'),
+        id:'inverse',title:cvWaveStudyTitle(),kind:t('参数估计与控制','Parameter estimation and control'),
+        credit:t('我开发了 Fluid Parameter Lab，用参考海面检验五组候选参数在 Houdini 中生成的海浪。我也用这个工具测试模拟牛奶的倾倒轨迹。','I built Fluid Parameter Lab to compare waves generated in Houdini from five candidate settings with a reference surface. I also use it to test simulated milk pours.'),
+        detail:t('牛奶实验目前使用合成回放，下一步将与实拍的倾倒视频对照。','The milk experiments currently use synthetic replays. The next step is to compare them with footage of real pours.'),
         links:[[t('研究页面','Study'),routes('research',edition,'inverse')],['Fluid Parameter Lab',routes('tools')],[t('研究片段','Reel chapter'),cvDemoURL('inverse')]]
       },
       {
@@ -121,30 +125,33 @@ function cvPage(){
       {
         id:'aim',title:t('潮·跃','Aim High'),kind:'2024 · Xinhua',
         intro:t('纪录片跟随六名年轻运动员，记录他们通往巴黎奥运会的历程。','A documentary following six young athletes on the road to Paris 2024.'),
-        credit:t('视觉特效指导。','Visual Effects Supervisor.'),
+        role:t('视觉特效指导','Visual Effects Supervisor'),
         awards:t('影片获第七届 AIPS 体育媒体奖视频纪录片第三名、第 43 届米兰国际体育电影电视节「纪录片·个人运动」单元提名奖。','The film placed third in Video Documentary at the 7th AIPS Sport Media Awards and received a nomination in Individual Sport Documentary at the 43rd Milan International FICTS Festival.'),
         links:[[t('影片','Film'),'https://aipsawards.com/submission-video?id=112241'],[t('AIPS 获奖记录','AIPS results'),'https://aipsawards.com/single-news?id=20457'],[t('米兰提名记录','Milan nomination'),'https://sportsfilm.beijing2008.cn/c/2025-10-15/41102.shtml']]
       },
       {
         id:'tokyo',title:t('追光：东京之路','Chasing the Light: Tokyo 2021'),kind:'2021 · Xinhua',
         intro:t('影片跟拍七名中国运动员，记录东京奥运会延期后他们如何继续备战。','The film follows seven Chinese athletes as they prepare for the postponed Tokyo Olympics.'),
-        credit:t('参与纪录片后期制作。','Post-production contributor.'),
+        role:t('后期制作','Post-production'),
         awards:t('影片获第 32 届中国新闻奖新闻纪录片三等奖。','The film received third prize in News Documentary at the 32nd China News Awards.'),
         links:[[t('影片','Film'),'https://www.xinhuanet.com/video/2021-08/10/c_1211326004.htm'],[t('获奖记录','Award record'),'https://www.xinhuanet.com/2022-11/08/c_1129112419.htm']]
       },
       {
         id:'hero',title:t('凸变英雄X','To Be Hero X'),kind:'2025 · Bilibili',
-        credit:t('参与剧集动画制作，负责所示片段的动态图形与片名动画设计。','Contributed animation to the series and designed the motion graphics and animated title featured in my portfolio.'),
+        role:t('动画制作','Animation'),
+        credit:t('我为作品集所示片段设计了动态图形和片名动画。','I designed the motion graphics and animated title for the excerpt shown in my portfolio.'),
         links:[[t('看片名动画','Watch the title animation'),routes('motion')+'#title-animation']]
       },
       {
         id:'light',title:t('哔哩哔哩寻光计划','Lightseeker Project'),kind:'2023 · Bilibili',
         intro:t('B 站为不同阶段的原创动画创作者提供指导、资金和发行支持。','Bilibili supports original animation creators with mentoring, funding and distribution.'),
-        credit:t('我为发布活动制作开屏动画，负责动态图形与三维动画。','I created the opening animation for the launch, including motion graphics and 3D animation.'),
+        role:t('开屏动画制作','Opening Animation'),
+        credit:t('我为发布活动制作了动态图形与三维动画。','I created motion graphics and 3D animation for the launch.'),
         links:[[t('计划介绍','About the program'),'https://www.bilibili.com/video/BV1mg411P7W2/']]
       },
       {
         id:'campaigns',title:t('电子产品、汽车与游戏广告','Electronics, automotive and game campaigns'),kind:'The Mill',
+        role:t('动态图形设计师','Motion Designer'),
         credit:t('OnePlus Pad 两段镜头的灯光、动画与合成。KIA 镜头的贴图、灯光、动画与特效合成。《原神》预告片镜头的灯光与渲染。','Lighting, animation and compositing on two OnePlus Pad shots. Texturing, lighting, animation and FX compositing on KIA shots. Lighting and rendering on a Genshin Impact trailer.'),
         detail:t('其他客户项目包括 OPPO、华为和巴黎欧莱雅。','Other client work includes OPPO, Huawei and L’Oréal Paris.'),
         links:[['OnePlus Pad',routes('commercial')],['KIA',routes('kia')]]
@@ -153,7 +160,6 @@ function cvPage(){
   ];
   const skills=[
     [t('特效制作','FX production'),t('Houdini / VEX、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini / VEX, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
-    [t('图形研究','Graphics research'),t('多视角重建、高度场剖面、波谱分析与高斯表示。','Multi-view reconstruction, height-field profiles, wave spectra and Gaussian representations.')],
     [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')]
   ];
   const education=[
@@ -169,7 +175,7 @@ function cvPage(){
   ];
   const experience=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant · Research Communications'),'2025.08–',t('就职于研究部门的科研传播团队。','Division of Research, Research Communications.')],
-    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),t('2026 夏','Summer 2026'),t('为腾讯游戏互动娱乐事业群（IEG）的 AI 平台研究设计方案，制作支持产品开发与推广的多媒体素材。','At Tencent Games (IEG), I explored design options for an AI platform and created multimedia assets for its development and promotion.')],
+    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),t('2026 夏','Summer 2026'),t('为腾讯游戏互动娱乐事业群（IEG）的 AI 平台研究设计方案。','At Tencent Games (IEG), I explored design options for an AI platform.')],
     ['The Mill',t('动态图形设计师 · 动态设计团队 · 上海','Motion Graphic Designer · Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
     [t('新华社','Xinhua News Agency'),t('后期制作实习生 · 北京','Post-production intern · Beijing'),'2021.07–2021.08',
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
@@ -202,9 +208,9 @@ function cvPage(){
         : `<p>${work}</p>`}</div>`).join('')}
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
-      ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}"><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,title,kind,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${cvExpanded.has(id)?'open':''}>
-        <summary><span class="cv-entry-kind">${kind}</span><strong>${title}</strong>
-          ${intro?`<span class="cv-project-intro">${intro}</span>`:''}<span class="cv-summary">${credit}</span>
+      ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}"><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,title,kind,role,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${cvExpanded.has(id)?'open':''}>
+        <summary><span class="cv-entry-kind">${kind}</span>${role?`<span class="cv-project-heading"><strong>${title}</strong><span class="cv-project-role">${role}</span></span>`:`<strong>${title}</strong>`}
+          ${intro?`<span class="cv-project-intro">${intro}</span>`:''}${credit?`<span class="cv-summary">${credit}</span>`:''}
           ${awards?`<span class="cv-awards">${awards}</span>`:''}</summary>
         <div class="cv-detail">${detail?`<p>${detail}</p>`:''}${links.map(([label,href])=>`<a data-fixed-view href="${href}">${label} →</a>`).join(' ')}</div></details>`).join('')}</div></section>`).join('')}<span class="visually-hidden" data-cv-status role="status"></span>
     </section></div></div></article>`;

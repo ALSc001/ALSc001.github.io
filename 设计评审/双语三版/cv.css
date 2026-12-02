@@ -36,6 +36,8 @@
 .cv-entry summary::after {content:'+';position:absolute;right:3px;top:13px;color:var(--blue);font:22px/1 var(--folio-meta)}
 .cv-entry[open] summary::after {content:'−'}
 .cv-entry summary strong {color:var(--ink);font:500 clamp(20px,1.85vw,29px)/1.18 var(--serif)}
+.cv-project-heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.cv-project-role {color:var(--ink);font:600 14px/1.45 var(--serif);background:linear-gradient(transparent 64%,var(--folio-marker,#ffeb90) 64%,var(--folio-marker,#ffeb90) 94%,transparent 94%)}
 .cv-entry summary:hover strong,.cv-entry summary:focus-visible strong {color:var(--blue)}
 .cv-detail {padding:0 24px 15px 13px;border-left:2px solid var(--blue);margin:0 0 13px}
 .cv-detail p {color:var(--ink)}
@@ -196,6 +198,8 @@
   .cv-entry:is([data-cv-id="aim"],[data-cv-id="tokyo"]) {grid-column:span 3}
   .cv-entry-kind {float:none;display:block;margin:0}
   .cv-entry summary strong {margin-bottom:.3mm}
+  .cv-project-heading {gap:0 2mm}
+  .cv-project-role {font-size:8pt;line-height:1.25;print-color-adjust:exact}
   .cv-entry .cv-summary,.cv-project-intro,.cv-awards {font-size:8.5pt;line-height:1.19}
 }
 

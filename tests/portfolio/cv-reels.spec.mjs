@@ -46,11 +46,16 @@ for (const lang of ['en','zh']) {
     }
     const sections=page.locator('[data-cv-section]');
     await expect(sections.first()).toHaveAttribute('data-cv-section','research');
+    const waveTitle=lang==='zh'?'Houdini 海浪参数估计':'Ocean Wave Parameter Estimation in Houdini';
+    await expect(page.locator('[data-cv-study="inverse"]')).toHaveText(waveTitle);
+    await expect(page.locator('[data-cv-id="inverse"] summary strong')).toHaveText(waveTitle);
     await page.locator('[data-cv-filter="film"]').click();
     await expect(sections.first()).toBeHidden();
     const aim=page.locator('[data-cv-id="aim"]');
     await expect(aim.locator('.cv-awards')).toContainText(lang==='zh'?'米兰':'Milan');
-    await expect(aim.locator('.cv-summary')).toHaveText(lang==='zh'?'视觉特效指导。':'Visual Effects Supervisor.');
+    await expect(page.locator('[data-cv-section="film"] summary .cv-project-role')).toHaveText(lang==='zh'
+      ? ['视觉特效指导','后期制作','动画制作','开屏动画制作','动态图形设计师']
+      : ['Visual Effects Supervisor','Post-production','Animation','Opening Animation','Motion Designer']);
     await page.locator('[data-cv-filter="research"]').click();
     await expect(aim).toBeHidden();
     await expect(sections.first().locator('details')).toHaveCount(3);
