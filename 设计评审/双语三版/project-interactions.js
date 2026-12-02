@@ -154,6 +154,12 @@ function loadFolioState(){
   const fromFilmTile=page==='f1160'&&query.get('from')==='archive-f1160';
   if((page==='tools'||page==='labOcean')||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
   if(page==='home'){
+    if(siteBuild && currentWallVisit){
+      Object.assign(archiveChoice,currentWallVisit.choices);
+      filmPreviewMode=currentWallVisit.filmMode;
+      filmLoopTime=currentWallVisit.loopTime || 0;
+      filmLoopPaused=Boolean(currentWallVisit.loopPaused);
+    }
     miniState.houdini=bounded('p05Wipe',0,100,50);
     inverseCardState.index=bounded('waveIndex',0,95,48);
     inverseCardState.difference=query.get('waveView')==='delta';
@@ -332,16 +338,55 @@ function visitURL(href){
 }
 function wireFolioNavigation(){
   const save=()=>{if(location.protocol!=='file:')updateAddress()};
+  // Rebuild the wall link in the current language using the home entry's
+  // own settings. Some detail pages also have a separate route back to a tool.
+  let wallBack;
+  function wallBackURL(){
+    const home=new URL(routes('home'),location.href);
+    home.search=currentWallVisit.search;
+    home.searchParams.set('lang',lang);
+    home.hash=currentWallVisit.card;
+    if(page==='f1160'&&currentWallVisit.card==='archive-f1160'&&query.get('from')==='archive-f1160'){
+      const shotReturn=new URL(visitURL(home.href));
+      for(const key of ['filmCut','filmFrame'])home.searchParams.set(key,shotReturn.searchParams.get(key));
+    }
+    return home.href;
+  }
+  if(siteBuild&&page!=='home'&&currentWallVisit){
+    const homePath=new URL(routes('home'),location.href).pathname;
+    wallBack=[...root.querySelectorAll('.back-wall')].find(link=>link.pathname===homePath);
+    if(!wallBack){
+      wallBack=document.createElement('a');
+      wallBack.className='back-wall';
+      root.querySelector('main').prepend(wallBack);
+    }
+    wallBack.textContent='← '+t('返回原作品卡','Back to the project card');
+    wallBack.href=wallBackURL();
+  }
   const prepare=e=>{
     const a=e.target.closest('a[href]');
     if(!a||a.getAttribute('href').startsWith('#')||a.origin!==location.origin)return;
     if((siteBuild&&a.search)||a.search.includes('layout=folio')){
       save();
-      if(!a.matches('[data-fixed-shot], [data-fixed-view]'))a.href=visitURL(a.href);
-      const homeCard=a.closest('#fx-shot2, #archive-f1160');
-      if(homeCard&&e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
-        const keepHeading=homeCard.id==='archive-f1160'&&location.hash==='#selected-work'&&a.closest('h3');
-        if(!keepHeading)history.replaceState(history.state,'',location.search+'#'+homeCard.id);
+      if(a===wallBack)a.href=wallBackURL();
+      else if(!a.matches('[data-fixed-shot], [data-fixed-view]'))a.href=visitURL(a.href);
+      if(!siteBuild||e.type!=='click'||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||
+          a.hasAttribute('download')||a.target&&a.target!=='_self'||a.pathname===location.pathname)return;
+      if(a===wallBack){
+        handOffWallVisit(a.href,currentWallVisit,true);
+      }else if(page==='home'){
+        const card=a.closest('[data-project-tile], [data-archive-project]');
+        const title=card?.querySelector('h2 a, h3 a');
+        if(!title){
+          history.replaceState({...history.state,wallVisit:null},'');
+          return;
+        }
+        const keepHeading=card.id==='archive-f1160'&&location.hash==='#selected-work'&&Boolean(a.closest('h3'));
+        const visit={card:card.id,search:location.search,top:title.getBoundingClientRect().top,
+          keyboard:e.detail===0 && document.activeElement===a,keepHeading,choices:{...archiveChoice},
+          filmMode:filmPreviewMode,loopTime:root.querySelector('[data-loop-screen] video')?.currentTime,loopPaused:filmLoopPaused};
+        history.replaceState({...history.state,wallVisit:visit},'',location.search+(keepHeading?'#selected-work':'#'+card.id));
+        handOffWallVisit(a.href,visit,false);
       }
     }
   };

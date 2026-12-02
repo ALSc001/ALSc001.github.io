@@ -23,7 +23,20 @@ function syncShareEdition(){
 }
 const stylesheet = document.querySelector('link[data-astro-transition-persist][rel=stylesheet]');
 stylesheet.href = stylesheet.href;
+enterWallHistory(new URL(location.href), performance.getEntriesByType('navigation')[0]?.type);
 let unmount = mountPortfolio();
+function rememberWallEntry() {
+  if (currentWallVisit) history.replaceState({...history.state, wallVisit:currentWallVisit}, '');
+}
+rememberWallEntry();
+document.addEventListener('astro:after-swap', rememberWallEntry);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    currentWallVisit = history.state?.wallVisit;
+    markWallOnArrival = Boolean(currentWallVisit);
+    presentWallReturn();
+  }
+});
 const directAnchors = ['#contact', '#selected-work', '#directory-tools', '#directory-research', '#directory-film', '#cv-reels', '#cv-player', '#cv-work', '#cv-experience', '#cv-volunteering', '#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#motion-2d', '#motion-3d', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-kia', '#archive-commercial', '#archive-rbd', '#archive-procedural', '#archive-motion', '#archive-apple', '#archive-edge', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#reconstruction-demo', '#paper-evidence', '#data-generation', '#capture-outputs', '#capture-setup', '#capture-review', '#model-pipeline', '#model-experiments', '#model-results', '#houdini-solver', '#parameter-comparison', '#native-walkthrough', '#panel-demo', '#hda-comparison', '#hda-process', '#inverse-replay', '#gs-compare'];
 const isDirectAnchor = hash => directAnchors.includes(hash) || document.getElementById(hash.slice(1))?.hasAttribute('data-paper-stop');
 let anchorAfterSwap = isDirectAnchor(location.hash) ? location.hash : '';
@@ -37,13 +50,14 @@ document.addEventListener('astro:before-swap', event => {
     unmount();
     swap();
     document.querySelector('#app').dataset.routeUrl = event.to.href;
+    enterWallHistory(event.to, event.navigationType);
     unmount = mountPortfolio();
     anchorAfterSwap = event.navigationType === 'traverse' && !['#fx-shot2', '#archive-f1160', '#selected-work'].includes(event.to.hash) ? '' : event.to.hash;
   };
 });
 document.addEventListener('astro:page-load', () => {
   syncShareEdition();
-  if (['#work', '#contact', '#archive'].includes(anchorAfterSwap) || isDirectAnchor(anchorAfterSwap)) {
+  if (!presentWallReturn() && (['#work', '#contact', '#archive'].includes(anchorAfterSwap) || isDirectAnchor(anchorAfterSwap))) {
     const target = document.getElementById(anchorAfterSwap.slice(1));
     if (['#fx-shot2', '#parameter-comparison', '#inverse-replay', '#gs-compare'].includes(anchorAfterSwap)) target?.focus({preventScroll:true});
     target?.scrollIntoView({
