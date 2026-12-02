@@ -50,7 +50,7 @@ for (const lang of ['en','zh']) {
     }
     const sections=page.locator('[data-cv-section]');
     await expect(sections.first()).toHaveAttribute('data-cv-section','research');
-    const waveTitle=lang==='zh'?'Houdini 海浪参数估计':'Ocean Wave Parameter Estimation in Houdini';
+    const waveTitle=lang==='zh'?'海洋与牛奶参数反演':'Ocean and milk parameter inference';
     await expect(page.locator('[data-cv-study="inverse"]')).toHaveText(waveTitle);
     await expect(page.locator('[data-cv-id="inverse"] summary strong')).toHaveText(waveTitle);
     await page.locator('[data-cv-filter="film"]').click();

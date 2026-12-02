@@ -4,7 +4,7 @@ let cvFocus='all';
 let cvExpanded=new Set(['aim']);
 
 function cvWaveStudyTitle(){
-  return t('Houdini 海浪参数估计','Ocean Wave Parameter Estimation in Houdini');
+  return t('海洋与牛奶参数反演','Ocean and milk parameter inference');
 }
 
 function cvDemoLibrary(){
@@ -105,20 +105,20 @@ function cvPage(){
     {id:'research',label:t('图形学研究','Graphics research'),items:[
       {
         id:'reconstruction',title:t('海洋重建与预测','Ocean reconstruction and forecasting'),kind:'Texas A&amp;M',
-        credit:t('我为团队生成多视角海洋数据，协助训练模型，并<mark>开发 OceanScope</mark> 评估重建水面。','I generate multiview ocean data, help train the model and <mark>develop OceanScope</mark> to evaluate reconstructed surfaces.'),
-        detail:t('用同一帧的模拟水面检查波峰位置，再比较提前半秒和一秒的预测。','Inspect crest positions against the simulated surface, then compare forecasts made half a second and one second ahead.'),
+        credit:t('我为团队生成多视角海洋训练数据，协助训练模型，并<mark>开发 OceanScope</mark>，检查重建出的水面和模拟真值差多少。','I generate multiview ocean training data, help train the model and <mark>built OceanScope</mark> to check how far reconstructed surfaces are from the simulated reference.'),
+        detail:t('在同一帧对照模拟水面检查波峰位置，再比较提前半秒和一秒的预测。','Inspect crest positions against the simulated surface, then compare forecasts made half a second and one second ahead.'),
         links:[[t('研究页面','Study'),routes('research',edition,'reconstruction')],['OceanScope',routes('ocean')],[t('研究片段','Reel chapter'),cvDemoURL('reconstruction')]]
       },
       {
         id:'inverse',title:cvWaveStudyTitle(),kind:t('参数估计与控制','Parameter estimation and control'),
-        credit:t('我<mark>开发了 Fluid Parameter Lab</mark>，用参考海面检验五组候选参数在 Houdini 中生成的海浪。我也用这个工具测试模拟牛奶的倾倒轨迹。','I <mark>built Fluid Parameter Lab</mark> to compare waves generated in Houdini from five candidate settings with a reference surface. I also use it to test simulated milk pours.'),
-        detail:t('牛奶实验目前使用合成回放，下一步将与实拍的倾倒视频对照。','The milk experiments currently use synthetic replays. The next step is to compare them with footage of real pours.'),
+        credit:t('我<mark>开发了 Fluid Parameter Lab</mark>：把 AI 从参考视频推算的参数填回 Houdini，逐帧比较五组候选参数生成的海浪；也用它检验模拟牛奶的喷口位置。','I <mark>built Fluid Parameter Lab</mark>, which feeds AI-inferred parameters back into Houdini and compares the waves from five candidate settings with the reference. I also use it to check nozzle position in simulated milk pours.'),
+        detail:t('牛奶实验目前只用合成画面验证过，下一步接入实拍的倾倒视频。','The milk experiments have so far been tested on synthetic footage; filmed pours come next.'),
         links:[[t('研究页面','Study'),routes('research',edition,'inverse')],['Fluid Parameter Lab',routes('tools')],[t('研究片段','Reel chapter'),cvDemoURL('inverse')]]
       },
       {
         id:'gaussian',title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),kind:'Unreal Engine',
-        credit:t('我在 Houdini 生成烟雾与水体的多视角训练数据，<mark>完成首次烟雾拟合</mark>，并参与 Unreal 实时渲染对照。','I generated multiview smoke and water training data in Houdini, <mark>trained my first smoke fit</mark> and helped compare real-time renders in Unreal.'),
-        detail:t('在同一机位观察薄烟边缘与水面反光，把画面差异和 GPU 耗时放在一起看。','Inspect smoke edges and water reflections from matched cameras alongside the GPU timings.'),
+        credit:t('我在 Houdini 生成烟雾与水体的多视角训练数据，<mark>完成首次烟雾高斯拟合</mark>，并参与在 Unreal 里比较实时渲染的画质和速度。','I generated multiview smoke and water training data in Houdini, <mark>trained my first Gaussian smoke fit</mark> and helped compare real-time image quality and speed in Unreal.'),
+        detail:t('在同一机位比较薄烟边缘和水面反光，同时看每种表示的 GPU 耗时。','Compare smoke edges and water reflections from the same camera, alongside each representation’s GPU time.'),
         links:[[t('研究页面','Study'),routes('research',edition,'gaussian')],[t('研究片段','Reel chapter'),cvDemoURL('gaussian')]]
       }
     ]},
@@ -181,11 +181,11 @@ function cvPage(){
     [t('美妆','Beauty'),t('为巴黎欧莱雅广告制作模拟、动画、灯光与渲染。','Created simulations, animation, lighting and renders for L’Oréal Paris.')]
   ];
   const experience=[
-    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),'2025.08–',t('就职于研究部门的科研传播团队。','Division of Research, Research Communications.')],
-    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('为腾讯游戏互动娱乐事业群（IEG）的 AI 平台研究设计方案。','At Tencent Games (IEG), I explored design options for an AI platform.')],
+    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),'2025.08–',t('在研究部（Division of Research）的科研传播团队工作。','Research Communications team, Division of Research.')],
+    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('在腾讯互动娱乐事业群（IEG），为一个 AI 平台探索设计方案。','At Tencent Games (IEG), I explored design options for an AI platform.')],
     ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('动态设计团队 · 上海','Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
     [t('新华社','Xinhua News Agency'),t('后期制作实习生','Post-production intern'),t('北京','Beijing'),'2021.07–2021.08',
-      t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
+      t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《追光：东京之路》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
   const labels={all:t('全部','All'),research:t('研究','Research'),film:t('影视与商业','Film &amp; commercial')};
   const pdf='cv/ALSc001-CV-'+lang+'.pdf';
@@ -194,7 +194,7 @@ function cvPage(){
   return `<article class="cv-sheet" data-cv-sheet>
     <header class="cv-head"><div><p class="cv-kicker">${t('个人履历','Curriculum vitae')} / Xuefan Liao</p><h1>Scout Liao${inkDot}</h1>
       <p class="cv-role">${t('VFX 艺术家 · Texas A&amp;M 大学可视化硕士研究生','VFX Artist · MS student in Visualization at Texas A&amp;M')}</p>
-      <p class="cv-bio">${t('我从动画和视觉特效制作转向技术美术与图形学研究。目前我和团队研究如何从多视角画面重建并预测海面，以及如何用 AI 从参考视频反推 Houdini 模拟参数。我开发工具来对照重建结果、回放模拟，检验推算出的参数。','I came to technical art and computer graphics research through animation and VFX production. My team and I study how to reconstruct and forecast ocean surfaces from multiple views and how to infer Houdini simulation parameters from reference footage using AI. I build tools to compare reconstructions and replay simulations to test those settings.')}</p>
+      <p class="cv-bio">${t('我从动画和视觉特效制作转向技术美术与图形学研究。在团队的海洋研究中，我生成训练数据，帮助模型从多个机位的画面还原海面、预测接下来的浪；我也开发工具，检查重建准不准，并在 Houdini 里重放模拟，验证 AI 从参考视频推算出的参数。','I came to technical art and graphics research through animation and VFX production. On our team’s ocean research, I generate training data that teaches a model to rebuild the sea surface from several cameras and predict the next waves. I also build tools to check those reconstructions, and replay Houdini simulations to test the parameters AI reads from reference footage.')}</p>
       <p class="cv-contact"><a href="mailto:scoutl@tamu.edu">scoutl@tamu.edu</a> · <a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a> · <a href="${linkedIn}">LinkedIn</a></p>
 
     </div><div class="cv-actions" role="group" aria-label="${t('简历 PDF','CV PDFs')}">
