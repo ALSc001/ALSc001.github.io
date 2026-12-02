@@ -9,10 +9,10 @@ function parameterLabHub() {
     ['milk', 'parameter-lab/milk-panel.webp', t('从 A 机估计喷口偏移，再用独立的 D 机检查奶流落在杯沿的哪里。','Estimate nozzle offset from camera A, then use camera D to check where the stream meets the rim.')]
   ];
   return toolLayout([
-    ['lab-overview',t('工具简介','Overview')],['lab-experiments',t('选择实验','Experiments')]
+    ['lab-overview',t('工具简介','Overview')],['lab-experiments',t('选择实验','Experiments')],['panel-demo',t('面板演示','Panel demo')]
   ],`<header class="case-head ocean-head" id="lab-overview"><h1 translate="no">Fluid Parameter Lab</h1><p>${t('同一个 Houdini 面板，两种反推模拟参数的实验。选择一种流体开始。','Two experiments in one Houdini panel. Choose a fluid to trace how video becomes simulation settings.')}</p></header>
     <nav id="lab-experiments" class="lab-options" aria-label="${t('选择材料与实验','Choose a material and experiment')}">${cards.map(([key,image,description])=>
-      `<a href="${routes(labPages[key])}"><img src="${archiveAsset(image)}" alt="" width="640" height="350"><h2>${labName(key)} <span aria-hidden="true">→</span></h2><p>${description}</p></a>`).join('')}</nav>`);
+      `<a href="${routes(labPages[key])}"><img src="${archiveAsset(image)}" alt="" width="640" height="350"><h2>${labName(key)} <span aria-hidden="true">→</span></h2><p>${description}</p></a>`).join('')}</nav>${panelFilm('panel-demo')}`);
 }
 
 function milkPart(part) {
@@ -67,27 +67,30 @@ function guideFigure(medium, step) {
   return `<figure class="lab-lines"><svg viewBox="0 0 95 56" preserveAspectRatio="none" role="img" aria-label="${t('C3 和 C5 的逐帧频谱误差','Framewise spectral error of C3 and C5')}"><polyline points="${poly(2)}"/><polyline points="${poly(4)}"/></svg><figcaption>${t('96 帧频谱误差 · 蓝色 C3，虚线 C5','Spectral error over 96 frames · blue C3, dashed C5')}</figcaption></figure>`;
 }
 
+function panelSteps(){
+  return Object.entries(labChapters).flatMap(([medium,steps])=>steps.map((step,index)=>({...step,medium,index})));
+}
 function parameterGuide(medium) {
-  const ocean=medium==='ocean', steps=labChapters[medium];
-  const video=labAsset(medium+'-v002.mp4'), panel=labAsset(medium+'-panel.webp');
-  return `<section class="lab-demo" id="${ocean?'native-walkthrough':'milk-workflow'}" data-lab-guide="${medium}"><h2>${t('面板导览','Panel walkthrough')}</h2><p class="lab-version">${t('2026.11.29 · Houdini 实机画面 · 英文宽屏版 v002','Nov 29, 2026 · Native Houdini captures · English widescreen v002')}</p><div class="lab-guide-grid"><div>
-    <video controls playsinline preload="metadata" data-playback-key="houdini-${ocean?'native':'milk'}" aria-label="${labName(medium)+' · '+t('面板演示','panel walkthrough')}" poster="${panel}" src="${video}"></video>
+  const ocean=medium==='ocean', steps=panelSteps();
+  const video=archiveAsset(panelFilmPath+'.mp4'), panel=labAsset(medium+'-panel.webp');
+  return `<section class="lab-demo" id="${ocean?'native-walkthrough':'milk-workflow'}" data-lab-guide="${medium}"><h2>${t('面板导览','Panel walkthrough')}</h2><p class="lab-version">${t('v005 · 海洋与牛奶 · 3 分钟 · 英文配音','v005 · Ocean and milk · 3 minutes · English narration')}</p><div class="lab-guide-grid"><div>
+    <video controls playsinline preload="metadata" data-playback-key="houdini-${ocean?'native':'milk'}" aria-label="${labName(medium)+' · '+t('面板演示','panel walkthrough')}" poster="${archiveAsset(panelFilmPath+(ocean?'':'-milk')+'.webp')}" src="${video}">${panelTracks()}</video>
     <details class="lab-panel-image"><summary>${t('查看原生面板','Inspect the native panel')}</summary><img loading="lazy" src="${panel}" alt="${labName(medium)+' · Houdini'}"><a href="${panel}" target="_blank" rel="noopener">${t('查看全尺寸面板','Open full-size panel')} ↗</a></details></div>
     <aside><div class="lab-chapters" role="group" aria-label="${t('选择演示步骤','Choose walkthrough step')}">${steps.map((s,i)=>`<button type="button" data-phase="${i}" aria-pressed="${i===0}">${t(...s.name)}</button>`).join('')}</div>
-    ${steps.map((s,i)=>`<div data-phase-content="${i}" ${i?'hidden':''}><div class="lab-diagram">${guideFigure(medium,i)}</div><p>${t(...s.text)}</p></div>`).join('')}
+    ${steps.map((s,i)=>`<div data-phase-content="${i}" ${i?'hidden':''}><div class="lab-diagram">${guideFigure(s.medium,s.index)}</div><p>${t(...s.text)}</p></div>`).join('')}
     <label class="lab-audio">${t('听本步讲解','Listen to this step')}<audio controls preload="none" aria-label="${t('本步骤语音讲解','Step narration')}"></audio></label></aside></div></section>`;
 }
 
 function wireParameterGuide() {
   const section=root.querySelector('[data-lab-guide]');
-  const medium=section.dataset.labGuide,steps=labChapters[medium],video=section.querySelector('video'),audio=section.querySelector('audio');
+  const medium=section.dataset.labGuide,steps=panelSteps(),video=section.querySelector('video'),audio=section.querySelector('audio');
   const buttons=[...section.querySelectorAll('[data-phase]')],panels=section.querySelectorAll('[data-phase-content]');
   let active=-1;
   function show(i){
     if(active===i)return;
     active=i;
     buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));panels[j].hidden=i!==j});
-    audio.pause();audio.src=labAsset(medium+'-'+lang+'-'+i+'.mp3');
+    audio.pause();audio.src=labAsset(steps[i].medium+'-'+lang+'-'+steps[i].index+'.mp3');
   }
   const sync=()=>show(Math.max(0,steps.findLastIndex(s=>video.currentTime+.03>=s.time)));
   const hear=()=>video.pause(),watch=()=>audio.pause();
@@ -97,6 +100,7 @@ function wireParameterGuide() {
   positionP05Maps(planes,48,false);
   video.addEventListener('timeupdate',sync);video.addEventListener('seeked',sync);
   video.addEventListener('play',watch);audio.addEventListener('play',hear);
+  if(medium==='milk'&&caseVideoPlayback?.src!==video.dataset.playbackKey)video.currentTime=milkPanelStart;
   const stopVideo=wireCaseVideo(video);
   sync();
   return ()=>{audio.pause();video.removeEventListener('timeupdate',sync);video.removeEventListener('seeked',sync);video.removeEventListener('play',watch);audio.removeEventListener('play',hear);stopVideo()};

@@ -6,6 +6,7 @@ import kiaFrames from '../data/kia-frames.json';
 import { styleVersion, scriptVersion } from '../data/folio-assets';
 import { ClientRouter } from 'astro:transitions';
 import EntryText from './EntryText.astro';
+import HomeEntryControls from './HomeEntryControls.astro';
 import ProjectDirectory from './ProjectDirectory.astro';
 import languageResolver from '../scripts/folio-language.js?raw';
 const { page='home', study='', base='./', entryLanguage='', entryShot='' } = Astro.props;
@@ -83,21 +84,24 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
     </script>
   </head>
   <body data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
+    {page==='home' && ['zh','en'].map(language => <template id={'home-entries-'+language}><HomeEntryControls {base} edition={language} /></template>)}
     {page==='kia' && <template id="kia-frame-samples" data-city={kiaFrames.city} data-forest={kiaFrames.forest}></template>}
     <div id="app"><div class="sheet">
       <header class="mast folio-mast" transition:persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href={base+'index.html'} aria-label="ALSc001">als<span class="ink-dot">.</span></a><nav><a href={base+'index.html#work'}><EntryText zh="作品" en="Work" /></a><a href={cvPath}><EntryText zh="关于" en="About" /></a></nav></div></header>
       <main>{page==='home' ? <section class="artist-intro"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · <EntryText zh="VFX 艺术家 · 图形学研究生" en="VFX Artist · Graphics Grad Student" /></p><h1>ALSc001</h1><p class="artist-bio"><EntryText zh="我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。在团队的海洋研究中，我生成训练数据，帮助模型从多个机位的画面还原海面、预测接下来的浪。我也开发工具检查重建准不准，并在 Houdini 里重放模拟，验证 AI 从参考视频推算出的参数。" en="I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&M University. On our team’s ocean research, I generate training data that teaches a model to rebuild the sea surface from several cameras and predict the next waves. I also build tools to check those reconstructions, and replay Houdini simulations to test the parameters AI reads from reference footage." /></p>
-        <div class="artist-actions"><span class="artist-status"><i></i><EntryText zh="两项研究进行中" en="Two studies in progress" /></span><a href="mailto:scoutalchemist001@gmail.com"><EntryText zh="联系我" en="Get in touch" /></a><a href={cvPath}><EntryText zh="看履历 →" en="View CV →" /></a><a class="selected-work-link" href="#selected-work"><span><EntryText zh="精选作品" en="Selected work" /></span> <i aria-hidden="true">↓</i></a></div>
-        <nav class="application-paths" aria-label={tr('按岗位浏览','Browse by role')}>
-          <a class="vfx-entry" href={base+sharePaths.vfx+suffix}><strong>VFX Artist</strong><span><EntryText zh="CG、特效与动态图形 →" en="CG, FX & motion graphics →" /></span></a>
-          <div class="application-research"><a href={base+sharePaths.tools+suffix}><strong>Technical Artist / Research</strong><span><EntryText zh="Houdini AI 插件演示 →" en="Houdini AI plug-in demo →" /></span></a>
-          <a class="research-demos" href={base+sharePaths.reconstruction+suffix+'#parameter-comparison'}><EntryText zh="看研究演示 →" en="Research demos →" /></a></div>
-        </nav>
+        <HomeEntryControls {base} {edition} contact="mailto:scoutalchemist001@gmail.com" />
         <a class="scroll-cue" href="#work"><EntryText zh="向下浏览 ↓" en="Scroll ↓" /></a></section> : page==='projects' ? <ProjectDirectory base={base} edition={edition} /> : <><h1>{page==='vfx'?'VFX Artist':title}</h1><p>{description}</p></>}
         {page==='tools' && <nav aria-label={tr('选择实验','Choose a lab')}>
           <a href={base+sharePaths.labOcean+suffix}>{tr('海洋','Ocean')} →</a>
           <a href={base+sharePaths.labMilk+suffix}>{tr('牛奶','Milk')} →</a>
         </nav>}
+        {page==='tools' && <section id="panel-demo" class="chapter-player">
+          <h2>{tr('Houdini 面板实操 · 海洋与牛奶 · 3:00','Houdini panel demo · Ocean and milk · 3:00')}</h2>
+          <video controls playsinline preload="none" width="1920" height="1080" poster={base+'parameter-lab/panel-v005.webp'} src={base+'parameter-lab/panel-v005.mp4'}>
+            <track kind="captions" srclang="zh" label="中文" default={!en} src={base+'parameter-lab/panel-v005-zh.vtt'} />
+            <track kind="captions" srclang="en" label="English" src={base+'parameter-lab/panel-v005-en.vtt'} />
+          </video>
+        </section>}
         {page==='vfx' && <nav class="application-paths" aria-label={tr('VFX 作品路线','VFX portfolio paths')}>
           <a href={base+'projects/cg-demo-reel.html?lang='+edition+'#cg-reel'}><strong>CG Generalist</strong><span>CG Demo Reel →</span></a>
           <a href={base+'projects/shot2-'+edition+'.html?lang='+edition+'&shot=f1160-shot2&pass=final&shotFrame=51#breakdown'}><strong>FX Artist</strong><span>F1160 · SHOT2 →</span></a>
