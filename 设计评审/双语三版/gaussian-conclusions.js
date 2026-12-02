@@ -68,16 +68,16 @@ function gaussianConclusionArticle(study){
       </div>
     </div>
     <p class="gs-verdict-decision">${study.decision}</p>
-    <details><summary>${t('画面与读数来源','Image and measurement notes')}</summary><p>${study.qualityScope}</p><p>${medium==='smoke'?t('画面与 MAE 来自烟雾同机位对照记录；耗时来自另行采集的 Unreal GPU 记录。final 汇报第 26 页列出的是相同距离下的整帧 FPS。','Images and MAE come from the matched-camera smoke study. GPU time comes from separate Unreal profiling runs. Slide 26 of the final presentation gives whole-frame FPS at the same distances.'):t('画面来自水体 48 帧交付序列及 Unreal 同帧采集。耗时来自网格、高斯和 PNG 三路线的独立性能记录。','Images come from the 48-frame water sequence and matched Unreal captures. Timings come from the separate mesh, splat and PNG performance runs.')}</p></details>
+    <details><summary>${t('画面与读数来源','Image and measurement notes')}</summary><p>${study.qualityScope}</p><p>${medium==='smoke'?t('画面与 MAE 来自烟雾同机位对照记录；耗时来自另行采集的 Unreal GPU 记录。期末汇报第 26 页列出的是相同距离下的整帧 FPS。','Images and MAE come from the matched-camera smoke study. GPU time comes from separate Unreal profiling runs. Slide 26 of the final presentation gives whole-frame FPS at the same distances.'):t('画面来自水体 48 帧交付序列及 Unreal 同帧采集。耗时来自网格、高斯和 PNG 三路线的独立性能记录。','Images come from the 48-frame water sequence and matched Unreal captures. Timings come from the separate mesh, splat and PNG performance runs.')}</p></details>
   </article>`;
 }
 
 function gaussianConclusions(){
   return `<section class="gs-conclusions" id="gaussian-conclusions" data-paper-stop aria-labelledby="gs-conclusions-title">
     <h2 id="gs-conclusions-title">${t('结论 · 画质与 GPU 耗时','Conclusions · Image quality and GPU time')}</h2>
-    <p class="gs-verdict-method">${t('我们按 Wesley 在 final 汇报里的评估方法，先锁定机位和源帧看画质，再单独跑每种表示，测量每帧的开销。两组实验都在 Unreal 5.5.4 和 RTX 4080 SUPER 上完成，各组内比较。','Following Wesley’s evaluation method in the final presentation, we compare images at a fixed camera and source frame, then profile each representation in a separate run. Both studies used Unreal 5.5.4 and an RTX 4080 SUPER. Each comparison is within its own study.')}</p>
+    <p class="gs-verdict-method">${t('我们沿用团队成员 Wesley 在期末汇报里的评估方法，先锁定机位和源帧看画质，再单独跑每种表示，测量每帧的开销。两组实验都在 Unreal 5.5.4 和 RTX 4080 SUPER 上完成，各组内比较。','Following teammate Wesley’s evaluation method from the final presentation, we compare images at a fixed camera and source frame, then profile each representation in a separate run. Both studies used Unreal 5.5.4 and an RTX 4080 SUPER. Each comparison is within its own study.')}</p>
     <details><summary>${t('Wesley 怎样评估画质与性能？','How did Wesley evaluate quality and performance?')}</summary>
-      <p>${t('final 汇报第 28 页把画质分成像素误差、结构与感知质量。这里用有记录的烟雾前景 MAE 量化颜色偏差，再用同帧画面检查薄烟、浪脊和反光。','Slide 28 of the final presentation distinguishes pixel error, image structure and perceived quality. Here the measured smoke foreground MAE quantifies colour differences. The matched images show where wisps, crests and highlights change.')}</p>
+      <p>${t('期末汇报第 28 页把画质分成三类：像素差多少、结构像不像、人眼看着像不像。这里用烟雾前景的颜色平均误差（MAE）衡量颜色偏差，再用同帧画面检查薄烟、浪脊和反光。','Slide 28 of the final presentation distinguishes pixel error, image structure and perceived quality. Here the measured smoke foreground MAE quantifies colour differences. The matched images show where wisps, crests and highlights change.')}</p>
       <p>${t('第 29 页区分整帧时间和 GPU 时间。FPS 表示整个应用每秒完成的帧数，GPU 毫秒只计图形处理器的工作。水体同时报告典型帧和较慢帧。','Slide 29 separates total frame time from GPU time. FPS counts frames completed by the whole application. GPU milliseconds measure work on the graphics processor. The water study reports both typical and slower frames.')}</p></details>
     ${[true,false].map(smoke=>gaussianConclusionArticle(gaussianConclusionStudy(smoke))).join('')}
   </section>`;
