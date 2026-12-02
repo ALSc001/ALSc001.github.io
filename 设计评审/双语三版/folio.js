@@ -31,7 +31,33 @@ function folioHeader(){
     '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></div></header>';
 }
 function folioFooter(){
-  return '<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="'+t('页脚','Footer')+'"><a href="'+routes('projects')+'">'+t('项目目录','Project index')+'</a><a href="'+routes('cv')+'">CV</a>'+(page==='home'||page==='cv'?'':'<a href="'+githubProfile+'">GitHub ↗</a>')+'</nav></footer>';
+  const projectIndex = `<a href="${routes('projects')}">${t('项目目录','Project index')}</a>`;
+  const footerLabel = t('页脚','Footer');
+  if(page==='home'){
+    return `<footer class="folio-colophon home-colophon" id="contact" tabindex="-1" aria-labelledby="home-contact-title">
+      <div class="home-footer-body">
+        <div class="home-footer-contact">
+          <h2 id="home-contact-title">${t('项目交流','Get in touch')}${inkDot}</h2>
+          <p>${t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')}</p>
+          <a class="home-footer-email" href="mailto:${studioEmail}"><span>${studioEmail}</span><span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="home-footer-notes">
+          <section>
+            <h3>${t('近况','Now')}</h3>
+            <div><p>${t('我正在为海洋重建与预测生成训练数据，也在 Houdini 中回放海浪与牛奶模拟，检验反推出的参数。','I’m generating training data for ocean reconstruction and forecasting, and replaying waves and milk pours in Houdini to test inferred parameters.')}</p>
+            <a href="${routes('tools')}">Fluid Parameter Lab <span aria-hidden="true">→</span></a></div>
+          </section>
+          <section>
+            <h3>${t('关于我','About')}</h3>
+            <div><p>${t('我从动画与特效制作走向图形学，现在在 Texas A&M 读可视化硕士。','I came to computer graphics through animation and VFX. I’m now pursuing a master’s in Visualization at Texas A&M.')}</p>
+            <a href="${routes('cv')}">${t('查看履历','View CV')} <span aria-hidden="true">→</span></a></div>
+          </section>
+        </div>
+      </div>
+      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}</nav></div>
+    </footer>`;
+  }
+  return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a>${page==='cv'?'':'<a href="'+githubProfile+'">GitHub ↗</a>'}</nav></footer>`;
 }
 function folioHero(){
   const name=[...'ALSc001'].map((c,i)=>'<span style="--order:'+i+'">'+c+'</span>').join('');
@@ -251,12 +277,6 @@ function wireArchiveTiles(){
     }
   }
   return ()=>dispose.forEach(stop=>stop());
-}
-
-function profileTiles(){
-  return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
-    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('我正在为海洋重建与预测生成训练数据，也在 Houdini 中回放海浪与牛奶模拟，检验反推出的参数。','I’m generating training data for ocean reconstruction and forecasting, and testing inferred parameters by replaying waves and milk pours in Houdini.')+'</p><a href="'+routes('tools')+'">Fluid Parameter Lab →</a></article>'+
-    '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')+'</p><a href="mailto:'+studioEmail+'">'+studioEmail+'</a></article></div>';
 }
 
 function oceanErrorChart(){
@@ -982,7 +1002,7 @@ function folioWall(){
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
-    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard()+profileTiles();
+    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard();
 }
 
 function wireFolio(){

@@ -144,19 +144,19 @@ body[data-layout=folio][data-paper=ivory] {--paper:#fbf6f1;--sheet-fill:linear-g
 @media(prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation-duration:0s!important}
 }
-.folio-card[data-project-tile],[data-profile-link] {cursor:pointer}
-.folio-card,.profile-tiles article,.folio-index article,.related-grid a,
+.folio-card[data-project-tile] {cursor:pointer}
+.folio-card,.folio-index article,.related-grid a,
 [data-layout=folio] :is(a,button,select) {
   transition-property:color,background-color,border-color,outline-color,text-decoration-color;
   transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)
 }
 @media(hover:hover){
-  .folio-grid .folio-card:hover,.profile-tiles article:hover,.folio-index article:hover,.related-grid a:hover {
+  .folio-grid .folio-card:hover,.folio-index article:hover,.related-grid a:hover {
     background-color:color-mix(in srgb,var(--paper) 95%,var(--blue));border-color:color-mix(in srgb,var(--blue) 40%,var(--edge))
   }
 }
 [data-layout=folio] :focus-visible {outline:2px solid var(--blue);outline-offset:4px}
-[data-layout=folio] :is(.folio-card,.profile-tiles article,.folio-index article):has(.tile-link:focus-visible) {
+[data-layout=folio] :is(.folio-card,.folio-index article):has(.tile-link:focus-visible) {
   outline:2px solid var(--blue);outline-offset:6px;border-color:var(--blue)
 }
 [data-layout=folio] .tile-link:focus-visible {outline:0}
@@ -298,7 +298,7 @@ body[data-layout=folio][data-page] .folio-mast {
 .folio-directory h2 {font-size:clamp(34px,3.25vw,54px)}
 .folio-directory>span {text-align:right;letter-spacing:.05em}
 .folio-filter {border-top:1px solid var(--rule);gap:18px;padding:9px 0 15px}
-.folio-grid,.profile-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.5vw,24px)}
+.folio-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.5vw,24px)}
 .folio-grid .folio-small {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(16px,1.65vw,28px)}
 .folio-grid .folio-card[hidden] {display:none}
 .folio-grid .folio-small .mini-picture {height:clamp(135px,12vw,210px)}
@@ -310,16 +310,42 @@ body[data-layout=folio][data-page] .folio-mast {
   .folio-grid [data-project-tile=reel] .folio-small-info {flex:0}
   .folio-grid [data-mini=reel] {display:flex;flex-direction:column;flex:1}
 }
-.profile-tiles {margin-top:clamp(14px,1.5vw,24px)}
-.profile-tiles article,.folio-index article,.related-grid a {
+.folio-index article,.related-grid a {
   min-width:0;border:1px solid var(--edge);border-radius:9px;padding:clamp(18px,2vw,30px)
 }
-.profile-tiles h2,.folio-index h2 {font:500 clamp(25px,2.5vw,42px)/1.1 var(--serif);letter-spacing:-.035em}
-.profile-tiles p,.folio-index article>p:last-child {font-size:clamp(15px,1.15vw,18px);line-height:1.5;margin:12px 0;max-width:54ch}
-.profile-tiles a,.case-writeup a {color:var(--blue);text-underline-offset:.2em}
+.folio-index h2 {font:500 clamp(25px,2.5vw,42px)/1.1 var(--serif);letter-spacing:-.035em}
+.folio-index article>p:last-child {font-size:clamp(15px,1.15vw,18px);line-height:1.5;margin:12px 0;max-width:54ch}
+.case-writeup a {color:var(--blue);text-underline-offset:.2em}
 #contact {scroll-margin-top:calc(var(--mast-size) + 20px)}
 .folio-colophon {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px 0 30px;margin-top:clamp(35px,5vw,80px);border-top:1px solid var(--rule);font-size:14px}
 .folio-colophon nav {display:flex;gap:16px}.folio-colophon a {text-decoration:none}
+/* Close the project wall with a contact address and two short editorial notes. */
+.home-colophon {display:block;padding:0;border-color:var(--ink);margin-top:clamp(48px,7vw,108px)}
+.home-footer-body {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,7vw,112px);padding:clamp(32px,4.5vw,72px) 0}
+.home-footer-contact,.home-footer-notes {min-width:0}
+.home-footer-contact h2 {margin:0 0 14px;font:500 clamp(42px,5.6vw,88px)/1.06 var(--serif);letter-spacing:-.055em}
+.home-footer-contact p,.home-footer-notes p {margin:0;font:400 clamp(16px,1.2vw,20px)/1.5 var(--serif)}
+.home-footer-contact p {max-width:37ch;color:var(--muted)}
+.home-colophon .home-footer-email {display:inline-flex;align-items:center;gap:.35em;max-width:100%;min-height:44px;margin-top:14px;color:var(--blue);font:500 clamp(18px,1.8vw,29px)/1.3 var(--serif)}
+.home-footer-email span:first-child {overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.home-footer-notes section {display:grid;grid-template-columns:minmax(48px,4.5rem) minmax(0,1fr);gap:16px}
+.home-footer-notes section+section {margin-top:12px;padding-top:16px;border-top:1px solid var(--edge)}
+.home-footer-notes h3 {margin:0;padding-top:3px;color:var(--muted);font:500 14px/1.5 var(--folio-meta)}
+.home-footer-notes p {max-width:49ch}
+.home-footer-notes a,.home-footer-end a {display:inline-flex;align-items:center;gap:.4em;min-height:44px}
+.home-footer-notes a {color:var(--blue);font-size:16px;text-decoration:underline;text-underline-offset:.22em}
+.home-footer-end {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 10px;border-top:1px solid var(--rule);font-family:var(--folio-meta);font-size:13px}
+.home-colophon a:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+.home-footer-email:focus-visible>span:first-child {background:linear-gradient(transparent 65%,var(--folio-marker) 65%)}
+@media(hover:hover) and (pointer:fine){
+  .home-footer-email:hover>span:first-child {background:linear-gradient(transparent 65%,var(--folio-marker) 65%)}
+  .home-footer-notes a:hover,.home-footer-end a:hover {color:var(--blue);text-decoration:underline;text-decoration-thickness:2px}
+}
+@media(max-width:760px){
+  .home-footer-body {grid-template-columns:minmax(0,1fr);gap:24px}
+  .home-footer-notes {border-top:1px solid var(--edge);padding-top:18px}
+  .home-footer-notes section {gap:12px;grid-template-columns:4rem minmax(0,1fr)}
+}
 body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:clamp(26px,4vw,60px) 0 0}
 .case-head {margin:clamp(22px,3vw,45px) 0}
 .try-demo {padding:16px 20px;margin-bottom:16px;background:#f0f0f3;border:1px solid #c4c9df;border-radius:6px}
@@ -337,7 +363,7 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .related-grid a span {color:var(--muted);font-size:14px}
 .folio-index {display:grid;gap:14px}.folio-index h2 a {text-decoration:none}
 @media(max-width:760px){
-  .folio-grid,.profile-tiles {grid-template-columns:minmax(0,1fr)}
+  .folio-grid {grid-template-columns:minmax(0,1fr)}
   .folio-grid .folio-small .mini-picture {height:clamp(117px,35vw,205px)}
   .folio-small .mini-slider,.folio-small .mini-legend,.folio-small .mini-buttons {font-size:13px;height:36px}
   .artist-intro {min-height:calc(82svh - var(--mast-size));padding:clamp(55px,12svh,100px) 0 32px}
@@ -428,11 +454,6 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .kernel-pair figure {min-width:0}
 .kernel-pair figcaption {margin:5px 0 0}
 .point-plate canvas {display:block;width:100%;height:100%}
-.profile-tiles article>h2 {padding-bottom:10px;border-bottom:1px solid var(--rule)}
-.profile-tiles article>a {display:inline-block;margin-top:3px}
-.profile-tiles article[data-profile-link]>p {font-family:var(--serif);font-size:clamp(17px,1.4vw,22px)}
-.profile-tiles #contact>a {padding:5px 11px;border:1px solid var(--edge);border-radius:3px;text-decoration:none}
-.profile-tiles #contact>a:hover {border-color:var(--blue)}
 .archive-card {margin-top:clamp(14px,1.5vw,24px);border:1px solid var(--edge);border-radius:9px;overflow:hidden;scroll-margin-top:85px;background:var(--paper)}
 .archive-lead {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:stretch}
 .archive-lead figure {position:relative;margin:0;min-height:230px}
@@ -687,8 +708,6 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
   .ocean-notes aside {border:0;padding:0}
 }
 
-@media(min-width:900px){.profile-tiles {grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:681px) and (max-width:899px){.profile-tiles #contact {grid-column:1/-1}}
 .chapter-player {margin:24px 0 32px;border-top:1px solid var(--rule);padding-top:16px;scroll-margin-top:80px}
 .chapter-player h2 {font:500 clamp(23px,3vw,36px)/1.15 var(--serif);margin:0 0 12px}
 .chapter-player video {display:block;width:100%;max-height:65vh;aspect-ratio:16/9;object-fit:contain;background:#12151d}

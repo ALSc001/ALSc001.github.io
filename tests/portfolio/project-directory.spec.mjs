@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 for (const lang of ['en','zh']) {
   test(`project directory lists all thirteen projects and opens its featured work in ${lang}`, async ({page}) => {
     await page.goto(lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh');
-    await page.locator('.folio-colophon a[href*="projects"]').click();
+    await page.getByRole('contentinfo').getByRole('link', {name: lang === 'en' ? 'Project index' : '项目目录', exact: true}).click();
     const directory = page.locator('.project-directory');
     const groups = directory.locator('.directory-group');
     await expect(groups).toHaveCount(3);
