@@ -9,11 +9,11 @@ const link = (key: string) => base + sharePaths[key] + (en ? '.html?lang=en' : '
   <details class="home-studies">
     <summary class="artist-status"><i aria-hidden="true"></i>{tr('两项研究进行中','Two studies in progress')}</summary>
     <nav class="home-study-list" aria-label={tr('在研论文','Studies in progress')}>
-      <a href={link('reconstruction')}>
+      <a data-astro-reload href={link('reconstruction')}>
         <img src={base+'studies/reconstruction-result-preview.webp'} width="330" height="146" loading="lazy" alt={tr('从多视角画面重建的水面','A water surface reconstructed from camera views')} />
         <span><small>{tr('海洋重建与预测','Ocean reconstruction and forecasting')}</small>{tr('怎样从多个机位还原运动的海面？','Can camera views recover a moving sea surface?')} →</span>
       </a>
-      <a href={link('inverse')}>
+      <a data-astro-reload href={link('inverse')}>
         <img src={base+'parameter-lab/milk-rim-1.webp'} width="330" height="146" loading="lazy" alt={tr('独立机位拍到的模拟奶流穿过杯沿的位置','Simulated milk crossing the rim in the held-out camera view')} />
         <span><small>{tr('Houdini 流体参数反演','Fluid parameter inference in Houdini')}</small>{tr('能从一段参考视频找回模拟参数吗？','Can a reference clip reveal the simulation settings?')} →</span>
       </a>
