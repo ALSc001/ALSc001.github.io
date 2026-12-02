@@ -1083,7 +1083,7 @@ function folioWall(){
       mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:routes('f1160')+'#full-film'}:p,title,captions[p.id]||p.summary)+miniDemo(p.id,true)+
       (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看完整短片与镜头拆解','Full film and shot breakdowns')+' · 03:14 →</a>':'')+'</article>';
   }).join('');
-  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
+  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
     '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard();
 }
@@ -1125,6 +1125,8 @@ function wireFolio(){
       archiveView.replaceChildren();
     }
   };
+  const filterNote=root.querySelector('.wall-filter-note');
+  let filterNoteTimer;
   root.querySelectorAll('[data-folio-filter]').forEach(button=>button.onclick=()=>{
     category=button.dataset.folioFilter;
     if(state.playing&&category!=='all'&&category!=='tools')root.querySelector('#play').click();
@@ -1134,8 +1136,12 @@ function wireFolio(){
       if(!c.hidden)count++;
     });
     root.querySelectorAll('[data-folio-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    root.querySelector('#folio-status').textContent=t('显示 '+count+' 个项目',count+' projects shown');
+    const note=category==='research'?t(count+' 项在研',count+' studies in progress'):'';
+    clearTimeout(filterNoteTimer);
+    filterNote.textContent=note;
+    if(note)filterNoteTimer=setTimeout(()=>{filterNote.textContent=''},2500);
+    root.querySelector('#folio-status').textContent=note||t('显示 '+count+' 个项目',count+' projects shown');
     updateAddress();
   });
-  return ()=>{stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive()};
+  return ()=>{clearTimeout(filterNoteTimer);stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive()};
 }

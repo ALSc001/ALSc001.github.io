@@ -897,3 +897,21 @@ body[data-page="motion"] #motion-reel iframe {border-radius:12px}
   .motion-index a {padding:9px 12px}
   .motion-grid,[data-motion-gallery="product"] .motion-grid {grid-template-columns:minmax(0,1fr);gap:24px}
 }
+
+.folio-directory .wall-filter-note {margin-inline-start:.65em;color:var(--muted);font:400 .8rem/1.4 var(--folio-meta);letter-spacing:0;white-space:nowrap}
+.wall-filter-note:empty {display:none}
+.folio-grid h2 a.wall-return-mark,.archive-tile h3 a.wall-return-mark {
+  background-image:linear-gradient(var(--folio-marker),var(--folio-marker));
+  background-position:left 96%;background-repeat:no-repeat;background-size:0 .15em;
+  animation:wall-return-ink 2.4s ease-out;
+}
+@keyframes wall-return-ink {
+  0% {background-size:0 .15em}
+  18%,84% {background-size:100% .15em}
+  100% {background-size:100% 0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .folio-grid h2 a.wall-return-mark,.archive-tile h3 a.wall-return-mark {
+    animation:none;background-size:100% .13em;
+  }
+}

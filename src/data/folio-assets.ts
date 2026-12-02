@@ -25,6 +25,7 @@ import labUI from '../scripts/parameter-lab.js?raw';
 import labStyle from '../styles/parameter-lab.css?raw';
 import sweeps from '../scripts/ocean-sweeps.js?raw';
 import sweepStyle from '../styles/ocean-sweeps.css?raw';
+import wallReturn from '../scripts/work-wall-return.js?raw';
 import navigation from '../scripts/folio-navigation.js?raw';
 import base from '../../设计评审/双语三版/review.css?raw';
 import cards from '../../设计评审/双语三版/wall.css?raw';
@@ -48,6 +49,7 @@ export const script = `(() => {
     ${pageScript}
     return () => release();
   }
+  ${wallReturn}
   ${navigation}
 })();`;
 export const style = [base, cards, folioStyle, paperStyle, inverseStyle, gaussianStyle, fxStyle, appleStyle, cvStyle, labStyle, sweepStyle].join('\n');
