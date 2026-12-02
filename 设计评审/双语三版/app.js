@@ -108,7 +108,8 @@ function updateAddress() {
     const target=new URL(url);
     if(page==='cv'&&cvPlayback)target.searchParams.set('demo',cvPlayback.id);
     const useSharePath=siteBuild && (['home','fx','ocean'].includes(page)||localizedSharePaths[page==='research'?study:page]);
-    history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+location.hash);
+    const hiddenCard=page==='home'&&document.getElementById(location.hash.slice(1))?.closest('[data-section][hidden]');
+    history.replaceState(history.state,'',(useSharePath?target.pathname:'')+target.search+(hiddenCard?'#work':location.hash));
   }
 }
 const records = [

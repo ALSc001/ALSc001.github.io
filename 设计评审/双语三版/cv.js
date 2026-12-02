@@ -73,6 +73,7 @@ function wireCVReels(sheet){
     if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     const demo=demos.find(d=>d.id===link.dataset.cvDemo);
+    if(location.protocol!=='file:')history.replaceState(history.state,'',link.href);
     open(demo,demo.start||0,true);
     panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'});
   });

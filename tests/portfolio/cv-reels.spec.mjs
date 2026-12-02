@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 for (const lang of ['en','zh']) {
-  test(`CV demos play and research chapter links reopen in ${lang}`, async ({page}) => {
-    await page.goto(lang === 'zh' ? '/cv-zh.html?lang=zh' : '/cv.html?lang=en');
+  test(`CV demos play and research chapter links reopen in ${lang}`, async ({page,context}) => {
+    await page.goto((lang === 'zh' ? '/cv-zh.html?lang=zh' : '/cv.html?lang=en')+'#cv-work');
     const panel=page.locator('#cv-player'), video=panel.locator('video');
     await expect(panel).toBeHidden();
     await expect(page.locator('.cv-reel-row')).toHaveCount(3);
@@ -19,9 +19,13 @@ for (const lang of ['en','zh']) {
     await page.locator('[data-cv-chapter="inverse"]').click();
     await expect.poll(()=>video.evaluate(v=>Math.round(v.currentTime))).toBe(8);
     const deepURL=page.url();
-    await page.goto(deepURL);
-    await expect(page.locator('[data-cv-chapter="inverse"]')).toHaveAttribute('aria-pressed','true');
-    await expect.poll(()=>video.evaluate(v=>v.readyState>=2 && Math.round(v.currentTime))).toBe(8);
+    expect(new URL(deepURL).hash).toBe('#cv-player');
+    const shared=await context.newPage();
+    await shared.goto(deepURL);
+    await expect(shared.locator('#cv-player')).toBeInViewport();
+    await expect(shared.locator('[data-cv-chapter="inverse"]')).toHaveAttribute('aria-pressed','true');
+    await expect.poll(()=>shared.locator('#cv-player video').evaluate(v=>v.readyState>=2 && Math.round(v.currentTime))).toBe(8);
+    await shared.close();
     await page.locator('[data-cv-close]').click();
     await expect(panel).toBeHidden();
     await expect(page).not.toHaveURL(/demo=/);
