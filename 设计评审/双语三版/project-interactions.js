@@ -15,7 +15,7 @@ function compactTitle(project){
 }
 function demoHint(id){
   return ({
-    ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到公开采样可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to samples to compare reference and reconstruction.'),
+    ocean:t('在海面上左右移动以预览时间，拖动下方时间轴可锁定一帧。切到「研究样本」可对比参考与重建。','Move across the surface to preview time. Scrub the timeline to hold a frame. Switch to Study data to compare reference and reconstruction.'),
     houdini:t('选择 P05 的候选 1 和候选 3，比较风向与频谱误差。','Compare P05 candidates 1 and 3 to inspect the wind angle and spectral error.'),
     reel:t('拖动 SHOT2 时间轴，切换成片与白模；进入详情可以接着看这一帧。','Scrub SHOT2 and switch passes. Open the breakdown to continue at this frame.'),
     reconstruction:t('拖动分隔线，对照第 1049 帧的参考和重建。','Move the divider to compare reference and reconstruction at frame 1049.'),

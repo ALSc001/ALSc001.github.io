@@ -8,8 +8,8 @@ const inverseCardState={index:48,difference:false};
 function inverseCard(){
   const map=(plane,label)=>`<figure><figcaption data-wave-label="${plane}">${label}</figcaption><div class="p05-map"><img data-p05-plane="${plane}" loading="lazy" draggable="false" alt=""><span class="p05-map-state" hidden></span></div></figure>`;
   return `<section class="wave-card-lab" data-tile-interactive aria-label="${t('海浪反演实验','Wave inversion experiment')}">
-    <div class="wave-runs" role="group" aria-label="${t('选择候选 · 96 帧平均频谱误差','Choose a candidate · mean spectral error over 96 frames')}">
-      <p>${t('候选海况 · 96 帧平均频谱误差','Candidates · mean spectral error over 96 frames')}</p>
+    <div class="wave-runs" role="group" aria-label="${t('选择候选参数 · 频谱误差越低越接近参考','Choose a candidate · lower spectral error is closer to the reference')}">
+      <p>${t('五组候选参数 · 频谱误差（越低越接近参考）','Five candidate settings · spectral error (lower is closer)')}</p>
       ${records.map((r,n)=>`<button type="button" data-wave-run="${n}"><strong>C${n+1}</strong><span>${r[3].toFixed(2)}%</span></button>`).join('')}
     </div>
     <div class="wave-maps">${map(0,t('参考水面','Reference surface'))}${map(1,'')}</div>

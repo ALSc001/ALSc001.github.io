@@ -6,7 +6,7 @@ function studyNotes() {
       id:'reconstruction', title:t('海洋重建与预测','Ocean reconstruction and forecasting'),
       summary:t('用同帧对照检查多视角水面重建。','Inspect a reconstructed sea surface against a matched reference frame.'),
       question:t('从多个机位观察同一片海面，能恢复出多少水面形状？','How much of a moving surface can we recover from several views?'),
-      evidence:t('Gentle 案例有九个公开采样帧。选定一帧后，可以在同一机位切换参考与重建水面。研究页另有未来帧预测对照。','Nine sampled frames are available for the Gentle case. Compare the reference and reconstruction from the same viewpoint. The study also evaluates forecasts against future reference frames.'),
+      evidence:t('平缓海况（Gentle）样例公开了九个采样帧。选定一帧后，可以在同一机位切换参考与重建水面。研究页另有未来帧预测对照。','Nine sampled frames are published for the Gentle sea case. Compare the reference and reconstruction from the same viewpoint. The study also evaluates forecasts against future reference frames.'),
       artwork:'study-contours.webp'
     },
     {
