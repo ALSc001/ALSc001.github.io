@@ -58,8 +58,6 @@
 .lab-panel-image a {display:inline-flex;align-items:center;min-height:44px}
 .lab-options img {aspect-ratio:16/9;object-fit:contain}
 
-.lab-contents {display:flex;gap:6px 22px;flex-wrap:wrap}
-.lab-contents a {align-content:center;min-height:44px;color:var(--blue)}
 .p05-workflow {scroll-margin-top:calc(var(--mast-size,56px) + 12px);margin-block:46px}
 .p05-workflow>h2 {font:400 clamp(28px,3.4vw,48px)/1.12 var(--serif);margin:0 0 8px}
 .p05-workflow>p {max-width:75ch;margin:0 0 18px;font:17px/1.55 var(--serif)}
