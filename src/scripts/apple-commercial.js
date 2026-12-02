@@ -1,3 +1,15 @@
+function unrealPlate(file, id, label) {
+  return `<button type="button" class="apple-plate" aria-haspopup="dialog" data-apple-plate="${id}"><img loading="lazy" decoding="async" alt="" src="${archiveAsset(file)}"><span><span>${label}</span><i aria-hidden="true">⤢</i></span></button>`;
+}
+
+function unrealGalleryDialog() {
+  return `<dialog class="character-lightbox apple-lightbox" aria-labelledby="apple-image-title">
+      <header class="character-lightbox-head"><strong id="apple-image-title"></strong><button type="button" data-apple-zoom aria-pressed="false">${t('原始尺寸','Actual size')}</button><button type="button" autofocus data-apple-close>${t('关闭','Close')} ×</button></header>
+      <div class="apple-zoom-stage" tabindex="0" role="region" aria-labelledby="apple-image-title"><img alt=""></div>
+      <footer><button class="character-arrow" type="button" data-apple-step="-1" aria-label="${t('上一张','Previous image')}">←</button><p aria-live="polite"></p><button class="character-arrow" type="button" data-apple-step="1" aria-label="${t('下一张','Next image')}">→</button></footer>
+    </dialog>`;
+}
+
 const appleFilmSource='https://www.scoutl.com/raylux-1-2-2';
 
 function appleProject() {
@@ -8,12 +20,9 @@ function appleProject() {
     ['apple-scene',t('道具与场景','Props & environment')],
     ['apple-finish',t('特效与片尾','FX & end title')]
   ];
-  const image=(n,zh,en)=>{
-    const label=t(zh,en);
-    return `<button type="button" class="apple-plate" aria-haspopup="dialog" data-apple-plate="${n}"><img loading="lazy" decoding="async" alt="" src="${archiveAsset('apple-commercial/plate-'+n+'.webp')}"><span><span>${label}</span><i aria-hidden="true">⤢</i></span></button>`;
-  };
+  const image=(n,zh,en)=>unrealPlate('apple-commercial/plate-'+n+'.webp',n,t(zh,en));
   const at=(seconds,label)=>`<button class="apple-cue" type="button" data-apple-time="${seconds}"><time>00:${String(seconds).padStart(2,'0')}</time> ${label} <i aria-hidden="true">↗</i></button>`;
-  return `<a class="back-wall" href="${routes('home')}#selected-work">← ${t('返回精选作品','Back to selected work')}</a>
+  return `<a class="back-wall" href="${routes('home')}#archive-apple">← ${t('返回首页 Apple 广告卡片','Back to the Apple commercial card')}</a>
     <header class="case-head ocean-head apple-heading"><p class="artist-role" lang="en">Scout Liao · Unreal Engine 5</p>
     <h1>${title}</h1><p>${t('我在 Unreal 中独立复现了一支关于 iPhone 隐私的广告。从街头转动的监控摄像头，到人物低头看手机的表演，再到最后的锁形标志，下面可以逐段看我怎样制作这些镜头。','I recreated an iPhone privacy commercial in Unreal. Follow the street cameras as they turn, watch the characters react to their phones, then see how I built the closing lock animation.')}</p></header>
     <div class="paper-layout film-layout apple-project">${paperContents([['full-film',t('完整成片','Full film')],['apple-process',t('制作流程','Production workflow')],...steps],t('本片目录','Film contents'))}
@@ -37,14 +46,10 @@ function appleProject() {
         ${at(27,t('回看品牌标志','Replay the closing mark'))}</section>
       <p class="apple-credit">${t('Scout Liao 独立制作 · 个人广告复现。右下角参考画面来自 Apple 原广告。','Recreated independently by Scout Liao. The inset footage is from the original Apple commercial.')}</p>
     </div>
-    <dialog class="character-lightbox apple-lightbox" aria-labelledby="apple-image-title">
-      <header class="character-lightbox-head"><strong id="apple-image-title"></strong><button type="button" data-apple-zoom aria-pressed="false">${t('原始尺寸','Actual size')}</button><button type="button" autofocus data-apple-close>${t('关闭','Close')} ×</button></header>
-      <div class="apple-zoom-stage" tabindex="0" role="region" aria-labelledby="apple-image-title"><img alt=""></div>
-      <footer><button class="character-arrow" type="button" data-apple-step="-1" aria-label="${t('上一张','Previous image')}">←</button><p aria-live="polite"></p><button class="character-arrow" type="button" data-apple-step="1" aria-label="${t('下一张','Next image')}">→</button></footer>
-    </dialog></div>`;
+    ${unrealGalleryDialog()}</div>`;
 }
 
-function wireAppleProject(section) {
+function wireUnrealProject(section) {
   const stopContents=wirePaperContents(section.querySelector('.paper-toc'));
   const plates=[...section.querySelectorAll('[data-apple-plate]')];
   const dialog=section.querySelector('dialog'), stage=dialog.querySelector('.apple-zoom-stage');
@@ -72,6 +77,8 @@ function wireAppleProject(section) {
   zoom.onclick=()=>setZoom(!stage.classList.contains('actual-size'));
   dialog.querySelector('[data-apple-close]').onclick=()=>dialog.close();
   const video=section.querySelector('#full-film video');
+  const chapter = Number(query.get('filmTime'));
+  if (page==='edge' && [28,195,245].includes(chapter) && !filmPlayback.has(video.src)) video.currentTime=chapter;
   for(const button of section.querySelectorAll('[data-apple-time]'))button.onclick=()=>{
     video.currentTime=Number(button.dataset.appleTime);
     video.pause();

@@ -1,5 +1,10 @@
 export const sharePages = [
   {
+    id: 'edge', path: 'projects/edge-of-time', cover: 'edge-of-time',
+    en: {title:'Edge of Time · Scout Liao', description:'Watch my 5:09 Unreal short film and explore its Maya character rig, animation and forest environment built with Quixel assets.', imageAlt:'A still from Scout Liao’s short film Edge of Time.'},
+    zh: {title:'Edge of Time · Scout Liao', description:'观看我的 5 分 09 秒 Unreal 独立短片，了解 Maya 角色绑定、角色动画，以及用 Quixel 素材搭建的森林场景。', imageAlt:'Scout Liao 的 Unreal 短片 Edge of Time 剧照。'}
+  },
+  {
     id: 'apple', path: 'projects/apple-commercial', cover: 'apple-commercial',
     en: {title: 'Recreating an Apple commercial · Scout Liao', description: 'Watch my 34-second Unreal Engine 5 recreation of an iPhone privacy commercial. Explore the MetaHuman clothing, performance capture, camera rig, Houdini destruction and end-title animation.', imageAlt: 'A character holding a phone indoors in Scout Liao’s Unreal recreation.'},
     zh: {title: 'Apple 广告复现 · Scout Liao', description: '观看我用 Unreal Engine 5 独立复现的 34 秒 iPhone 隐私广告，了解角色服装、表演捕捉、摄像头绑定、Houdini 破碎与片尾动效。', imageAlt: 'Unreal 复现镜头中，角色在室内拿着手机。'}

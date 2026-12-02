@@ -47,3 +47,13 @@
   .apple-plate>span {min-height:44px}
   .apple-lightbox header strong {font-size:16px}
 }
+
+.edge-shots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.edge-shot {cursor:pointer}
+.edge-shot img {aspect-ratio:800/340}
+.edge-shot b {flex:1;font-weight:500}
+.edge-shot time {color:var(--blue);font:13px var(--folio-meta);font-variant-numeric:tabular-nums}
+.edge-project :is(#edge-rig,#edge-forest) .apple-plate img {aspect-ratio:auto}
+.edge-project #edge-forest .apple-cue {margin-top:8px}
+@media(max-width:850px){.edge-shots{grid-template-columns:1fr}.edge-shot{display:grid;grid-template-columns:minmax(100px,35%) 1fr;align-items:center}}
+@media(max-width:390px){.edge-shot>span{flex-wrap:wrap}.edge-shot b{flex-basis:60%}}

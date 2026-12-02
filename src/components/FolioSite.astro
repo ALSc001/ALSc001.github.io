@@ -17,7 +17,7 @@ const edition=en?'en':'zh';
 const localizedCopy=share?.[edition];
 const suffix=en?'.html':'-zh.html';
 const cvPath=base+sharePaths.cv+suffix;
-const homeSelection = ['f1160','rbd','procedural','commercial','kia','motion'];
+const homeSelection = ['f1160','rbd','procedural','commercial','kia','motion','apple','edge'];
 const project = projects.find(p => p.page===page && (!study || p.study===study));
 const title = localizedCopy?.title ?? (entryShot?tr('F1160 · SHOT2 镜头拆解','F1160 · SHOT2 breakdown'):project?.title || (page==='projects' ? '项目目录' : tr('Scout Liao · 作品与研究','Scout Liao · FX & graphics research')));
 const description = localizedCopy?.description ?? (entryShot?tr('Scout Liao 独立完成的毕业短片。逐帧切换成片和白模，观察机器人抬头时的轮廓与金属反光。','A solo graduation film by Scout Liao. Scrub the robot shot and compare final and clay passes on the same frame.'):en&&page==='ocean'?'Explore sampled ocean surfaces with Scout Liao. Compare reference and reconstruction along the same transect.':project?.description || tr('Scout Liao（ALSc001）的 FX 作品、动态图形、Houdini 工具与图形学研究。','Interactive FX breakdowns, Houdini tools and ocean graphics research by Scout Liao.'));
@@ -122,6 +122,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
             })}</div>
           </section>)}</noscript>
         </section>}
+        {page==='edge' && <noscript><figure class="full-film"><video controls playsinline preload="metadata" width="1920" height="1080" poster={base+'edge-of-time/poster.webp'} src={base+'edge-of-time/film.mp4'} aria-label={title}></video><figcaption><a href="https://www.scoutl.com/raylux-1-2">{tr('旧站制作过程','Original production notes')} ↗</a></figcaption></figure></noscript>}
         {page==='apple' && <noscript><figure class="full-film"><video controls playsinline preload="metadata" width="1920" height="1080" poster={base+'apple-commercial/poster.webp'} src={base+'apple-commercial/film.mp4'} aria-label={title}></video><figcaption><a href="https://www.scoutl.com/raylux-1-2-2">{tr('旧站制作过程','Original production notes')} ↗</a></figcaption></figure></noscript>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='home' && <noscript><a href={base+'projects/fx-work.html?lang='+edition+'#fx-reel'}>FX Demo Reel · 1:52 →</a></noscript>}

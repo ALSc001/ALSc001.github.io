@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for (const lang of ['en', 'zh']) {
-  test('the '+lang+' home shortcut opens the six selected works', async ({ page, request }) => {
+  test('the '+lang+' home shortcut opens the eight selected works', async ({ page, request }) => {
     const url = lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh';
     const label = lang === 'en' ? 'Selected work' : '精选作品';
     const initial = await request.get(url);
@@ -17,7 +17,7 @@ for (const lang of ['en', 'zh']) {
     await shortcut.click();
     await expect(heading).toBeInViewport({ ratio: 1 });
     await expect(first.locator('.archive-screen')).toBeInViewport();
-    await expect(page.locator('.archive-tile')).toHaveCount(6);
+    await expect(page.locator('.archive-tile')).toHaveCount(8);
     await expect(page.locator('.archive-actions a')).toHaveAttribute('href', 'https://www.scoutl.com/');
     await first.locator('h3 a').click();
     await expect(page.locator('#full-film video').first()).toBeAttached();
