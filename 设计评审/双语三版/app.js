@@ -246,6 +246,10 @@ function render(toolReadingTop=null){
     let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
       :null;
+    if(page==='home'&&location.hash==='#archive-f1160'){
+      const card=root.querySelector('#archive-f1160')?.getBoundingClientRect();
+      if(card&&card.bottom>mastHeight&&card.top<innerHeight)reading=location.hash;
+    }
     if(page==='home' && location.hash==='#selected-work'){
       const section=root.querySelector('#selected-work');
       if(section){

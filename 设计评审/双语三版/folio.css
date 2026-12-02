@@ -492,6 +492,16 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-time {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;border-bottom:1px solid var(--edge);color:var(--muted);font:12px/1.35 var(--folio-meta)}
 .archive-time input {width:100%;min-width:0;height:44px;margin:0;accent-color:var(--blue);cursor:ew-resize;touch-action:pan-y}
 .archive-time output {font-variant-numeric:tabular-nums;color:var(--ink)}
+.archive-track {position:relative;display:grid;min-width:0}
+.archive-track-ticks {position:absolute;inset:0 8px;pointer-events:none}
+.archive-track-ticks i {position:absolute;top:calc(50% + 7px);height:4px;width:1px;background:var(--muted)}
+#archive-f1160 .archive-time {border-bottom:0}
+.archive-cues {display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;border-bottom:1px solid var(--edge)}
+.archive-cues button {display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.archive-cues b {font:12px var(--folio-meta);color:var(--muted);margin-inline-end:3px}
+.archive-cues button[aria-pressed=true] span,.archive-cues button:focus-visible span {background:linear-gradient(transparent 62%,var(--folio-marker) 62%,var(--folio-marker) 94%,transparent 94%)}
+.archive-cues button:hover,.archive-cues button[aria-pressed=true] b {color:var(--blue)}
+.archive-cues button:focus-visible {outline:2px solid var(--blue);outline-offset:1px}
 .archive-plane + .archive-plane {clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
 .archive-divider {position:absolute;inset-block:0;left:clamp(0px,var(--cut),calc(100% - 2px));width:2px;background:white;box-shadow:0 0 3px #101827;pointer-events:none}
 .archive-handle {position:absolute;inset-block:0;left:clamp(0px,calc(var(--cut) - 22px),calc(100% - 44px));width:44px;display:grid;place-items:center;cursor:ew-resize;touch-action:none}

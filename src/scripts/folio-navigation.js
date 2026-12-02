@@ -38,7 +38,7 @@ document.addEventListener('astro:before-swap', event => {
     swap();
     document.querySelector('#app').dataset.routeUrl = event.to.href;
     unmount = mountPortfolio();
-    anchorAfterSwap = event.navigationType === 'traverse' && !['#fx-shot2', '#selected-work'].includes(event.to.hash) ? '' : event.to.hash;
+    anchorAfterSwap = event.navigationType === 'traverse' && !['#fx-shot2', '#archive-f1160', '#selected-work'].includes(event.to.hash) ? '' : event.to.hash;
   };
 });
 document.addEventListener('astro:page-load', () => {

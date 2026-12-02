@@ -96,6 +96,7 @@ function archiveCard(){
 function archiveProjects(){
   return [
     {id:'f1160',title:'F1160',shot:'f1160-shot2',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
+      cues:[{frame:13,label:t('双机同框','Both robots'),image:'fx/f1160-shot2-frame13.webp'},{frame:51,label:t('抬头','Head lift'),image:'fx/f1160-shot2-frame51.webp'}],
       note:t('这是我 2022 年毕业短片里机器人抬头的一幕。我做了头部模型和抬头的动画，也画了额头金属上的划痕。','In this shot from my 2022 graduation film, the robot raises its head. I modeled the head, painted the scratches on its forehead and animated the movement.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay'}]},
@@ -135,13 +136,18 @@ const archiveFrames={f1160:51,rbd:30};
 function archiveAsset(file){return (siteBuild?siteBase:'../../public/')+file}
 function archiveWipe(project,shot){
   const left=project.views[project.wipeLeft],right=project.views[1-project.wipeLeft],cut=archiveCuts[project.id];
-  const plane=view=>`<span class="archive-plane"><img loading="lazy" draggable="false" alt="" src="${archiveAsset(view.image)}" data-crop="${view.crop}"><canvas hidden aria-hidden="true" data-crop="${view.crop}"></canvas></span>`;
+  const cues=project.cues||[];
+  const still=cues.find(c=>c.frame===archiveFrames[project.id])?.image;
+  const plane=view=>`<span class="archive-plane"><img loading="lazy" draggable="false" alt="" src="${archiveAsset(still||view.image)}" data-crop="${view.crop}"><canvas hidden aria-hidden="true" data-crop="${view.crop}"></canvas></span>`;
+  const ticks=cues.map(c=>`<i style="left:${100*(c.frame-shot.start)/(shot.count-1)}%"></i>`).join('');
+  const slider=`<input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${archiveFrames[project.id]}" step="1" aria-label="${project.title} · ${t('镜头时间轴','Shot timeline')}">`;
   return `<div class="archive-screen archive-wipe" style="--cut:${cut}%">
     ${plane(right)}${plane(left)}
     <span class="archive-divider" aria-hidden="true"></span>
     <div class="archive-handle" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cut}" aria-label="${project.title} · ${t('拖动分隔线对照画面','Drag to compare the two views')}" aria-describedby="archive-note-${project.id}"><span aria-hidden="true">↔</span></div>
     <small class="archive-frame-status" role="status"></small></div>
-    <label class="archive-time"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${archiveFrames[project.id]}" step="1" aria-label="${project.title} · ${t('镜头时间轴','Shot timeline')}"><output></output></label>`;
+    <label class="archive-time"><span>${t('帧','Frame')}</span><span class="archive-track">${slider}${ticks?`<span class="archive-track-ticks" aria-hidden="true">${ticks}</span>`:''}</span><output></output></label>
+    ${cues.length?`<div class="archive-cues" role="group" aria-label="${t('镜头关键帧','Shot keyframes')}">${cues.map(c=>`<button type="button" data-archive-cue="${c.frame}" aria-pressed="${c.frame===archiveFrames[project.id]}"><span><b>${c.frame}</b> ${c.label}</span></button>`).join('')}</div>`:''}`;
 }
 function archiveBreakdown(project,index){
   const anchor={commercial:'#pad-shots',kia:'#kia-shots',procedural:'#hda-comparison',motion:'#motion-reel'}[project.id]||'';
@@ -179,10 +185,12 @@ function wireArchiveWipe(tile,project){
   const shot=fxShots().find(s=>s.id===project.shot),timeline=tile.querySelector('.archive-time input');
   const video=document.createElement('video'),planes=[...stage.querySelectorAll('canvas')];
   const status=stage.querySelector('.archive-frame-status'),posterFrame=shot.entryFrame??homeFxFrame;
+  const cues=[...tile.querySelectorAll('[data-archive-cue]')];
   video.muted=true;video.playsInline=true;video.preload='auto';
-  let detach=null;
+  let detach=null,showingStill=false;
   function updateLinks(){
-    const url=routes(project.id)+project.views[archiveChoice[project.id]||0].query+'&shotFrame='+archiveFrames[project.id]+'#breakdown';
+    const origin=project.id==='f1160'?'&from=archive-f1160&filmCut='+archiveCuts.f1160:'';
+    const url=routes(project.id)+project.views[archiveChoice[project.id]||0].query+origin+'&shotFrame='+archiveFrames[project.id]+'#breakdown';
     for(const link of tile.querySelectorAll('[data-fixed-view]'))link.href=url;
   }
   function seek(){
@@ -190,7 +198,7 @@ function wireArchiveWipe(tile,project){
   }
   video.onloadedmetadata=seek;
   video.onseeked=()=>{
-    if(video.seeking||video.readyState<2)return;
+    if(showingStill||video.seeking||video.readyState<2)return;
     const w=video.videoWidth/(shot.paired?2:1),h=video.videoHeight/(shot.paired?1:2);
     for(const canvas of planes){
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -202,13 +210,25 @@ function wireArchiveWipe(tile,project){
   };
   video.onerror=()=>{
     detach?.();detach=null;
-    status.textContent=t('未能载入，拖动时间轴重试','Couldn’t load the shot. Scrub to retry.');
+    if(!showingStill)status.textContent=t('未能载入，拖动时间轴重试','Couldn’t load the shot. Scrub to retry.');
   };
   function frame(){
     const n=archiveFrames[project.id]=Number(timeline.value);
+    for(const cue of cues)cue.setAttribute('aria-pressed',String(Number(cue.dataset.archiveCue)===n));
     tile.querySelector('.archive-time output').textContent=n+' / '+shot.count;
     timeline.setAttribute('aria-valuetext',t('第 '+n+' 帧，共 '+shot.count+' 帧','Frame '+n+' of '+shot.count));
     updateLinks();
+    const still=project.cues?.find(c=>c.frame===n)?.image;
+    showingStill=Boolean(still);
+    if(still){
+      for(const canvas of planes){
+        const image=canvas.previousElementSibling,src=archiveAsset(still);
+        if(image.getAttribute('src')!==src)image.src=src;
+        canvas.hidden=true;
+      }
+      status.textContent='';
+      return;
+    }
     if(!detach&&n===posterFrame)return;
     if(!detach){
       status.textContent=t('正在载入镜头…','Loading shot…');
@@ -216,7 +236,31 @@ function wireArchiveWipe(tile,project){
     }
     seek();
   }
-  timeline.oninput=frame;
+  let preview=0,previewed=false,drag;
+  function stopPreview(){
+    if(!preview)return;
+    cancelAnimationFrame(preview);preview=0;
+    stage.style.setProperty('--cut',archiveCuts[project.id]+'%');
+  }
+  function previewWipe(){
+    if(previewed||drag||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    previewed=true;
+    const start=performance.now(),cut=archiveCuts[project.id];
+    const distance=cut>82?-12:12;
+    const tick=now=>{
+      const progress=Math.min(1,(now-start)/680);
+      if(progress===1){stopPreview();return}
+      stage.style.setProperty('--cut',(cut+distance*Math.sin(Math.PI*progress)**2)+'%');
+      preview=requestAnimationFrame(tick);
+    };
+    preview=requestAnimationFrame(tick);
+  }
+  timeline.oninput=()=>{stopPreview();frame()};
+  for(const cue of cues)cue.onclick=()=>{
+    stopPreview();
+    timeline.value=cue.dataset.archiveCue;frame();updateAddress();
+    if(Number(timeline.value)===51)previewWipe();
+  };
   const left=project.wipeLeft,right=1-left;
   function reveal(value){
     const cut=Math.max(0,Math.min(100,Math.round(value)));
@@ -225,14 +269,12 @@ function wireArchiveWipe(tile,project){
     handle.setAttribute('aria-valuenow',String(cut));
     handle.setAttribute('aria-valuetext',project.views[left].name+' '+cut+'%, '+project.views[right].name+' '+(100-cut)+'%');
     const selected=cut===50?0:cut>50?left:right;
-    if(selected!==archiveChoice[project.id]){
-      archiveChoice[project.id]=selected;
-      updateLinks();
-    }
+    archiveChoice[project.id]=selected;
+    updateLinks();
   }
-  let drag;
   handle.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
+    stopPreview();
     const rect=stage.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX,cut:archiveCuts[project.id],rect};
     handle.setPointerCapture(e.pointerId);
@@ -249,10 +291,10 @@ function wireArchiveWipe(tile,project){
     const cut=archiveCuts[project.id];
     const next={Home:0,End:100,ArrowLeft:cut-1,ArrowDown:cut-1,ArrowRight:cut+1,ArrowUp:cut+1,PageDown:cut-10,PageUp:cut+10};
     if(!Object.hasOwn(next,e.key))return;
-    e.preventDefault();reveal(next[e.key]);
+    e.preventDefault();stopPreview();reveal(next[e.key]);
   };
   reveal(archiveCuts[project.id]);frame();
-  return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
+  return ()=>{stopPreview();video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
 
 function wireArchiveTiles(){
