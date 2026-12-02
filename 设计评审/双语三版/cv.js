@@ -10,7 +10,7 @@ function cvWaveStudyTitle(){
 function cvDemoLibrary(){
   const reel='cv/research-reel.mp4';
   return [
-    {id:'oceanscope',title:'OceanScope',duration:'1:34',file:'oceanscope-guide/tool-demo.mp4',project:routes('ocean')+'#ocean-workflow',caption:t('在 OceanScope 中载入水面，沿同一条剖线检查参考与重建高度。','Load a surface in OceanScope and inspect reference and reconstructed heights along the same profile.')},
+    {id:'oceanscope',title:'OceanScope',duration:'1:34',file:oceanFilmPath()+'.mp4',project:routes('ocean')+'#ocean-workflow',caption:t('在 OceanScope 中载入水面，沿同一条剖线检查参考与重建高度。','Load a surface in OceanScope and inspect reference and reconstructed heights along the same profile.')},
     {id:'fluid-lab',title:'Fluid Parameter Lab',duration:'3:00',file:panelFilmPath+'.mp4',project:routes('tools')+'#panel-demo',caption:t('在 Houdini 中比较海浪候选参数，再用独立机位验证牛奶喷口的位置。','Compare wave settings in Houdini, then check a milk nozzle estimate from a second camera.')},
     {id:'reconstruction',title:t('海洋重建与预测','Ocean reconstruction and forecasting'),start:0,caption:t('比较五条重建路线，再看同一目标时刻的模拟、重建与两种提前量的预测。','Compare five reconstruction routes, then inspect the simulation, reconstruction and two forecast horizons at one target instant.'),project:routes('research',edition,'reconstruction')+'#model-results',file:reel},
     {id:'inverse',title:cvWaveStudyTitle(),start:8,caption:t('比较不同风速下的海面，再看同一机位拍到的三组模拟牛奶倾倒。','Compare the ocean at different wind speeds, then three simulated milk pours from the same camera.'),project:routes('research',edition,'inverse')+'#inverse-replay',file:reel},

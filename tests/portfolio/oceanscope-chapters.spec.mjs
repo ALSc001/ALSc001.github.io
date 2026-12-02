@@ -17,11 +17,16 @@ for (const lang of ['zh', 'en']) {
     await expect(flow.locator('.os-time')).toContainText('F1001');
     await choose(film, 1);
     const video = film.locator('video');
-    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeCloseTo(27, 0);
+    const file = lang === 'zh' ? 'tool-demo-zh.mp4' : 'tool-demo.mp4';
+    await expect.poll(() => video.evaluate(v => v.currentSrc.split('/').pop())).toBe(file);
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeCloseTo(21, 0);
     expect(await video.evaluate(v => v.paused)).toBe(true);
-    await video.evaluate(v => { v.currentTime = 65; });
+    await video.evaluate(v => { v.currentTime = 57; });
     await expect(film.locator('.os-directory-list > button').nth(2)).toHaveAttribute('aria-current', 'step');
     await expect(film.locator('.chapter-note:visible')).toContainText('33.26');
+    await video.evaluate(v => { v.muted = true; return v.play(); });
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(57.2);
+    await video.evaluate(v => v.pause());
     await choose(flow, 3);
     await expect(flow.locator('.os-inspect')).toHaveAttribute('data-current', '6');
     if (isMobile) {
