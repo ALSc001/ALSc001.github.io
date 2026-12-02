@@ -52,7 +52,9 @@ for (const lang of ['en', 'zh']) {
     const roles = page.locator('.artist-identities a');
     await expect(page.locator('.artist-bio > p')).toHaveCount(2);
     await expect(page.locator('.artist-bio > p').last()).toContainText('OceanScope');
-    await expect(roles).toHaveCount(2);
+    await expect(roles).toHaveText(lang === 'en'
+      ? ['VFX Artist', 'Master’s Student in Visualization']
+      : ['VFX 艺术家', '可视化硕士研究生']);
     for (const role of await roles.all()) {
       expect((await role.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }
