@@ -283,7 +283,7 @@ function oceanErrorChart(){
   const samples=window.oceanFrameErrors();
   const ceiling=Math.ceil(Math.max(...samples.map(s=>s.mean||0))/.005)*.005||.005;
   const bars=samples.map(s=>'<span style="--height:'+(100*(s.mean||0)/ceiling)+'%"><i></i><small>'+s.frame+'</small></span>').join('');
-  return '<figure class="ocean-error" data-tile-interactive><figcaption>'+t('两幅水面的平均绝对高度差','Mean absolute height difference')+'</figcaption>'+
+  return '<figure class="ocean-error" data-tile-interactive><figcaption>'+t('平均绝对高度差','Mean absolute height difference')+'</figcaption>'+
     '<div class="error-plot-row"><p><strong data-error-value></strong><small>'+t('源数据单位','source units')+'</small></p>'+
     '<div class="error-bars" data-inspect-errors tabindex="0" role="slider" aria-label="'+t('按采样帧查看高度差','Inspect height difference by frame')+'" aria-valuemin="0" aria-valuemax="'+(samples.length-1)+'">'+bars+'</div></div></figure>';
 }
@@ -293,7 +293,7 @@ const oceanProbe={row:22,column:57};
 function oceanCardProfile(){
   const labels=folioMeasured?[t('参考高度','Reference'),t('重建高度','Reconstruction'),t('高度差','Difference')]:[t('探针高度','Probe height'),t('剖线波峰','Highest crest'),t('剖线波谷','Lowest trough')];
   return `<section class="ocean-card-profile" data-ocean-transect data-card-profile data-tile-interactive aria-labelledby="card-profile-title">
-    <header><h3 id="card-profile-title">${t('沿剖线读数','Height along the transect')}</h3>
+    <header><h3 id="card-profile-title">${t('剖线读数','Transect profile')}</h3>
       <label class="ocean-row-control"><span>${t('剖线行','Row')}</span><input data-ocean-row type="range" min="1" max="${window.oceanSamples.height}" value="${oceanProbe.row+1}"><output></output></label></header>
     <div class="paper-profile"><canvas aria-hidden="true"></canvas><input type="range" min="1" max="${window.oceanSamples.width}" aria-label="${t('沿剖面移动探针','Move probe along the profile')}"></div>
     <div class="ocean-trace-caption">${folioMeasured?'<div class="paper-profile-key"><span>'+t('参考','Reference')+'</span><span>'+t('重建','Reconstruction')+'</span></div>':'<span>'+t('示意高度 · 无量纲','Schematic · unitless height')+'</span>'}<span data-col-label></span></div>
@@ -650,8 +650,10 @@ function oceanReplayLab(compact=false){
       <div class="p05-legend"><i aria-hidden="true"></i><span>${t('蓝负 · 白零 · 红正','Blue − · white 0 · red +')}</span><span data-p05-scale></span></div></div>
       <div class="p05-transport"><button type="button" data-p05-play></button><label for="p05-frame">${t('当前帧','Current frame')}</label><input id="p05-frame" type="range" min="0" max="95" step="1" value="${state.p05Index}"><output for="p05-frame" data-p05-clock></output></div>
       <p class="p05-frame-score"><span>${t('当前帧频谱误差','Spectral error at this frame')}</span> <strong data-frame-score></strong></p>
-      ${compact?`<details class="fluid-scores"><summary>${t('回放参数与 96 帧评分','Replay settings and 96-frame scores')}</summary>${tables}</details>`:tables}
-      <div class="view-share"><button type="button" data-p05-share>${t('复制对照链接','Copy comparison link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('对照链接','Comparison link')}"></div>
+      ${compact?'<div class="fluid-replay-actions">':''}
+      ${compact?`<button type="button" class="fluid-score-open" data-open-scores aria-haspopup="dialog">${t('回放参数与 96 帧评分','Replay settings and 96-frame scores')} ↗</button>
+      <dialog class="fluid-scores" aria-labelledby="fluid-scores-title"><header><h3 id="fluid-scores-title">${t('回放参数与评分','Replay settings and scores')}</h3><button type="button" data-close-scores>${t('关闭','Close')}</button></header>${tables}</dialog>`:tables}
+      <div class="view-share"><button type="button" data-p05-share>${t('复制对照链接','Copy comparison link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('对照链接','Comparison link')}"></div>${compact?'</div>':''}
     </section>`+(page==='home'?'':`
     <section class="p05-notes"><div><h2>${t('只改风速，会看见什么？','What changes with wind speed?')}</h2><p>${t('C1 与 C5 的振幅和风向相同。风速从 4.997 调到 5.077，平均频谱误差从 12.73% 降到 12.38%，但 C1 的起伏强度比 1.005 更接近参考值 1。','C1 and C5 share the same amplitude and wind direction. Increasing wind speed from 4.997 to 5.077 brings mean spectral error down from 12.73% to 12.38%. C1’s amplitude ratio of 1.005 is closer to the reference value of 1.')}</p>
     <p>${t('高度差取候选减参考。选中一处波峰，看它在连续几帧中是否总偏高或偏低。五组回放共用色标，超出色标的数值显示为端点颜色。','Height difference is candidate minus reference. Follow one crest through a few frames and watch whether it stays too high or too low. All five replays share the same scales, with values outside the range shown in the endpoint colors.')}</p></div>
@@ -732,6 +734,11 @@ function wireHoudiniCase(lab){
   }
   function stop(){if(timer!==null){clearInterval(timer);timer=null}}
   function pause(){stop();drawFrame();updateAddress()}
+  const scores=find('dialog.fluid-scores');
+  if(scores){
+    find('[data-open-scores]').onclick=()=>{pause();scores.showModal()};
+    find('[data-close-scores]').onclick=()=>scores.close();
+  }
   first.onchange=second.onchange=e=>{
     stop();
     const n=Number(e.target.value);
@@ -959,13 +966,13 @@ function folioWall(){
   const shareProbe=`<div class="view-share" data-tile-interactive><button type="button" data-share-transect>${t('复制视图','Copy view link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>`;
   const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
     mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
-    intro(oceanProject,'OceanScope',t('点选波峰，拖动剖线读取高度。','Pick a crest and trace its height along the profile.'))+
-    '<div class="ocean-card-modes">'+folioModes()+'</div>'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+
+    intro(oceanProject,'OceanScope',t('在海面上选一处波峰，沿剖线比较参考水面与重建水面的高度。','Trace a crest to compare its reference and reconstructed heights.'))+
+    '<div class="ocean-card-modes">'+folioModes()+'</div><div class="tool-workbench ocean-workbench">'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+'</div>'+
     footer('<span class="ocean-card-source">'+(folioMeasured?'Gentle / Best_1027':t('解析波场 · 30 秒','Analytic waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
     mast(entries[1].label,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
-    intro(plugin,'Fluid Parameter Lab',siteBuild?t('调节海浪参数，与参考水面同帧对照。','Tune wave settings and compare the same frame.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    intro(plugin,'Fluid Parameter Lab',siteBuild?t('调节振幅、风速和风向，再把候选模拟与同一帧的参考水面对照。','Tune the waves, then match two simulated runs to one reference frame.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('选择实验','Choose a lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};

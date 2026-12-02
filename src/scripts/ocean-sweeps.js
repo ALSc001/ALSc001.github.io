@@ -14,8 +14,10 @@ function fluidCardDemo(){
   const controls=[['sweep',t('参数实验','Wave settings')],['replay',t('候选对照','Compare replays')]];
   return `<div class="fluid-modes" role="group" aria-label="${t('演示模式','Demo mode')}" data-tile-interactive>
     ${controls.map(([key,label])=>`<button type="button" data-fluid-mode="${key}" aria-controls="fluid-${key}" aria-pressed="${key===fluidCardState.panel}">${label}</button>`).join('')}</div>
-    <div id="fluid-sweep" ${replay?'hidden':''}>${compactSweep()}</div>
-    <div id="fluid-replay" ${replay?'':'hidden'}>${oceanReplayLab(true)}</div>`;
+    <div class="tool-workbench fluid-workbench">
+      <div id="fluid-sweep" ${replay?'hidden':''}>${compactSweep()}</div>
+      <div id="fluid-replay" ${replay?'':'hidden'}>${oceanReplayLab(true)}</div>
+    </div>`;
 }
 
 function sweepParameterChoices(){
@@ -29,15 +31,17 @@ function sweepTransport(){
 function compactSweep(){
   const p=sweepParameters[sweepState.parameter];
   return `<section id="ocean-data" class="ocean-sweep compact-sweep" data-card-sweep data-tile-interactive aria-label="${t('海浪参数实验','Wave settings')}">
-    ${sweepParameterChoices()}
-    <p class="sweep-note" data-sweep-note></p>
-    <div class="sweep-view-choices" role="group" aria-label="${t('画面','View')}">${[['render',t('渲染','Render')],['clay',t('白模','Clay')],['pair',t('同帧并排','Side by side')]].map(([key,label])=>`<button type="button" data-sweep-view="${key}">${label}</button>`).join('')}</div>
     <div class="sweep-bench">
-      <div class="sweep-player"><div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${labAsset('sweeps/'+p.key+'.webp')}" aria-label="${t('海浪模拟回放','Wave simulation replay')}"></video><span class="sweep-overlay" data-sweep-readout></span></div>
+      <div class="sweep-player"><div class="sweep-screen"><div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${labAsset('sweeps/'+p.key+'.webp')}" aria-label="${t('海浪模拟回放','Wave simulation replay')}"></video><span class="sweep-overlay" data-sweep-readout></span></div></div>
         ${sweepTransport()}</div>
       <div class="sweep-run-picker"><div class="sweep-strip-label"><span>${t('选择模拟组','Select a run')}</span><small>${t('白模预览','Clay previews')} · F1193</small></div>
         <div class="sweep-strip" role="group" aria-label="${t('模拟组','Simulation level')}">${[0,1,2].map(i=>`<button type="button" data-sweep-run="${i}"><span class="sweep-still" aria-hidden="true"></span><span data-run-label></span></button>`).join('')}</div></div>
     </div>
+    <div class="sweep-settings">
+      ${sweepParameterChoices()}
+      <div class="sweep-view-choices" role="group" aria-label="${t('画面','View')}">${[['render',t('渲染','Render')],['clay',t('白模','Clay')],['pair',t('同帧并排','Side by side')]].map(([key,label])=>`<button type="button" data-sweep-view="${key}">${label}</button>`).join('')}</div>
+    </div>
+    <p class="sweep-note" data-sweep-note></p>
     <div class="sweep-strip-foot"><small class="sweep-held" data-sweep-fixed></small><a data-fixed-view data-sweep-all href="${routes('labOcean')}#ocean-data">${t('三组同看','Compare all runs')} →</a></div>
     <span role="status" data-sweep-status></span>
     </section>`;
