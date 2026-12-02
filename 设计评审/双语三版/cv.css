@@ -38,7 +38,7 @@
 .cv-entry summary strong {color:var(--ink);font:500 clamp(20px,1.85vw,29px)/1.18 var(--serif)}
 .cv-project-heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .cv-project-role {font:600 14px/1.45 var(--serif)}
-.cv-project-role,.cv-summary mark,.cv-volunteering mark {color:var(--ink);background:linear-gradient(transparent 64%,var(--folio-marker,#ffeb90) 64%,var(--folio-marker,#ffeb90) 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone;print-color-adjust:exact}
+.cv-project-role,.cv-sheet mark {color:var(--ink);background:linear-gradient(transparent 64%,var(--folio-marker,#ffeb90) 64%,var(--folio-marker,#ffeb90) 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone;print-color-adjust:exact}
 .cv-entry summary:hover strong,.cv-entry summary:focus-visible strong {color:var(--blue)}
 .cv-detail {padding:0 24px 15px 13px;border-left:2px solid var(--blue);margin:0 0 13px}
 .cv-detail p {color:var(--ink)}
@@ -192,6 +192,7 @@
   .cv-position h3,.cv-position .cv-position-role {display:inline}
   .cv-position h3 {font-size:10pt;margin-inline-end:1mm}
   .cv-position .cv-position-role {font:8pt/1.25 var(--serif)}
+  .cv-position-role mark {background:none;box-shadow:inset 0 -.28em var(--folio-marker,#ffeb90)}
   .cv-work {display:block}
   .cv-project-group + .cv-project-group {margin-top:2mm}
   .cv-project-group .cv-entries {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:3mm}
