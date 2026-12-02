@@ -1089,18 +1089,21 @@ function folioWall(){
     return '<div class="plate-mast"><span class="folio-kind">'+kind+'</span>'+entry+'</div>';
   };
   const intro=(project,title,caption,extra='')=>'<div class="folio-intro"><h2><a class="tile-link" href="'+project.href+'">'+title+'</a></h2><p class="mini-caption">'+caption+'</p>'+extra+'</div>';
+  const tryLine=copy=>'<p class="card-try">'+copy+'</p>';
+  const studyIntro=(project,title,aim,role,action)=>intro(project,title,aim,'<p class="card-role">'+role+'</p>'+tryLine(action));
+  const development=t('开发中','In development');
   const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
   const oceanProject={...entries[0],href:entries[0].href+'#ocean-flow'};
   const shareProbe=`<div class="view-share" data-tile-interactive><button type="button" data-share-transect>${t('复制视图','Copy view link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>`;
   const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
-    mast(t('浏览器工具','Browser tool'),'OceanScope v2')+
-    intro(oceanProject,'OceanScope',t('点选一处波峰，沿剖线比较参考水面（Houdini 模拟的真值）和模型重建的水面高度。','Pick a crest and trace a line through it to compare the reference surface (the Houdini simulation) with the model’s reconstruction.'))+
+    mast(t('浏览器工具','Browser tool')+' · '+development,'OceanScope v2')+
+    intro(oceanProject,'OceanScope',t('我为《海洋重建与预测》开发了这个工具，用它测量重建的海面与模拟参考相差多少。','I built OceanScope for our ocean reconstruction and forecasting study to measure how far the reconstructed surface departs from the simulation.'),tryLine(t('点一处波峰，沿剖线读出两张水面的高度。','Pick a crest and trace its height on both surfaces.')))+
     '<div class="ocean-card-modes">'+folioModes()+'</div><div class="tool-workbench ocean-workbench">'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+'</div>'+
     footer('<span class="ocean-card-source">'+(folioMeasured?t('平缓海况 · Best_1027 重建','Gentle sea · Best_1027 run'):t('公式生成的示意海浪 · 30 秒','Formula-driven waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
-    mast(entries[1].label,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
-    intro(plugin,'Fluid Parameter Lab',siteBuild?t('调节振幅、风速和风向，再把候选模拟与同一帧的参考水面对照。','Adjust amplitude, wind speed and direction, then compare the simulations with the reference surface at the same frame.'): t('选一组候选，拖动分隔线对照海面，再沿误差曲线逐帧查看。','Pick a replay, drag the divider across the water, then scrub the error curve to inspect a frame.'))+
+    mast(entries[1].label+' · '+development,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
+    intro(plugin,'Fluid Parameter Lab',t('我为海浪与牛奶的参数反演研究开发了这个 Houdini 插件，把估计的参数放回模拟，检验它们能否重现参考运动。','I built this Houdini plug-in for our wave and milk experiments. It replays the estimated parameters so we can check the motion against the reference.'),tryLine(siteBuild?t('改一项海浪参数，再选一组候选看同帧回放。','Change one wave setting, then compare a candidate with the same reference frame.'):t('选一组候选，沿误差曲线逐帧查看。','Choose a candidate and scrub the error curve.')))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入插件','Open the lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:t('平缓海况 · Best_1027','Gentle sea · Best_1027'),inverse:'P05'};
@@ -1108,23 +1111,32 @@ function folioWall(){
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
     if(p.id==='inverse'){
       const project={...p,href:p.href+'#inverse-replay'};
-      const caption=t('哪组参数能重现参考海浪？选一组候选，在同一帧比较水面，再沿误差曲线找到偏差最大的时刻。研究页还收录了牛奶倾倒实验。','Which settings reproduce the reference waves? Pick a candidate, compare both surfaces at the same instant, then find the frame where their spectra diverge most. The study also covers milk pours.');
+      const heading=studyIntro(project,compactTitle(p),
+        t('我们研究如何从参考视频里的波浪起伏和牛奶流动，反推 Houdini 的模拟参数。','Can the motion in a wave or a pouring stream of milk tell us which Houdini settings produced it?'),
+        t('我开发了参数回放插件，把模型给出的候选值放回 Houdini，和参考画面逐帧核对。','I built the plug-in that replays the candidate settings in Houdini and checks each simulation against the reference.'),
+        t('选一组候选，找出海浪偏差最大的一帧。','Choose a candidate and find the frame with the largest spectral error.'));
       return '<article id="inverse-card" class="folio-card folio-small" data-project-tile="inverse" data-section="research"'+showGroup('research')+'>'+
-        mast(p.label,'P05',project)+intro(project,compactTitle(p),caption)+inverseCard()+
+        mast(p.label,'P05',project)+heading+inverseCard()+
         footer('<span>'+t('参考海浪 P05 · 96 帧','Reference waves P05 · 96 frames')+'</span>',open(project.href,t('看研究','Open study')))+'</article>';
     }
     if(p.id==='gaussian'){
       const compareHref=visitURL(p.href+'#gs-compare');
       const actions=`<div class="gs-card-actions"><a class="folio-link" data-fixed-view href="${p.href}">${t('看研究','Open study')} <span aria-hidden="true">→</span></a><a class="folio-link" data-gs-continue href="${compareHref}">${t('看更多对照','More comparisons')} <span aria-hidden="true">→</span></a></div>`;
-      const caption=t('把烟雾和水面换成三维高斯（由大量半透明小椭球组成、可实时渲染的表示）后，一缕薄烟、浪尖上的一点反光还剩多少？切换下方两组渲染，挑一处放大看。','Turn smoke and water into 3D Gaussian splats, clouds of soft ellipsoids that render in real time. How much of a thin wisp or a glint on a wave survives? Switch between the renders and zoom in on a detail.');
+      const heading=studyIntro(p,p.title,
+        t('我们用三维高斯实时渲染烟雾和水体，观察薄烟的边缘和浪面的反光能保留多少。','We tested how well 3D Gaussian splats preserve wisps of smoke and reflections on water in real time.'),
+        t('我采集了多视角训练数据，完成首次烟雾拟合，并和团队在 Unreal 中比较渲染结果。','I captured the multi-view training data, fitted my first smoke model and compared renders with the team in Unreal.'),
+        t('拖过烟边看拟合差异，或切到水体检查一帧反光。','Wipe across the plume edge, or switch to water and inspect a reflection.'));
       return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="fx"'+showGroup('fx')+'>'+
-        mast(t('图形学团队实验','Team graphics project'),'3D Gaussian Splatting',p)+intro(p,p.title,caption)+gaussianCard()+
+        mast(t('团队实验','Team study'),'3D Gaussian Splatting',p)+heading+gaussianCard()+
         footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',actions)+'</article>';
     }
     if(p.id==='reconstruction'){
-      const caption=t('用 12 台同步相机的画面还原海面形状。选一帧，看模型重建的波峰比参考水面高还是低。','We rebuild the sea surface from 12 synchronized cameras. Pick a frame and see whether the reconstructed crest sits above or below the reference.');
+      const heading=studyIntro(p,p.title,
+        t('读研期间，我和导师、团队一起研究如何从多个视角重建海面，并预测接下来的波形。','In my graduate research, my advisor, our team and I study how to reconstruct the sea surface from multiple views and forecast its motion.'),
+        t('我生成训练数据、协助训练模型，并开发了评估重建误差的 OceanScope。','I generated training data, helped train the models and built OceanScope to measure reconstruction error.'),
+        t('选一帧，拖过波峰，看看它比参考水面高还是低。','Pick a frame and wipe across a crest to see where the reconstruction rises above or falls below the reference.'));
       return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research"'+showGroup('research')+'>'+
-        mast(p.label,recordsById[p.id],p)+intro(p,p.title,caption)+reconstructionEvidence()+
+        mast(p.label,recordsById[p.id],p)+heading+reconstructionEvidence()+
         '<div class="paper-card-foot">'+reconstructionEvidenceNotes()+footer('',open(p.href,t('看研究','Open study')))+'</div></article>';
     }
     const reel=p.id==='reel';
