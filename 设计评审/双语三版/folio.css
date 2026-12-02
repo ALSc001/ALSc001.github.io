@@ -816,7 +816,7 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
   .ocean-workbench .transport {display:grid;grid-template-columns:auto auto minmax(16px,1fr) auto auto;gap:5px;padding:2px 0}
   .ocean-workbench .transport input {min-width:0;width:100%}
   #oceanscope-card .viewer .switch-layer {margin:0}
-  .tool-workbench {--tool-stage-min:31.5rem}
+  .tool-workbench {--tool-stage-min:33rem}
 }
 @container (max-width:399px){
   #oceanscope-card .ocean-card-profile header {display:grid;grid-template-columns:minmax(0,1fr) auto}
