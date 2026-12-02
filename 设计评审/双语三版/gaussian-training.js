@@ -33,7 +33,7 @@ function gaussianTrainingStudy(medium){
   ]:[
     {title:t('锁住水面，轮换 64 个机位','Lock the water frame and cycle through 64 cameras'),
       sequence:['CAPTURE_CONTROL','SELECT_DATASET_VIEW','RENDER_CURRENT_VIEW'],
-      body:t('在 Solaris 的 CAPTURE_CONTROL 选 Water Frame，关掉 Animate Water，再切换 View。64 个机位沿用同一世界坐标。48 个用于训练，8 个用于验证，另 8 个预留作最终测试。','In Solaris, set Water Frame in CAPTURE_CONTROL, turn Animate Water off and change View. All 64 cameras keep their world coordinates. We used 48 views for training and eight for validation, with another eight reserved for final testing.'),
+      body:t('在 Solaris 里固定水面那一帧、暂停水面动画，再逐个切换相机。64 个机位共用同一世界坐标：48 个用于训练，8 个用于验证，另 8 个留作最终测试。','In Solaris, hold the water on one frame, pause its animation and step through the cameras. All 64 cameras share one world space. We used 48 views for training and eight for validation, with another eight reserved for final testing.'),
       image:'gaussian-training/water-rig',cap:t('按工程相机坐标绘制，连线标出验证机位 048。','Drawn from the rig in the project. The line marks validation camera 048.')},
     {title:t('每一帧单独打包','Build a separate dataset for every frame'),
       sequence:['Karma EXR','RGB + mask','COLMAP'],

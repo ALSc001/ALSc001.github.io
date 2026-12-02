@@ -150,7 +150,7 @@ function gaussianIntro(project){
     <div class="ocean-status"><span>${t('在研论文','Research in progress')}</span>${paperResultsLink('gaussian-conclusions')}</div>
     <h1>${project.title}</h1>
     <div class="gs-intro-copy">
-      <p class="gs-question">${t('把一团烟、一道浪从 Houdini 带进 Unreal，换成逐帧的三维高斯，能保留多少细节，又能省下多少渲染时间？我们用同一段模拟生成不同版本，在同一机位看画面，再分别测量运行开销。','How much of a smoke plume or a wave crest survives when we render it with 3D Gaussian splats, and how much render time do we save? We take the same Houdini simulation into Unreal, compare the versions from a matched camera, and time each one separately.')}</p>
+      <p class="gs-question">${t('三维高斯是用大量半透明的小椭球拼出画面的一种表示，适合实时渲染。把一团烟、一道浪从 Houdini 带进 Unreal，逐帧换成三维高斯后，能保留多少细节，又能省下多少渲染时间？我们用同一段模拟生成不同版本，在同一机位看画面，再分别测量运行开销。','3D Gaussian splats build an image from many small, soft, semi-transparent ellipsoids, which makes them fast to render in real time. How much of a smoke plume or a wave crest survives when we render it this way, and how much render time do we save? We take the same Houdini simulation into Unreal, compare the versions from a matched camera, and time each one separately.')}</p>
       <div class="paper-contribution"><h2>${t('我的工作','My contribution')}</h2>
         <p>${t('我在 Houdini 里制作烟雾和水体的模拟素材，渲染同步的多机位参考图，并为水面保存对应的相机和遮罩。我也搭建并验证了早期的烟雾高斯训练流程。Unreal 里的画面对照和性能评估由团队共同完成。','I built the smoke and water simulation assets in Houdini, rendered synchronized reference views, and exported the matching cameras and masks for the water. I also built and tested the early smoke splat training workflow. We compared the Unreal renders and evaluated the results as a team.')}</p>
       </div>
