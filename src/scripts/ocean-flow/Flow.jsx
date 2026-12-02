@@ -4,7 +4,6 @@ import flowStyle from '@xyflow/react/dist/style.css?inline';
 import localStyle from './flow.css?inline';
 import { modules, steps } from '../../data/oceanscope-guide';
 import FlowMap, { branches } from './FlowMap';
-import { ChapterDirectory, FilmDirectory } from './ChapterDirectory';
 import { HeightMap, Profile, Metrics, Axis } from './Inspectors';
 import { CaseFiles } from './CaseFiles';
 import { Surface, Timeline, TransectRange, Reading } from './Surface';
@@ -47,7 +46,16 @@ function Flow({ host }) {
     [error, setError] = useState(false),
     [attempt, retry] = useState(0);
   const fields = cachedFrame(media, state.frame);
-  const mapDetails = useRef(null);
+  const [smallScreen, setSmallScreen] = useState(() => matchMedia('(max-width: 959px)').matches);
+  const [mapOpen, setMapOpen] = useState(false);
+  const mapToggle = useRef(null);
+  const casePane = useRef(null);
+  useEffect(() => {
+    const mediaQuery = matchMedia('(max-width: 959px)');
+    const resize = () => setSmallScreen(mediaQuery.matches);
+    mediaQuery.addEventListener('change', resize);
+    return () => mediaQuery.removeEventListener('change', resize);
+  }, []);
   const lastSave = useRef(null),
     hasChanged = useRef(false);
   useEffect(() => {
@@ -245,7 +253,6 @@ function Flow({ host }) {
   return (
     <div className="os-flow">
       <style>{css}</style>
-      <FilmDirectory host={host} lang={lang} />
       <p className="os-intro">
         {tr(
           '同一时刻，模型把这处波峰重建得偏高还是偏低？选一帧对照模拟水面和重建水面，再沿剖面检查偏差有多大。',
@@ -253,29 +260,28 @@ function Flow({ host }) {
         )}
       </p>
       <div className="os-workbench">
-        <ChapterDirectory lang={lang} step={step} branchLabel={branch && current.title[idx]} onSelect={n => select(String(n))}>
-          <details className="os-full-map" ref={mapDetails}>
-            <summary>{tr('看完整流程', 'Show workflow map')}</summary>
-            <FlowMap
-              lang={lang}
-              selected={selected}
-              onChoose={(id) => {
-                select(id);
-                requestAnimationFrame(() => {
-                  const details = host.querySelector('.os-node-demo');
-                  if (!details) return;
-                  const top = details.getBoundingClientRect().top;
-                  const offset = parseFloat(getComputedStyle(details).scrollMarginTop);
-                  if (top < offset - 2 || top > innerHeight * 0.45) {
-                    details.scrollIntoView({ block: 'start' });
-                  }
-                  if (matchMedia('(max-width: 959px)').matches) details.focus({ preventScroll: true });
-                });
-              }}
-            />
-          </details>
-        </ChapterDirectory>
-        <section className="os-node-demo" aria-label={tr('当前节点演示', 'Selected node demo')} tabIndex={-1}>
+        <nav className="os-map-rail" aria-label={tr('流程地图', 'Workflow map')}>
+          <button type="button" className="os-map-toggle" ref={mapToggle}
+            aria-controls="os-map-content" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)}>
+            <strong>{tr('流程地图', 'Workflow map')}</strong>
+            <span>{branch ? current.title[idx] : String(step).padStart(2, '0') + ' · ' + entry.name[idx]}</span>
+            <span aria-hidden="true">{mapOpen ? '▴' : '▾'}</span>
+          </button>
+          <div id="os-map-content" hidden={smallScreen && !mapOpen}>
+            {(!smallScreen || mapOpen) && <FlowMap lang={lang} selected={selected} onChoose={(id) => {
+              select(id);
+              if (smallScreen) setMapOpen(false);
+              requestAnimationFrame(() => {
+                const pane = casePane.current;
+                if (!pane) return;
+                if (smallScreen) pane.focus({ preventScroll: true });
+                if (smallScreen || pane.getBoundingClientRect().top < parseFloat(getComputedStyle(pane).scrollMarginTop) - 2)
+                  pane.scrollIntoView({ block: 'start' });
+              });
+            }} />}
+          </div>
+        </nav>
+        <section ref={casePane} className="os-node-demo" aria-label={tr('当前节点演示', 'Selected node demo')} tabIndex={-1}>
           <div className="os-pane-heading">
             <h3>{tr('案例操作', 'Interactive case')}</h3>
             <span className="os-meta">
@@ -289,12 +295,12 @@ function Flow({ host }) {
               type="button"
               className="os-back-map"
               onClick={() => {
-                const directory = mapDetails.current.closest('.os-directory');
-                directory.querySelector('.os-directory-toggle').focus({ preventScroll: true });
-                directory.scrollIntoView({ block: 'start' });
+                setMapOpen(true);
+                mapToggle.current.focus({ preventScroll: true });
+                mapToggle.current.parentElement.scrollIntoView({ block: 'start' });
               }}
             >
-              ↑ {tr('目录', 'Chapters')}
+              ↑ {tr('流程地图', 'Workflow map')}
             </button>
             <label>
               {tr('跳至', 'Jump to')}{' '}
