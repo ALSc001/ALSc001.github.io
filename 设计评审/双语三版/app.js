@@ -195,7 +195,7 @@ function sectionPage(){
   if(page==='cv')return crumb+'<div class="section-split"><aside><h1>'+t('个人履历','Curriculum Vitae')+'</h1><p>ALSc001 · '+t('FX 艺术家与图形学研究者','FX Artist &amp; Graphics Researcher')+'</p></aside><section><h2>'+t('项目与研究','Projects and research')+'</h2><div class="study-list"><a href="'+routes('tools','a')+'">Ocean Parameter Lab →</a><a href="'+routes('ocean','b')+'">OceanScope →</a><a href="'+routes('research','b')+'">'+t('在研课题','Ongoing research')+' →</a></div></section></div>';
   return crumb+'<div class="section-split"><aside><h1>'+t('FX 作品集','FX Portfolio')+'</h1><p>'+t('个人 Reel 与镜头拆解','Personal reel and shot breakdowns')+'</p></aside><section><h2>'+t('镜头拆解预览','Shot breakdown preview')+'</h2><p class="lead">'+t('片单筹备中。先用示意海面体验镜头时间轴。','The reel is in preparation. Explore the shot timeline with a schematic ocean surface.')+'</p>'+viewer()+'</section></div>';
 }
-function render(){
+function render(toolReadingTop=null){
   release();release=()=>{};
   if(layout==='folio'){
     const ivory=query.get('paper')==='ivory';
@@ -239,7 +239,9 @@ function render(){
     const bounds=paper?.getBoundingClientRect();
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
     const projectContents=['rbd','procedural','commercial','kia','apple','edge'].includes(page);
-    const tocSpace=projectContents?(paper?.querySelector('.paper-toc-toggle')?.offsetHeight??0)+18:1;
+    const toolContents=paper?.classList.contains('tool-layout');
+    const readingBar=paper?.querySelector(toolContents?'.paper-toc':'.paper-toc-toggle');
+    const tocSpace=toolContents||projectContents?(readingBar?.offsetHeight??0)+18:1;
     let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
       :null;
@@ -261,13 +263,13 @@ function render(){
       if(rect.bottom>mastHeight+tocSpace&&rect.top<innerHeight)reading='#'+section.id;
       else kiaState.section=reading.slice(1);
     }
-    const keepOffset=(page==='f1160'||projectContents)&&reading&&reading!=='#kia-credits';
+    const keepOffset=(page==='f1160'||projectContents||toolContents)&&reading&&reading!=='#kia-credits';
     const filmTop=keepOffset?document.getElementById(reading.slice(1)).getBoundingClientRect().top:null;
     lang=lang==='zh'?'en':'zh';
     try{localStorage.setItem('als-design-language',lang);}catch{}
     updateAddress();
     if(reading&&location.protocol!=='file:')history.replaceState(history.state,'',reading);
-    render();root.querySelector('[data-language]').focus({preventScroll:true});
+    render(toolContents?filmTop:null);root.querySelector('[data-language]').focus({preventScroll:true});
     if(reading){
       const section=document.getElementById(reading.slice(1));
       if(filmTop!==null&&section)window.scrollBy({top:section.getBoundingClientRect().top-filmTop,behavior:'instant'});
@@ -315,7 +317,8 @@ function render(){
     const stopCharacters=characters?wireF1160Characters(characters):null;
     const stopChapters=wireChapterPlayers(),stopFilms=wireFullFilms();
     const stopLab=root.querySelector('[data-lab-guide]')?wireParameterGuide():null;
-    const stopPaper=inverseLab?wirePaperContents(root.querySelector('.paper-toc')):null;
+    const outline=root.querySelector('.inverse-paper .paper-toc, .tool-layout .paper-toc');
+    const stopPaper=outline?.closest('.tool-layout')?wireToolContents(outline,toolReadingTop):outline&&wirePaperContents(outline);
     const sweep=root.querySelector('[data-ocean-sweep]');
     const stopSweep=sweep?wireOceanSweep(sweep):null;
     release=()=>{stopCharacters?.();stopPaper?.();stopSweep?.();stopLab?.();stopFilms();stopChapters();previous();stopMini();inverse?.dispose();stopLinks()};

@@ -458,7 +458,7 @@ function paperContents(groups=[
     ['houdini-solver',t('Houdini 求解器实验','Houdini solver study')],
     ['study-materials',t('研究资料','Research materials')]
   ],title){
-  const link=([id,label])=>`<a data-astro-reload href="#${id}">${label}</a>`;
+  const link=([id,label])=>`<a data-astro-reload href="#${id}"><span>${label}</span></a>`;
   return `<nav class="paper-toc" aria-label="${title??t('论文目录','Paper contents')}">
     <div class="paper-toc-title">${title??t('论文目录','Contents')}</div>
     <button class="paper-toc-toggle" type="button" aria-expanded="false" aria-controls="paper-toc-list"><span>${t('目录','Contents')}</span><strong data-toc-current></strong><span class="paper-toc-chevron" aria-hidden="true">⌄</span></button>
@@ -891,6 +891,8 @@ function wirePaperContents(nav,revealHidden){
     section.dataset.paperStop='';section.tabIndex=-1;
     return {link,section};
   });
+  const layout=nav.closest('.paper-layout');
+  const tool=layout.classList.contains('tool-layout');
   let marked=null,frame=0;
   function mark(entry){
     if(entry===marked)return;
@@ -904,7 +906,9 @@ function wirePaperContents(nav,revealHidden){
   }
   function sync(){
     frame=0;
-    const line=mast.getBoundingClientRect().height+toggle.offsetHeight+18;
+    const barHeight=tool?nav.offsetHeight:toggle.offsetHeight;
+    if(tool)layout.style.setProperty('--tool-nav-height',barHeight+'px');
+    const line=mast.getBoundingClientRect().height+barHeight+18;
     let here=entries[0];
     for(const entry of entries){
       if(!entry.section.getClientRects().length)continue;
@@ -953,6 +957,7 @@ function wirePaperContents(nav,revealHidden){
   window.addEventListener('popstate',onHash);
   window.addEventListener('scroll',queue,{passive:true});
   const resize=new ResizeObserver(queue);resize.observe(body);resize.observe(mast);
+  if(tool)resize.observe(nav);
   mark(entries[0]);onHash();
   return ()=>{
     resize.disconnect();cancelAnimationFrame(frame);

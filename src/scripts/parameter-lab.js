@@ -8,9 +8,11 @@ function parameterLabHub() {
     ['ocean', 'parameter-lab/ocean-panel.webp', t('从海面运动估计振幅、风速和风向，再用同一帧检验五组回放。','Estimate amplitude, wind speed and direction from moving water, then compare five replays at the same instant.')],
     ['milk', 'parameter-lab/milk-panel.webp', t('从 A 机估计喷口偏移，再用独立的 D 机检查奶流落在杯沿的哪里。','Estimate nozzle offset from camera A, then use camera D to check where the stream meets the rim.')]
   ];
-  return `<header class="case-head ocean-head"><h1 translate="no">Fluid Parameter Lab</h1><p>${t('同一个 Houdini 面板，两种反推模拟参数的实验。选择一种流体开始。','Two experiments in one Houdini panel. Choose a fluid to trace how video becomes simulation settings.')}</p></header>
-    <nav class="lab-options" aria-label="${t('选择材料与实验','Choose a material and experiment')}">${cards.map(([key,image,description])=>
-      `<a href="${routes(labPages[key])}"><img src="${archiveAsset(image)}" alt="" width="640" height="350"><h2>${labName(key)} <span aria-hidden="true">→</span></h2><p>${description}</p></a>`).join('')}</nav>`;
+  return toolLayout([
+    ['lab-overview',t('工具简介','Overview')],['lab-experiments',t('选择实验','Experiments')]
+  ],`<header class="case-head ocean-head" id="lab-overview"><h1 translate="no">Fluid Parameter Lab</h1><p>${t('同一个 Houdini 面板，两种反推模拟参数的实验。选择一种流体开始。','Two experiments in one Houdini panel. Choose a fluid to trace how video becomes simulation settings.')}</p></header>
+    <nav id="lab-experiments" class="lab-options" aria-label="${t('选择材料与实验','Choose a material and experiment')}">${cards.map(([key,image,description])=>
+      `<a href="${routes(labPages[key])}"><img src="${archiveAsset(image)}" alt="" width="640" height="350"><h2>${labName(key)} <span aria-hidden="true">→</span></h2><p>${description}</p></a>`).join('')}</nav>`);
 }
 
 function milkPart(part) {
@@ -34,16 +36,23 @@ function parameterBranch(medium) {
   const progress=ocean?t('P05 已记录五组可回放参数，每组有 96 个配对采样。C3 与 C5 的平均频谱误差为 12.31% 和 12.38%。目前可逐帧复查局部波峰与整段评分。','P05 has five recorded settings with 96 paired samples each. C3 and C5 have mean spectral errors of 12.31% and 12.38%. The viewer exposes both local crest differences and scores over the full sequence.'):
     t('v005 已完成十次独立 FLIP 模拟，按模拟划分为六组训练、两组验证、两组留出。两个留出位置的平均绝对误差为 0.0330 mm。p10 已独立重算并从 D 机检验，实拍迁移仍待验证。','Version 005 has ten independent FLIP solves, split by simulation into six training, two validation and two held-out cases. Mean absolute position error on the two held-out cases was 0.0330 mm. The p10 replay was independently simulated and checked in camera D. Evaluation on filmed pours is pending.');
   const pdf=ocean?'inverse-zh.pdf':'artist-study.pdf';
-  return `<nav class="lab-breadcrumb"><a href="${routes('tools')}">← Fluid Parameter Lab</a><a href="${routes(labPages[other])}">${labName(other)} →</a></nav>
-    <header class="case-head ocean-head lab-head"><h1>${labName(medium)}</h1><h2>${question}</h2><p>${intro}</p></header>
-    ${ocean?`<nav class="lab-contents" aria-label="${t('本页导航','On this page')}"><a href="#ocean-data">${t('看参数与海面','View the parameter footage')}</a><a href="#p05-flow">${t('进入分步案例','Open the guided case')} ↓</a><a href="#native-walkthrough">${t('看面板导览','Watch the panel tour')}</a><a data-fixed-view href="${routes('home')}#p05-replay">${t('自由对照回放','Explore replays')}</a></nav>`:`<nav class="lab-contents" aria-label="${t('本页导航','On this page')}"><a href="#milk-gallery">${t('看位置对照','Compare nozzle positions')}</a><a href="#milk-workflow">${t('看面板导览','Watch the panel tour')}</a><a href="#milk-case">${t('进入八步案例','Open the eight-step case')}</a><a href="#milk-field">${t('实拍准备','Filmed takes')}</a></nav>`}
-    <section class="lab-status"><div><h2>${t('所属研究','Research')}</h2><p>${t('海洋与牛奶参数反演','Ocean and milk parameter inference')}</p><a href="${routes('research',edition,'inverse')+(ocean?'#inverse-replay':'#milk-study')}">${t('查看在研论文与实验','Read the research and experiments')} →</a><a href="${archiveAsset('studies/'+pdf)}" target="_blank" rel="noopener">${ocean?t('海浪参数反演报告 · 中文 PDF','Wave inference report · Chinese PDF'):t('艺术家调参与 Studio B 实验设计 · 英文 PDF','Artist tuning and Studio B study design · English PDF')} ↗</a></div>
+  const chapters=[
+    ['lab-overview',t('实验简介','Overview')],
+    ['lab-progress',t('研究进度','Research progress')],
+    ocean?['ocean-data',t('海浪参数对照','Wave settings')]:['milk-gallery',t('喷口位置对照','Nozzle positions')],
+    [ocean?'native-walkthrough':'milk-workflow',t('面板导览','Panel tour')],
+    [ocean?'p05-flow':'milk-case',t('八步案例','Guided case')]
+  ];
+  if(!ocean)chapters.push(['milk-field',t('实拍准备','Filmed pours')]);
+  return `<nav class="lab-breadcrumb"><a href="${routes('tools')}">← Fluid Parameter Lab</a><a href="${routes(labPages[other])}">${labName(other)} →</a></nav>`+toolLayout(chapters,
+    `<header id="lab-overview" class="case-head ocean-head lab-head"><h1>${labName(medium)}</h1><h2>${question}</h2><p>${intro}</p></header>
+    <section id="lab-progress" class="lab-status"><div><h2>${t('所属研究','Research')}</h2><p>${t('海洋与牛奶参数反演','Ocean and milk parameter inference')}</p><a href="${routes('research',edition,'inverse')+(ocean?'#inverse-replay':'#milk-study')}">${t('查看在研论文与实验','Read the research and experiments')} →</a><a href="${archiveAsset('studies/'+pdf)}" target="_blank" rel="noopener">${ocean?t('海浪参数反演报告 · 中文 PDF','Wave inference report · Chinese PDF'):t('艺术家调参与 Studio B 实验设计 · 英文 PDF','Artist tuning and Studio B study design · English PDF')} ↗</a></div>
     <div><h2>${t('目前进度','Current progress')}</h2><p>${progress}</p></div></section>
     ${ocean?oceanSweepGallery():milkPart('gallery')}
     ${parameterGuide(medium)}
     ${ocean?`<section id="p05-flow" class="p05-workflow ocean-steps-entry"><h2>${t('跟做一次海浪参数反演','Work through a sea-state estimate')}</h2><p>${t('用 P05 的参考海面回答一个问题：哪组 Houdini 参数值得保留？从载入样本开始，比较同一处波峰，最后把你的判断存成一份案例记录。','Which Houdini settings would you keep for P05? Load the reference, compare a crest at the same instant, and save your choice with the measurements that support it.')}</p><p05-case-flow lang="${lang}" data-base="${archiveAsset('')}" data-records='${JSON.stringify(records)}' data-spectrum='${JSON.stringify(inverseSpectrum)}'><a data-fixed-view href="${routes('home')}#p05-replay">${t('查看 P05 配对回放','Open the P05 replay viewer')} →</a></p05-case-flow></section>`:''}
     ${ocean?'':milkPart('case')+milkPart('field')}
-    <nav class="case-path-links"><a ${ocean?'':'class="case-next"'} href="${routes(labPages[other])}">${labName(other)} →</a>${ocean?`<a class="case-next" data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · 00:29 →</a>`:''}<a href="${routes('cv')}">CV →</a></nav>`;
+    <nav class="case-path-links"><a ${ocean?'':'class="case-next"'} href="${routes(labPages[other])}">${labName(other)} →</a>${ocean?`<a data-fixed-view href="${routes('home')}#p05-replay">${t('自由对照回放','Explore replays')} →</a><a class="case-next" data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · 00:29 →</a>`:''}<a href="${routes('cv')}">CV →</a></nav>`);
 }
 
 function guideFigure(medium, step) {

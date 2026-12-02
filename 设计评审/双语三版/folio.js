@@ -523,15 +523,60 @@ function wireChapterPlayers(){
   });
   return ()=>releases.forEach(fn=>fn());
 }
+function toolLayout(chapters,content){
+  return `<div class="paper-layout tool-layout">${paperContents(chapters,t('本页目录','On this page'))}<div class="paper-body">${content}</div></div>`;
+}
+function wireToolContents(nav,initialTop){
+  const stopContents=wirePaperContents(nav);
+  const body=nav.nextElementSibling;
+  let watch=null;
+  function stopWatching(){watch?.disconnect();watch=null}
+  function followAnchor(top){
+    stopWatching();
+    const target=document.getElementById(location.hash.slice(1));
+    if(!target||!body.contains(target))return;
+    // A milk gallery or workflow above a deep link is initially empty while React loads.
+    const pending=[...body.querySelectorAll('milk-lab-part:empty')].filter(host=>
+      host.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING);
+    if(!pending.length)return;
+    watch=new MutationObserver(()=>{
+      if(!target.isConnected){stopWatching();return}
+      const position=top??parseFloat(getComputedStyle(target).scrollMarginTop);
+      window.scrollBy({top:target.getBoundingClientRect().top-position,behavior:'instant'});
+      if(pending.every(host=>host.firstElementChild))stopWatching();
+    });
+    pending.forEach(host=>watch.observe(host,{childList:true}));
+  }
+  const controller=new AbortController(),options={passive:true,signal:controller.signal};
+  window.addEventListener('hashchange',()=>{
+    const target=document.getElementById(location.hash.slice(1));
+    if(target?.hasAttribute('data-paper-stop')&&body.contains(target)){
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    followAnchor(null);
+  },options);
+  for(const event of ['pointerdown','wheel','touchmove','keydown']){
+    window.addEventListener(event,stopWatching,options);
+  }
+  followAnchor(initialTop);
+  return ()=>{controller.abort();stopWatching();stopContents()};
+}
 function oceanCase(){
   const status=t('公开演示','Public demo');
   const lead=t('同一片海面，重建保留了哪些波峰？逐帧对照参考水面与重建结果。','Which crests survive reconstruction? Compare the reference and reconstructed surfaces, one frame at a time.');
-  return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span></div>'+
+  const content='<header id="ocean-overview" class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span></div>'+
     '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a class="case-next" href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
-    (typeof oceanResearchFigures==='undefined'?'':'<section class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
+    (typeof oceanResearchFigures==='undefined'?'':'<section id="ocean-observations" class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
     chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),'oceanscope-guide/tool-demo',
       typeof oceanCaseSteps==='undefined'?[[0,'Gentle · F1049',lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
     (siteBuild?'<section id="ocean-flow" class="ocean-steps-entry"><h2>'+t('波峰测量流程','Crest measurement workflow')+'</h2><ocean-case-flow lang="'+lang+'" data-media="'+archiveAsset('oceanscope-guide/')+'"><a href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-0">'+t('打开逐步图解','Open the illustrated walkthrough')+' →</a></ocean-case-flow></section>':'');
+  if(!siteBuild)return content;
+  return toolLayout([
+    ['ocean-overview',t('工具简介','Overview')],
+    ['ocean-observations',t('测量原理','Measurement method')],
+    ['ocean-workflow',t('工具演示','Video walkthrough')],
+    ['ocean-flow',t('波峰测量流程','Crest measurement')]
+  ],content);
 }
 
 const p05Pair={other:4,difference:false,side:'a'};

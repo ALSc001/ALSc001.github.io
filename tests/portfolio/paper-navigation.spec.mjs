@@ -73,3 +73,24 @@ test('the milk paper keeps its Houdini view when changing language', async ({ pa
   await pipeline.getByRole('button', { name: /合并五帧/ }).click();
   await expect(pipeline.locator('.chapter-note:visible')).toContainText('+4.1158 mm');
 });
+
+test('a tool chapter stays in view after a language switch', async ({ page, isMobile }) => {
+  await page.goto('/projects/parameter-lab-milk.html?lang=en#milk-gallery');
+  const toc = page.getByRole('navigation', { name: 'On this page' });
+  const active = page.locator('.tool-layout .paper-toc [aria-current="location"]');
+  await expect(active).toHaveAttribute('href', '#milk-gallery');
+  if (isMobile) await toc.getByRole('button').click();
+  await toc.getByRole('link', { name: 'Panel tour' }).click();
+  await expect(active).toHaveAttribute('href', '#milk-workflow');
+  await page.goBack();
+  await expect(active).toHaveAttribute('href', '#milk-gallery');
+  await page.goForward();
+  await expect(active).toHaveAttribute('href', '#milk-workflow');
+  await page.locator('[data-language]').click();
+  await expect(active).toHaveText('面板导览');
+  await expect(page.locator('#milk-workflow h2')).toBeInViewport();
+  expect(await page.locator('#milk-workflow').evaluate(section => {
+    const bar = document.querySelector('.tool-layout .paper-toc');
+    return section.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1;
+  })).toBe(true);
+});
