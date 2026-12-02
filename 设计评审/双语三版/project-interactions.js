@@ -161,7 +161,7 @@ function loadFolioState(){
     archiveCuts.rbd=bounded('rbdCut',0,100,50);
   }
   if(page==='home'||fromFilmTile){
-    const entryFrame=fromFilmTile?bounded('shotFrame',1,101,51):51;
+    const entryFrame=fromFilmTile?bounded('shotFrame',1,101,13):13;
     archiveFrames.f1160=bounded('filmFrame',1,101,entryFrame);
     archiveCuts.f1160=bounded('filmCut',0,100,50);
   }
@@ -282,7 +282,7 @@ function visitURL(href){
     gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    filmFrame:homeArchive&&archiveFrames.f1160!==51?archiveFrames.f1160:null,rbdFrame:homeArchive&&archiveFrames.rbd!==30?archiveFrames.rbd:null,
+    filmFrame:homeArchive&&archiveFrames.f1160!==13?archiveFrames.f1160:null,rbdFrame:homeArchive&&archiveFrames.rbd!==30?archiveFrames.rbd:null,
     filmCut:homeArchive&&archiveCuts.f1160!==50?archiveCuts.f1160:null,rbdCut:homeArchive&&archiveCuts.rbd!==50?archiveCuts.rbd:null,
     waveIndex:homeArchive&&inverseCardState.index!==48?inverseCardState.index:null,waveView:homeArchive&&inverseCardState.difference?'delta':null,
     p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
