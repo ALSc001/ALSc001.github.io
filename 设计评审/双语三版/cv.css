@@ -48,7 +48,6 @@
   .cv-actions {grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
   .cv-actions :is(a,button) {padding:7px 9px}
   .cv-columns {display:flex;flex-direction:column;gap:28px}
-  .cv-main {order:-1}
 }
 @page cvResume {size:A4;margin:14mm 16mm}
 @media print {
@@ -184,7 +183,7 @@
   @page cvResume {size:A4;margin:8mm 9mm}
   .cv-head {padding-bottom:1.5mm}
   .cv-reel-row h2 {flex:0 0 23mm;min-width:0}
-  .cv-columns {grid-template-columns:.84fr 1.16fr;margin-top:2mm;row-gap:2mm}
+  .cv-columns {grid-template-columns:1.05fr 1fr;margin-top:2mm;row-gap:2mm}
   .cv-skills dt,.cv-skills dd {display:inline}
   .cv-skills dt {margin-right:1mm}
   .cv-skills dl {line-height:1.18}
@@ -211,16 +210,15 @@
 .cv-client-work dt {color:var(--muted)}
 .cv-client-work dd {margin:0}
 .cv-client-work a {color:var(--blue);text-underline-offset:.18em}
-.cv-volunteering {scroll-margin-top:calc(var(--mast-size,60px) + 12px);padding-top:18px;border-top:1px solid var(--rule)}
+.cv-volunteering {scroll-margin-top:calc(var(--mast-size,60px) + 12px);margin-block-start:28px}
 .cv-volunteering h2 small {margin-inline-start:.5em;vertical-align:middle;font:12px var(--folio-meta);letter-spacing:.04em;color:var(--muted)}
-.cv-volunteering dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0}
+.cv-volunteering dl {margin:0}
 .cv-volunteering dl div {padding:12px 0;border-top:1px solid var(--edge)}
 .cv-volunteering dt {font:500 18px/1.3 var(--serif)}
 .cv-volunteering dd {margin:4px 0 0;color:var(--muted);font:15px/1.4 var(--serif)}
 .cv-volunteering dd span {white-space:nowrap}
 @media(max-width:620px){
   .cv-client-work > div {grid-template-columns:minmax(4.8em,auto) minmax(0,1fr);gap:8px}
-  .cv-volunteering dl {grid-template-columns:1fr}
 }
 @media print {
   .cv-client-work {margin:.6mm 0 0;font:9pt/1.18 var(--serif)}
@@ -239,10 +237,11 @@
   .cv-skills dl,.cv-position,.cv-entry {font-size:9pt;line-height:1.22}
   .cv-skills dl div {padding:.15mm 0}
   .cv-position {padding:.5mm 0}
-  .cv-volunteering {padding:1mm 0 0;break-inside:avoid}
-  .cv-volunteering dl {grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm}
-  .cv-volunteering dl div {padding:.8mm 0 0}
-  .cv-volunteering dt {font-size:9pt;line-height:1.15}
-  .cv-volunteering dd {margin:.6mm 0 0;font-size:8.5pt;line-height:1.18}
+  .cv-volunteering {margin-block-start:2mm;break-inside:avoid}
+  .cv-volunteering dl {display:block}
+  .cv-volunteering dl div {padding:.45mm 0}
+  .cv-volunteering dt {display:inline;font-size:9pt;line-height:1.15}
+  .cv-volunteering dd {display:inline;margin:0;font-size:8.5pt;line-height:1.18}
   .cv-volunteering h2 small {font-size:8pt}
+  html:lang(en) .cv-sheet {zoom:.97}
 }

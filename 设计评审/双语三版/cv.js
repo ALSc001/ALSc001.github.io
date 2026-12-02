@@ -117,7 +117,7 @@ function cvPage(){
       },
       {
         id:'gaussian',title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),kind:'Unreal Engine',
-        credit:t('我在 Houdini 生成烟雾与水体的多视角训练数据，<mark>完成首次烟雾高斯拟合</mark>，并参与在 Unreal 里比较实时渲染的画质和速度。','I generated multiview smoke and water training data in Houdini, <mark>trained my first Gaussian smoke fit</mark> and helped compare real-time image quality and speed in Unreal.'),
+        credit:t('我在 Houdini 生成烟雾与水体的多视角训练数据，完成了我的首次烟雾高斯拟合，并与团队在 Unreal 中比较实时渲染的画质和速度。','I generated multiview smoke and water training data in Houdini, trained my first Gaussian representation of smoke and worked with the team in Unreal to compare image quality and rendering speed.'),
         detail:t('在同一机位比较薄烟边缘和水面反光，同时看每种表示的 GPU 耗时。','Compare smoke edges and water reflections from the same camera, alongside each representation’s GPU time.'),
         links:[[t('研究页面','Study'),routes('research',edition,'gaussian')],[t('研究片段','Reel chapter'),cvDemoURL('gaussian')]]
       }
@@ -140,8 +140,10 @@ function cvPage(){
       {
         id:'hero',title:t('凸变英雄X','To Be Hero X'),kind:'2025 · Bilibili',
         role:t('动画制作','Animation'),
+        intro:t('在这部超级英雄动画中，公众的信任决定英雄的能力。剧集在国内由哔哩哔哩播出，在海外上线 Crunchyroll。','In this series, public trust gives heroes their powers. It streams on Bilibili in China and on Crunchyroll internationally.'),
+        detail:t('哔哩哔哩与 Aniplex 联合出品。早期预告在国内引发讨论，项目随后亮相 AnimeJapan 2023。','Bilibili and Aniplex co-produced the series. Early footage drew attention in China before the project was presented at AnimeJapan 2023.'),
         credit:t('我为作品集所示片段设计了动态图形和片名动画。','I designed the motion graphics and animated title for the excerpt shown in my portfolio.'),
-        links:[[t('看片名动画','Watch the title animation'),routes('motion')+'#title-animation']]
+        links:[[t('看我的片名动画','My title animation'),routes('motion')+'#title-animation'],[t('官方预告 · 2022','Official trailer · 2022'),'https://www.youtube.com/watch?v=DY-0ntGxoPo']]
       },
       {
         id:'light',title:t('哔哩哔哩寻光计划','Lightseeker Project'),kind:'2023 · Bilibili',
@@ -162,10 +164,10 @@ function cvPage(){
   const skills=[
     [t('特效制作','FX production'),t('Houdini / VEX、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini / VEX, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
     [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')],
-    [t('编程','Programming'),t('用 Python 和 PyTorch 训练、评估一维卷积神经网络，从视频中估计参数。','Train and evaluate 1D CNNs in Python and PyTorch to estimate parameters from video.')]
+    [t('编程','Programming'),t('Python、PyTorch、Houdini VEX','Python, PyTorch, Houdini VEX')]
   ];
   const education=[
-    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士 · 预计 2027.05','MS, Visualization · expected May 2027')],
+    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士（论文型） · 预计 2027.05','M.S. in Visualization (Thesis) · expected May 2027')],
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
     [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
   ];
@@ -183,7 +185,7 @@ function cvPage(){
   ];
   const experience=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),'2025.08–',t('在研究部（Division of Research）的科研传播团队工作。','Research Communications team, Division of Research.')],
-    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('在腾讯互动娱乐事业群（IEG），为一个 AI 平台探索设计方案。','At Tencent Games (IEG), I explored design options for an AI platform.')],
+    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('我为腾讯互动娱乐事业群（IEG）的 AI 平台探索设计方案，并制作视觉设计素材。','At Tencent Games (IEG), I explored design directions for an AI platform and created visual assets for it.')],
     ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('动态设计团队 · 上海','Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
     [t('新华社','Xinhua News Agency'),t('后期制作实习生','Post-production intern'),t('北京','Beijing'),'2021.07–2021.08',
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《追光：东京之路》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
@@ -209,7 +211,12 @@ function cvPage(){
     ${cvReels()}
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
-      <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
+      <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <section class="cv-volunteering" id="cv-volunteering" aria-labelledby="cv-volunteering-title">
+      <h2 id="cv-volunteering-title">${t('志愿者经历','Volunteering')} <small>2023</small></h2>
+      <dl>${volunteering.map(([event,months,role])=>`<div><dt>${event}</dt><dd><span>${months}</span> · ${role}</dd></div>`).join('')}</dl>
+    </section>
+    </aside>
     <div class="cv-main"><section class="cv-experience" id="cv-experience" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
       ${experience.map(([employer,role,context,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role"><mark>${role}</mark> · ${context?context+' · ':''}${dates}</p>${Array.isArray(work)
         ? `<dl class="cv-client-work">${work.map(([sector,credit])=>`<div><dt>${sector}</dt><dd>${credit}</dd></div>`).join(' ')}</dl>`
@@ -222,10 +229,7 @@ function cvPage(){
           ${awards?`<span class="cv-awards">${awards}</span>`:''}</summary>
         <div class="cv-detail">${detail?`<p>${detail}</p>`:''}${links.map(([label,href])=>`<a data-fixed-view href="${href}">${label} →</a>`).join(' ')}</div></details>`).join('')}</div></section>`).join('')}<span class="visually-hidden" data-cv-status role="status"></span>
     </section></div></div>
-    <section class="cv-volunteering" id="cv-volunteering" aria-labelledby="cv-volunteering-title">
-      <h2 id="cv-volunteering-title">${t('志愿者经历','Volunteering')} <small>2023</small></h2>
-      <dl>${volunteering.map(([event,months,role])=>`<div><dt>${event}</dt><dd><span>${months}</span> · ${role}</dd></div>`).join('')}</dl>
-    </section></article>`;
+    </article>`;
 }
 
 function wireCV(sheet){
