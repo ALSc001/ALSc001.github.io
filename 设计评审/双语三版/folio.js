@@ -65,9 +65,9 @@ function folioFooter(){
 function folioHero(){
   const name=[...'ALSc001'].map((c,i)=>'<span style="--order:'+i+'">'+c+'</span>').join('');
   const entrance=introSeen?'':' enter';introSeen=true;
-  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · '+t('VFX 艺术家 · 图形学研究生','VFX Artist · Graphics Grad Student')+'</p>'+
+  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> <span class="artist-identities"><a href="'+routes('vfx')+'">'+t('VFX 艺术家','VFX Artist')+'</a><a href="'+(siteBuild?'#current-studies':routes('home').replace(/&filter=[^&]*/,'')+'&filter=research#work')+'">'+t('可视化硕士研究生','Master’s Student in Visualization')+'</a></span></p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
-    '<p class="artist-bio">'+homeBioLead()+t('在团队的海洋研究中，我生成训练数据，帮助模型从多个机位的画面还原海面、预测接下来的浪。我也开发工具检查重建准不准，并在 Houdini 里重放模拟，验证 AI 从参考视频推算出的参数。',' On our team’s ocean research, I generate training data that teaches a model to rebuild the sea surface from several cameras and predict the next waves. I also build tools to check those reconstructions, and replay Houdini simulations to test the parameters AI reads from reference footage.')+'</p>'+
+    '<div class="artist-bio"><p>'+homeBioLead()+'</p><p>'+t('我为团队生成多视角海洋训练数据，用来重建和预测海面。我也开发了 OceanScope 来评估重建误差，并用自己的 Houdini 插件回放 AI 从参考视频推算的参数，看看模拟能否还原片中的运动。','I generate multiview training data for our team’s ocean reconstruction and forecasting research. I built OceanScope to measure reconstruction errors and a Houdini plug-in to replay the settings AI infers from reference footage.')+'</p></div>'+
     (siteBuild?document.getElementById('home-entries-'+lang).innerHTML:
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+
     '<a href="#contact">'+t('联系我','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('看履历','View CV')+' →</a>'+
@@ -85,7 +85,7 @@ function archiveCard(){
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
     <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
-      <p>${t('这三支作品集收录了我做的 Houdini 特效、角色和广告镜头，以及片名动画和产品动效。','I put together three reels of my work in Houdini effects, character and commercial CG, and motion design for titles and products.')}</p>
+      <p>${t('这里收录了我的 FX Demo Reel、CG Demo Reel 和 Motion Graphics Demo Reel。','Here are my FX Demo Reel, CG Demo Reel and Motion Graphics Demo Reel.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div>
       <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
@@ -98,7 +98,7 @@ function archiveProjects(){
   return [
     {id:'f1160',title:'F1160',shot:'f1160-shot2',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
       cues:[{frame:13,label:t('双机同框','Both robots'),image:'fx/f1160-shot2-frame13.webp'}],
-      note:t('这是我 2022 年毕业短片里机器人抬头的一幕。我做了头部模型和抬头的动画，也画了额头金属上的划痕。','In this shot from my 2022 graduation film, the robot raises its head. I modeled the head, painted the scratches on its forehead and animated the movement.'),
+      note:t('这是我 2022 年毕业短片里的雪地追逐镜头。两台机器人同框时，可以看到我画在金属外壳上的磨损和划痕。','This shot comes from the chase in my 2022 graduation film. When the two robots share the frame, you can see the wear and scratches I painted on their metal shells.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay'}]},
     {id:'rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),shot:'free-guy-rbd',wipeLeft:0,kind:t('个人练习 · Houdini RBD','Personal study · Houdini RBD'),
@@ -1104,7 +1104,7 @@ function folioWall(){
     (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入插件','Open the lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:t('平缓海况 · Best_1027','Gentle sea · Best_1027'),inverse:'P05'};
-  const captions={reel:t('两台机器人在雪地里相遇。这是我 2022 年在中国传媒大学独立完成的毕业短片，从角色建模、绑定和动画到最终渲染，都由我完成。','Two robots meet in the snow in my 2022 graduation film for the Communication University of China. I made the film on my own, from modeling and rigging the characters to animating and rendering the final shots.')};
+  const captions={reel:t('两台机器人在雪地里展开追逐。《F1160》是我 2022 年在中国传媒大学的毕业短片，建模、绑定、动画和渲染都由我独立完成。正式版还在打磨，尚未发布。这里可以看当前剪辑。','One robot chases another across the snow in F1160, my 2022 graduation film at Communication University of China. I handled the modeling, rigging, animation and rendering myself. The final version is still in production. You can watch the current cut here.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
     if(p.id==='inverse'){
       const project={...p,href:p.href+'#inverse-replay'};
@@ -1143,7 +1143,11 @@ function folioWall(){
 function wireFolio(){
   const studies=root.querySelector('.home-studies');
   if(studies){
-    studies.open=history.state?.homeStudiesOpen===true;
+    studies.open=history.state?.homeStudiesOpen ?? (location.hash==='#current-studies');
+    const researchIdentity=root.querySelector('.artist-identities a[href="#current-studies"]');
+    if(researchIdentity)researchIdentity.onclick=event=>{
+      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)studies.open=true;
+    };
     studies.ontoggle=()=>{if(studies.isConnected)history.replaceState({...history.state,homeStudiesOpen:studies.open},'')};
     studies.onkeydown=e=>{
       if(e.key==='Escape'&&studies.open){
