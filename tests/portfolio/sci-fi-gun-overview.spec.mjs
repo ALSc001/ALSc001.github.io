@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const lang of ['en', 'zh']) {
-  test(`the ${lang} Sci-Fi Gun overview opens three renders and three playable chapters`, async ({page, isMobile}) => {
+  test(`the ${lang} Sci-Fi Gun overview opens five renders and three playable chapters`, async ({page, isMobile}) => {
     const open = target => isMobile ? target.tap() : target.click();
     await page.goto(lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh');
     const card = page.locator('#archive-procedural');
@@ -12,7 +12,8 @@ for (const lang of ['en', 'zh']) {
     const strip = page.locator('.model-look-strip');
     const choices = page.locator('.model-look-picks button');
     await expect(choices.first()).toHaveAttribute('aria-pressed', 'true');
-    for (const i of [1, 2]) {
+    await expect(choices).toHaveCount(5);
+    for (const i of [1, 3, 4, 2]) {
       await open(choices.nth(i));
       await expect(choices.nth(i)).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => strip.evaluate(e => Math.round(e.scrollLeft / e.clientWidth))).toBe(i);

@@ -14,7 +14,12 @@ for (const lang of ['en', 'zh']) {
     await open(page.locator('a[href*="parameter-lab-ocean"]').first());
     await open(page.locator('a[href*="sci-fi-gun"][href*="hdaFrame=72"]').first());
     await expect(page.locator('.model-transport output')).toHaveText('00:29.00');
-    await expect(contents.locator('a')).toHaveCount(6);
+    await jump('model-design');
+    const design = page.locator('#model-design');
+    await expect(design.locator('figure')).toHaveCount(2);
+    for(const image of await design.locator('img').all()){
+      await expect.poll(()=>image.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    }
     await jump('model-materials');
     const material=page.locator('#model-materials'), stage=material.locator('.material-stage');
     for(const image of await stage.locator('img').all()){
@@ -57,7 +62,10 @@ for (const lang of ['en', 'zh']) {
     await expect(range).toHaveValue('100');
     await jump('model-credits');
     const credits=page.locator('#model-credits');
-    await expect(credits.locator('p')).toContainText('Scout Liao');
+    await expect(credits).toContainText('Scout Liao');
+    await expect(credits).toContainText('Eddie Mendoza');
+    await expect(credits.locator('.model-dates')).toContainText('2025');
+    await expect(credits.locator('.model-sources a').first()).toHaveAttribute('href','https://www.therookies.co/entries/36167');
     await expect(credits).toBeInViewport();
     await expect(contents.locator('a[aria-current]')).toHaveAttribute('href','#model-credits');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
