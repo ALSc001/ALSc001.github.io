@@ -100,3 +100,32 @@ test('CV files stay visible in both languages after entering from a project', as
     }
   }
 });
+
+for (const lang of ['en', 'zh']) {
+  test(`CV sidebar order and production credits in ${lang}`, async ({ page }) => {
+    const zh = lang === 'zh';
+    await page.goto(zh ? '/cv-zh.html?lang=zh' : '/cv.html?lang=en');
+    const sidebar = page.locator('.cv-skills');
+    await expect(sidebar.locator('h2')).toHaveText(zh
+      ? ['教育背景', '专业方向', /志愿者经历/] : ['Education', 'Practice', /Volunteering/]);
+    await expect(sidebar.locator('#cv-volunteering dt')).toHaveCount(4);
+    await expect(sidebar).toContainText(zh ? '可视化理学硕士（论文型）' : 'M.S. in Visualization (Thesis)');
+    await expect(sidebar).toContainText(zh ? 'Python、PyTorch、Houdini VEX' : 'Python, PyTorch, Houdini VEX');
+    const experience = page.locator('#cv-experience');
+    await expect(experience).toContainText(zh ? '制作视觉设计素材' : 'created visual assets');
+    const volunteerBox = await sidebar.locator('#cv-volunteering').boundingBox();
+    const experienceBox = await experience.boundingBox();
+    if (page.viewportSize().width < 620) {
+      expect(volunteerBox.y + volunteerBox.height).toBeLessThanOrEqual(experienceBox.y + 1);
+    } else {
+      expect(volunteerBox.x + volunteerBox.width).toBeLessThanOrEqual(experienceBox.x + 1);
+    }
+    await expect(page.locator('[data-cv-id="gaussian"] mark')).toHaveCount(0);
+    const hero = page.locator('[data-cv-id="hero"]');
+    await hero.locator('summary').click();
+    await expect(hero).toContainText('Crunchyroll');
+    await expect(hero.locator('a[href*="youtube.com"]')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=DY-0ntGxoPo');
+    await hero.locator('a[href$="#title-animation"]').click();
+    await expect(page.locator('#title-animation')).toBeVisible();
+  });
+}
