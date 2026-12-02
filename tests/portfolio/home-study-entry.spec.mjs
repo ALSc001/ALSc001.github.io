@@ -78,19 +78,54 @@ for (const lang of ['en', 'zh']) {
   });
 }
 
-test('ocean and milk tours seek within the same subtitled recording', async ({page}) => {
-  for(const [medium,anchor,start] of [['ocean','native-walkthrough',0],['milk','milk-workflow',115]]){
-    await page.goto('/projects/parameter-lab-'+medium+'-zh.html?lang=zh#'+anchor, {waitUntil:'domcontentloaded'});
-    const guide=page.locator('[data-lab-guide]'),video=guide.locator('video');
-    await expect.poll(()=>video.evaluate(el=>el.duration)).toBe(180);
-    await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeCloseTo(start,0);
-    await expect.poll(()=>video.evaluate(el=>el.textTracks[0].cues?.length)).toBe(36);
-    await guide.locator('[data-phase]').last().click();
-    await video.evaluate(el=>el.play());
-    await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(145.2);
-    await page.locator('[data-language]').click();
-    await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(145);
+for (const lang of ['en','zh']) {
+  test(`Fluid Lab hub opens the ocean-only walkthrough in ${lang}`, async ({page, isMobile}) => {
+    const suffix = lang === 'zh' ? '-zh' : '';
+    const open = locator => isMobile ? locator.tap() : locator.click();
+    await page.goto(`/projects/ocean-parameter-lab${suffix}.html?lang=${lang}`, {waitUntil:'domcontentloaded'});
+    await expect(page.locator('#lab-stages li')).toHaveCount(3);
+    await expect(page.locator('#lab-overview a')).toHaveAttribute('href', /inverse-waves/);
+    const experiments = page.locator('#lab-experiments a');
+    await expect(experiments.nth(1)).toHaveAttribute('href', /parameter-lab-milk/);
+    await open(experiments.first());
+    await expect(page.locator('#lab-progress a')).toHaveCount(1);
+    await expect(page.locator('#lab-progress a')).toHaveAttribute('href', /inverse-waves.*#inverse-replay$/);
+    const guide=page.locator('[data-lab-guide="ocean"]'),video=guide.locator('video'),phases=guide.locator('[data-phase]');
+    await expect(phases).toHaveCount(3);
+    await expect.poll(()=>video.evaluate(el=>el.duration)).toBeCloseTo(104,1);
+    // Also load the caption track in English, where captions are optional.
+    await video.evaluate((el,lang)=>{Array.from(el.textTracks).find(track=>track.language===lang).mode='showing'},lang);
+    await expect.poll(()=>video.evaluate((el,lang)=>Array.from(el.textTracks).find(track=>track.language===lang).cues?.length, lang)).toBe(21);
+    for(const [i,time] of [0,44,55].entries()){
+      await open(phases.nth(i));
+      await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeCloseTo(time,1);
+      await expect(guide.locator('[data-phase-content]:visible')).toHaveAttribute('data-phase-content',String(i));
+      await expect(guide.locator('.lab-panel-image a')).toHaveAttribute('href',new RegExp('ocean-v005-'+['reference','candidate','replay'][i]+'\\.webp$'));
+      await expect(guide.locator('audio')).toHaveAttribute('src',new RegExp('ocean-'+lang+'-'+i+'\\.mp3$'));
+    }
+    await video.evaluate(el=>{el.muted=true;return el.play()});
+    await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(55.2);
+    await open(page.locator('[data-language]'));
     await expect.poll(()=>video.evaluate(el=>el.paused)).toBe(false);
-    await expect(guide.locator('[data-phase]').last()).toHaveAttribute('aria-pressed','true');
-  }
+    await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(55);
+    await expect(phases.last()).toHaveAttribute('aria-pressed','true');
+    await video.evaluate(el=>{el.pause();el.currentTime=103.7;return el.play()});
+    await expect.poll(()=>video.evaluate(el=>el.ended)).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  });
+}
+
+test('milk tour opens at the milk chapter of the full recording', async ({page}) => {
+  await page.goto('/projects/parameter-lab-milk-zh.html?lang=zh#milk-workflow', {waitUntil:'domcontentloaded'});
+  const guide=page.locator('[data-lab-guide="milk"]'),video=guide.locator('video');
+  await expect.poll(()=>video.evaluate(el=>el.duration)).toBe(180);
+  await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeCloseTo(115,0);
+  await expect.poll(()=>video.evaluate(el=>el.textTracks[0].cues?.length)).toBe(36);
+  await guide.locator('[data-phase]').last().click();
+  await video.evaluate(el=>el.play());
+  await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(145.2);
+  await page.locator('[data-language]').click();
+  await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(145);
+  await expect.poll(()=>video.evaluate(el=>el.paused)).toBe(false);
+  await expect(guide.locator('[data-phase]').last()).toHaveAttribute('aria-pressed','true');
 });

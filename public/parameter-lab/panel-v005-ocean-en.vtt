@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.402 --> 00:00:03.133
+We start by selecting an ocean case.
+
+00:00:03.621 --> 00:00:08.628
+The AI baseline provides amplitude, wind speed, and wind direction.
+
+00:00:09.121 --> 00:00:15.851
+The comparison shows the reference surface, simulated
+surface, and their height difference at the same frame.
+
+00:00:16.275 --> 00:00:21.463
+Three measured indicators describe how closely the replay matches the reference.
+
+00:00:24.427 --> 00:00:30.820
+For manual control, I can copy a candidate into a draft and adjust individual parameters.
+
+00:00:31.200 --> 00:00:34.087
+Here, I change only the wind direction.
+
+00:00:34.494 --> 00:00:37.444
+The panel shows the difference from the starting values.
+
+00:00:37.799 --> 00:00:42.544
+Restoring the draft brings those values back without launching a simulation.
+
+00:00:44.461 --> 00:00:48.693
+The five-candidate view compares available results side by side.
+
+00:00:49.101 --> 00:00:54.789
+Selecting another candidate updates its parameters,
+measurements, and surface maps together.
+
+00:00:55.201 --> 00:00:59.364
+The lowest spectrum error is identified among the verified candidates.
+
+00:00:59.718 --> 00:01:02.929
+Browsing these results does not submit another job.
+
+00:01:04.412 --> 00:01:07.727
+Automatic optimization separates the original prediction,
+
+00:01:07.876 --> 00:01:10.842
+the current best result, and the trial being tracked.
+
+00:01:11.244 --> 00:01:14.843
+Start, pause, and resume controls manage the workflow.
+
+00:01:15.224 --> 00:01:17.727
+Here, we are viewing existing records.
+
+00:01:18.053 --> 00:01:22.933
+Pending trials remain clearly marked until their own verified results become available.
+
+00:01:24.542 --> 00:01:28.107
+The training replay page supports quick lookup by case number.
+
+00:01:28.467 --> 00:01:33.975
+We can switch between out-of-fold and full-fit
+predictions while keeping the same comparison frame.
+
+00:01:34.354 --> 00:01:37.187
+Progress and quality indicators remain visible,
+
+00:01:37.306 --> 00:01:42.578
+including cases whose scoring interval passes but whose full replay still needs review.
