@@ -151,15 +151,19 @@ function loadFolioState(){
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
+  const fromFilmTile=page==='f1160'&&query.get('from')==='archive-f1160';
   if((page==='tools'||page==='labOcean')||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
   if(page==='home'){
     miniState.houdini=bounded('p05Wipe',0,100,50);
     inverseCardState.index=bounded('waveIndex',0,95,48);
     inverseCardState.difference=query.get('waveView')==='delta';
-    archiveFrames.f1160=bounded('filmFrame',1,101,51);
     archiveFrames.rbd=bounded('rbdFrame',1,59,30);
-    archiveCuts.f1160=bounded('filmCut',0,100,50);
     archiveCuts.rbd=bounded('rbdCut',0,100,50);
+  }
+  if(page==='home'||fromFilmTile){
+    const entryFrame=fromFilmTile?bounded('shotFrame',1,101,51):51;
+    archiveFrames.f1160=bounded('filmFrame',1,101,entryFrame);
+    archiveCuts.f1160=bounded('filmCut',0,100,50);
   }
   if(siteBuild && (page==='home'||page==='labOcean')){
     sweepState.parameter=Math.max(0,sweepParameters.findIndex(p=>p.key===query.get('sweep')));
@@ -307,6 +311,18 @@ function visitURL(href){
     }
   }
   Object.entries(values).forEach(([k,v])=>{if(v===null)url.searchParams.delete(k);else url.searchParams.set(k,v)});
+  if(page==='f1160'&&query.get('from')==='archive-f1160'&&(filmPage||(homeURL&&url.hash==='#archive-f1160'))){
+    if(filmPage)url.searchParams.set('from','archive-f1160');
+    let frame=archiveFrames.f1160,cut=archiveCuts.f1160;
+    if(fxState.shot===homeFxShot){
+      frame=fxState.frame+1;
+      if(fxState.pass==='clay'&&cut>=50)cut=Math.min(49,100-cut);
+      if(fxState.pass==='final'&&cut<50)cut=100-cut;
+      archiveFrames.f1160=frame;archiveCuts.f1160=cut;
+    }
+    url.searchParams.set('filmFrame',frame);
+    url.searchParams.set('filmCut',cut);
+  }
   if(page==='procedural'&&(/\/sci-fi-gun(?:-zh)?\.html$/.test(url.pathname)||url.searchParams.get('p')==='procedural')){
     if(modelState.frame!==modelClip.cover)url.searchParams.set('hdaFrame',modelState.frame);
     if(modelState.view!=='full')url.searchParams.set('view',modelState.view);
@@ -322,8 +338,10 @@ function wireFolioNavigation(){
     if((siteBuild&&a.search)||a.search.includes('layout=folio')){
       save();
       if(!a.matches('[data-fixed-shot], [data-fixed-view]'))a.href=visitURL(a.href);
-      if(e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&a.closest('#fx-shot2')){
-        history.replaceState(history.state,'',location.search+'#fx-shot2');
+      const homeCard=a.closest('#fx-shot2, #archive-f1160');
+      if(homeCard&&e.type==='click'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+        const keepHeading=homeCard.id==='archive-f1160'&&location.hash==='#selected-work'&&a.closest('h3');
+        if(!keepHeading)history.replaceState(history.state,'',location.search+'#'+homeCard.id);
       }
     }
   };
