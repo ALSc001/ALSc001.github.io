@@ -20,8 +20,8 @@ function gaussianEvidence(compact){
         <button type="button" class="gs-locator" aria-describedby="gs-position-help"><img alt="" draggable="false"><i aria-hidden="true"></i></button>
         <div><strong>${t('取景范围','Crop position')}</strong><p id="gs-position-help">${compact?t('拖动小图中的框，检查放大后的细节。','Drag the box to inspect a detail in the render.'):t('点按或拖动框选细节，两图同步放大。方向键微调，回车复位。','Click or drag to inspect the same detail in both plates. Use arrow keys to adjust and Enter to reset.')}</p></div>
       </div>
-      <div class="gs-settings"><div data-gs-cameras><span>${t('机位','Camera')}</span>
-        <div class="gs-camera-options" role="group" aria-label="${t('烟雾机位','Smoke camera')}">${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
+      <div class="gs-settings"><div data-gs-cameras>${compact?`<div class="gs-camera-options"><button type="button" data-gs-camera="c00">${t('首次拟合','First fit')} · c00</button></div>`:'<span>'+t('机位','Camera')+'</span>'}
+        <div class="gs-camera-options" role="group" aria-label="${compact?t('Unreal 烟雾机位','Unreal smoke cameras'):t('烟雾机位','Smoke camera')}">${compact?'<span>Unreal</span>':''}${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
         <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
         ${compact?'':'<label>'+t('对照组合','Compare')+' <select data-gs-layer></select></label>'}
       </div>
@@ -363,13 +363,16 @@ function wireGaussianCase(lab) {
   function paintPlates() {
     const smoke=gsState.medium==='smoke', camera=previewCamera||gsState.camera;
     const right=smoke?gsState.smoke:gsState.water;
-    const gradedPair=smoke&&right==='gradePair';
+    // Matched crops of the c00 reference and fitted render from smoke-first.webp.
+    // The lab's v004.4 single-frame fit uses shot 1175 (cache 1223).
+    const firstFit=compact&&smoke&&camera==='c00';
+    const gradedPair=smoke&&!firstFit&&right==='gradePair';
     const names=gradedPair?['raw','grade']:['ref',right];
-    const labels=[leftLabel(right),choices[gsState.medium].find(([key])=>key===right)[1]];
+    const labels=firstFit?[t('体积参考','Volume reference'),t('首次拟合','First fit')]:[leftLabel(right),choices[gsState.medium].find(([key])=>key===right)[1]];
     ['left','right'].forEach((side,i)=>{
       const name=names[i], img=find('[data-gs-image="'+side+'"]');
       const stem=smoke?'smoke-'+camera+'-':'water-';
-      const src=siteAsset('gaussian/'+stem+name+'.webp');
+      const src=siteAsset('gaussian/'+(firstFit?'first-fit-f1175-c00-'+(i?'fit':'ref'):stem+name)+'.webp');
       if(img.getAttribute('src')!==src)img.src=src;
       if(i===(compact?1:0)&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
       find('[data-gs-label="'+side+'"]').textContent=labels[i]+' · '+(smoke?camera:'048');
@@ -388,6 +391,7 @@ function wireGaussianCase(lab) {
     if(gradedPair)caption=t('同一机位、同一份静态高斯几何。两图只改变固定 RGB 调色，可以直接比较薄烟边缘的明暗。','Same camera and static splat geometry. Only the fixed RGB grade changes, so you can compare brightness along the plume edge directly.');
     if(!smoke)caption=t('同一机位、同一源帧。以每秒 24 帧循环回放 Houdini 源帧 1048 至 1095。','Both plates show the same camera and source frame. The loop runs through Houdini frames 1048–1095 at 24 fps.');
     if(compact)caption=smoke?t('三个机位拍摄同一团烟雾。拖动对照可查看调色前后薄烟边缘的明暗。','Three cameras show the same plume. Wipe between the original and graded splats to inspect the wispy edges.'):t('机位 048 · 24 fps。停在一处反光，拖动对照可比较同帧的网格与高斯水面。','Camera 048 · 24 fps. Pause on a reflection and wipe between the mesh and splats at the same frame.');
+    if(firstFit)caption=t('第 1175 帧 · c00。用同一机位的体积参考，检查首次拟合保留了多少半透明烟边。','Frame 1175 · c00. Compare the translucent edge of my first fit with the Houdini volume from the same camera.');
     find('[data-gs-caption]').textContent=caption;
   }
   function playLabel() {
@@ -442,7 +446,9 @@ function wireGaussianCase(lab) {
   };
   cut.oninput=()=>{gsState.cut=Number(cut.value);paintCut()};
   lab.querySelectorAll('[data-gs-medium]').forEach(b=>b.onclick=()=>{
-    stop();previewCamera=null;gsState.medium=b.dataset.gsMedium;sync();updateAddress();
+    stop();previewCamera=null;
+    if(compact&&gsState.medium==='water'&&b.dataset.gsMedium==='smoke')gsState.camera='c00';
+    gsState.medium=b.dataset.gsMedium;sync();updateAddress();
   });
   lab.querySelectorAll('[data-gs-camera]').forEach(b=>{
     b.onpointerenter=e=>{if(e.pointerType==='mouse'){previewCamera=b.dataset.gsCamera;paintPlates()}};
@@ -471,7 +477,12 @@ function wireGaussianCase(lab) {
   observer?.observe(lab);
   if(compact){
     const link=lab.closest('#gaussian-card').querySelector('[data-gs-continue]');
-    const refreshLink=()=>{link.href=visitURL(link.href)};
+    const refreshLink=()=>{
+      const destination=new URL(link.href);
+      destination.hash=gsState.medium==='smoke'&&gsState.camera==='c00'?'smoke-training':'gs-compare';
+      link.href=visitURL(destination.href);
+    };
+    refreshLink();
     // Keep native copy/drag links in sync after edits. Navigation also samples
     // the current frame on activation if the water replay is still running.
     for(const type of ['click','input','keyup','lostpointercapture'])lab.addEventListener(type,refreshLink);

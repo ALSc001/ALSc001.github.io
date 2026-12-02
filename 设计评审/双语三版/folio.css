@@ -922,3 +922,6 @@ body[data-page="motion"] #motion-reel iframe {border-radius:12px}
     animation:none;background-size:100% .13em;
   }
 }
+
+.folio-grid .folio-intro .card-role {margin:4px 0 0;max-width:58ch;color:var(--ink);font:inherit;line-height:1.42}
+.folio-grid .folio-intro .card-try {margin:7px 0 0;padding-inline-start:9px;border-inline-start:2px solid var(--blue);color:var(--muted);font:400 clamp(13px,2.25cqw,15px)/1.4 var(--serif)}
