@@ -104,19 +104,19 @@ function cvPage(){
     {id:'research',label:t('图形学研究','Graphics research'),items:[
       {
         id:'reconstruction',title:t('海洋重建与预测','Ocean reconstruction and forecasting'),kind:'Texas A&amp;M',
-        credit:t('我为团队生成多视角海洋数据，协助训练模型，并开发 OceanScope 评估重建水面。','I generate multiview ocean data, help train the model and develop OceanScope to evaluate reconstructed surfaces.'),
+        credit:t('我为团队生成多视角海洋数据，协助训练模型，并<mark>开发 OceanScope</mark> 评估重建水面。','I generate multiview ocean data, help train the model and <mark>develop OceanScope</mark> to evaluate reconstructed surfaces.'),
         detail:t('用同一帧的模拟水面检查波峰位置，再比较提前半秒和一秒的预测。','Inspect crest positions against the simulated surface, then compare forecasts made half a second and one second ahead.'),
         links:[[t('研究页面','Study'),routes('research',edition,'reconstruction')],['OceanScope',routes('ocean')],[t('研究片段','Reel chapter'),cvDemoURL('reconstruction')]]
       },
       {
         id:'inverse',title:cvWaveStudyTitle(),kind:t('参数估计与控制','Parameter estimation and control'),
-        credit:t('我开发了 Fluid Parameter Lab，用参考海面检验五组候选参数在 Houdini 中生成的海浪。我也用这个工具测试模拟牛奶的倾倒轨迹。','I built Fluid Parameter Lab to compare waves generated in Houdini from five candidate settings with a reference surface. I also use it to test simulated milk pours.'),
+        credit:t('我<mark>开发了 Fluid Parameter Lab</mark>，用参考海面检验五组候选参数在 Houdini 中生成的海浪。我也用这个工具测试模拟牛奶的倾倒轨迹。','I <mark>built Fluid Parameter Lab</mark> to compare waves generated in Houdini from five candidate settings with a reference surface. I also use it to test simulated milk pours.'),
         detail:t('牛奶实验目前使用合成回放，下一步将与实拍的倾倒视频对照。','The milk experiments currently use synthetic replays. The next step is to compare them with footage of real pours.'),
         links:[[t('研究页面','Study'),routes('research',edition,'inverse')],['Fluid Parameter Lab',routes('tools')],[t('研究片段','Reel chapter'),cvDemoURL('inverse')]]
       },
       {
         id:'gaussian',title:t('烟雾与水体的高斯表示','Gaussian representations of smoke and water'),kind:'Unreal Engine',
-        credit:t('我在 Houdini 生成烟雾与水体的多视角训练数据，完成首次烟雾拟合，并参与 Unreal 实时渲染对照。','I generated multiview smoke and water training data in Houdini, trained my first smoke fit and helped compare real-time renders in Unreal.'),
+        credit:t('我在 Houdini 生成烟雾与水体的多视角训练数据，<mark>完成首次烟雾拟合</mark>，并参与 Unreal 实时渲染对照。','I generated multiview smoke and water training data in Houdini, <mark>trained my first smoke fit</mark> and helped compare real-time renders in Unreal.'),
         detail:t('在同一机位观察薄烟边缘与水面反光，把画面差异和 GPU 耗时放在一起看。','Inspect smoke edges and water reflections from matched cameras alongside the GPU timings.'),
         links:[[t('研究页面','Study'),routes('research',edition,'gaussian')],[t('研究片段','Reel chapter'),cvDemoURL('gaussian')]]
       }
@@ -167,6 +167,12 @@ function cvPage(){
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
     [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
   ];
+  const volunteering=[
+    [t('上海马拉松','Shanghai International Marathon'),t('11 月','Nov'),t('现场<mark>急救</mark>志愿者','On-site <mark>first aid</mark> volunteer')],
+    [t('第五届费那奇北京动画周','5th Feinaki Beijing Animation Week'),t('11 月','Nov'),t('线上<mark>编辑</mark>志愿者','Online <mark>editorial</mark> volunteer')],
+    [t('第五届东布洲国际动画周','5th TOPU International Animation Festival'),t('10–11 月','Oct–Nov'),t('现场<mark>展务</mark>志愿者','On-site <mark>exhibition</mark> volunteer')],
+    [t('费那奇动画周 · 上海站','Feinaki Animation Week, Shanghai'),t('6–7 月','Jun–Jul'),t('现场<mark>展务</mark>与线上<mark>宣传</mark>志愿者','Volunteer for on-site <mark>exhibitions</mark> and online <mark>publicity</mark>')]
+  ];
   const millCredits=[
     [t('电子产品','Electronics'),`<a data-fixed-view data-astro-reload href="${routes('commercial')}#pad-shots">OnePlus Pad</a>${t(' 的两段镜头由我负责灯光、动画与合成。我也为 OnePlus Buds2 广告制作模拟、动画、灯光与渲染。',' — lighting, animation and compositing on two shots. Simulation, animation, lighting and rendering for OnePlus Buds2.')}`],
     [t('汽车','Automotive'),`<a data-fixed-view data-astro-reload href="${routes('kia')}#kia-shots">KIA</a>${t(' 城市篇与森林篇中，我负责部分镜头的贴图、灯光、动画与特效合成。',' — texturing, lighting, animation and FX compositing on selected City and Forest shots.')}`],
@@ -213,7 +219,11 @@ function cvPage(){
           ${intro?`<span class="cv-project-intro">${intro}</span>`:''}${credit?`<span class="cv-summary">${credit}</span>`:''}
           ${awards?`<span class="cv-awards">${awards}</span>`:''}</summary>
         <div class="cv-detail">${detail?`<p>${detail}</p>`:''}${links.map(([label,href])=>`<a data-fixed-view href="${href}">${label} →</a>`).join(' ')}</div></details>`).join('')}</div></section>`).join('')}<span class="visually-hidden" data-cv-status role="status"></span>
-    </section></div></div></article>`;
+    </section></div></div>
+    <section class="cv-volunteering" id="cv-volunteering" aria-labelledby="cv-volunteering-title">
+      <h2 id="cv-volunteering-title">${t('志愿者经历','Volunteering')} <small>2023</small></h2>
+      <dl>${volunteering.map(([event,months,role])=>`<div><dt>${event}</dt><dd><span>${months}</span> · ${role}</dd></div>`).join('')}</dl>
+    </section></article>`;
 }
 
 function wireCV(sheet){
