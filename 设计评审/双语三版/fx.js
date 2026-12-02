@@ -230,13 +230,14 @@ function freeGuyFilm(){
 function wireFullFilms(){
   const players=[...root.querySelectorAll('[data-full-film] video')];
   if(!players.length)return ()=>{};
+  const exclusivePlayers=players.concat([...root.querySelectorAll('[data-gripper-video]')]);
   const stopTimelines=[...root.querySelectorAll('[data-film-test]')].map(wireFilmTestTimeline);
   function pauseOtherFilms(event){
     if(event.target.tagName!=='VIDEO')return;
-    for(const video of players){
+    for(const video of exclusivePlayers){
       if(video!==event.target&&!video.paused)video.pause();
     }
-    if(players.includes(event.target)){
+    if(exclusivePlayers.includes(event.target)){
       root.querySelectorAll('video').forEach(video=>{if(video!==event.target&&!video.paused)video.pause()});
     }
   }
@@ -276,11 +277,12 @@ function wireFullFilms(){
     }
   };
 }
+const f1160GripperCue=130;
 function trackedRobotRig(){
   const title=t('Maya 绑定 · 履带机器人','Maya rigging · Tracked robot');
   const cues=[
     [0,t('整机控制器','Full rig'),t('两臂平伸时，先看环绕底盘的控制圈，再沿两侧机械臂找到夹爪。','With both arms extended, look for the ring around the chassis, then follow each arm out to its gripper.')],
-    [130,t('机械臂与夹爪','Arm and gripper'),t('从正面展开的姿势往后拖，看一侧夹爪下降时，前臂和肘部怎样改变角度。','Scrub forward from the front view. As one gripper lowers, watch the angles of the forearm and elbow change with it.')],
+    [f1160GripperCue,t('机械臂与夹爪','Arm and gripper'),t('从正面展开的姿势往后拖，看一侧夹爪下降时，前臂和肘部怎样改变角度。','Scrub forward from the front view. As one gripper lowers, watch the angles of the forearm and elbow change with it.')],
     [325,t('前舱盖','Front hatch'),t('留意两条履带之间的前面板。往后拖，看它向下翻开，露出机身内部。','Watch the panel between the tracks. Scrub forward to see it fold down and reveal the compartment inside.')],
     [365,t('头部转动','Head movement'),t('观察头顶的弧形控制器，再看屏幕下方的颈部连接。来回拖动，比较低头和侧倾时的姿势。','Follow the curved control above the head and the neck joint beneath the screen. Scrub back and forth to compare the nod and the sideways tilt.')]
   ];
