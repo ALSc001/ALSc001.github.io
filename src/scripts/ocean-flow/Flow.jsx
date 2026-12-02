@@ -4,6 +4,7 @@ import flowStyle from '@xyflow/react/dist/style.css?inline';
 import localStyle from './flow.css?inline';
 import { modules, steps } from '../../data/oceanscope-guide';
 import FlowMap, { branches } from './FlowMap';
+import { ChapterDirectory, FilmDirectory } from './ChapterDirectory';
 import { HeightMap, Profile, Metrics, Axis } from './Inspectors';
 import { CaseFiles } from './CaseFiles';
 import { Surface, Timeline, TransectRange, Reading } from './Surface';
@@ -19,7 +20,7 @@ function fromUrl() {
   const p = { x: cell[0], z: cell[1] };
   return {
     step: Number.isInteger(step) && step >= 0 && step < steps.length ? step : 0,
-    frame: frames.includes(Number(q.get('flowFrame'))) ? Number(q.get('flowFrame')) : 1049,
+    frame: frames.find(f => f === Number(q.get('flowFrame') || (q.get('mode') === 'samples' && q.get('sample')))) ?? 1049,
     threshold: Math.max(0, Math.min(35, parseInt(q.get('flowThreshold'), 10) || 0)),
     cut:
       q.has('flowCut') && Number.isFinite(Number(q.get('flowCut')))
@@ -46,6 +47,7 @@ function Flow({ host }) {
     [error, setError] = useState(false),
     [attempt, retry] = useState(0);
   const fields = cachedFrame(media, state.frame);
+  const mapDetails = useRef(null);
   const lastSave = useRef(null),
     hasChanged = useRef(false);
   useEffect(() => {
@@ -93,6 +95,7 @@ function Flow({ host }) {
   const setFrame = useCallback((frame) => change({ frame }), [change]);
   const select = useCallback(
     (id) => {
+      document.querySelector('#ocean-workflow video')?.pause();
       if (isBranch(id)) change({ branch: id, screen: false });
       else change({ step: Number(id), branch: null, screen: false });
     },
@@ -242,30 +245,36 @@ function Flow({ host }) {
   return (
     <div className="os-flow">
       <style>{css}</style>
+      <FilmDirectory host={host} lang={lang} />
       <p className="os-intro">
         {tr(
-          '从 Gentle 的九个采样帧中选一帧，对照参考水面与 Best_1027 重建，测出波峰偏差，再导出并恢复这次测量。可以按顺序跟做，也可以直接点开地图上的任一节点。',
-          'Choose one of nine Gentle frames, compare the reference with Best_1027, and measure a crest before exporting and reopening the result. Follow the steps in order or explore any node on the map.'
+          '同一时刻，模型把这处波峰重建得偏高还是偏低？选一帧对照模拟水面和重建水面，再沿剖面检查偏差有多大。',
+          'Is the reconstructed crest too high or too low? Choose a frame, compare the simulated and reconstructed surfaces, then trace the error along a profile.'
         )}
       </p>
       <div className="os-workbench">
-        <FlowMap
-          lang={lang}
-          selected={selected}
-          onChoose={(id) => {
-            select(id);
-            requestAnimationFrame(() => {
-              const details = host.querySelector('.os-node-demo');
-              if (!details) return;
-              const top = details.getBoundingClientRect().top;
-              const offset = parseFloat(getComputedStyle(details).scrollMarginTop);
-              if (top < offset - 2 || top > innerHeight * 0.45) {
-                details.scrollIntoView({ block: 'start' });
-              }
-              if (matchMedia('(max-width: 959px)').matches) details.focus({ preventScroll: true });
-            });
-          }}
-        />
+        <ChapterDirectory lang={lang} step={step} branchLabel={branch && current.title[idx]} onSelect={n => select(String(n))}>
+          <details className="os-full-map" ref={mapDetails}>
+            <summary>{tr('看完整流程', 'Show workflow map')}</summary>
+            <FlowMap
+              lang={lang}
+              selected={selected}
+              onChoose={(id) => {
+                select(id);
+                requestAnimationFrame(() => {
+                  const details = host.querySelector('.os-node-demo');
+                  if (!details) return;
+                  const top = details.getBoundingClientRect().top;
+                  const offset = parseFloat(getComputedStyle(details).scrollMarginTop);
+                  if (top < offset - 2 || top > innerHeight * 0.45) {
+                    details.scrollIntoView({ block: 'start' });
+                  }
+                  if (matchMedia('(max-width: 959px)').matches) details.focus({ preventScroll: true });
+                });
+              }}
+            />
+          </details>
+        </ChapterDirectory>
         <section className="os-node-demo" aria-label={tr('当前节点演示', 'Selected node demo')} tabIndex={-1}>
           <div className="os-pane-heading">
             <h3>{tr('案例操作', 'Interactive case')}</h3>
@@ -280,12 +289,12 @@ function Flow({ host }) {
               type="button"
               className="os-back-map"
               onClick={() => {
-                const graph = host.querySelector('.os-graph');
-                graph.querySelector('.is-active')?.closest('.react-flow__node')?.focus({ preventScroll: true });
-                graph.scrollIntoView({ block: 'start' });
+                const directory = mapDetails.current.closest('.os-directory');
+                directory.querySelector('.os-directory-toggle').focus({ preventScroll: true });
+                directory.scrollIntoView({ block: 'start' });
               }}
             >
-              ↑ {tr('地图', 'Map')}
+              ↑ {tr('目录', 'Chapters')}
             </button>
             <label>
               {tr('跳至', 'Jump to')}{' '}

@@ -491,10 +491,11 @@ function guideClock(seconds){
 }
 function chapterPlayer(id,title,file,chapters,poster=file+'.webp',playOnSelect=false){
   const memory=guideMemory.get(id),selected=memory?.index??0;
+  const oceanFilm=siteBuild&&id==='ocean-workflow';
   return `<section class="chapter-player" id="${id}" data-guide ${playOnSelect?'data-full-film':''} aria-label="${title}">
-    <h2>${title}</h2><video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" ${playOnSelect?'data-chapter-src':'src'}="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
+    <h2>${title}</h2>${oceanFilm?'<div class="os-film-layout"><div data-ocean-film-directory></div><div class="os-film-content">':''}<video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" ${playOnSelect?'data-chapter-src':'src'}="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
     <div class="chapter-steps" role="group" aria-label="${t('选择步骤','Select a step')}">${chapters.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===selected}"><small>${guideClock(time)}</small>${label}</button>`).join('')}</div>
-    ${chapters.map(([,label,body],i)=>`<div class="chapter-note" ${i===selected?'':'hidden'}><h3>${label}</h3><p>${body}</p></div>`).join('')}</section>`;
+    ${chapters.map(([,label,body],i)=>`<div class="chapter-note" ${i===selected?'':'hidden'}><h3>${label}</h3><p>${body}</p></div>`).join('')}${oceanFilm?'</div></div>':''}</section>`;
 }
 function wireChapterPlayers(){
   const releases=[];
