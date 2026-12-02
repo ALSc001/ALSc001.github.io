@@ -180,10 +180,10 @@ function cvPage(){
     [t('美妆','Beauty'),t('为巴黎欧莱雅广告制作模拟、动画、灯光与渲染。','Created simulations, animation, lighting and renders for L’Oréal Paris.')]
   ];
   const experience=[
-    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant · Research Communications'),'2025.08–',t('就职于研究部门的科研传播团队。','Division of Research, Research Communications.')],
-    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),t('2026 夏','Summer 2026'),t('为腾讯游戏互动娱乐事业群（IEG）的 AI 平台研究设计方案。','At Tencent Games (IEG), I explored design options for an AI platform.')],
-    ['The Mill',t('动态图形设计师 · 动态设计团队 · 上海','Motion Graphic Designer · Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
-    [t('新华社','Xinhua News Agency'),t('后期制作实习生 · 北京','Post-production intern · Beijing'),'2021.07–2021.08',
+    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),'2025.08–',t('就职于研究部门的科研传播团队。','Division of Research, Research Communications.')],
+    [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('为腾讯游戏互动娱乐事业群（IEG）的 AI 平台研究设计方案。','At Tencent Games (IEG), I explored design options for an AI platform.')],
+    ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('动态设计团队 · 上海','Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
+    [t('新华社','Xinhua News Agency'),t('后期制作实习生','Post-production intern'),t('北京','Beijing'),'2021.07–2021.08',
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《Chasing the Light: Tokyo 2021》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
   const labels={all:t('全部','All'),research:t('研究','Research'),film:t('影视与商业','Film &amp; commercial')};
@@ -209,7 +209,7 @@ function cvPage(){
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
       <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></aside>
     <div class="cv-main"><section class="cv-experience" id="cv-experience" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
-      ${experience.map(([employer,role,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role">${role} · ${dates}</p>${Array.isArray(work)
+      ${experience.map(([employer,role,context,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role"><mark>${role}</mark> · ${context?context+' · ':''}${dates}</p>${Array.isArray(work)
         ? `<dl class="cv-client-work">${work.map(([sector,credit])=>`<div><dt>${sector}</dt><dd>${credit}</dd></div>`).join(' ')}</dl>`
         : `<p>${work}</p>`}</div>`).join('')}
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
