@@ -11,6 +11,7 @@ const f1160Plates=[
   ['人形机器人 · 三向结构图','Humanoid · structure from three angles',588]
 ];
 let f1160StripPosition=0;
+let gripperPlayback=null;
 
 function characterPlate(index,thumb=false){
   const number=String(index+1).padStart(2,'0');
@@ -30,7 +31,21 @@ function f1160Characters(){
         <p>${t('我用 Blender Cycles 检查材质。黄色漆面边缘露出的金属会接住亮光，下方的深色履带则让轮廓沉下来。','I checked the materials in Blender Cycles. Bare metal catches the light along the edges of the yellow paint, while the dark treads give the base a heavier silhouette.')}</p>
         </div>
       </div>
-      <img class="character-portrait" src="${fxMedia('f1160-characters/hero.webp')}" width="1200" height="2007" alt="${t('黄色履带机器人，方形显示屏和带磨痕的金属外壳','Yellow tracked robot with a square display and worn metal housing')}" loading="lazy">
+      <figure class="character-study">
+        <div class="character-frame">
+          <img class="character-portrait" src="${fxMedia('f1160-characters/hero.webp')}" width="1200" height="2007" alt="${t('黄色履带机器人，方形显示屏和带磨痕的金属外壳','Yellow tracked robot with a square display and worn metal housing')}" loading="lazy">
+          <button type="button" class="gripper-pin" aria-controls="gripper-player" aria-label="${t('看夹爪绑定','Watch the gripper rig')}"><span>${t('夹爪','Gripper')}</span></button>
+          <div id="gripper-player" class="gripper-player" hidden>
+            <h3 id="gripper-title">${t('机械臂与夹爪','Arm and gripper')}</h3>
+            <video data-gripper-video controls playsinline preload="none" width="832" height="624" aria-labelledby="gripper-title"></video>
+            <p>${t('夹爪下降时，留意前臂和肘部的角度。','Watch the forearm and elbow change angle as the gripper lowers.')}</p>
+          </div>
+        </div>
+        <figcaption><button type="button" class="gripper-toggle" aria-expanded="false" aria-controls="gripper-player">
+          <span data-gripper-open><i aria-hidden="true">▶</i> ${t('看夹爪绑定','Watch the gripper rig')}</span>
+          <span data-gripper-close hidden><i aria-hidden="true">←</i> ${t('返回角色图','Back to character')}</span>
+        </button><small>Maya · ${guideClock(f1160GripperCue)}</small></figcaption>
+      </figure>
     </div>
     <div class="character-gallery">
       <header><h3>${galleryTitle}</h3><div class="character-gallery-tools"><span>${t('9 张','9 images')}</span>
@@ -49,7 +64,65 @@ function f1160Characters(){
   </section>`;
 }
 
+function wireGripperStudy(figure){
+  const pin=figure.querySelector('.gripper-pin'),toggle=figure.querySelector('.gripper-toggle');
+  const player=figure.querySelector('.gripper-player'),video=player.querySelector('video');
+  const portrait=figure.querySelector('.character-portrait');
+  let returnToPin=false;
+  function display(open){
+    player.hidden=!open;
+    pin.hidden=open;
+    portrait.style.visibility=open?'hidden':'';
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.querySelector('[data-gripper-open]').hidden=open;
+    toggle.querySelector('[data-gripper-close]').hidden=!open;
+  }
+  function open(time,playing){
+    display(true);
+    if(!video.hasAttribute('src'))video.src=fxMedia('f1160-maya-rig.mp4');
+    video.preload='metadata';
+    if(!video.readyState)video.onloadedmetadata=()=>{
+      video.onloadedmetadata=null;
+      if(Math.abs(video.currentTime-time)>0.5)video.currentTime=time;
+    };
+    video.currentTime=time;
+    if(playing)video.play().catch(()=>{});
+  }
+  function close(){
+    video.onloadedmetadata=null;
+    video.pause();
+    gripperPlayback=null;
+    display(false);
+    (returnToPin?pin:toggle).focus({preventScroll:true});
+  }
+  pin.onclick=()=>{
+    returnToPin=true;
+    open(f1160GripperCue,true);
+    video.focus({preventScroll:true});
+  };
+  toggle.onclick=()=>{
+    if(!player.hidden){close();return}
+    returnToPin=false;
+    open(f1160GripperCue,true);
+  };
+  figure.onkeydown=event=>{
+    if(event.key==='Escape'&&!event.defaultPrevented&&!player.hidden&&!document.fullscreenElement){
+      event.preventDefault();close();
+    }
+  };
+  if(gripperPlayback){
+    returnToPin=gripperPlayback.returnToPin;
+    open(gripperPlayback.time,gripperPlayback.playing);
+  }
+  return ()=>{
+    if(!player.hidden)gripperPlayback={time:video.currentTime,playing:!video.paused&&!video.ended,returnToPin};
+    video.onloadedmetadata=null;
+    video.pause();
+  };
+}
+
 function wireF1160Characters(section){
+  const stopGripper=wireGripperStudy(section.querySelector('.character-study'));
   const strip=section.querySelector('.character-strip'),thumbs=[...strip.children];
   const [back,forward]=section.querySelectorAll('[data-strip-step]');
   const dialog=section.querySelector('dialog'),stage=dialog.querySelector('.character-stage');
@@ -111,6 +184,7 @@ function wireF1160Characters(section){
     current.focus({preventScroll:true});
   };
   return ()=>{
+    stopGripper();
     f1160StripPosition=strip.scrollLeft;
     resize.disconnect();
     dialog.onclose=null;
