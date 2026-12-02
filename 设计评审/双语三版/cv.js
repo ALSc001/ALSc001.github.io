@@ -161,7 +161,8 @@ function cvPage(){
   ];
   const skills=[
     [t('特效制作','FX production'),t('Houdini / VEX、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini / VEX, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
-    [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')]
+    [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')],
+    [t('编程','Programming'),t('用 Python 和 PyTorch 训练、评估一维卷积神经网络，从视频中估计参数。','Train and evaluate 1D CNNs in Python and PyTorch to estimate parameters from video.')]
   ];
   const education=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士 · 预计 2027.05','MS, Visualization · expected May 2027')],
