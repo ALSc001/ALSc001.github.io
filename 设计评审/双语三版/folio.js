@@ -39,7 +39,7 @@ function folioHero(){
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · '+t('VFX 艺术家 · 图形学学习者','VFX Artist · Computer Graphics Student')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
     '<p class="artist-bio">'+t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。我为团队生成训练数据，用于从多视角画面重建海面、预测海浪变化。我也开发工具来评估重建结果，并在 Houdini 里回放模拟，检验 AI 从参考视频反推的参数。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University, where I generate training data for our team’s work on multiview ocean reconstruction and forecasting. I build tools to evaluate reconstructions and replay Houdini simulations to test the parameters AI infers from reference footage.')+'</p>'+
-    '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('三项研究进行中','Three studies in progress')+'</span>'+
+    '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
@@ -137,7 +137,7 @@ function archiveTile(project){
     preview=`<div class="archive-screen"><a data-fixed-view href="${href}" aria-label="${t('观看动态图形作品集，1 分 20 秒','Watch the Motion Showreel, 1 minute 20 seconds')}"><img loading="lazy" src="${archiveAsset(image.image)}" alt=""><span class="archive-reel-duration" aria-hidden="true">▶  1:20</span></a></div>`;
   }else{
     preview=`<div class="archive-screen"><a data-fixed-view ${entry} tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>
-      <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}">${v.name}</button>`).join('')}</div>`;
+      <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}"><span>${v.name}</span></button>`).join('')}</div>`;
   }
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
@@ -255,7 +255,7 @@ function wireArchiveTiles(){
 
 function profileTiles(){
   return '<div class="profile-tiles"><article data-profile-link><h2>'+t('关于我','About')+inkDot+'</h2><p>'+t('从特效镜头到水面重建，我关注模拟中的运动怎样变成画面。','From effects shots to ocean reconstruction, I study how simulated motion translates to images.')+'</p><a class="tile-link" href="'+routes('cv')+'">'+t('关于与履历','About & CV')+' →</a></article>'+
-    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('正在 Houdini 中比较海浪参数回放，同时整理三项流体研究。','I’m comparing wave-parameter replays in Houdini and documenting three fluid research projects.')+'</p><a href="'+routes('tools')+'">Fluid Parameter Lab →</a></article>'+
+    '<article><h2>'+t('近况','Now')+inkDot+'</h2><p>'+t('我正在为海洋重建与预测生成训练数据，也在 Houdini 中回放海浪与牛奶模拟，检验反推出的参数。','I’m generating training data for ocean reconstruction and forecasting, and testing inferred parameters by replaying waves and milk pours in Houdini.')+'</p><a href="'+routes('tools')+'">Fluid Parameter Lab →</a></article>'+
     '<article id="contact" tabindex="-1"><h2>'+t('项目交流','Get in touch')+inkDot+'</h2><p>'+t('聊特效镜头、动态图形或流体研究，欢迎给我写信。','For FX shots, motion design or fluid research, send me an email.')+'</p><a href="mailto:'+studioEmail+'">'+studioEmail+'</a></article></div>';
 }
 
@@ -962,8 +962,8 @@ function folioWall(){
       const compareHref=visitURL(p.href+'#gs-compare');
       const actions=`<div class="gs-card-actions"><a class="folio-link" data-fixed-view href="${p.href}">${t('阅读论文','Read study')} <span aria-hidden="true">→</span></a><a class="folio-link" data-gs-continue href="${compareHref}">${t('继续对照','Continue comparison')} <span aria-hidden="true">→</span></a></div>`;
       const caption=t('一缕薄烟、一片浪尖的反光，高斯表示能保留多少细节？切换下方两组渲染，找一处放大看。','How much detail do splats retain at the edge of a plume or in a wave’s reflection? Switch between the renders and zoom in on a detail.');
-      return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="research"'+showGroup('research')+'>'+
-        mast(p.label,'3D Gaussian Splatting',p)+intro(p,p.title,caption)+gaussianCard()+
+      return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="fx"'+showGroup('fx')+'>'+
+        mast(t('图形学团队实验','Team graphics project'),'3D Gaussian Splatting',p)+intro(p,p.title,caption)+gaussianCard()+
         footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',actions)+'</article>';
     }
     if(p.id==='reconstruction'){
@@ -981,7 +981,7 @@ function folioWall(){
       (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看完整短片与镜头拆解','Full film and shot breakdowns')+' · 03:14 →</a>':'')+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'</h2><span>'+t('可在卡片内直接操作','Interactive project demos')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
-    Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'">'+label+'</button>').join('')+
+    Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
     '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard()+profileTiles();
 }
 
