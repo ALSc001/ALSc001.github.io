@@ -55,7 +55,7 @@ function archiveCard(){
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
     <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
-      <p>${t('从我独立完成的毕业短片《F1160》，到产品广告和动画片名。选一支 Reel 连续观看，或在下方六个项目里挑一个镜头，细看它的制作过程。','From my solo graduation film F1160 to product commercials and animated titles. Watch a reel, or explore the shots and production notes in the six projects below.')}</p>
+      <p>${t('从我独立完成的毕业短片《F1160》，到产品广告和动画片名。选一支 Reel 连续观看，或在下方的项目里挑一个镜头，细看它的制作过程。','From my solo graduation film F1160 to product commercials and animated titles. Watch a reel, or explore the shots and production notes in the projects below.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div>
       <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
@@ -88,7 +88,15 @@ function archiveProjects(){
         {name:t('森林篇','Forest'),image:'kia/forest.webp',query:'&cut=forest'}]},
     {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('个人作品集 · 2022–2025','Showreel · 2022–2025'),
       note:t('看 1 分 20 秒的作品集，或直接浏览《凸变英雄X》等二维动画和三维产品广告。','Watch my 80-second showreel or browse the 2D animation and 3D product shots, including my work on To Be Hero X.'),
-      views:[{name:'Motion Showreel',image:'motion-graphics/showreel.webp'}]}
+      views:[{name:'Motion Showreel',image:'motion-graphics/showreel.webp'}]},
+    {id:'apple',title:t('Apple 广告复现','Recreating an Apple commercial'),kind:t('Unreal · 广告复现','Unreal · commercial recreation'),breakdown:'#apple-process',
+      note:t('看 34 秒广告复现，或打开监控摄像头的 Maya 绑定，看看街头转动的道具怎样制作。','Watch the 34-second recreation, or open the Maya rig to see how I made the surveillance cameras turn.'),
+      views:[{name:t('成片','Film'),image:'apple-commercial/poster.webp',anchor:'#full-film'},
+        {name:t('摄像头绑定','Camera rig'),image:'apple-commercial/plate-9.webp',anchor:'#apple-scene'}]},
+    {id:'edge',title:'Edge of Time',kind:t('Unreal · 独立短片','Unreal · independent short'),breakdown:'#edge-rig',
+      note:t('桌上的纸鹤，林中的两个人物。选一个画面，可以从这个镜头开始看我的 5 分 09 秒短片。','A paper crane on a table and two figures in a forest. Pick a still to enter my 5:09 short at that shot.'),
+      views:[{name:t('林中人物','Forest'),image:'edge-of-time/forest.webp',query:'&filmTime=195',anchor:'#full-film'},
+        {name:t('桌上纸鹤','Paper crane'),image:'edge-of-time/paper.webp',query:'&filmTime=28',anchor:'#full-film'}]}
   ];
 }
 
@@ -108,7 +116,8 @@ function archiveWipe(project,shot){
 }
 function archiveBreakdown(project,index){
   const anchor={commercial:'#pad-shots',kia:'#kia-shots',procedural:'#hda-comparison',motion:'#motion-reel'}[project.id]||'';
-  return routes(project.id)+(project.views[index].query||'')+anchor;
+  const view=project.views[index];
+  return routes(project.id)+(view.query||'')+(view.anchor||anchor);
 }
 function archiveFilmURL(project,index){
   if(project.id==='kia')return routes('kia')+project.views[index].query+'#full-film';
@@ -133,7 +142,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -235,6 +244,7 @@ function wireArchiveTiles(){
         archiveChoice[project.id]=i;show(i);
         for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
         for(const link of tile.querySelectorAll('[data-fixed-view],[data-archive-film]')){
+          if(project.breakdown && link.classList.contains('archive-open'))continue;
           link.href=link.hasAttribute('data-archive-film')?archiveFilmURL(project,i):archiveBreakdown(project,i);
         }
       };
@@ -875,6 +885,7 @@ function motionGraphics(){
 
 function folioDetail(){
   if(page==='apple')return appleProject();
+  if(page==='edge')return edgeOfTimeProject();
   if(page==='f1160'||page==='rbd')return archiveFilmCase();
   if(page==='vfx')return vfxArtistRoutes();
   if(page==='motion')return motionGraphics();
