@@ -849,35 +849,86 @@ function wireHoudiniCase(lab){
   return ()=>{stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
+function wireProjectDirectory(){
+  const directory=root.querySelector('.project-directory');
+  const input=directory.querySelector('#directory-query');
+  const clear=directory.querySelector('[data-directory-clear]');
+  const jumps=directory.querySelector('.directory-head nav');
+  const status=directory.querySelector('.directory-count');
+  const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const groups=[...directory.querySelectorAll('.directory-group')].map(section=>({
+    section,jump:jumps.querySelector('[href="#'+section.id+'"]'),
+    entries:[...section.querySelectorAll('[data-search-text]')].map(item=>({item,text:normalize(item.dataset.searchText)}))
+  }));
+  function filter(){
+    const phrase=normalize(input.value);
+    const words=phrase?phrase.split(' '):[];
+    let count=0;
+    for(const {section,jump,entries} of groups){
+      let shown=0;
+      for(const {item,text} of entries){
+        item.hidden=!words.every(word=>text.includes(word));
+        if(!item.hidden)shown++;
+      }
+      section.hidden=jump.hidden=shown===0;
+      count+=shown;
+    }
+    jumps.hidden=count===0;
+    clear.hidden=input.value.length===0;
+    status.textContent=!words.length?'':count===0?t('没有找到项目。试试其他片名或技能。','No projects found. Try another title or skill.'):
+      t('找到 '+count+' 项',count+(count===1?' project found':' projects found'));
+  }
+  function edit(){
+    directoryQuery=input.value;
+    filter();
+    updateAddress();
+  }
+  function reset(){
+    input.value='';
+    edit();
+    input.focus();
+  }
+  directory.querySelector('[data-directory-search]').hidden=false;
+  input.placeholder=t('片名或制作技能，如「绑定」','Title or skill, e.g. rigging');
+  input.value=directoryQuery;
+  filter();
+  input.oninput=event=>{if(!event.isComposing)edit()};
+  input.oncompositionend=edit;
+  clear.onclick=reset;
+  input.onkeydown=event=>{
+    if(event.isComposing||event.keyCode===229)return;
+    if(event.key==='Escape' && input.value){
+      event.preventDefault();
+      reset();
+    }else if(event.key==='Enter' && input.value.trim()){
+      event.preventDefault();
+      directory.querySelector('li[data-search-text]:not([hidden]) a')?.focus();
+    }
+  };
+}
+
 function vfxArtistRoutes(){
   const media=siteBuild?siteBase:'../../public/';
+  const cover=(file,zh,en,paired=false)=>{
+    const label=t(zh,en);
+    return `<figure><div class="vfx-crop${paired?' vfx-frame-pair':''}"><img src="${media+file}" alt=""></div>
+      <figcaption><span>${label}</span></figcaption></figure>`;
+  };
+  const route=(link,attribute,title,covers,firstStop)=>
+    `<a ${attribute} href="${link}"><div class="vfx-route-preview">${covers}</div>
+      <h2>${title}<span aria-hidden="true">→</span></h2><p>${firstStop}</p></a>`;
   return `<a class="back-wall" href="${routes('home')}">← ${t('返回首页','Back to home')}</a>
     <header class="case-head"><h1>VFX Artist${inkDot}</h1></header>
     <nav class="vfx-routes" aria-label="${t('VFX 作品路线','VFX portfolio paths')}">
-      <a data-fixed-view href="${cgReelURL()}">
-        <div class="vfx-route-preview">
-          <span class="vfx-frame-pair"><img src="${media}fx/f1160-shot2-frame51.webp" width="960" height="818" alt="${t('《F1160》SHOT2 中抬起头的机器人','The robot looking up in F1160, SHOT2')}"></span>
-          <img src="${media}kia/city.webp" width="1280" height="682" alt="${t('KIA 城市篇的夜景汽车镜头','A car at night in the KIA city film')}">
-        </div>
-        <h2>CG Generalist <span aria-hidden="true">→</span></h2>
-        <p>${t('先看 2 分 24 秒的 CG Demo Reel，再看 OnePlus Pad 和 KIA 的广告镜头。','Watch the 2:24 CG Demo Reel, then explore commercial shots for OnePlus Pad and KIA.')}</p>
-      </a>
-      <a data-fixed-shot href="${shot2BreakdownURL()}">
-        <div class="vfx-route-preview">
-          <img src="${media}fx/explosion-passes.webp" width="1280" height="720" alt="${t('《Explosion》中向上翻卷的火球','The rising fireball in Explosion')}">
-          <img src="${media}fx/free-guy-rbd-cover.webp" width="800" height="544" alt="${t('《失控玩家》RBD 镜头复现中冲出碎墙的红车','A red car breaking through a wall in the Free Guy RBD study')}">
-        </div>
-        <h2>FX Artist <span aria-hidden="true">→</span></h2>
-        <p>${t('从《F1160》SHOT2 的第 51 帧开始，逐帧对照成片与白模。','Start at frame 51 of F1160 · SHOT2 and compare the final render with the clay pass.')}</p>
-      </a>
-      <a class="vfx-motion-entry" data-fixed-view href="${routes('motion')}#motion-reel">
-        <div class="vfx-route-preview">
-          <img src="${media}motion-graphics/showreel.webp" width="1280" height="720" alt="${t('动态图形作品集中的产品画面','Product imagery from the motion graphics showreel')}">
-          <img src="${media}motion-graphics/to-be-hero-x-title.webp" width="1280" height="720" alt="${t('《凸变英雄X》片名动画','To Be Hero X animated title')}">
-        </div>
-        <div><h2>Motion Graphics <span aria-hidden="true">→</span></h2>
-        <p>${t('观看动态图形 Showreel、《凸变英雄X》的片名动画和 OnePlus Pad 产品广告。','Explore the motion graphics showreel, title animation for To Be Hero X and product shots for OnePlus Pad.')}</p></div>
-      </a>
+      ${route(cgReelURL(),'data-fixed-view','CG Generalist',
+        cover('fx/f1160-shot2-frame13.webp','F1160 · SHOT2','F1160 · SHOT2',true)+cover('kia/city.webp','KIA · 城市篇','KIA · City'),
+        t('先看 2 分 24 秒的 CG Demo Reel，再看 OnePlus Pad 和 KIA 的广告镜头。','Start with the 2:24 CG Demo Reel, then see my shots for OnePlus Pad and KIA.'))}
+      ${route(shot2BreakdownURL(),'data-fixed-shot','FX Artist',
+        cover('fx/explosion-passes.webp','Explosion · 爆炸','Explosion · Pyro')+cover('fx/free-guy-rbd-cover.webp','失控玩家 · 破墙','Free Guy · RBD'),
+        t('从 F1160 的 SHOT2 拆解进入，可在镜头列表中选择爆炸或破墙。','Start with the F1160 SHOT2 breakdown, then choose Explosion or Free Guy from the shot list.'))}
+      ${route(routes('motion')+'#motion-reel','class="vfx-motion-entry" data-fixed-view','Motion Graphics',
+        cover('motion-graphics/oneplus-buds2.webp','OnePlus Buds2','OnePlus Buds2')+cover('motion-graphics/to-be-hero-x-title.webp','凸变英雄X · 片名','To Be Hero X · Titles'),
+        t('先看 1 分 20 秒的 Motion Showreel，再往下看二维片名和三维产品动效。','Start with the 1:20 Motion Showreel, then explore 2D titles and 3D product motion.'))}
     </nav>`;
 }
 

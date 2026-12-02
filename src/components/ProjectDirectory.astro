@@ -11,7 +11,7 @@ const groups: {id: string; zh: string; en: string; cards: Card[]}[] = [
     ['ocean-parameter-lab','parameter-lab/ocean-panel.webp','我把参数反演接进 Houdini，让研究团队可以回放海浪和牛奶倾倒，对照参考画面。','I built a Houdini panel for replaying inferred settings and comparing waves and milk pours with their references.'],
     ['sci-fi-gun','sci-fi-gun/cover.jpg','我在 Houdini 制作程序化建模工具，并完成模型贴图和 Arnold 渲染。','I built the procedural modeling tool in Houdini, textured the model and rendered it in Arnold.']
   ]},
-  { id: 'research', zh: '在研论文', en: 'Research in progress', cards: [
+  { id: 'research', zh: '图形学研究', en: 'Graphics research', cards: [
     ['ocean-reconstruction','studies/water-model/surface.webp','我为团队生成多视角海洋数据、协助模型训练，并用自己开发的 OceanScope 评估重建结果。','I generate multiview ocean data for our team, help train the model and evaluate the reconstructions with OceanScope.'],
     ['inverse-waves','studies/milk-replay.webp','我用自己开发的插件回放五组海浪参数，并从不同机位检查模拟牛奶的落点。','I use my Houdini plug-in to replay five wave settings and check where a simulated milk stream lands from different views.'],
     ['gaussian-media','gaussian/conclusions/smoke-splats.webp','我生成烟雾与水体的多视角训练数据，完成首次烟雾拟合，并参与 Unreal 渲染对照。','I generated multiview training data, trained my first smoke fit and helped compare smoke and water renders in Unreal.']
@@ -23,14 +23,41 @@ const groups: {id: string; zh: string; en: string; cards: Card[]}[] = [
     ['fx-work','fx/explosion-thumb.webp','我把爆炸、刚体破碎与烟水模拟拆成制作层，可逐帧查看。','I break my explosion, destruction, smoke and water work into passes you can inspect frame by frame.'],
     ['oneplus-pad','oneplus-pad/clip-2.webp','在 The Mill 动态设计团队，我负责所示两段产品镜头的灯光、动画与合成。','At The Mill, I lit, animated and composited the two product shots shown here.'],
     ['kia','kia/city.webp','在 The Mill，我为城市篇和森林篇的部分镜头制作贴图、灯光、动画与特效合成。','At The Mill, I handled texturing, lighting, animation and FX compositing on selected City and Forest shots.'],
-    ['motion-graphics','motion-graphics/to-be-hero-x-title.webp','我的二维片名动画和三维产品动效，包括《凸变英雄X》和 OnePlus 项目。','I created animated titles and 3D product motion, including work for To Be Hero X and OnePlus.']
+    ['motion-graphics','motion-graphics/to-be-hero-x-title.webp','我的二维片名动画和三维产品动效，包括《凸变英雄X》和 OnePlus 项目。','I created animated titles and 3D product motion, including work for To Be Hero X and OnePlus.'],
+    ['apple-commercial','apple-commercial/poster.webp','我在 Unreal 中复现了一段 Apple 广告，并为镜头里的监控摄像头建模、绑定。','I recreated an Apple commercial in Unreal and modeled and rigged the security camera seen in the shot.'],
+    ['edge-of-time','edge-of-time/forest.webp','我独立完成的 Unreal 短片。制作记录展示角色绑定，以及两个人物在森林相遇时的镜头。','My independent Unreal short includes character rigging and a scene with two figures in the forest.']
   ]}
 ];
+const keywords: Record<string,string> = {
+  'oceanscope':'海洋 海面 水面 波浪 剖线 评估 ocean water surface waves transect evaluation',
+  'ocean-parameter-lab':'海洋 水面 参数反演 牛奶 ocean water surface milk simulation',
+  'sci-fi-gun':'科幻枪 程序化建模 Houdini Digital Asset HDA procedural modeling',
+  'ocean-reconstruction':'水面 海面 波浪 预测 海洋 ocean water surface forecasting training data',
+  'inverse-waves':'水面 海面 海浪 牛奶 海洋 ocean water surface milk parameter inference',
+  'gaussian-media':'高斯泼溅 烟雾 水体 3DGS Gaussian splatting Unreal Engine',
+  'cg-demo-reel':'CG 综合作品集 demo reel 广告 commercial',
+  'f1160':'角色绑定 动画 Maya rigging robot 机器人 SHOT2 SHOT5',
+  'free-guy':'破墙 刚体 破碎 RBD rigid body destruction Free Guy',
+  'fx-work':'特效 烟雾 水体 Explosion 爆炸 Houdini Pyro RBD breakdown',
+  'oneplus-pad':'一加 平板 产品广告 灯光 合成 product lighting compositing',
+  'kia':'起亚 汽车广告 灯光 合成 lighting compositing automotive',
+  'motion-graphics':'动态图形 动态设计 动效 片名动画 凸变英雄X 2D 3D motion design To Be Hero X OnePlus Buds2',
+  'apple-commercial':'苹果 广告复现 摄像头绑定 Maya rigging Unreal Engine',
+  'edge-of-time':'独立短片 角色绑定 纸鹤 rigging Unreal Engine'
+};
 const entries = new Map(projects.map(p => [p.slug,p]));
 ---
 <div class="project-directory">
   <header class="directory-head">
     <h1><EntryText zh="项目目录" en="Project index" /><span class="ink-dot" aria-hidden="true">.</span></h1>
+    <div class="directory-search" data-directory-search hidden>
+      <label for="directory-query"><EntryText zh="查找项目" en="Find a project" /></label>
+      <div class="directory-query-row">
+        <input id="directory-query" type="search" maxlength="120" autocomplete="off" enterkeyhint="search" />
+        <button type="button" data-directory-clear hidden><EntryText zh="清空" en="Clear" /></button>
+      </div>
+      <p class="directory-count" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
     <nav aria-labelledby="directory-jumps">
       <span id="directory-jumps" class="directory-sr"><EntryText zh="跳至分类" en="Jump to a category" /></span>
       {groups.map(g => <a href={'#directory-'+g.id}><EntryText zh={g.zh} en={g.en} /><span aria-hidden="true">↓</span></a>)}
@@ -43,7 +70,7 @@ const entries = new Map(projects.map(p => [p.slug,p]));
       const shared = sharePaths[p.study || p.page];
       const pathname = shared ? shared+(edition==='zh'?'-zh.html':'.html') : 'projects/'+slug+(p.page==='ocean' && edition==='en'?'-en.html':'.html');
       const anchor = p.page==='cg'?'#cg-reel':'';
-      return <li><a class="directory-card" href={base+pathname+'?lang='+edition+anchor} data-directory-page={p.page} data-study={p.study} aria-labelledby={'dir-name-'+slug} aria-describedby={i===0?'dir-pick-'+g.id:undefined}>
+      return <li data-search-text={[slug,p.title,p.titleEn,zh,en,keywords[slug]].filter(Boolean).join(' ')}><a class="directory-card" href={base+pathname+'?lang='+edition+anchor} data-directory-page={p.page} data-study={p.study} aria-labelledby={'dir-name-'+slug} aria-describedby={i===0?'dir-pick-'+g.id:undefined}>
         <div class="directory-frame"><img src={base+image} loading={g.id==='tools'?'eager':'lazy'} decoding="async" width="640" height="320" alt="" /></div>
         <div class="directory-caption">
           {i===0 && <mark id={'dir-pick-'+g.id}><EntryText zh="推荐起点" en="Start here" /></mark>}
@@ -57,6 +84,16 @@ const entries = new Map(projects.map(p => [p.slug,p]));
 <style>
   .project-directory {margin-block:clamp(22px,3vw,45px) 50px}
   .directory-head h1 {font:500 clamp(44px,6.9vw,106px)/1.08 var(--serif);letter-spacing:-.05em;margin:0}
+  .directory-search {max-width:38rem;margin-top:clamp(18px,2.1vw,28px)}
+  .directory-search label {display:block;font:.85rem/1.35 var(--folio-meta);margin-bottom:5px}
+  .directory-query-row {position:relative;color:var(--ink)}
+  .directory-query-row input {width:100%;min-height:46px;border:1px solid var(--edge);border-radius:6px;background:var(--paper);padding:9px 4.7rem 9px 13px;color:inherit;font:1rem/1.4 var(--serif)}
+  .directory-query-row input:focus-visible,.directory-query-row button:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+  .directory-query-row input::-webkit-search-cancel-button {display:none}
+  .directory-query-row button {position:absolute;right:3px;top:1px;min-width:50px;min-height:44px;padding:0 8px;color:var(--blue);background:transparent;border:0;text-decoration:underline;text-underline-offset:.2em}
+  .directory-count {margin:5px 0 0;font:.85rem/1.4 var(--folio-meta);color:var(--muted)}
+  .directory-count:empty {margin:0}
+  .project-directory [hidden] {display:none!important}
   .directory-head nav {display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}
   .directory-head a {display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font:16px/1.35 var(--serif);text-decoration:underline;text-underline-offset:.22em}
   .directory-group {margin-top:clamp(24px,4.4vw,64px);scroll-margin-top:calc(var(--mast-size,60px) + 14px)}
