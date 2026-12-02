@@ -342,7 +342,7 @@ function wireFolioNavigation(){
       }
     }
     if(e.type==='click'&&e.target.closest('[data-layer],#play')){save();return}
-    const tile=e.target.closest('[data-project-tile],[data-profile-link]');
+    const tile=e.target.closest('[data-project-tile]');
     if(!tile||e.defaultPrevented||e.target.closest(interactiveInTile)||window.getSelection()?.toString())return;
     if(e.type==='click'&&e.button!==0||e.type==='auxclick'&&e.button!==1)return;
     save();const link=tile.querySelector('.tile-link');
@@ -352,7 +352,7 @@ function wireFolioNavigation(){
     else link.click();
   }
   function suppressAutoScroll(e){
-    if(e.button===1&&e.target.closest('[data-project-tile],[data-profile-link]')&&!e.target.closest(interactiveInTile))e.preventDefault();
+    if(e.button===1&&e.target.closest('[data-project-tile]')&&!e.target.closest(interactiveInTile))e.preventDefault();
   }
   // Capture native link activations too, including keyboard and middle click.
   ['pointerdown','click','auxclick','contextmenu','keydown'].forEach(name=>root.addEventListener(name,prepare,true));
