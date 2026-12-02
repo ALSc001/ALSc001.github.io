@@ -27,8 +27,11 @@ function researchNext(href,label){
 function folioHeader(){
   return '<header class="mast folio-mast" data-astro-transition-persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href="'+routes('home')+'" aria-label="'+t('ALSc001 首页','ALSc001 home')+'">als'+inkDot+'</a>'+
     '<nav aria-label="'+t('主导航','Main navigation')+'"><a href="'+homeAnchor('work')+'">'+t('作品','work')+'</a><a href="'+routes('cv')+'" '+(page==='cv'?'aria-current="page"':'')+'>'+t('关于','about')+'</a>'+
-    (page==='home'||page==='cv'?'':'<a href="'+githubProfile+'" target="_blank" rel="noopener">GitHub</a>')+'<a class="nav-contact" href="'+homeAnchor('contact')+'">'+t('联系','say hi')+'</a></nav>'+
+    '<a class="nav-contact" href="'+homeAnchor('contact')+'">'+t('联系','say hi')+'</a></nav>'+
     '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></div></header>';
+}
+function homeBioLead(){
+  return t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University.');
 }
 function folioFooter(){
   const projectIndex = `<a href="${routes('projects')}">${t('项目目录','Project index')}</a>`;
@@ -49,7 +52,7 @@ function folioFooter(){
           </section>
           <section>
             <h3>${t('关于我','About')}</h3>
-            <div><p>${t('我从动画与特效制作走向图形学，现在在 Texas A&M 读可视化硕士。','I came to computer graphics through animation and VFX. I’m now pursuing a master’s in Visualization at Texas A&M.')}</p>
+            <div><p>${homeBioLead()}</p>
             <a href="${routes('cv')}">${t('查看履历','View CV')} <span aria-hidden="true">→</span></a></div>
           </section>
         </div>
@@ -64,7 +67,7 @@ function folioHero(){
   const entrance=introSeen?'':' enter';introSeen=true;
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · '+t('VFX 艺术家 · 图形学学习者','VFX Artist · Computer Graphics Student')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
-    '<p class="artist-bio">'+t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。我为团队生成训练数据，用于从多视角画面重建海面、预测海浪变化。我也开发工具来评估重建结果，并在 Houdini 里回放模拟，检验 AI 从参考视频反推的参数。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University, where I generate training data for our team’s work on multiview ocean reconstruction and forecasting. I build tools to evaluate reconstructions and replay Houdini simulations to test the parameters AI infers from reference footage.')+'</p>'+
+    '<p class="artist-bio">'+homeBioLead()+t('我为团队生成训练数据，用于从多视角画面重建海面、预测海浪变化。我也开发工具来评估重建结果，并在 Houdini 里回放模拟，检验 AI 从参考视频反推的参数。',' I generate training data for our team’s work on multiview ocean reconstruction and forecasting. I build tools to evaluate reconstructions and replay Houdini simulations to test the parameters AI infers from reference footage.')+'</p>'+
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+
     '<a href="#contact">'+t('项目交流','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('个人履历','View CV')+' →</a>'+
     '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
@@ -523,7 +526,7 @@ function wireChapterPlayers(){
 function oceanCase(){
   const status=t('公开演示','Public demo');
   const lead=t('同一片海面，重建保留了哪些波峰？逐帧对照参考水面与重建结果。','Which crests survive reconstruction? Compare the reference and reconstructed surfaces, one frame at a time.');
-  return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span><a href="'+oceanRepo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
+  return '<header class="case-head ocean-head"><div class="ocean-status"><span>'+status+'</span></div>'+
     '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a class="case-next" href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
     (typeof oceanResearchFigures==='undefined'?'':'<section class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
     chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),'oceanscope-guide/tool-demo',

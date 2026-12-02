@@ -7,6 +7,10 @@ for (const lang of ['en', 'zh']) {
     const footer = page.getByRole('contentinfo');
     const heading = footer.getByRole('heading', { name: lang === 'en' ? 'Get in touch' : '项目交流', exact: true });
     await expect(heading).toBeInViewport();
+    const about = footer.locator('section').filter({ has: page.getByRole('heading', { name: lang === 'en' ? 'About' : '关于我', exact: true }) });
+    const bio = await about.locator('p').innerText();
+    expect(bio).toContain(lang === 'en' ? 'Texas A&M University' : '德州农工大学');
+    expect((await page.locator('.artist-bio').innerText()).startsWith(bio)).toBe(true);
     const email = footer.getByRole('link', { name: 'scoutalchemist001@gmail.com' });
     await expect(email).toHaveAttribute('href', 'mailto:scoutalchemist001@gmail.com');
     if (isMobile) {

@@ -74,7 +74,7 @@ test('return from client shots to the translated CV work experience', async ({pa
 test('CV files stay visible in both languages after entering from a project', async ({page}) => {
   await page.goto('/projects/kia.html?lang=en');
   const mast = page.locator('.folio-mast nav');
-  await expect(mast.getByRole('link', {name:'GitHub'})).toBeVisible();
+  await expect(mast.getByRole('link', {name:'GitHub'})).toHaveCount(0);
   await mast.locator('a[href*="cv"]').click();
   const actions = page.locator('.cv-actions');
   for (const lang of ['en','zh']) {
