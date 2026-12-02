@@ -8,10 +8,11 @@ for (const lang of ['en', 'zh']) {
     const slider = card.locator('.archive-time input');
     const handle = card.locator('.archive-handle');
     const pair = card.locator('[data-archive-cue="13"]');
-    const head = card.locator('[data-archive-cue="51"]');
+    const cues = card.locator('[data-archive-cue]');
     const open = locator => isMobile ? locator.tap() : locator.click();
-    await expect(slider).toHaveValue('51');
-    await expect(head).toHaveAttribute('aria-pressed', 'true');
+    await expect(slider).toHaveValue('13');
+    await expect(cues).toHaveCount(1);
+    await expect(pair).toHaveAttribute('aria-pressed', 'true');
     await expect(pair).toContainText(lang === 'zh' ? '双机同框' : 'Both robots');
     await open(pair);
     await expect(slider).toHaveValue('13');
@@ -20,7 +21,8 @@ for (const lang of ['en', 'zh']) {
     await expect(pair).toHaveAttribute('aria-pressed', 'true');
     await expect(card.locator('.archive-time output')).toHaveText('13 / 101');
     await handle.press('PageDown');
-    await open(head);
+    await slider.fill('51');
+    await expect(card.locator('canvas:visible')).toHaveCount(2);
     await expect(slider).toHaveValue('51');
     await expect(handle).toHaveAttribute('aria-valuenow', '40');
     await handle.press('ArrowLeft');

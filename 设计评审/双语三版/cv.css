@@ -237,7 +237,8 @@
   .cv-project-group .cv-detail a {margin:0 1mm 0 0}
   .cv-reels .cv-reel-row h2 {margin:0}
   .cv-skills dl,.cv-position,.cv-entry {font-size:9pt;line-height:1.22}
-  .cv-skills dl div,.cv-position {padding:.5mm 0}
+  .cv-skills dl div {padding:.15mm 0}
+  .cv-position {padding:.5mm 0}
   .cv-volunteering {padding:1mm 0 0;break-inside:avoid}
   .cv-volunteering dl {grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm}
   .cv-volunteering dl div {padding:.8mm 0 0}

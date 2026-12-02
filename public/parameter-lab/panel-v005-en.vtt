@@ -1,0 +1,116 @@
+WEBVTT
+
+00:00:00.496 --> 00:00:08.364
+This is Fluid Parameter Lab, a unified Houdini workspace
+for ocean parameter estimation and milk pouring.
+
+00:00:08.842 --> 00:00:10.944
+Let us walk through both workflows.
+
+00:00:11.402 --> 00:00:14.133
+We start by selecting an ocean case.
+
+00:00:14.621 --> 00:00:19.628
+The AI baseline provides amplitude, wind speed, and wind direction.
+
+00:00:20.121 --> 00:00:26.851
+The comparison shows the reference surface, simulated
+surface, and their height difference at the same frame.
+
+00:00:27.275 --> 00:00:32.463
+Three measured indicators describe how closely the replay matches the reference.
+
+00:00:35.427 --> 00:00:41.820
+For manual control, I can copy a candidate into a draft and adjust individual parameters.
+
+00:00:42.200 --> 00:00:45.087
+Here, I change only the wind direction.
+
+00:00:45.494 --> 00:00:48.444
+The panel shows the difference from the starting values.
+
+00:00:48.799 --> 00:00:53.544
+Restoring the draft brings those values back without launching a simulation.
+
+00:00:55.461 --> 00:00:59.693
+The five-candidate view compares available results side by side.
+
+00:01:00.101 --> 00:01:05.789
+Selecting another candidate updates its parameters,
+measurements, and surface maps together.
+
+00:01:06.201 --> 00:01:10.364
+The lowest spectrum error is identified among the verified candidates.
+
+00:01:10.718 --> 00:01:13.929
+Browsing these results does not submit another job.
+
+00:01:15.412 --> 00:01:18.727
+Automatic optimization separates the original prediction,
+
+00:01:18.876 --> 00:01:21.842
+the current best result, and the trial being tracked.
+
+00:01:22.244 --> 00:01:25.843
+Start, pause, and resume controls manage the workflow.
+
+00:01:26.224 --> 00:01:28.727
+Here, we are viewing existing records.
+
+00:01:29.053 --> 00:01:33.933
+Pending trials remain clearly marked until their own verified results become available.
+
+00:01:35.542 --> 00:01:39.107
+The training replay page supports quick lookup by case number.
+
+00:01:39.467 --> 00:01:44.975
+We can switch between out-of-fold and full-fit
+predictions while keeping the same comparison frame.
+
+00:01:45.354 --> 00:01:48.187
+Progress and quality indicators remain visible,
+
+00:01:48.306 --> 00:01:53.578
+including cases whose scoring interval passes but whose full replay still needs review.
+
+00:01:55.397 --> 00:01:56.952
+Now we switch to Milk.
+
+00:01:57.457 --> 00:02:04.404
+The workflow begins with a camera A clip and a choice between
+the learned model and the earlier two-point calibration.
+
+00:02:04.723 --> 00:02:10.217
+The estimate includes its position, available valid-frame evidence, and range status.
+
+00:02:10.583 --> 00:02:16.354
+Manual revision remains available before applying
+the value to the matching milk Houdini project.
+
+00:02:16.773 --> 00:02:20.326
+An independent camera D replay can also be requested.
+
+00:02:20.723 --> 00:02:24.574
+Interruption and retry controls support recovery when needed.
+
+00:02:25.094 --> 00:02:29.380
+For this demonstration, we open the existing p10 comparison:
+
+00:02:29.625 --> 00:02:33.096
+centered baseline, model prediction, and reference.
+
+00:02:33.446 --> 00:02:37.915
+The saved comparison and its measurements remain separate from a new estimate.
+
+00:02:41.197 --> 00:02:48.197
+Both workflows bring prediction, manual control,
+replay, and verification into one interface.
+
+00:02:48.525 --> 00:02:51.852
+This demonstration uses existing simulation results.
+
+00:02:52.189 --> 00:02:55.092
+Verified replay measurements support comparison;
+
+00:02:55.411 --> 00:02:59.713
+they do not, by themselves, establish generalization to new data.

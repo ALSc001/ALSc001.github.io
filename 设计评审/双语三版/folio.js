@@ -68,13 +68,14 @@ function folioHero(){
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> · '+t('VFX 艺术家 · 图形学研究生','VFX Artist · Graphics Grad Student')+'</p>'+
     '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
     '<p class="artist-bio">'+homeBioLead()+t('在团队的海洋研究中，我生成训练数据，帮助模型从多个机位的画面还原海面、预测接下来的浪。我也开发工具检查重建准不准，并在 Houdini 里重放模拟，验证 AI 从参考视频推算出的参数。',' On our team’s ocean research, I generate training data that teaches a model to rebuild the sea surface from several cameras and predict the next waves. I also build tools to check those reconstructions, and replay Houdini simulations to test the parameters AI reads from reference footage.')+'</p>'+
+    (siteBuild?document.getElementById('home-entries-'+lang).innerHTML:
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+
     '<a href="#contact">'+t('联系我','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('看履历','View CV')+' →</a>'+
     '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
     '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
     '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('CG、特效与动态图形','CG, FX &amp; motion graphics')+' →</span></a>'+
     '<div class="application-research"><a href="'+routes('tools')+'"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
-    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>'+
+    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>')+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -96,7 +97,7 @@ function archiveCard(){
 function archiveProjects(){
   return [
     {id:'f1160',title:'F1160',shot:'f1160-shot2',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
-      cues:[{frame:13,label:t('双机同框','Both robots'),image:'fx/f1160-shot2-frame13.webp'},{frame:51,label:t('抬头','Head lift'),image:'fx/f1160-shot2-frame51.webp'}],
+      cues:[{frame:13,label:t('双机同框','Both robots'),image:'fx/f1160-shot2-frame13.webp'}],
       note:t('这是我 2022 年毕业短片里机器人抬头的一幕。我做了头部模型和抬头的动画，也画了额头金属上的划痕。','In this shot from my 2022 graduation film, the robot raises its head. I modeled the head, painted the scratches on its forehead and animated the movement.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay'}]},
@@ -132,7 +133,7 @@ function archiveProjects(){
 
 const archiveChoice={};
 const archiveCuts={f1160:50,rbd:50};
-const archiveFrames={f1160:51,rbd:30};
+const archiveFrames={f1160:13,rbd:30};
 function archiveAsset(file){return (siteBuild?siteBase:'../../public/')+file}
 function archiveWipe(project,shot){
   const left=project.views[project.wipeLeft],right=project.views[1-project.wipeLeft],cut=archiveCuts[project.id];
@@ -229,37 +230,17 @@ function wireArchiveWipe(tile,project){
       status.textContent='';
       return;
     }
-    if(!detach&&n===posterFrame)return;
+    if(!cues.length&&!detach&&n===posterFrame)return;
     if(!detach){
       status.textContent=t('正在载入镜头…','Loading shot…');
       detach=attachFxClip(video,fxMedia(shot.id+'.mp4'));
     }
     seek();
   }
-  let preview=0,previewed=false,drag;
-  function stopPreview(){
-    if(!preview)return;
-    cancelAnimationFrame(preview);preview=0;
-    stage.style.setProperty('--cut',archiveCuts[project.id]+'%');
-  }
-  function previewWipe(){
-    if(previewed||drag||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    previewed=true;
-    const start=performance.now(),cut=archiveCuts[project.id];
-    const distance=cut>82?-12:12;
-    const tick=now=>{
-      const progress=Math.min(1,(now-start)/680);
-      if(progress===1){stopPreview();return}
-      stage.style.setProperty('--cut',(cut+distance*Math.sin(Math.PI*progress)**2)+'%');
-      preview=requestAnimationFrame(tick);
-    };
-    preview=requestAnimationFrame(tick);
-  }
-  timeline.oninput=()=>{stopPreview();frame()};
+  let drag;
+  timeline.oninput=frame;
   for(const cue of cues)cue.onclick=()=>{
-    stopPreview();
     timeline.value=cue.dataset.archiveCue;frame();updateAddress();
-    if(Number(timeline.value)===51)previewWipe();
   };
   const left=project.wipeLeft,right=1-left;
   function reveal(value){
@@ -274,7 +255,6 @@ function wireArchiveWipe(tile,project){
   }
   handle.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    stopPreview();
     const rect=stage.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX,cut:archiveCuts[project.id],rect};
     handle.setPointerCapture(e.pointerId);
@@ -291,10 +271,10 @@ function wireArchiveWipe(tile,project){
     const cut=archiveCuts[project.id];
     const next={Home:0,End:100,ArrowLeft:cut-1,ArrowDown:cut-1,ArrowRight:cut+1,ArrowUp:cut+1,PageDown:cut-10,PageUp:cut+10};
     if(!Object.hasOwn(next,e.key))return;
-    e.preventDefault();stopPreview();reveal(next[e.key]);
+    e.preventDefault();reveal(next[e.key]);
   };
   reveal(archiveCuts[project.id]);frame();
-  return ()=>{stopPreview();video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
+  return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
 
 function wireArchiveTiles(){
@@ -489,11 +469,11 @@ const guideMemory=new Map();
 function guideClock(seconds){
   return Math.floor(seconds/60)+':'+String(Math.floor(seconds)%60).padStart(2,'0');
 }
-function chapterPlayer(id,title,file,chapters,poster=file+'.webp',playOnSelect=false){
-  const memory=guideMemory.get(id),selected=memory?.index??0;
+function chapterPlayer(id,title,file,chapters,poster=file+'.webp',playOnSelect=false,options={}){
+  const memory=guideMemory.get(id),selected=memory?.index??Math.max(0,chapters.findLastIndex(c=>c[0]<=(options.start||0)));
   const oceanFilm=siteBuild&&id==='ocean-workflow';
-  return `<section class="chapter-player" id="${id}" data-guide ${playOnSelect?'data-full-film':''} aria-label="${title}">
-    <h2>${title}</h2>${oceanFilm?'<div class="os-film-layout"><div data-ocean-film-directory></div><div class="os-film-content">':''}<video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" ${playOnSelect?'data-chapter-src':'src'}="${archiveAsset(file+'.mp4')}" aria-label="${title}"></video>
+  return `<section class="chapter-player" id="${id}" data-guide data-start="${options.start||0}" ${playOnSelect?'data-full-film':''} aria-label="${title}">
+    <h2>${title}</h2>${oceanFilm?'<div class="os-film-layout"><div data-ocean-film-directory></div><div class="os-film-content">':''}<video controls playsinline preload="metadata" poster="${archiveAsset(poster)}" ${playOnSelect?'data-chapter-src':'src'}="${archiveAsset(file+'.mp4')}" aria-label="${title}">${options.tracks||''}</video>
     <div class="chapter-steps" role="group" aria-label="${t('选择步骤','Select a step')}">${chapters.map(([time,label],i)=>`<button type="button" data-time="${time}" aria-pressed="${i===selected}"><small>${guideClock(time)}</small>${label}</button>`).join('')}</div>
     ${chapters.map(([,label,body],i)=>`<div class="chapter-note" ${i===selected?'':'hidden'}><h3>${label}</h3><p>${body}</p></div>`).join('')}${oceanFilm?'</div></div>':''}</section>`;
 }
@@ -552,7 +532,7 @@ function wireChapterPlayers(){
     video.addEventListener('loadedmetadata',restoreCue);
     buttons.forEach((b,i)=>b.onclick=()=>{display(i);cue(Number(b.dataset.time),!!source)});
     const detach=source&&attachFxClip(video,source,true);
-    if(prior&&!source)cue(prior.time,prior.playing);
+    if(!source&&(prior||Number(section.dataset.start)))cue(prior?.time??Number(section.dataset.start),prior?.playing??false);
     video.ontimeupdate=video.onseeked=sync;
     releases.push(()=>{
       video.ontimeupdate=video.onseeked=null;
@@ -717,13 +697,24 @@ function p05Tables(){
   return table(t('回放参数','Replay settings'),[0,1,2])+table(t('96 帧平均评分','Mean scores over 96 frames'),[3,4,5]);
 }
 
-function milkWalkthrough(){
-  return chapterPlayer('milk-workflow',t('牛奶分支 · 从 A 机到独立 D 机','Milk branch · from camera A to an independent D replay'),'parameter-lab/milk-v002',[
-    [0,t('输入 A 机','Input from A'),t('固定梨形杯和喷口倾角，载入 p10 的 16 帧 A 机合成片。画面以原速重复，便于检查奶流与杯沿的位置关系。','Load the 16-frame synthetic A clip for p10. Cup and nozzle angle are fixed. The short clip repeats at source speed so you can inspect the stream against the rim.')],
-    [4,t('估计喷口位置','Estimate nozzle X'),t('选择牛奶位置模型 v1。面板从 5 个有效时刻估计 X = +4.1158 mm。正数代表从 A 机看向右，已知真值为 +4.1000 mm。','Select the v1 milk position model. Five valid samples give X = +4.1158 mm, to camera A’s right. The known synthetic position is +4.1000 mm.')],
-    [8,t('独立回放验证','Verify from D'),t('将预测写入 Houdini，重新解算，从保留的 D 机比较。和喷口居中的版本相比，杯沿处奶流的偏差（中位数）从 7.41 像素降到 0.13 像素。','Write the prediction to Houdini and re-simulate. At the rim in the held-out D view, median absolute offset falls from 7.41 px for the centered baseline to 0.13 px in this case.')]
-  ],'parameter-lab/milk-panel.webp')+(page==='research'?'':'<p>'+t('这个工具把视频里测到的结果变成艺术家能检查、修改和重放的参数。牛奶部分目前只在固定的合成场景里验证过喷口位置；真实拍摄的测试和面向艺术家的使用调研还在准备。','The tool turns what it measures in video into settings artists can inspect, edit and replay. So far the milk branch has only been tested on nozzle position in a fixed synthetic setup; tests on filmed pours and a study with artists are still being prepared.')+'</p>')+ (page==='tools'?'<nav class="case-path-links"><a href="'+routes('research',edition,'inverse')+'#milk-study">'+t('查看海洋与牛奶参数反演研究','Read the ocean and milk inversion study')+' →</a></nav>':'');
+const panelFilmPath='parameter-lab/panel-v005';
+const milkPanelStart=115;
+function panelTracks(){
+  return ['zh','en'].map(code=>`<track kind="captions" srclang="${code}" label="${code==='zh'?'中文':'English'}" src="${archiveAsset(panelFilmPath+'-'+code+'.vtt')}" ${lang==='zh'&&code==='zh'?'default':''}>`).join('');
 }
+function panelFilm(id,milk=false){
+  const chapters=[
+    [0,t('海洋基准','Ocean baseline'),t('从参考海面估计振幅、风速和风向。','Estimate amplitude, wind speed and wind direction from the reference surface.')],
+    [35,t('手动调整','Edit a draft'),t('复制一组候选，只改风向，再恢复原设置。','Copy a candidate, change its wind direction and restore the draft.')],
+    [55,t('候选对照','Compare candidates'),t('在同一帧比较五组候选的回放与频谱误差。','Compare the replays and spectral errors of five candidates at the same frame.')],
+    [95,t('训练回放','Training replays'),t('按案例查找已记录的训练回放。','Look up a recorded training replay by case.')],
+    [milkPanelStart,t('牛奶估位','Milk estimate'),t('从 A 机的倾倒视频估计喷口位置。','Estimate the nozzle position from a pour in camera A.')],
+    [145,t('D 机验证','Camera D check'),t('对照 p10 的居中基线、预测回放和参考奶流。','Compare the centered baseline, predicted replay and reference stream for p10.')]
+  ];
+  return chapterPlayer(id,t('Houdini 面板实操 · 海洋与牛奶 · 3:00','Houdini panel demo · Ocean and milk · 3:00'),panelFilmPath,chapters,
+    panelFilmPath+(milk?'-milk':'')+'.webp',false,{start:milk?milkPanelStart:0,tracks:panelTracks()});
+}
+function milkWalkthrough(){return panelFilm('milk-workflow',true)}
 function oceanReplayLab(compact=false){
   const native=archiveAsset('parameter-lab/ocean-panel.webp');
   const options=records.map((_,i)=>`<option value="${i}">C${i+1}</option>`).join('');
@@ -751,14 +742,10 @@ function oceanReplayLab(compact=false){
     <figure><a href="${native}" target="_blank" rel="noopener"><img src="${native}" width="1920" height="1080" loading="lazy" alt="${t('Houdini 中 P05 候选 C3 的参数、评分与同帧高度图','P05 candidate C3, scores and matched height maps in Houdini')}"></a><figcaption><span>${t('Houdini · P05 候选 C3','Houdini · P05 candidate C3')}</span><a href="${native}" target="_blank" rel="noopener">${t('查看原图','Full image')} ↗</a></figcaption></figure></section>`);
 }
 function houdiniCase(){
-  const clip=(siteBuild?siteAsset('p05/'):'../../public/p05/')+'walkthrough-'+lang;
   return `<header class="case-head ocean-head houdini-head"><div class="ocean-status"><span>${t('开发中','In development')}</span></div>
     <h1 translate="no">Ocean Parameter Lab</h1><p>${t('从一段海浪参考视频出发，AI 推荐振幅、风速和风向。把两组已记录的 Houdini 回放对齐到同一帧，检查哪组参数更接近参考海面。','Starting with a reference clip, the AI proposes amplitude, wind speed and wind direction. Compare two recorded Houdini replays at the same frame to see which settings better match the reference surface.')}</p>
     <ul class="ocean-stack" aria-label="${t('插件技术','Plugin technology')}"><li>Houdini FX</li><li>Python Panel</li></ul></header>
-    <section id="native-walkthrough"><h2>${t('在插件里选一组海浪参数','Choosing wave parameters in the plug-in')}</h2><p>${t('22 秒原生面板操作回放。载入 P05 已核验的记录，从 AI 基准进入五组候选，选择 C3、拖动帧号，再切到 C5 比较频谱误差。','A 22-second walkthrough of the native panel using verified P05 replay data. Open the five candidates from the AI baseline, select C3, scrub the frames, then switch to C5 to compare spectral error.')}</p>
-    <video data-playback-key="houdini-native" controls playsinline preload="none" width="844" height="800" aria-label="${t('P05 原生面板操作回放','P05 native panel walkthrough')}" poster="${clip}.webp" src="${clip}.mp4"></video>
-    <nav class="case-path-links"><a class="case-next" data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('接着看 Sci-Fi Gun · 00:29 参数对照','Next: Sci-Fi Gun · HDA comparison at 00:29')} →</a></nav></section>
-    ${milkWalkthrough()}
+    ${panelFilm('native-walkthrough')}
     ${oceanReplayLab()}
     <nav class="case-path-links"><a class="case-next" data-fixed-shot href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">${t('Sci-Fi Gun · 00:29 参数对照','Sci-Fi Gun · HDA comparison at 00:29')} →</a><a href="${routes('home')}#paper-evidence">${t('从输入机位看水面重建','Trace camera inputs to a reconstruction')} →</a><a href="${routes('ocean')}#ocean-flow">OceanScope →</a><a href="${routes('cv')}">CV →</a></nav>`;
 }
@@ -858,9 +845,7 @@ function wireHoudiniCase(lab){
   const visibility=()=>{if(document.hidden&&timer!==null)pause()};
   const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&timer!==null)pause()});
   observer.observe(lab);document.addEventListener('visibilitychange',visibility);showPair();
-  const walkthrough=root.querySelector('#native-walkthrough video');
-  const stopWalkthrough=walkthrough?wireCaseVideo(walkthrough):null;
-  return ()=>{stopWalkthrough?.();stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  return ()=>{stop();disposeShare();observer.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function vfxArtistRoutes(){
@@ -1104,6 +1089,16 @@ function folioWall(){
 }
 
 function wireFolio(){
+  const studies=root.querySelector('.home-studies');
+  if(studies){
+    studies.open=history.state?.homeStudiesOpen===true;
+    studies.ontoggle=()=>{if(studies.isConnected)history.replaceState({...history.state,homeStudiesOpen:studies.open},'')};
+    studies.onkeydown=e=>{
+      if(e.key==='Escape'&&studies.open){
+        e.preventDefault();studies.open=false;studies.querySelector('summary').focus();
+      }
+    };
+  }
   wireViewer();
   const stopViewer=release;
   const stopCard=siteBuild?wireFluidCard(root.querySelector('#houdini-card')):wireP05Card(root.querySelector('#houdini-card'));

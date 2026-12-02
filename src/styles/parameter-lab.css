@@ -18,6 +18,7 @@
 .lab-guide-grid {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
 .lab-guide-grid video,.lab-panel-image img {width:100%;height:auto;display:block}
 .lab-guide-grid video {background:#12141a}
+#native-walkthrough video,#milk-workflow video,#panel-demo video {width:100%;max-width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;border-radius:6px}
 .lab-guide-grid aside {min-width:0}
 .lab-panel-image {margin-top:8px}
 .lab-panel-image summary {cursor:pointer;text-decoration:underline;display:list-item;align-content:center}

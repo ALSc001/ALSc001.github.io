@@ -12,7 +12,7 @@
       ]
     },
     {
-      "time": 7,
+      "time": 55,
       "name": [
         "选择候选",
         "Choose a candidate"
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "time": 15,
+      "time": 65,
       "name": [
         "检验回放",
         "Evaluate replay"
@@ -36,7 +36,7 @@
   ],
   "milk": [
     {
-      "time": 0,
+      "time": 115,
       "name": [
         "观察 A 机",
         "Observe camera A"
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "time": 4,
+      "time": 125,
       "name": [
         "估计位置",
         "Estimate position"
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "time": 8,
+      "time": 145,
       "name": [
         "用 D 机验证",
         "Verify in camera D"

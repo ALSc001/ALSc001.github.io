@@ -1,0 +1,32 @@
+---
+import { sharePaths } from '../data/folio-shares';
+const { base, edition, contact = '#contact' } = Astro.props;
+const en = edition === 'en';
+const tr = (zh: string, english: string) => en ? english : zh;
+const link = (key: string) => base + sharePaths[key] + (en ? '.html?lang=en' : '-zh.html?lang=zh');
+---
+<div class="artist-actions">
+  <details class="home-studies">
+    <summary class="artist-status"><i aria-hidden="true"></i>{tr('两项研究进行中','Two studies in progress')}</summary>
+    <nav class="home-study-list" aria-label={tr('在研论文','Studies in progress')}>
+      <a data-astro-reload href={link('reconstruction')}>
+        <img src={base+'studies/reconstruction-result-preview.webp'} width="330" height="146" loading="lazy" alt={tr('从多视角画面重建的水面','A water surface reconstructed from camera views')} />
+        <span><small>{tr('海洋重建与预测','Ocean reconstruction and forecasting')}</small>{tr('怎样从多个机位还原运动的海面？','Can camera views recover a moving sea surface?')} →</span>
+      </a>
+      <a data-astro-reload href={link('inverse')}>
+        <img src={base+'parameter-lab/milk-rim-1.webp'} width="330" height="146" loading="lazy" alt={tr('独立机位拍到的模拟奶流穿过杯沿的位置','Simulated milk crossing the rim in the held-out camera view')} />
+        <span><small>{tr('Houdini 流体参数反演','Fluid parameter inference in Houdini')}</small>{tr('能从一段参考视频找回模拟参数吗？','Can a reference clip reveal the simulation settings?')} →</span>
+      </a>
+    </nav>
+  </details>
+  <a href={contact}>{tr('联系我','Get in touch')}</a>
+  <a href={link('cv')}>{tr('看履历','View CV')} →</a>
+  <a class="selected-work-link" href="#selected-work"><span>{tr('精选作品','Selected work')}</span> <i aria-hidden="true">↓</i></a>
+</div>
+<nav class="application-paths home-routes" aria-label={tr('按岗位浏览','Browse by role')}>
+  <a class="vfx-entry" data-fixed-view href={link('vfx')}><strong>VFX Artist</strong><span>{tr('选择 CG、特效或动态图形作品','Choose CG, FX or motion graphics')} →</span></a>
+  <div class="application-research">
+    <a href={link('tools')+'#panel-demo'}><strong>Technical Artist</strong><span>{tr('看 Houdini 面板实操 · 3:00','Watch the Houdini panel demo · 3:00')} →</span></a>
+    <a class="research-demos" href={link('reconstruction')+'#parameter-comparison'}><strong>{tr('研究','Research')}</strong><span>{tr('对照不同参数下的海浪','Compare waves across settings')} →</span></a>
+  </div>
+</nav>
