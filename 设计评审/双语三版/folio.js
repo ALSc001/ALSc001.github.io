@@ -81,7 +81,7 @@ function archiveCard(){
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
     <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
-      <p>${t('从我独立完成的毕业短片《F1160》，到产品广告和动画片名。选一支 Reel 连续观看，或在下方的项目里挑一个镜头，细看它的制作过程。','From my solo graduation film F1160 to product commercials and animated titles. Watch a reel, or explore the shots and production notes in the projects below.')}</p>
+      <p>${t('这三支作品集收录了我做的 Houdini 特效、角色和广告镜头，以及片名动画和产品动效。','I put together three reels of my work in Houdini effects, character and commercial CG, and motion design for titles and products.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div>
       <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
@@ -93,34 +93,34 @@ function archiveCard(){
 function archiveProjects(){
   return [
     {id:'f1160',title:'F1160',shot:'f1160-shot2',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
-      note:t('拖动时间轴，看机器人抬头。把中线移过眼窝，观察额头划痕怎样接住光。','Scrub through the head turn, then pull the divider across the eye socket to see the scratches on the forehead catch the light.'),
+      note:t('这是我 2022 年毕业短片里机器人抬头的一幕。我做了头部模型和抬头的动画，也画了额头金属上的划痕。','In this shot from my 2022 graduation film, the robot raises its head. I modeled the head, painted the scratches on its forehead and animated the movement.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final'},
         {name:t('白模','Clay'),image:'fx/f1160-shot2-frame51.webp',crop:'lower',query:'&shot=f1160-shot2&pass=clay'}]},
     {id:'rbd',title:t('《失控玩家》镜头复现','Free Guy shot recreation'),shot:'free-guy-rbd',wipeLeft:0,kind:t('个人练习 · Houdini RBD','Personal study · Houdini RBD'),
-      note:t('从第 30 帧拖到第 45 帧，看红车冲出墙面。把中线停在前轮，对照碎片经过车轮的时刻。','Scrub from frame 30 to 45 as the car breaks through. Leave the divider over the front wheel to compare when the debris crosses it.'),
+      note:t('2024 年，我用《失控玩家》里红车破墙的一幕练习刚体特效。我重建了墙面，用 Houdini 模拟撞击时飞散的碎块。','In 2024 I recreated the red car crashing through a wall in Free Guy as a personal FX study. I rebuilt the wall and simulated the flying debris in Houdini.'),
       views:[{name:t('左幅','Left panel'),image:'archive/free-guy-f30.webp',crop:'left',query:'&pass=left'},
         {name:t('右幅','Right panel'),image:'archive/free-guy-f30.webp',crop:'right',query:'&pass=right'}]},
     {id:'procedural',title:'Sci-Fi Gun',kind:t('程序化建模 · Houdini HDA','Procedural modeling · Houdini HDA'),
-      note:t('先看最终材质，再看 00:29 的 HDA 界面，对照参数和模型外观。工具、贴图与 Arnold 渲染均由我完成。','Start with the textured render, then inspect the model beside its HDA controls at 00:29. I built the tool, textured the model and rendered it in Arnold.'),
+      note:t('2024 年在 Think Tank 学习时，我做了一个 Houdini 工具来生成这件科幻道具。我把外形做成可调参数，也完成了贴图、打光和 Arnold 渲染。','I built this procedural prop in 2024 while studying at Think Tank. I designed the Houdini controls that shape it, painted its textures and lit and rendered it in Arnold.'),
       views:[{name:t('最终材质','Final look'),image:'sci-fi-gun/cover.jpg',query:'&hdaFrame=54'},
         {name:t('参数对照','HDA comparison'),image:'archive/hda-29.webp',query:'&hdaFrame=72'}]},
     {id:'commercial',title:'OnePlus Pad',kind:t('产品广告 · The Mill','Product film · The Mill'),
-      note:t('切换机身刻字和笔尖倒影，观察高光怎样描出产品边缘。我在 The Mill 动态设计团队负责这两段的灯光、动画与合成。','Switch between the engraved chassis and the stylus reflection. On The Mill’s motion design team, I handled lighting, animation and compositing for these two shots.'),
+      note:t('2023 年，我在 The Mill 动态设计团队参与了 OnePlus Pad 广告。我负责机身刻字和笔尖倒影这两个特写的灯光、动画与合成。','I worked on the 2023 OnePlus Pad film with the motion design team at The Mill. I lit, animated and composited two close-ups of the engraved lettering and the stylus reflection.'),
       views:[{name:t('机身刻字','Engraving'),image:'oneplus-pad/clip-1.webp',query:'&padClip=1'},
         {name:t('笔尖倒影','Stylus reflection'),image:'oneplus-pad/clip-2.webp',query:'&padClip=2'}]},
     {id:'kia',title:'KIA',kind:t('汽车广告','Automotive campaign'),
-      note:t('从蓝色路面反光切到林间车灯。我负责所示镜头的贴图、灯光、动画与特效合成。','Switch from blue reflections on the road to headlights in the forest. My work on the featured shots included texturing, lighting, animation and FX compositing.'),
+      note:t('2022 至 2023 年在 The Mill 工作期间，我参与了起亚汽车广告的城市篇和森林篇。这两段镜头的贴图、灯光、动画和特效合成由我负责。','During my time at The Mill in 2022–2023, I worked on the city and forest films for Kia. I handled texturing, lighting, animation and FX compositing for the two shots featured here.'),
       views:[{name:t('城市篇','City'),image:'kia/city.webp',query:'&cut=city'},
         {name:t('森林篇','Forest'),image:'kia/forest.webp',query:'&cut=forest'}]},
     {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('个人作品集 · 2022–2025','Showreel · 2022–2025'),
-      note:t('看 1 分 20 秒的作品集，或直接浏览《凸变英雄X》等二维动画和三维产品广告。','Watch my 80-second showreel or browse the 2D animation and 3D product shots, including my work on To Be Hero X.'),
+      note:t('这支作品集收录了我为动画剧集和产品广告做的动态图形，包括《凸变英雄X》的片名动画，以及我在 The Mill 参与的 OnePlus 广告镜头。','This reel brings together my motion design for animation and advertising, including title animation for To Be Hero X and product shots I worked on at The Mill for OnePlus.'),
       views:[{name:'Motion Showreel',image:'motion-graphics/showreel.webp'}]},
     {id:'apple',title:t('Apple 广告复现','Recreating an Apple commercial'),kind:t('Unreal · 广告复现','Unreal · commercial recreation'),breakdown:'#apple-process',
-      note:t('看 34 秒广告复现，或打开监控摄像头的 Maya 绑定，看看街头转动的道具怎样制作。','Watch the 34-second recreation, or open the Maya rig to see how I made the surveillance cameras turn.'),
+      note:t('2025 年，我在 Unreal 里复现了一支 Apple 广告。我重建了街景，还为镜头里的监控摄像头建模，在 Maya 里做了能让摄像头转动的绑定。','I recreated an Apple commercial in Unreal in 2025. I rebuilt the street scene, modeled the surveillance cameras and rigged them in Maya so they could turn.'),
       views:[{name:t('成片','Film'),image:'apple-commercial/poster.webp',anchor:'#full-film'},
         {name:t('摄像头绑定','Camera rig'),image:'apple-commercial/plate-9.webp',anchor:'#apple-scene'}]},
     {id:'edge',title:'Edge of Time',kind:t('Unreal · 独立短片','Unreal · independent short'),breakdown:'#edge-rig',
-      note:t('桌上的纸鹤，林中的两个人物。选一个画面，可以从这个镜头开始看我的 5 分 09 秒短片。','A paper crane on a table and two figures in a forest. Pick a still to enter my 5:09 short at that shot.'),
+      note:t('2020 年，我独立制作了这部 Unreal 短片。我在 Maya 里为角色做绑定，用 Quixel 素材搭建森林，也完成了片中两个人物的动画。','I made this independent short in Unreal in 2020. I rigged the characters in Maya, built the forest with Quixel assets and animated the two figures.'),
       views:[{name:t('林中人物','Forest'),image:'edge-of-time/forest.webp',query:'&filmTime=195',anchor:'#full-film'},
         {name:t('桌上纸鹤','Paper crane'),image:'edge-of-time/paper.webp',query:'&filmTime=28',anchor:'#full-film'}]}
   ];
@@ -976,7 +976,7 @@ function folioWall(){
     (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('选择实验','Choose a lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:'Gentle / Best_1027',inverse:'P05'};
-  const captions={reel:t('我独立完成的毕业短片。从机器人抬头切到雪地全景，再看肩甲近景。选「SHOT2 同帧对照」可拖动中线，比较白模与成片。','My solo graduation film. The robot looks up, the view opens onto the snow, then cuts to the weathered armor. Select SHOT2 comparison to reveal the clay and final renders at the same frame.')};
+  const captions={reel:t('两台机器人在雪地里相遇。这是我 2022 年在中国传媒大学独立完成的毕业短片，从角色建模、绑定和动画到最终渲染，都由我完成。','Two robots meet in the snow in my 2022 graduation film for the Communication University of China. I made the film on my own, from modeling and rigging the characters to animating and rendering the final shots.')};
   const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
     if(p.id==='inverse'){
       const project={...p,href:p.href+'#inverse-replay'};
