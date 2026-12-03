@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>探685 · 拆装原型</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;font-family:Georgia,"Songti SC","SimSun",serif;color:#111;overflow:hidden}
+#stage{position:fixed;inset:0}
+.cap{position:fixed;left:24px;top:20px;font-size:14px;color:#555;line-height:1.6;pointer-events:none}
+.cap b{color:#111;font-size:22px;display:block;margin-bottom:2px;font-weight:600}
+.ui{position:fixed;left:24px;bottom:24px;display:flex;gap:10px}
+button{font:inherit;font-size:15px;padding:8px 18px;border:1px solid #2563eb;color:#2563eb;background:#fff;border-radius:999px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#eef3ff}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="cap"><b>探685 · 拆装原型</b>移动鼠标，它会先用眼睛再转头看你 · 点头摸摸它 · 点胸口开门 · 点手臂让它伸手 · 点身体拆开，再点装回去 · 拖动转视角</div>
+<div class="ui"><button id="toggle">拆开</button><button id="auto" aria-pressed="true">循环演示</button></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// ---------- renderer / scene ----------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(3.1, 2.45, 5.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.05, 0);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 3.5; controls.maxDistance = 11; controls.maxPolarAngle = Math.PI * 0.5;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(3, 6, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+key.shadow.radius = 8; key.shadow.bias = -0.0004;
+const rim = new THREE.DirectionalLight(0xdfe8ff, 1.0); rim.position.set(-4, 3, -3);
+scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xe3e6ea, 0.5));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// ---------- materials ----------
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.25, ...o });
+const mat = {
+  blue: M(0x7189a8), blueDark: M(0x4b6182), yellow: M(0xdea23c), cream: M(0xd9d4c5, { metalness: 0.1 }),
+  dark: M(0x2c2c31, { roughness: 0.8 }), rubber: M(0x222225, { roughness: 0.9, metalness: 0 }),
+  rust: M(0x8d4f2d, { roughness: 0.85 }), steel: M(0x9da4ab, { metalness: 0.8, roughness: 0.35 }),
+  screen: M(0x27304a, { roughness: 0.3, metalness: 0.1 }),
+  eye: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeaf2ff, emissiveIntensity: 1.6 }),
+  lens: new THREE.MeshStandardMaterial({ color: 0xff3b1f, emissive: 0xff2a10, emissiveIntensity: 2.2 }),
+  laser: new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.55 }),
+  orange: M(0xeb9a2e, { emissive: 0x7a3a00, emissiveIntensity: 0.5 }),
+  cloth: M(0xcabfac, { roughness: 1, metalness: 0 }), bag: M(0xb5a39f, { roughness: 1, metalness: 0 }),
+};
+function textMat(text, bg, fg, w = 512, h = 144, size = 92) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24);
+  g.fillStyle = fg; g.font = `bold ${size}px "Microsoft YaHei","PingFang SC",sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.2 });
+}
+
+// ---------- part helpers ----------
+const parts = [];
+const box = (w, h, d, r = 0.025) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+const cyl = (rt, rb, h, s = 28) => new THREE.CylinderGeometry(rt, rb, h, s);
+const X = [0, 0, Math.PI / 2], Z = [Math.PI / 2, 0, 0];
+function part(parent, geo, material, pos, layer, rot) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(...pos); if (rot) m.rotation.set(...rot);
+  m.castShadow = m.receiveShadow = true; m.userData.layer = layer;
+  parent.add(m); parts.push(m); return m;
+}
+function group(parent, pos = [0, 0, 0], rot) {
+  const g = new THREE.Group(); g.position.set(...pos); if (rot) g.rotation.set(...rot); parent.add(g); return g;
+}
+
+const robot = group(scene);
+
+// ---------- tracks (layer 0) ----------
+const yc = 0.3, tr = 0.27, half = 0.42, straight = 2 * half, L = 2 * straight + 2 * Math.PI * tr;
+function trackPoint(s) {
+  s = ((s % L) + L) % L; const arc = Math.PI * tr;
+  if (s < straight) return [-half + s, yc + tr, 0];
+  s -= straight; if (s < arc) { const a = s / tr; return [half + tr * Math.sin(a), yc + tr * Math.cos(a), a]; }
+  s -= arc; if (s < straight) return [half - s, yc - tr, Math.PI];
+  s -= straight; const a = s / tr; return [-half - tr * Math.sin(a), yc - tr * Math.cos(a), Math.PI + a];
+}
+const links = [], wheels = [];
+const LINKS = 36;
+for (const sx of [-1, 1]) {
+  const side = group(robot, [sx * 0.68, 0, 0]);
+  for (let i = 0; i < LINKS; i++) {
+    const l = part(side, box(0.34, 0.04, 0.085, 0.012), mat.rubber, [0, 0, 0], 0);
+    part(l, box(0.3, 0.025, 0.03, 0.008), mat.dark, [0, 0.03, 0], 0); // tread cleat rides with the link
+    l.userData.s0 = (i / LINKS) * L; links.push(l);
+  }
+  for (const z of [-half, half]) {
+    const w = part(side, cyl(0.22, 0.22, 0.26), mat.rubber, [0, yc, z], 0, Z); wheels.push([w, 0.22]);
+    const hub = part(side, cyl(0.13, 0.13, 0.28), mat.yellow, [0, yc, z], 0, Z); wheels.push([hub, 0.22]);
+    part(side, cyl(0.05, 0.05, 0.3, 12), mat.steel, [0, yc, z], 0, Z);
+  }
+  for (const z of [-0.2, 0, 0.2]) {
+    const w = part(side, cyl(0.075, 0.075, 0.22), mat.steel, [0, yc - tr + 0.1, z], 0, Z); wheels.push([w, 0.075]);
+  }
+  part(side, box(0.04, 0.3, 0.8, 0.02), mat.blueDark, [-sx * 0.15, yc + 0.02, 0], 0);
+}
+
+// ---------- chassis + body (layer 1) ----------
+const upper = group(robot);
+part(upper, box(1.04, 0.28, 0.96, 0.04), mat.dark, [0, 0.42, 0], 1);
+part(upper, box(1.0, 0.5, 0.86, 0.05), mat.blue, [0, 0.82, 0], 1);
+part(upper, box(1.08, 0.42, 0.9, 0.05), mat.blue, [0, 1.28, 0], 1);
+for (const x of [-0.54, 0.54]) for (const z of [-0.45, 0.45])
+  part(upper, box(0.07, 0.96, 0.07, 0.02), mat.yellow, [x, 1.05, z], 1);
+part(upper, box(1.14, 0.07, 0.06, 0.02), mat.yellow, [0, 1.5, 0.46], 1);
+part(upper, box(1.14, 0.07, 0.06, 0.02), mat.yellow, [0, 1.06, 0.46], 1);
+part(upper, box(1.14, 0.07, 0.06, 0.02), mat.yellow, [0, 1.5, -0.46], 1);
+part(upper, box(1.02, 0.06, 0.86, 0.02), mat.yellow, [0, 1.53, 0], 1);
+// chest door: hinged on its bottom edge, drops open like a ramp (as in the Maya rig)
+part(upper, new THREE.PlaneGeometry(0.56, 0.38), M(0x111114, { roughness: 1, metalness: 0 }), [0.1, 0.83, 0.432], 1);
+part(upper, box(0.5, 0.03, 0.2, 0.01), mat.dark, [0.1, 0.66, 0.36], 1);
+const door = group(upper, [0.1, 0.62, 0.465]);
+part(door, box(0.62, 0.42, 0.04, 0.02), mat.cream, [0, 0.21, -0.02], 1);
+part(door, new THREE.TorusGeometry(0.11, 0.025, 12, 32), mat.blueDark, [0.1, 0.23, 0.005], 1);
+part(door, cyl(0.09, 0.09, 0.04), mat.orange, [0.1, 0.23, 0.005], 1, X);
+part(door, cyl(0.02, 0.02, 0.58, 10), mat.steel, [0, 0, -0.01], 1, Z);
+// what's inside: a little glowing battery that springs out
+const item = group(upper, [0.1, 0.72, 0.25]);
+part(item, cyl(0.07, 0.07, 0.2, 20), new THREE.MeshStandardMaterial({ color: 0xffb02e, emissive: 0xff8a00, emissiveIntensity: 0.9 }), [0, 0, 0], 4);
+part(item, cyl(0.072, 0.072, 0.04, 20), mat.steel, [0, -0.1, 0], 4);
+part(item, cyl(0.03, 0.03, 0.04, 12), mat.steel, [0, 0.12, 0], 4);
+part(item, box(0.02, 0.09, 0.01, 0.004), mat.eye, [0, 0, 0.071], 4, [0, 0, 0.4]);
+part(upper, box(0.18, 0.16, 0.02, 0.01), textMat('探', '#dea23c', '#3a2a12', 160, 144, 96), [-0.3, 1.3, 0.462], 1);
+for (let i = 0; i < 4; i++) part(upper, box(0.02, 0.2, 0.3, 0.008), mat.dark, [0.551, 0.85, -0.2 + i * 0.08], 1);
+part(upper, box(0.5, 0.15, 0.03, 0.015), mat.yellow, [0.05, 0.47, 0.49], 1);
+part(upper, new THREE.PlaneGeometry(0.46, 0.12), textMat('渝F·23333', '#e6b44a', '#2a1f10'), [0.05, 0.47, 0.507], 1);
+// left side gear: canister, rust disc, cream tool
+part(upper, cyl(0.13, 0.13, 0.3), mat.blue, [-0.66, 0.98, 0.2], 4, [0, 0, Math.PI / 2]);
+part(upper, cyl(0.17, 0.17, 0.04), mat.rust, [-0.57, 1.05, 0.05], 4, Z);
+part(upper, box(0.55, 0.14, 0.17, 0.06), mat.cream, [-0.42, 0.66, 0.53], 4, [0, 0.35, 0]);
+part(upper, cyl(0.04, 0.04, 0.2, 12), mat.steel, [-0.08, 0.62, 0.62], 4, Z);
+
+// ---------- scarf + bag (layer 4) ----------
+part(upper, new THREE.TorusGeometry(0.42, 0.085, 12, 40, Math.PI * 1.45), mat.cloth, [0, 1.6, -0.02], 4, [Math.PI / 2, 0, 0.35]);
+part(upper, box(0.22, 0.55, 0.06, 0.03), mat.cloth, [0.42, 1.3, 0.42], 4, [0.1, 0, -0.15]);
+part(upper, new THREE.SphereGeometry(0.26, 24, 16), mat.bag, [-0.52, 1.5, -0.25], 4).scale.set(1, 0.8, 1.1);
+
+// ---------- neck + head (layer 2) ----------
+part(upper, cyl(0.07, 0.09, 0.2), mat.dark, [0, 1.64, 0], 2);
+part(upper, cyl(0.13, 0.13, 0.04), mat.steel, [0, 1.58, 0], 2);
+const head = group(upper, [0, 1.72, 0]);
+part(head, box(0.8, 0.5, 0.5, 0.09), mat.blue, [0, 0.27, 0], 2);
+part(head, box(0.68, 0.38, 0.06, 0.06), mat.yellow, [0, 0.26, 0.24], 2);
+part(head, box(0.57, 0.28, 0.03, 0.05), mat.screen, [0, 0.26, 0.272], 2);
+// dot-matrix face: a canvas texture redrawn every frame (expressions, blinks, gaze)
+const FC = 24, FR = 12, CELL = 16;
+const faceCanvas = document.createElement('canvas'); faceCanvas.width = FC * CELL; faceCanvas.height = FR * CELL;
+const fg = faceCanvas.getContext('2d');
+const faceTex = new THREE.CanvasTexture(faceCanvas); faceTex.colorSpace = THREE.SRGBColorSpace;
+part(head, new THREE.PlaneGeometry(0.53, 0.255), new THREE.MeshBasicMaterial({ map: faceTex, toneMapped: false }), [0, 0.26, 0.289], 2);
+for (const sx of [-1, 1]) {
+  part(head, cyl(0.17, 0.17, 0.06), mat.blueDark, [sx * 0.42, 0.27, 0], 2, Z);
+  part(head, cyl(0.1, 0.1, 0.04), mat.yellow, [sx * 0.46, 0.27, 0], 2, Z);
+}
+// the ear paddle swings on the left disc's axle, like the Maya rig
+const ear = group(head, [-0.49, 0.27, 0]);
+part(ear, box(0.04, 0.34, 0.15, 0.02), mat.yellow, [0, 0.19, 0], 2);
+part(ear, cyl(0.045, 0.045, 0.06, 16), mat.steel, [0, 0, 0], 2, Z);
+part(head, cyl(0.026, 0.026, 0.62, 12), mat.rust, [0, 0.57, 0.12], 2, Z);
+part(head, cyl(0.022, 0.022, 0.62, 12), mat.cream, [0, 0.56, 0.0], 2, Z);
+for (const x of [-0.28, 0.28]) part(head, cyl(0.025, 0.025, 0.1, 10), mat.rust, [x, 0.53, 0.12], 2);
+part(head, box(0.12, 0.05, 0.06, 0.01), mat.rust, [0.18, 0.58, 0.12], 2);
+part(head, box(0.42, 0.06, 0.3, 0.02), mat.dark, [0, 0.0, 0], 2);
+
+// ---------- arm (layer 3) ----------
+const shoulder = group(upper, [0.6, 1.3, 0.18]);
+part(shoulder, cyl(0.1, 0.1, 0.12), mat.steel, [0.04, 0, 0], 3, Z);
+part(shoulder, box(0.16, 0.16, 0.38, 0.03), mat.dark, [0.12, 0, 0.18], 3);
+const elbow = group(shoulder, [0.12, 0, 0.4]);
+part(elbow, box(0.22, 0.22, 0.26, 0.04), mat.dark, [0, 0.02, 0.1], 3);
+part(elbow, new THREE.TorusGeometry(0.07, 0.018, 10, 24), mat.steel, [0, 0.02, 0.235], 3);
+part(elbow, cyl(0.06, 0.06, 0.04), mat.lens, [0, 0.02, 0.235], 3, X);
+for (const dx of [-0.03, 0.04]) part(elbow, cyl(0.004, 0.004, 1.35, 6), mat.laser, [dx, -0.6, 0.48], 3, [0.42 + dx, 0, dx]);
+const fore = group(elbow, [0, -0.12, 0.1], [0.4, 0.35, 0]);
+part(fore, box(0.08, 0.08, 0.44, 0.02), mat.yellow, [0, 0, 0.22], 3);
+part(fore, box(0.1, 0.1, 0.05, 0.015), mat.dark, [0, 0, 0.43], 3);
+// telescoping section: an inner rod and a spring coil stretch between the sleeve and the slide
+const unitZ = g => g.rotateX(Math.PI / 2).translate(0, 0, 0.5);           // geometry spans z 0..1
+const rod = part(fore, unitZ(cyl(0.022, 0.022, 1, 12)), mat.steel, [0, 0, 0.4], 3);
+const coilPts = []; for (let i = 0; i <= 220; i++) { const a = i / 220; coilPts.push(new THREE.Vector3(0.045 * Math.cos(a * 14 * 2 * Math.PI), 0.045 * Math.sin(a * 14 * 2 * Math.PI), a)); }
+const coil = part(fore, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 440, 0.007, 6), mat.steel, [0, 0, 0.42], 3);
+const slide = group(fore, [0, 0, 0.46]);
+part(slide, cyl(0.05, 0.05, 0.12, 16), mat.steel, [0, 0, 0.0], 3, Z);
+const claw = group(slide, [0, 0, 0.02]);
+const fingers = [
+  part(claw, box(0.05, 0.04, 0.2, 0.012), mat.yellow, [0, 0.05, 0.09], 3),
+  part(claw, box(0.05, 0.04, 0.2, 0.012), mat.yellow, [0, -0.05, 0.09], 3),
+];
+
+// ---------- explode setup ----------
+robot.updateMatrixWorld(true);
+const center = new THREE.Vector3(0, 1.0, 0);
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+// Exploded-view layout: each layer lifts as a unit (like an assembly drawing),
+// and each part also spreads a little away from the robot's axis.
+const LIFT = [0, 0.55, 1.35, 0.75, 0.9];   // per layer: tracks, body, head, arm, accessories
+const SPREAD = [0.35, 0.35, 0.3, 0.55, 0.6];
+for (const m of parts) {
+  const u = m.userData;
+  u.home = m.position.clone(); u.rot = m.rotation.clone();
+  u.jit = rnd(); u.q = 0; u.from = 0;
+  if (m.parent.isMesh) { u.off = new THREE.Vector3(); u.spin = new THREE.Vector3(); u.rides = true; continue; }
+  const wp = m.getWorldPosition(new THREE.Vector3());
+  const radial = new THREE.Vector3(wp.x, 0, wp.z);
+  if (radial.lengthSq() < 1e-4) radial.set(0, 0, 1);
+  radial.normalize();
+  let lift = LIFT[u.layer], spread = SPREAD[u.layer] * (0.6 + 0.8 * u.jit);
+  if (u.layer === 0) { lift = 0; radial.set(Math.sign(wp.x) || 1, 0, 0); spread = 0.25 + Math.abs(wp.z) * 0.15; }
+  const worldOff = radial.multiplyScalar(spread); worldOff.y = lift + (rnd() - 0.5) * 0.12 + (wp.y - center.y) * 0.25 * (u.layer ? 1 : 0);
+  const target = m.parent.worldToLocal(wp.clone().add(worldOff));
+  u.off = target.sub(m.parent.worldToLocal(wp.clone()));
+  const s = u.layer === 0 ? 0 : 0.6;
+  u.spin = new THREE.Vector3((rnd() - 0.5) * s, (rnd() - 0.5) * s, (rnd() - 0.5) * s);
+}
+// assembly order: tracks -> chassis/body -> head -> arm -> accessories; explode in reverse
+let exploded = false, toggledAt = -10, landed = true;
+const DUR = 0.85, ASSEMBLE_END = 4 * 0.22 + 0.3 + DUR;
+const delayFor = (u, out) => (out ? (4 - u.layer) * 0.1 + u.jit * 0.35 : u.layer * 0.22 + u.jit * 0.3);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeOutBack = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const clamp = THREE.MathUtils.clamp;
+const env = (p, a = 0.15, b = 0.2) => clamp(Math.min(p / a, (1 - p) / b), 0, 1); // fade in / hold / fade out
+
+// ---------- springs: everything that moves "by character" overshoots a little ----------
+class Spring {
+  constructor(x = 0, k = 90, d = 11) { Object.assign(this, { x, v: 0, to: x, k, d }); }
+  step(dt) { for (let i = 0; i < 2; i++) { const h = dt / 2; this.v += (this.k * (this.to - this.x) - this.d * this.v) * h; this.x += this.v * h; } return this.x; }
+}
+const S = {
+  eyeX: new Spring(0, 320, 26), eyeY: new Spring(0, 320, 26),        // eyes lead...
+  yaw: new Spring(0, 55, 8.5), pitch: new Spring(0, 55, 8.5), roll: new Spring(0, 60, 7), // ...head follows
+  ear: new Spring(-0.35, 140, 7),                                     // ear is loose: big overshoot
+  squash: new Spring(0, 260, 12), hop: new Spring(0, 160, 12),
+  drive: new Spring(0, 14, 6.5), lean: new Spring(0, 120, 10),
+  armP: new Spring(-0.05, 70, 9), armR: new Spring(0, 90, 9), grip: new Spring(0.25, 200, 14),
+  ext: new Spring(0, 150, 8), armY: new Spring(0, 80, 9),                                        // telescoping arm: springy
+  door: new Spring(0, 110, 7.5), item: new Spring(0, 170, 9),        // chest door bounces on its hinge
+};
+
+// ---------- face ----------
+const face = { expr: 'normal', blink: 0 };
+function eyeCells(expr, cx, cy, side, t) {
+  const c = [];
+  const blk = (x0, x1, y0, y1) => { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) c.push([x, y]); };
+  switch (expr) {
+    case 'happy': return [[cx - 2, cy + 1], [cx - 1, cy], [cx, cy - 1], [cx + 1, cy], [cx + 2, cy + 1]];
+    case 'squint': blk(cx - 2, cx + 1, cy, cy); return c;
+    case 'wide':
+      for (let x = cx - 2; x <= cx + 1; x++) for (let y = cy - 2; y <= cy + 1; y++)
+        if (x === cx - 2 || x === cx + 1 || y === cy - 2 || y === cy + 1) c.push([x, y]);
+      return c;
+    case 'focus': { const s = side; return [[cx - 2 * s, cy - 2], [cx - s, cy - 1], [cx, cy], [cx - s, cy + 1], [cx - 2 * s, cy + 2]]; }
+    case 'dizzy': {
+      const gap = Math.floor(t * 14 * side) & 7; c.push([cx, cy]);
+      for (let k = 0; k < 8; k++) if (k !== ((gap % 8) + 8) % 8) c.push([cx + Math.round(2 * Math.cos(k * Math.PI / 4)), cy + Math.round(2 * Math.sin(k * Math.PI / 4))]);
+      return c;
+    }
+    case 'curious': if (side > 0) { blk(cx - 2, cx + 1, cy, cy); return c; } // one eye squints
+    default: {
+      const h = face.blink > 0.75 ? 0 : face.blink > 0.35 ? 1 : 2; // rows shrink toward the middle
+      const y0 = cy - 1 + (h === 0 ? 1 : h === 1 ? 0 : 0), y1 = h === 0 ? cy : h === 1 ? cy + 0 : cy + 1;
+      blk(cx - 1, cx + 1, h === 2 ? cy - 1 : y0, h === 2 ? cy + 1 : y1); return c;
+    }
+  }
+}
+function drawFace(t) {
+  fg.fillStyle = '#121828'; fg.fillRect(0, 0, faceCanvas.width, faceCanvas.height);
+  const lit = new Set();
+  const ex = Math.round(S.eyeX.x * 3.2), ey = Math.round(S.eyeY.x * 2.2);
+  if (face.expr === 'loading') {
+    for (let k = 0; k < 3; k++) if (Math.floor(t * 4) % 4 > k) lit.add(6 * FC + 8 + k * 4);
+  } else {
+    for (const [cx, side] of [[7, -1], [16, 1]])
+      for (const [x, y] of eyeCells(face.expr, cx + ex, 6 + ey, side, t))
+        if (x >= 0 && x < FC && y >= 0 && y < FR) lit.add(y * FC + x);
+  }
+  const flick = 0.92 + 0.08 * Math.sin(t * 53);
+  for (let y = 0; y < FR; y++) for (let x = 0; x < FC; x++) {
+    const on = lit.has(y * FC + x);
+    fg.shadowBlur = on ? 14 : 0; fg.shadowColor = '#8fb6ff';
+    fg.fillStyle = on ? `rgba(236,244,255,${flick})` : '#1c2438';
+    fg.beginPath(); fg.roundRect(x * CELL + 2.5, y * CELL + 2.5, CELL - 5, CELL - 5, 2); fg.fill();
+  }
+  fg.shadowBlur = 0;
+  const scan = ((t * 0.35) % 1.3) * faceCanvas.height;   // slow scanline
+  fg.fillStyle = 'rgba(160,190,255,0.07)'; fg.fillRect(0, scan, faceCanvas.width, 10);
+  faceTex.needsUpdate = true;
+}
+
+// ---------- seeded randomness (so captures are repeatable) ----------
+let seed2 = 11; const rand = () => ((seed2 = (seed2 * 48271) % 2147483647) / 2147483647);
+
+// ---------- behaviours ----------
+let action = null, nextAction = 2.2, nextBlink = 1.2, blinkAt = -1, doubleBlink = false;
+let exprOverride = null; // {expr, until}
+let lastPointer = -10, hovering = false;
+const ACTIONS = {
+  tilt: { dur: 1.9, run(p, T) { T.roll = 0.34 * env(p, 0.15, 0.25); T.ear = 0.15; T.eyeY = -0.4; T.expr = 'curious'; } },
+  lookAround: { dur: 2.6, run(p, T) { T.yaw = p < 0.45 ? -0.75 : p < 0.9 ? 0.7 : 0; T.eyeX = T.yaw > 0 ? 1 : T.yaw < 0 ? -1 : 0; T.pitch = -0.06; } },
+  reach: { dur: 2.3, run(p, T, t) {
+    // stretch toward where it's looking, snap the claw shut, pull back
+    const out = p < 0.62; T.ext = out ? 1 : 0; T.armP = (out ? -0.55 : -0.05) + T.pitch * 0.4; T.armY = out ? 0.55 : 0; T.armR = 0;
+    T.grip = p < 0.38 ? 0.55 : p < 0.62 ? -0.02 : 0.25; T.expr = p < 0.38 ? 'focus' : p < 0.62 ? 'wide' : 'happy';
+  } },
+  peek: { dur: 3.4, start() { S.ear.v += 12; }, run(p, T) {
+    // open the chest, the battery pops out, it looks down at it, puts it away
+    T.door = p < 0.78 ? 1.45 : 0; T.item = p > 0.16 && p < 0.72 ? 1 : 0;
+    T.pitch = p > 0.12 && p < 0.75 ? 0.32 : T.pitch; T.yaw = p > 0.12 && p < 0.75 ? 0.08 : T.yaw;
+    T.eyeX = 0.15; T.eyeY = p > 0.12 && p < 0.75 ? 1 : 0;
+    T.expr = p < 0.22 ? 'normal' : p < 0.38 ? 'wide' : p < 0.8 ? 'happy' : null; T.ear = p > 0.3 && p < 0.75 ? 0.25 : T.ear;
+  } },
+  wave: { dur: 2.2, run(p, T, t) { const e = env(p, 0.15, 0.2); T.armP = -0.05 - 1.25 * e; T.ext = 0.35 * e; T.armR = 0.35 * Math.sin(t * 11) * e; T.grip = 0.25 + 0.3 * Math.sin(t * 22) * e; T.expr = 'happy'; T.roll = -0.12 * e; } },
+  scoot: { dur: 2.6, run(p, T) { T.drive = p < 0.5 ? 0.4 : 0; T.expr = p < 0.5 ? 'squint' : null; } },
+  earFlick: { dur: 0.6, start() { S.ear.v += 16; } , run() {} },
+  squint: { dur: 1.3, run(p, T) { T.expr = 'squint'; T.pitch = 0.1; } },
+  pet: { dur: 1.6, start() { S.ear.v += 20; S.hop.v += 1.4; S.squash.v -= 1.2; }, run(p, T, t) { T.expr = 'happy'; T.roll = 0.16 * Math.sin(t * 13) * env(p, 0.05, 0.4); T.pitch = -0.12; } },
+  antic: { dur: 0.4, start() { S.squash.to = -0.09; }, run(p, T, t) { T.expr = 'focus'; T.roll = 0.06 * Math.sin(t * 60); } , end(t) { S.squash.to = 0; S.squash.v += 2.2; doToggle(t); } },
+  land: { dur: 2.4, start() { S.squash.v -= 2.6; S.ear.v += 22; S.roll.v += 5; }, run(p, T, t) { T.expr = p < 0.55 ? 'dizzy' : 'happy'; T.roll = p < 0.55 ? 0.12 * Math.sin(t * 9) : 0; T.ear = p < 0.55 ? -0.9 : 0.1; } },
+};
+// showreel loop: every action once, then take apart and put back together, forever
+const LOOP = [['tilt', 0.6], ['lookAround', 0.5], ['peek', 0.6], ['reach', 0.5], ['wave', 0.6], ['scoot', 0.6],
+  ['earFlick', 0.4], ['explode', 2.6], ['assemble', ASSEMBLE_END + 2.4 + 0.9]];
+const stepLen = ([name, gap]) => (ACTIONS[name]?.dur || 0) + gap;
+const PERIOD = LOOP.reduce((a, s) => a + stepLen(s), 0);
+let loopOn = true, loopIdx = 0, loopNext = 1.2, cycleStart = 1.2;
+// idle motion is built from whole cycles per loop, so the end of one loop meets the start of the next
+const cyc = (rate, t) => (loopOn ? Math.sin(2 * Math.PI * Math.max(1, Math.round(rate * PERIOD / (2 * Math.PI))) * (t - cycleStart) / PERIOD) : Math.sin(rate * t));
+const IDLE = ['tilt', 'lookAround', 'wave', 'scoot', 'earFlick', 'squint', 'reach', 'peek', 'tilt', 'earFlick'];
+function play(name, t) {
+  if (action && ACTIONS[action.name].end) ACTIONS[action.name].end(t);
+  action = { name, t0: t }; ACTIONS[name].start?.(t);
+}
+
+const btn = document.getElementById('toggle');
+function doToggle(now) {
+  exploded = !exploded; toggledAt = now; landed = exploded;
+  for (const m of parts) m.userData.from = m.userData.q;
+  btn.textContent = exploded ? '装回去' : '拆开';
+}
+function toggle(now) { if (exploded) doToggle(now); else if (!action || action.name !== 'antic') play('antic', now); }
+
+// ---------- pointer: look at, hover, click ----------
+const ndc = new THREE.Vector2(0, 0);
+const ray = new THREE.Raycaster(); const plane = new THREE.Plane(); const hit = new THREE.Vector3();
+function pickPart(x, y) { ray.setFromCamera(new THREE.Vector2(x, y), camera); return ray.intersectObjects(parts, false)[0]?.object; }
+function pointerAt(x, y, t) {
+  ndc.set(x, y); lastPointer = t;
+  const over = !!pickPart(x, y);
+  if (over && !hovering && !exploded && !action) { S.ear.v += 10; exprOverride = { expr: 'wide', until: t + 0.45 }; }
+  hovering = over;
+}
+addEventListener('pointermove', e => pointerAt(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1, clock.elapsedTime));
+function clickAt(x, y, t) {
+  const m = pickPart(x, y); if (!m) return;
+  const busy = action && action.name === 'antic';
+  const within = g => { for (let o = m; o; o = o.parent) if (o === g) return true; return false; };
+  if (!exploded && landed && !busy && m.userData.layer === 2) play('pet', t);
+  else if (!exploded && landed && !busy && within(door)) play('peek', t);
+  else if (!exploded && landed && !busy && within(shoulder)) play('reach', t);
+  else toggle(t);
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => (down = [e.clientX, e.clientY]));
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  clickAt(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1, clock.elapsedTime);
+});
+btn.onclick = () => toggle(clock.elapsedTime);
+const autoBtn = document.getElementById('auto');
+autoBtn.onclick = () => { loopOn = !loopOn; autoBtn.setAttribute('aria-pressed', loopOn); const t = clock.elapsedTime; loopIdx = 0; loopNext = cycleStart = t + 0.3; nextAction = t + 1; };
+
+// ---------- frame ----------
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3(), headW = new THREE.Vector3();
+let crawl = 0, prevDrive = 0;
+function pointerAngles() {
+  camera.getWorldDirection(tmp); head.getWorldPosition(headW);
+  plane.setFromNormalAndCoplanarPoint(tmp.clone().negate(), headW.clone().addScaledVector(tmp, -2.2));
+  ray.setFromCamera(ndc, camera);
+  if (!ray.ray.intersectPlane(plane, hit)) return null;
+  robot.worldToLocal(hit); const d = hit.sub(robot.worldToLocal(headW.clone()));
+  return [clamp(Math.atan2(d.x, d.z), -0.9, 0.9), clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.35, 0.35)];
+}
+function frame(t, dt) {
+  // ---- decide targets ----
+  const T = { yaw: cyc(0.45, t) * 0.25, pitch: cyc(0.33, t) * 0.05, roll: 0, ear: -0.35, eyeX: null, eyeY: 0,
+    armP: -0.05, armR: 0, grip: 0.25 + cyc(1.6, t) * 0.12, drive: 0, expr: 'normal', ext: 0, armY: 0, door: 0, item: 0 };
+  const attentive = t - lastPointer < 2.5;
+  if (attentive) { const a = pointerAngles(); if (a) { [T.yaw, T.pitch] = a; T.ear = -0.1; } }
+  if (action) {
+    const A = ACTIONS[action.name], p = (t - action.t0) / A.dur;
+    if (p >= 1) { A.end?.(t); action = null; }
+    else if (!(attentive && ['lookAround', 'tilt', 'squint'].includes(action.name))) {
+      const keepExpr = T.expr; A.run(p, T, t); if (T.expr == null) T.expr = keepExpr;
+    }
+  } else if (loopOn) {
+    const [name] = LOOP[loopIdx];
+    const ready = name === 'assemble' ? exploded : !exploded && landed;
+    if (t >= loopNext && ready) {
+      const base = t - loopNext < 0.25 ? loopNext : t;   // stay on schedule; resync after a visitor interrupts
+      if (loopIdx === 0) cycleStart = base;
+      if (name === 'explode') toggle(t); else if (name === 'assemble') toggle(t); else play(name, t);
+      loopNext = base + stepLen(LOOP[loopIdx]); loopIdx = (loopIdx + 1) % LOOP.length;
+    }
+  } else if (!exploded && landed && t > nextAction) {
+    let name = IDLE[Math.floor(rand() * IDLE.length)];
+    if (attentive && ['lookAround', 'scoot'].includes(name)) name = 'tilt';
+    play(name, t); nextAction = t + ACTIONS[name].dur + 1.2 + rand() * 2.2;
+  }
+  if (!exploded && !landed && t - toggledAt > ASSEMBLE_END) { landed = true; play('land', t); nextAction = t + 4; }
+  if (exploded) { T.expr = 'loading'; T.ear = -1.0; T.roll = 0.05 * Math.sin(t * 1.7); }
+  if (exprOverride && t < exprOverride.until && T.expr === 'normal') T.expr = exprOverride.expr;
+  if (exploded && t - toggledAt > 6 && t - lastPointer > 3 && (!loopOn || LOOP[loopIdx][0] !== 'assemble')) toggle(t); // don't stay apart forever
+
+  // blinks: random, sometimes double
+  if (t > nextBlink) { blinkAt = t; doubleBlink = rand() < 0.3; nextBlink = t + 2 + rand() * 3; }
+  const bt = t - blinkAt;
+  face.blink = bt < 0.14 ? Math.sin(bt / 0.14 * Math.PI) : doubleBlink && bt > 0.2 && bt < 0.34 ? Math.sin((bt - 0.2) / 0.14 * Math.PI) : 0;
+  face.expr = T.expr;
+
+  // ---- springs ----
+  S.eyeX.to = T.eyeX ?? clamp(T.yaw / 0.6, -1, 1); S.eyeY.to = T.eyeY + clamp(T.pitch / 0.3, -1, 1);
+  S.yaw.to = T.yaw; S.pitch.to = T.pitch; S.roll.to = T.roll; S.ear.to = T.ear;
+  S.drive.to = T.drive; S.armP.to = T.armP; S.armR.to = T.armR; S.grip.to = T.grip; S.hop.to = 0;
+  S.ext.to = T.ext; S.armY.to = T.armY; S.door.to = T.door; S.item.to = T.item;
+  for (const s of Object.values(S)) s.step(dt);
+  const vel = (S.drive.x - prevDrive) / Math.max(dt, 1e-3); prevDrive = S.drive.x;
+  S.lean.to = clamp(-vel * 0.12, -0.12, 0.12);
+
+  // ---- apply ----
+  head.rotation.set(S.pitch.x, S.yaw.x, S.roll.x, 'YXZ');
+  head.position.y = 1.72 + Math.max(0, S.hop.x) * 0.12;
+  ear.rotation.x = S.ear.x;
+  shoulder.rotation.set(S.armP.x + S.pitch.x * 0.4, S.yaw.x * 0.3 + S.armY.x, S.armR.x, 'YXZ');
+  fingers[0].userData.rot.x = -S.grip.x; fingers[1].userData.rot.x = S.grip.x;
+  const ext = Math.max(-0.05, S.ext.x), reachLen = 0.05 + ext * 0.32;
+  slide.position.z = 0.46 + ext * 0.32; rod.scale.z = reachLen + 0.02; coil.scale.z = reachLen;
+  door.rotation.x = clamp(S.door.x, -0.02, 1.6);
+  const it = Math.max(0, S.item.x);
+  item.position.set(0.1, 0.72 + it * 0.36, 0.25 + it * 0.42); item.scale.setScalar(1 + it * 0.35); item.rotation.set(0, it * 3.2, Math.sin(t * 7) * 0.08 * it);
+  const sq = S.squash.x, breath = Math.sin(t * 2.2) * 0.006;
+  upper.scale.set(1 - sq * 0.5, 1 + sq + breath, 1 - sq * 0.5);
+  upper.rotation.x = S.lean.x;
+  robot.position.z = S.drive.x;
+  crawl += vel * dt + dt * (loopOn ? Math.max(1, Math.round(0.04 * PERIOD / (L / LINKS))) * (L / LINKS) / PERIOD : 0.04);
+  for (const l of links) { const [z, y, a] = trackPoint(l.userData.s0 + crawl); l.userData.home.set(0, y, z); l.userData.rot.set(a, 0, 0); }
+  for (const [w, r] of wheels) w.userData.rot.x = crawl / r;
+  drawFace(t);
+
+  // ---- explode / assemble ----
+  const since = t - toggledAt;
+  for (const m of parts) {
+    const u = m.userData;
+    const p = clamp((since - delayFor(u, exploded)) / DUR, 0, 1);
+    u.q = u.from + ((exploded ? 1 : 0) - u.from) * (exploded ? easeOut(p) : easeOutBack(p));
+    if (u.rides) { m.position.copy(u.home); m.rotation.copy(u.rot); continue; }
+    const q = u.q, bob = Math.sin(t * 1.3 + u.jit * 6.28) * 0.025 * Math.max(q, 0);
+    m.position.copy(u.home).addScaledVector(u.off, q);
+    m.position.y += bob + (exploded ? 0 : Math.sin(Math.PI * clamp(q, 0, 1)) * 0.12);
+    m.rotation.set(u.rot.x + u.spin.x * q, u.rot.y + u.spin.y * q, u.rot.z + u.spin.z * q);
+  }
+  const avg = clamp(parts[parts.length - 1].userData.q, 0, 1);
+  const ty = 1.05 + avg * 0.55; camera.position.y += ty - controls.target.y; controls.target.y = ty;
+  camera.zoom = 1 / (1 + avg * 0.45); camera.updateProjectionMatrix();
+  controls.update();
+  renderer.render(scene, camera);
+}
+let manual = false;
+renderer.setAnimationLoop(() => { if (manual) return; const dt = Math.min(clock.getDelta(), 0.05); frame(clock.elapsedTime, dt); });
+
+// hooks for offline frame capture
+window.robotAPI = {
+  manual(on) { manual = on; },
+  toggle(t) { toggle(t); },
+  play(name, t) { play(name, t); nextAction = t + ACTIONS[name].dur + 1.5; },
+  pointer(x, y, t) { pointerAt(x, y, t); },
+  click(x, y, t) { clickAt(x, y, t); },
+  holdIdle(t) { nextAction = t; },
+  startLoop(t) { loopOn = true; loopIdx = 0; loopNext = cycleStart = t; crawl = 0; },
+  period: () => PERIOD,
+  renderAt(t) { frame(t, 1 / 20); },
+};
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

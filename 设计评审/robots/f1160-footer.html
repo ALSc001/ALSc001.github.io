@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>侦 F1160 · 页尾巡逻原型</title>
+<style>
+html,body{margin:0;background:#fff;color:#111;font-family:Georgia,"Songti SC","SimSun",serif}
+.mock-work{height:320px;display:grid;place-items:center;color:#aaa;font-size:14px;border-bottom:1px solid #eee}
+footer{position:relative;overflow:hidden;padding:0 48px}
+.patrol{height:430px;border-bottom:1px solid #1a1a1a;position:relative}
+.status{position:absolute;left:0;top:22px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#888;letter-spacing:.04em}
+.status b{color:#c2321f;font-weight:600}
+.body{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;padding:44px 0 56px}
+h2{font-size:44px;margin:0 0 12px;font-weight:500}
+h2 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2563eb;margin-left:6px}
+.body p{line-height:1.7;color:#333;max-width:34em;margin:0 0 14px}
+.email{font-size:22px;color:#111;text-decoration:none;border-bottom:1px solid #111;padding-bottom:2px}
+.email:hover,.email.locked{color:#c2321f;border-color:#c2321f}
+.notes section{display:grid;grid-template-columns:70px 1fr;gap:12px;border-top:1px solid #ddd;padding:14px 0}
+.notes h3{font-size:14px;margin:2px 0;color:#666;font-weight:500}
+.notes a{color:#2563eb;text-decoration:none}
+.end{display:flex;justify-content:space-between;border-top:1px solid #ddd;padding:16px 0 28px;font-size:13px;color:#555}
+#fx{position:absolute;inset:0;pointer-events:none}
+#hud{position:absolute;pointer-events:none;font:11px/1 ui-monospace,Consolas,monospace;color:#c2321f;white-space:nowrap;opacity:0;transition:opacity .2s;transform:translate(14px,-22px)}
+@media (max-width:700px){footer{padding:0 20px}.body{grid-template-columns:1fr}.patrol{height:310px}h2{font-size:34px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main class="mock-work">（这里是首页作品区，原型只做页尾）</main>
+<footer id="foot">
+  <div class="patrol"><div class="status">侦 F1160 · <b id="state">巡逻中</b></div></div>
+  <div class="body">
+    <div>
+      <h2>联系我<i></i></h2>
+      <p>聊特效镜头、动态图形或流体研究，欢迎给我写信。</p>
+      <a class="email" id="email" href="mailto:hello@example.com">hello@example.com ↗</a>
+    </div>
+    <div class="notes">
+      <section><h3>近况</h3><div><p>我正在为海洋重建与预测生成训练数据，也在 Houdini 里重放海浪和牛奶倾倒，检验模型从视频推算出的参数。</p><a href="#">Fluid Parameter Lab →</a></div></section>
+      <section><h3>关于我</h3><div><p>VFX 艺术家 · 图形学研究生。在团队的海洋研究中，我生成训练数据，也开发工具检查重建准不准。</p><a href="#">看履历 →</a></div></section>
+    </div>
+  </div>
+  <div class="end"><span>ALSc001</span><span>项目目录</span></div>
+  <canvas id="fx"></canvas>
+  <div id="hud"></div>
+</footer>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const foot = document.getElementById('foot'), patrolEl = foot.querySelector('.patrol');
+const hud = document.getElementById('hud'), stateEl = document.getElementById('state'), email = document.getElementById('email');
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('fx'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-3, 5, 6);
+const rimL = new THREE.DirectionalLight(0xdfe8ff, 1.2); rimL.position.set(4, 2, -3);
+scene.add(key, rimL, new THREE.HemisphereLight(0xffffff, 0xe6e2dc, 0.5));
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); cam.position.set(0, 0, 20);
+
+// world units <-> CSS pixels inside the footer
+let W = 1, H = 1, ppu = 120, groundY = 0, halfW = 1;
+function resize() {
+  W = foot.clientWidth; H = foot.clientHeight; ppu = W < 700 ? 112 : 165;
+  renderer.setSize(W, H, false); renderer.domElement.style.width = W + 'px'; renderer.domElement.style.height = H + 'px';
+  Object.assign(cam, { left: -W / 2 / ppu, right: W / 2 / ppu, top: H / 2 / ppu, bottom: -H / 2 / ppu }); cam.updateProjectionMatrix();
+  groundY = (H / 2 - patrolEl.offsetHeight) / ppu; halfW = W / 2 / ppu;
+}
+const toWorld = (px, py) => new THREE.Vector3((px - W / 2) / ppu, (H / 2 - py) / ppu, 1.6);
+const toPx = v => [v.x * ppu + W / 2, H / 2 - v.y * ppu];
+
+// ---------- materials (rust orange armor, teal panels, bone joints) ----------
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.3, ...o });
+const mat = { rust: M(0xb8643a), rustDark: M(0x8a4426), teal: M(0x5e8f86), bone: M(0xd8cbb4, { metalness: 0.15 }), dark: M(0x2c2a29, { roughness: 0.8 }),
+  steel: M(0x8f969c, { metalness: 0.8, roughness: 0.35 }), gun: M(0x6f7377, { metalness: 0.6, roughness: 0.45 }), fur: M(0xe9e3d6, { roughness: 1, metalness: 0 }),
+  lens: new THREE.MeshStandardMaterial({ color: 0x1a1412, emissive: 0xff4a1a, emissiveIntensity: 0.0, roughness: 0.2, metalness: 0.5 }),
+  laser: new THREE.MeshBasicMaterial({ color: 0xff2a14, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }) };
+const box = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+const cyl = (r1, r2, h, s = 20) => new THREE.CylinderGeometry(r1, r2, h, s);
+const mesh = (g, m, parent, pos = [0, 0, 0], rot) => { const o = new THREE.Mesh(g, m); o.position.set(...pos); if (rot) o.rotation.set(...rot); parent.add(o); return o; };
+const grp = (parent, pos = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...pos); parent.add(g); return g; };
+const along = (g, L) => g.translate(0, L / 2, 0);   // segment geometry spanning y 0..L
+
+const robot = grp(scene);
+// limb segments are placed between joints every frame
+function limb(L, thick, m, plate) {
+  const g = grp(robot);
+  mesh(along(box(thick, L, thick * 0.9, 0.025), L), m, g);
+  if (plate) mesh(along(box(thick * 1.15, L * 0.55, thick * 0.5, 0.02), L * 0.55).translate(0, L * 0.12, 0), plate, g, [0, 0, thick * 0.32]);
+  mesh(new THREE.SphereGeometry(thick * 0.62, 14, 10), mat.bone, g);
+  return g;
+}
+const LEG = [0.46, 0.46], ARM = [0.31, 0.31];
+const legs = [0, 1].map(() => ({ thigh: limb(LEG[0], 0.13, mat.rust, mat.teal), shin: limb(LEG[1], 0.11, mat.bone, mat.rust) }));
+const feet = [0, 1].map(() => { const f = grp(robot); mesh(box(0.13, 0.07, 0.24, 0.03), mat.rustDark, f, [0, -0.035, 0.04]); mesh(box(0.14, 0.03, 0.26, 0.01), mat.dark, f, [0, -0.07, 0.04]); return f; });
+const arms = [0, 1].map(() => ({ up: limb(ARM[0], 0.095, mat.rust, null), fore: limb(ARM[1], 0.085, mat.teal, mat.rust) }));
+const hands = [0, 1].map(() => { const h = grp(robot); mesh(box(0.07, 0.1, 0.07, 0.015), mat.dark, h); return h; });
+const pelvis = grp(robot);
+mesh(box(0.34, 0.17, 0.22, 0.04), mat.rust, pelvis); mesh(box(0.2, 0.1, 0.05, 0.01), mat.teal, pelvis, [0, 0.01, 0.12]);
+for (const s of [-1, 1]) mesh(cyl(0.08, 0.08, 0.05), mat.teal, pelvis, [s * 0.18, -0.02, 0], [0, 0, Math.PI / 2]);
+const spine = limb(0.36, 0.07, mat.dark, null);
+const chest = grp(robot);
+mesh(box(0.5, 0.36, 0.3, 0.05), mat.rust, chest); mesh(box(0.3, 0.2, 0.05, 0.02), mat.teal, chest, [0, 0.02, 0.16]);
+mesh(box(0.08, 0.08, 0.03, 0.01), mat.bone, chest, [-0.12, 0.08, 0.18]); mesh(box(0.34, 0.3, 0.14, 0.03), mat.rustDark, chest, [0, 0, -0.2]);
+for (const s of [-1, 1]) mesh(cyl(0.1, 0.1, 0.07), mat.teal, chest, [s * 0.28, 0.1, 0], [0, 0, Math.PI / 2]);
+mesh(new THREE.TorusGeometry(0.15, 0.065, 10, 24), mat.fur, chest, [0, 0.2, 0], [Math.PI / 2, 0, 0]);
+const head = grp(robot);
+mesh(cyl(0.035, 0.035, 0.12, 10), mat.dark, head, [0, -0.02, 0]);
+mesh(box(0.2, 0.24, 0.21, 0.04), mat.rust, head, [0, 0.14, 0]);
+mesh(box(0.16, 0.16, 0.03, 0.02), mat.bone, head, [0, 0.12, 0.11]);
+const eyes = [-0.045, 0.045].map(x => { mesh(cyl(0.028, 0.028, 0.06, 16), mat.steel, head, [x, 0.17, 0.13], [Math.PI / 2, 0, 0]); return mesh(cyl(0.018, 0.018, 0.02, 16), mat.lens, head, [x, 0.17, 0.165], [Math.PI / 2, 0, 0]); });
+mesh(cyl(0.008, 0.008, 0.2, 6), mat.steel, head, [0.08, 0.33, -0.04]); mesh(new THREE.SphereGeometry(0.016, 8, 6), mat.rust, head, [0.08, 0.43, -0.04]);
+mesh(box(0.05, 0.08, 0.1, 0.01), mat.teal, head, [-0.115, 0.15, 0]);
+
+// rifle: built along +z; origin at the pistol grip
+const rifle = grp(robot);
+mesh(box(0.07, 0.11, 0.48, 0.015), mat.gun, rifle, [0, 0, 0.12]);
+mesh(box(0.075, 0.06, 0.3, 0.015), mat.rust, rifle, [0, 0.01, 0.42]);                  // rusty handguard
+mesh(box(0.077, 0.03, 0.08, 0.01), mat.bone, rifle, [0, 0.01, 0.34]);
+mesh(cyl(0.017, 0.017, 0.34, 10), mat.dark, rifle, [0, 0.01, 0.72], [Math.PI / 2, 0, 0]);
+mesh(cyl(0.025, 0.025, 0.06, 10), mat.dark, rifle, [0, 0.01, 0.9], [Math.PI / 2, 0, 0]);
+mesh(cyl(0.028, 0.028, 0.2, 14), mat.dark, rifle, [0, 0.1, 0.12], [Math.PI / 2, 0, 0]);   // scope
+mesh(box(0.06, 0.1, 0.24, 0.02), mat.gun, rifle, [0, -0.02, -0.22]);                    // stock
+mesh(box(0.05, 0.14, 0.06, 0.01), mat.dark, rifle, [0, -0.11, 0.14], [0.25, 0, 0]);     // magazine
+mesh(box(0.045, 0.1, 0.045, 0.01), mat.dark, rifle, [0, -0.08, -0.01], [-0.3, 0, 0]);   // grip
+const MUZZLE = new THREE.Vector3(0, 0.01, 0.94), GRIP_R = new THREE.Vector3(0, -0.1, -0.02), GRIP_L = new THREE.Vector3(0, -0.06, 0.38);
+
+// laser beam + dot + scan ring
+const beam = mesh(along(cyl(0.008, 0.008, 1, 6), 1), mat.laser, scene);
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,60,30,1)'); r.addColorStop(1, 'rgba(255,40,20,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(dot);
+const ring = mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: 0xff3a1f, transparent: true, opacity: 0, depthWrite: false }), scene);
+const shadow = mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.12, depthWrite: false }), scene);
+
+// ---------- helpers ----------
+class Spring { constructor(x = 0, k = 60, d = 10) { Object.assign(this, { x, v: 0, to: x, k, d }); }
+  step(dt) { for (let i = 0; i < 2; i++) { const h = dt / 2; this.v += (this.k * (this.to - this.x) - this.d * this.v) * h; this.x += this.v * h; } return this.x; } }
+const UP = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+function place(g, a, b) { g.position.copy(a); g.quaternion.setFromUnitVectors(UP, tmp.subVectors(b, a).normalize()); }
+function ik(A, T, l1, l2, pole) {             // two-bone IK, returns [elbow/knee, reached end]
+  const d0 = tmp2.subVectors(T, A).length(), dir = tmp2.clone().normalize();
+  const d = Math.min(d0, l1 + l2 - 1e-3);
+  const a = Math.acos(THREE.MathUtils.clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+  const pn = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
+  const E = A.clone().addScaledVector(dir, l1 * Math.cos(a)).addScaledVector(pn, l1 * Math.sin(a));
+  return [E, A.clone().addScaledVector(dir, d)];
+}
+const clamp = THREE.MathUtils.clamp, smooth = x => x * x * (3 - 2 * x);
+
+// ---------- state ----------
+// critically damped springs: everything settles without wobble, so it reads heavy and composed
+const crit = k => 2 * Math.sqrt(k);
+const S = { yaw: new Spring(1.0, 18, crit(18)), gait: new Spring(0, 11, crit(11)),
+  aimX: new Spring(0, 34, crit(34)), aimY: new Spring(-0.45, 34, crit(34)), aimZ: new Spring(1, 34, crit(34)),
+  hy: new Spring(0, 42, crit(42)), hp: new Spring(0, 42, crit(42)), laser: new Spring(0, 22, crit(22)),
+  crouch: new Spring(0.03, 20, crit(20)), kneel: new Spring(0, 15, crit(15)), shift: new Spring(0, 12, crit(12)),
+  twist: new Spring(0, 22, crit(22)), roll: new Spring(0, 26, crit(26)), lhW: new Spring(0, 30, crit(30)),
+  offX: new Spring(0, 26, crit(26)), offY: new Spring(0, 26, crit(26)), offZ: new Spring(0, 26, crit(26)) };
+let x = 0, dirSign = 1, phase = 0, step = 0, stepT0 = 0, lastPointer = -10, pointerPx = null, onEmail = false, aimSince = -1, scanAt = -10, salute = -10;
+const STRIDE = 0.47, CYCLE = 1.1;
+// patrol loop: walk, then a quiet action at each stop
+const LOOP = [
+  { kind: 'walk', to: 0.6 }, { kind: 'guard', dur: 2.6 }, { kind: 'scan', dur: 3.4 },
+  { kind: 'walk', to: -0.6 }, { kind: 'kneel', dur: 3.8 },
+  { kind: 'walk', to: 0.05 }, { kind: 'check', dur: 2.8 },
+  { kind: 'walk', to: -0.3 }, { kind: 'port', dur: 3.2 },
+];
+const LABEL = { walk: '巡逻中', guard: '原地警戒', scan: '扫描页面', kneel: '半跪观察', check: '检查武器', port: '持枪待命', salute: '敬礼', aim: '瞄准你的鼠标' };
+
+const ptrIn = e => { const r = foot.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+foot.addEventListener('pointermove', e => { pointerPx = ptrIn(e); lastPointer = clock.elapsedTime; });
+foot.addEventListener('pointerleave', () => { lastPointer = clock.elapsedTime - 1.6; });
+const ray = new THREE.Raycaster();
+function hitsRobot(px) { ray.setFromCamera(new THREE.Vector2(px[0] / W * 2 - 1, -(px[1] / H) * 2 + 1), cam); return ray.intersectObject(robot, true).length > 0; }
+function clickAt(px, t) { pointerPx = px; if (hitsRobot(px)) { salute = t; lastPointer = t - 10; } else { lastPointer = t; scanAt = t; } }
+foot.addEventListener('pointerdown', e => clickAt(ptrIn(e), clock.elapsedTime));
+email.addEventListener('pointerenter', () => { onEmail = true; }); email.addEventListener('pointerleave', () => { onEmail = false; });
+
+const clock = new THREE.Clock();
+const V = (a, b, c) => new THREE.Vector3(a, b, c);
+function frame(t, dt) {
+  const saluting = t - salute < 2.0;
+  const aiming = !saluting && t - lastPointer < 3 && pointerPx;
+  if (aiming && aimSince < 0) aimSince = t; if (!aiming) aimSince = -1;
+  // pose targets; actions override what they need
+  const pose = { target: null, label: '', mode: 'walk', gait: 0, aimDir: V(0, -0.5, 1), headY: null, headP: null, crouch: 0.03,
+    kneel: 0, shift: 0, twist: 0, roll: 0, lh: null, off: V(0, 0, 0), facing: null };
+  let st = null, p = 0;
+  if (saluting) {
+    pose.mode = 'salute'; const q = (t - salute) / 2.0;
+    pose.lh = 'brow'; pose.headP = q < 0.6 ? 0.08 : 0; pose.headY = 0; pose.facing = 0.15 * dirSign;
+    pose.aimDir = V(0.1, -0.85, 0.5); // rifle hangs from the right hand
+    if (q > 0.72) pose.lh = null;
+  } else if (aiming) {
+    pose.mode = 'aim';
+    pose.target = onEmail
+      ? (() => { const r = email.getBoundingClientRect(), f = foot.getBoundingClientRect(); return toWorld(r.left - f.left + r.width / 2, r.top - f.top + r.height / 2); })()
+      : toWorld(...pointerPx);
+    pose.label = onEmail ? '锁定目标 · 写信给我 ↗' : `X ${Math.round(pointerPx[0])} · Y ${Math.round(pointerPx[1])}`;
+    if (t - aimSince < 0.45) { pose.headTarget = pose.target; pose.target = null; pose.label = ''; } // notice first, then raise
+    stateEl.textContent = onEmail ? '已锁定' : LABEL.aim;
+  } else {
+    st = LOOP[step]; pose.mode = st.kind;
+    if (st.kind === 'walk') {
+      const goal = st.to * (halfW - 1.0); dirSign = goal > x ? 1 : -1; pose.gait = 1;
+      if (Math.abs(goal - x) < 0.05) { step = (step + 1) % LOOP.length; stepT0 = t; }
+    } else {
+      p = clamp((t - stepT0) / st.dur, 0, 1);
+      const inOut = smooth(clamp(Math.min(p / 0.18, (1 - p) / 0.18), 0, 1));
+      if (st.kind === 'guard') {        // weight shifts from foot to foot, slow look around
+        pose.shift = Math.sin(p * Math.PI * 2) * 0.9; pose.headY = 0.55 * Math.sin(p * Math.PI * 2 + 0.6); pose.headP = 0.05; pose.facing = 0.55 * dirSign;
+      } else if (st.kind === 'scan') {  // laser sweeps the footer text, line by line
+        const s = smooth(clamp((p - 0.15) / 0.72, 0, 1));
+        const lines = [-1.15, -1.75];
+        const li = s < 0.5 ? 0 : 1, sx = li ? (s - 0.5) * 2 : s * 2;
+        pose.target = V((dirSign > 0 ? 1 : -1) * (0.85 - 1.7 * sx) * (halfW - 0.6), groundY + lines[li], 1.6);
+        if (p < 0.13 || p > 0.9) pose.target = null; pose.label = pose.target ? '扫描中…' : '';
+        pose.facing = 0.5 * dirSign;
+      } else if (st.kind === 'kneel') { // drop to one knee, steady the scope at the horizon
+        pose.kneel = inOut; pose.aimDir = V(0, -0.02 * inOut - 0.5 * (1 - inOut), 1); pose.headP = 0.12 * inOut; pose.headY = 0;
+        pose.facing = dirSign * (Math.PI / 2 - 0.45);
+      } else if (st.kind === 'check') { // tilt the rifle, look it over, work the charging handle
+        pose.roll = 0.7 * inOut; pose.aimDir = V(-0.45 * inOut, 0.3 * inOut - 0.45 * (1 - inOut), 1);
+        pose.headY = -0.45 * inOut; pose.headP = 0.3 * inOut; pose.facing = dirSign * (Math.PI / 2 - 0.75);
+        pose.lh = p > 0.3 && p < 0.68 ? 'handle' : null;
+      } else if (st.kind === 'port') {  // rifle across the chest, glance back over the shoulder
+        pose.aimDir = V(0.28 * inOut, -0.5 + 1.35 * inOut, 1 - 0.55 * inOut); pose.off = V(-0.1 * inOut, -0.18 * inOut, 0.14 * inOut);
+        pose.headY = p > 0.3 && p < 0.7 ? -1.15 : 0; pose.twist = p > 0.3 && p < 0.7 ? -0.25 : 0; pose.facing = 0.3 * dirSign;
+      }
+      if (p >= 1) { step = (step + 1) % LOOP.length; stepT0 = t; }
+    }
+    stateEl.textContent = LABEL[st.kind];
+  }
+  if (saluting) stateEl.textContent = LABEL.salute;
+
+  // ---- locomotion ----
+  S.gait.to = pose.gait; const gait = clamp(S.gait.step(dt), 0, 1);
+  x += dirSign * (2 * STRIDE / CYCLE) * gait * dt; x = clamp(x, -halfW + 0.7, halfW - 0.7);
+  phase = (phase + dt / CYCLE * gait) % 1;
+  const look = pose.target || pose.headTarget;
+  S.yaw.to = look ? (look.x > x ? 0.5 : -0.5) : pose.facing ?? dirSign * (Math.PI / 2 - 0.5);
+  if (pose.gait) S.yaw.to = dirSign * (Math.PI / 2 - 0.5);
+  S.yaw.step(dt);
+  S.kneel.to = pose.kneel; S.shift.to = pose.shift; S.twist.to = pose.twist; S.roll.to = pose.roll;
+  S.crouch.to = (pose.target ? 0.06 : 0.03 + 0.03 * gait); for (const k of ['kneel', 'shift', 'twist', 'roll', 'crouch']) S[k].step(dt);
+  const kneel = S.kneel.x;
+  robot.position.set(x, groundY, 0); robot.rotation.y = S.yaw.x; robot.updateMatrixWorld();
+
+  // ---- aim direction in robot space ----
+  let aimLocal = pose.aimDir.clone().normalize();
+  if (pose.target) { aimLocal = robot.worldToLocal(pose.target.clone()).sub(V(0.1, 1.42 - kneel * 0.36, 0)).normalize(); if (aimLocal.z < 0.25) { aimLocal.z = 0.25; aimLocal.normalize(); } }
+  S.aimX.to = aimLocal.x; S.aimY.to = aimLocal.y; S.aimZ.to = aimLocal.z;
+  const aim = V(S.aimX.step(dt), S.aimY.step(dt), S.aimZ.step(dt)).normalize();
+  S.offX.to = pose.off.x; S.offY.to = pose.off.y; S.offZ.to = pose.off.z;
+  const off = V(S.offX.step(dt), S.offY.step(dt), S.offZ.step(dt));
+
+  // ---- body ----
+  const bob = 0.016 * Math.cos(phase * 4 * Math.PI) * gait, sway = 0.015 * Math.sin(phase * 2 * Math.PI) * gait;
+  const breathe = 0.005 * Math.sin(t * 1.6);
+  const shiftX = S.shift.x * 0.05;
+  const P = V(sway + shiftX, 0.96 - S.crouch.x + bob - kneel * 0.36 - Math.abs(S.shift.x) * 0.01, -kneel * 0.04);
+  pelvis.position.copy(P); pelvis.rotation.set(0, 0.06 * Math.sin(phase * 2 * Math.PI) * gait, -S.shift.x * 0.05);
+  const C = P.clone().add(V(-shiftX * 0.4, 0.46 + breathe, 0.03 + 0.03 * gait + kneel * 0.05));
+  place(spine, P.clone().add(V(0, 0.06, 0)), C);
+  chest.position.copy(C); chest.rotation.set(0.06 * gait + kneel * 0.12, -0.05 * Math.sin(phase * 2 * Math.PI) * gait + aim.x * 0.3 + S.twist.x, S.shift.x * 0.03);
+  chest.updateMatrix();
+  const shoulder = s => V(s * 0.28, 0.1, 0).applyMatrix4(chest.matrix);
+
+  // head: looks where the rifle points unless an action says otherwise
+  let hyT = clamp(Math.atan2(aim.x, aim.z), -0.8, 0.8), hpT = clamp(-Math.asin(aim.y) * 0.7, -0.4, 0.4);
+  if (pose.headTarget) { const l = robot.worldToLocal(pose.headTarget.clone()).sub(V(0, 1.7, 0)); hyT = clamp(Math.atan2(l.x, l.z), -0.9, 0.9); hpT = clamp(-Math.atan2(l.y, Math.hypot(l.x, l.z)), -0.4, 0.4); }
+  if (pose.headY != null) hyT = pose.headY; if (pose.headP != null) hpT = pose.headP;
+  S.hy.to = hyT; S.hp.to = hpT; S.hy.step(dt); S.hp.step(dt);
+  head.position.copy(C).add(V(0, 0.24, 0.02)); head.rotation.set(S.hp.x, S.hy.x - S.twist.x * 0.5, 0, 'YXZ');
+  for (const e of eyes) e.material.emissiveIntensity = 0.35 + 2 * S.laser.x;
+
+  // rifle on the right shoulder; check/port poses roll and move it
+  const RS = shoulder(1);
+  rifle.position.copy(RS).addScaledVector(aim, 0.24).add(V(-0.15, -0.04, 0)).add(off);
+  rifle.quaternion.setFromUnitVectors(V(0, 0, 1), aim).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), S.roll.x));
+  rifle.updateMatrix();
+
+  // arms: right hand on the grip; left hand on the foregrip, or saluting / working the handle
+  const leftGoal = GRIP_L.clone().applyMatrix4(rifle.matrix);
+  if (pose.lh === 'brow') leftGoal.copy(head.position).add(V(-0.13, 0.17, 0.12));
+  if (pose.lh === 'handle') leftGoal.copy(V(-0.05, 0.05, 0.02 + 0.06 * Math.max(0, Math.sin(t * 9))).applyMatrix4(rifle.matrix));
+  S.lhW.to = pose.lh ? 1 : 0; S.lhW.step(dt);
+  [[1, GRIP_R.clone().applyMatrix4(rifle.matrix), V(0.7, -1, -0.3)], [-1, null, V(-0.8, -1, 0)]].forEach(([s, goal, pole], i) => {
+    const A = shoulder(s);
+    const Tg = goal || GRIP_L.clone().applyMatrix4(rifle.matrix).lerp(leftGoal, S.lhW.x);
+    const [E, Hn] = ik(A, Tg, ARM[0], ARM[1], pole);
+    place(arms[i].up, A, E); place(arms[i].fore, E, Hn); hands[i].position.copy(Hn); hands[i].quaternion.copy(rifle.quaternion);
+  });
+
+  // legs: planted stance, arcing swing; kneel puts the right knee on the ground
+  [-1, 1].forEach((s, i) => {
+    const pp = (phase + (i ? 0.5 : 0)) % 1;
+    let offZ, lift = 0;
+    if (pp < 0.5) offZ = STRIDE / 2 - STRIDE * (pp / 0.5);
+    else { const q = (pp - 0.5) / 0.5; offZ = -STRIDE / 2 + STRIDE * smooth(q); lift = Math.sin(Math.PI * q) * 0.1; }
+    const stanceZ = (pose.target ? s * -0.08 : 0) + (s < 0 ? -1 : 1) * S.shift.x * 0;
+    const kneelZ = s > 0 ? -0.36 : 0.26, kneelY = s > 0 ? 0.06 : 0.1;
+    const ankle = V(s * (0.12 + Math.max(0, s * S.shift.x) * 0.02), (0.1 + lift * gait) * (1 - kneel) + kneelY * kneel, (offZ * gait + stanceZ) * (1 - kneel) + kneelZ * kneel);
+    const hip = P.clone().add(V(s * 0.11, -0.06, 0));
+    const [K, Ank] = ik(hip, ankle, LEG[0], LEG[1], V(0, -0.4 * kneel, 1).normalize());
+    place(legs[i].thigh, hip, K); place(legs[i].shin, K, Ank);
+    feet[i].position.copy(Ank); feet[i].rotation.set(-lift * gait * 1.0 + (s > 0 ? 0.9 * kneel : 0), 0, 0);
+  });
+  shadow.position.set(x, groundY + 0.005, -0.5); shadow.scale.set(0.6, 0.035, 1);
+
+  // ---- laser ----
+  S.laser.to = pose.target ? 1 : 0; S.laser.step(dt);
+  robot.updateMatrixWorld(true);
+  const muzzle = rifle.localToWorld(MUZZLE.clone());
+  const end = pose.target ? pose.target.clone() : muzzle.clone().addScaledVector(rifle.getWorldDirection(V(0, 0, 0)), 3);
+  place(beam, muzzle, end); beam.scale.set(1, muzzle.distanceTo(end), 1);
+  mat.laser.opacity = 0.75 * S.laser.x;
+  dot.position.copy(end).setZ(5); dot.scale.setScalar((0.2 + 0.015 * Math.sin(t * 4)) * (pose.target ? 1 : 0));
+  dot.material.opacity = S.laser.x;
+  const rp = clamp((t - scanAt) / 1.1, 0, 1);
+  ring.position.copy(end).setZ(5.1); ring.scale.setScalar(0.05 + smooth(rp) * 0.45); ring.material.opacity = (1 - rp) * 0.7 * S.laser.x;
+  const [hx, hy] = toPx(end); hud.style.left = hx + 'px'; hud.style.top = hy + 'px';
+  hud.textContent = t - scanAt < 1.4 ? '已记录 ✓' : pose.label; hud.style.opacity = pose.target && pose.label ? 1 : 0;
+  email.classList.toggle('locked', !!(pose.target && aiming && onEmail));
+  renderer.render(scene, cam);
+}
+resize(); addEventListener('resize', resize);
+// start where the patrol loop ends (the 'port' spot), so every lap - including the first - is identical
+x = LOOP[LOOP.length - 2].to * (halfW - 1.0); dirSign = -1; S.yaw.x = S.yaw.to = 0.3 * dirSign; step = LOOP.length - 1; stepT0 = -100;
+let manual = false;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(() => { if (manual) return; const dt = Math.min(clock.getDelta(), 0.05); frame(clock.elapsedTime, still ? 0 : dt); });
+window.robotAPI = {
+  manual(on) { manual = on; },
+  renderAt(t, ptr, mail) { if (ptr) { pointerPx = ptr; lastPointer = t; } onEmail = !!mail; const dt = clamp(t - (this._t ?? t - 1 / 30), 1 / 120, 0.1); this._t = t; frame(t, dt); },
+  click(t, ptr) { clickAt(ptr, t); },
+  salute(t) { salute = t; lastPointer = t - 10; },
+  jump(i, t, nx) { step = i; stepT0 = t; if (nx != null) x = nx; },
+  get x() { return x; },
+  get step() { return step; },
+};
+</script>
+</body>
+</html>
