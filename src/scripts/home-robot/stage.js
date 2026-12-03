@@ -1,0 +1,131 @@
+// Homepage stage for 探685: loads the packed GLB, adds the scarf fur and cloth, runs the behaviour loop and
+// offers three looks (colour, clay, clay with wireframe). The robot watches the visitor's pointer anywhere on the
+// page; clicks on it trigger its reactions. Rendering pauses while the stage is off screen or the tab is hidden.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { addFur } from './fur.js';
+import { createCloth } from './cloth685.js';
+import { createAnim } from './anim685.js';
+
+const VIEW_AZ = 28, VIEW_EL = 10, VIEW_K = 1.45;   // the framing confirmed on the review loops
+
+export function mountRobot(host, { glb, small = false, onReady } = {}) {
+  const canvas = host.querySelector('canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-2, 3, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xdfe8ff, 1.2); rim.position.set(2.5, 2, -3); scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+  const controls = { target: new THREE.Vector3(), update() { camera.lookAt(this.target); } };   // what the behaviour code expects
+  let anim = null, size = null, centre = null, look = 'color', looks = null, disposed = false, visible = true;
+
+  function frameCamera() {
+    const w = host.clientWidth || 1, h = host.clientHeight || 1;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    if (size) {
+      // same view as the review loops; narrow stages back the camera off so the arms and the roaming stay in frame
+      const k = VIEW_K / Math.min(1, camera.aspect), a = VIEW_AZ * Math.PI / 180, e = VIEW_EL * Math.PI / 180, r = size.length() * k;
+      camera.position.set(centre.x + r * Math.sin(a) * Math.cos(e), centre.y + r * Math.sin(e), centre.z + r * Math.cos(a) * Math.cos(e));
+      controls.update();
+    }
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(frameCamera); ro.observe(host);
+
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  const T0 = performance.now();
+  loader.load(glb, gltf => {
+    if (disposed) return;
+    const T1 = performance.now();
+    const root = gltf.scene; scene.add(root);
+    const box = new THREE.Box3().setFromObject(root);
+    size = box.getSize(new THREE.Vector3()); centre = box.getCenter(new THREE.Vector3());
+    controls.target.copy(centre); camera.near = size.length() / 100; camera.far = size.length() * 20;
+    frameCamera();
+    root.traverse(o => { if (o.name === 'Screen' && o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.25, emissive: 0xffffff, emissiveIntensity: 1.4 }); });
+    let scarf = null; root.traverse(o => { if (o.isMesh && o.name === 'shen_weijing001') scarf = o; });
+    const fur = scarf ? addFur(scarf, { root, layers: small ? 14 : 24, length: 0.11, density: 1100 }) : null;
+    const cloth = scarf ? createCloth(root, scarf, small ? { cell: 0.13, iters: 3 } : {}) : null;
+    const bones = {}; root.traverse(o => { if (o.isBone || o.type === 'Bone') bones[o.name] = o; });
+    anim = createAnim({ root, bones, camera, controls }, { canvas, pointer: false, cloth, fur });
+    looks = makeLooks(root, fur, renderer, scene, camera);
+    setLook(look);
+    host.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
+    host.classList.add('is-ready'); onReady?.();
+  }, undefined, err => { host.classList.add('is-failed'); console.warn('robot', err); });
+
+  // the robot follows the pointer anywhere on the page, and reacts to clicks on itself
+  const ndc = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
+  const onMove = e => { if (anim && e.pointerType !== 'touch') anim.pointer(...ndc(e), anim.state.t); };
+  let down = null;
+  const onDown = e => (down = [e.clientX, e.clientY]);
+  const onUp = e => { if (!anim || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; anim.click(...ndc(e), anim.state.t); };
+  addEventListener('pointermove', onMove, { passive: true });
+  canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointerup', onUp);
+
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: '80px' }); io.observe(host);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  renderer.setAnimationLoop(now => {
+    if (!visible || document.hidden) return;
+    if (anim && !still.matches) anim.tick(now);
+    else if (anim && !anim._posed) { anim.renderAt(1, 1 / 30); anim._posed = true; }
+    looks ? looks.render() : renderer.render(scene, camera);
+  });
+
+  function setLook(name) { look = name; looks?.set(name); }
+  return {
+    setLook,
+    dispose() {
+      disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect();
+      removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
+      scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
+      looks?.dispose(); pmrem.dispose(); renderer.dispose();
+    },
+  };
+}
+
+// colour = authored materials; clay = matte grey with the normal and AO maps kept; wire = clay with its edges on top
+function makeLooks(root, fur, renderer, scene, camera) {
+  const meshes = []; root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const shells = fur ? fur.shells : [];
+  const orig = new Map(meshes.map(m => [m, m.material]));
+  const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
+  const furTint = fur ? fur.params.tint.clone() : null, clayTint = new THREE.Color(0.93, 0.93, 0.92);
+  const clay = new Map(), wire = new Map();
+  for (const m of meshes) {
+    const o = orig.get(m);
+    if (shells.includes(m)) {
+      const c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = o.customProgramCacheKey;
+      Object.assign(c, { map: white, color: new THREE.Color(0.93, 0.93, 0.92), metalness: 0, metalnessMap: null, roughness: 0.85, roughnessMap: null, emissive: new THREE.Color(0), emissiveMap: null });
+      clay.set(m, c); continue;
+    }
+    clay.set(m, new THREE.MeshStandardMaterial({ color: 0xd6d6d2, roughness: 0.55, metalness: 0, normalMap: o.normalMap || null, aoMap: o.aoMap || null, aoMapIntensity: 0.8 }));
+    wire.set(m, new THREE.MeshBasicMaterial({ color: 0x2f3640, wireframe: true, transparent: true, opacity: 0.35, depthFunc: THREE.LessEqualDepth }));
+  }
+  let mode = 'color';
+  return {
+    set(name) {
+      mode = name;
+      if (fur) fur.params.tint.copy(name === 'color' ? furTint : clayTint);
+      for (const m of meshes) m.material = name === 'color' ? orig.get(m) : clay.get(m);
+      for (const c of clay.values()) { c.polygonOffset = name === 'wire'; c.polygonOffsetFactor = 1; c.polygonOffsetUnits = 1; }
+    },
+    render() {
+      if (mode !== 'wire') { renderer.render(scene, camera); return; }
+      renderer.autoClear = true; renderer.render(scene, camera);
+      for (const [m, w] of wire) m.material = w;
+      for (const s of shells) s.visible = false;
+      renderer.autoClear = false; renderer.render(scene, camera);
+      renderer.autoClear = true;
+      for (const s of shells) s.visible = true;
+      for (const [m] of wire) m.material = clay.get(m);
+    },
+    dispose() { white.dispose(); for (const m of [...clay.values(), ...wire.values()]) m.dispose(); },
+  };
+}

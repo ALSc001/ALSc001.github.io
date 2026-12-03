@@ -1,0 +1,101 @@
+// Shell fur for a skinned glTF mesh (探685 scarf).
+// The mesh is redrawn `layers` times, each layer pushed out along the skinned normal. Each layer keeps only the
+// cross-sections of procedural strands (one per UV cell), which taper toward the tip, so the stack reads as hair.
+import * as THREE from 'three';
+
+export function addFur(mesh, o = {}) {
+  const P = Object.assign({
+    layers: 24,          // shells; 12 is enough on phones
+    length: 0.11,        // strand length in model units (measured from the original particle hair)
+    density: 1100,       // strand cells per UV unit (scarf island ~0.45 of the atlas -> ~300k strands)
+    thickness: 0.42,     // strand radius at the root, in cells
+    gravity: 0.35,       // droop at the tip, fraction of length
+    curl: 0.25,          // sideways wander at the tip, fraction of length
+    tint: new THREE.Color(0.733, 0.635, 0.573),   // hair material base colour (linear) from the original
+    tintMix: 0.55,       // how far tips move from the scarf texture toward the hair colour
+    rootShade: 0.5,      // self-shadow at the root
+    aaGain: 1.6,         // coverage boost so thin tips survive 4x MSAA quantisation
+    aa: true,            // filtered strand coverage + alpha-to-coverage (no sparkle); false = old hard cut-out
+  }, o);
+  const base = mesh.material;
+  const group = new THREE.Group(); group.name = mesh.name + '_fur';
+  const shells = [];
+  // length and gravity are given in model space; the mesh may sit under a scaled/rotated bone, so convert per frame
+  const U = { uLenL: { value: P.length }, uDown: { value: new THREE.Vector3(0, -1, 0) } };
+  const q = new THREE.Quaternion(), sc = new THREE.Vector3(), tp = new THREE.Vector3(), rootInv = new THREE.Matrix4();
+  const modelRoot = o.root || mesh.parent;
+  function sync() {
+    mesh.updateWorldMatrix(true, false);
+    rootInv.copy(modelRoot.matrixWorld).invert();
+    const rel = new THREE.Matrix4().multiplyMatrices(rootInv, mesh.matrixWorld);
+    rel.decompose(tp, q, sc);
+    U.uLenL.value = P.length / sc.x;
+    U.uDown.value.set(0, -1, 0).applyQuaternion(q.invert());
+  }
+  sync();
+  for (let i = 1; i <= P.layers; i++) {
+    const h = i / P.layers;
+    const m = base.clone();
+    m.name = base.name + '_fur' + i;
+    m.alphaTest = 0; m.transparent = false;
+    if (P.aa) {
+      // Strands are far thinner than a pixel at site sizes. A hard cut-out then picks hit/miss per pixel, and any
+      // motion flips those picks (sparkle). Instead the shader returns how much of the pixel the strands cover and
+      // alpha-to-coverage turns that into MSAA samples, which stays steady while the scarf or camera moves.
+      // Colour replaces what is under it; alpha is added so covered pixels stay opaque on the transparent canvas.
+      m.alphaToCoverage = true; m.blending = THREE.CustomBlending;
+      m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor;
+      m.blendEquationAlpha = THREE.AddEquation; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneFactor;
+    }
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uH = { value: h }; sh.uniforms.uLen = U.uLenL; sh.uniforms.uDown = U.uDown; sh.uniforms.uGrav = { value: P.gravity };
+      sh.uniforms.uCurl = { value: P.curl }; sh.uniforms.uDen = { value: P.density }; sh.uniforms.uThick = { value: P.thickness };
+      sh.uniforms.uTint = { value: P.tint }; sh.uniforms.uTintMix = { value: P.tintMix }; sh.uniforms.uRoot = { value: P.rootShade }; sh.uniforms.uGain = { value: P.aaGain };
+      sh.vertexShader = 'uniform float uH, uLen, uGrav, uCurl;\nuniform vec3 uDown;\n' + sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
+        {
+          vec3 n = normalize(objectNormal);
+          float s = fract(sin(dot(floor(vMapUv * 4096.0), vec2(12.9898, 78.233))) * 43758.5453) * 6.2831;   // per-texel, so it stays put when the scarf moves
+          vec3 side = normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+          vec3 side2 = cross(n, side);
+          transformed += n * uH * uLen;
+          transformed += (side * cos(s + uH * 3.0) + side2 * sin(s + uH * 3.0)) * uH * uH * uLen * uCurl;
+          transformed += uDown * uH * uH * uLen * uGrav;
+        }`);
+      sh.fragmentShader = (P.aa ? '#define FUR_AA' + String.fromCharCode(10) : '') + 'uniform float uH, uDen, uThick, uTintMix, uRoot, uGain;\nuniform vec3 uTint;\n' +
+        'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
+        sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          vec2 g = vMapUv * uDen; vec2 cell = floor(g);
+          float r1 = h21(cell), r2 = h21(cell + 17.3), r3 = h21(cell + 41.7);
+          float len = mix(0.55, 1.0, r1);                     // strands have different lengths
+          float t = uH / len;
+          vec2 c = vec2(0.5) + (vec2(r2, r3) - 0.5) * 0.4;     // jittered strand centre in its cell
+          float fd = length(fract(g) - c), fr = uThick * max(0.0, 1.0 - t);
+        #ifdef FUR_AA
+          float w = max(length(fwidth(g)), 1e-4);             // pixel footprint, in strand cells
+          float own = t > 1.0 ? 0.0 : clamp((fr - fd) / (0.7 * w) + 0.5, 0.0, 1.0);   // this strand, edge anti-aliased
+          // many strands per pixel: their average cover at this height (lengths are uniform in 0.55..1)
+          float alive = clamp((1.0 - uH) / 0.45, 0.0, 1.0), fm = uThick * max(0.0, 1.0 - uH / 0.8);
+          float avg = clamp(3.14159 * fm * fm, 0.0, 1.0) * alive;
+          float furA = min(1.0, mix(own, avg, smoothstep(0.5, 1.5, w)) * uGain);
+          if (furA < 0.02) discard;
+        #else
+          if (t > 1.0 || fd > fr) discard;
+          float furA = 1.0;
+        #endif`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintMix * smoothstep(0.0, 1.0, uH));
+          diffuseColor.rgb *= mix(uRoot, 1.0, sqrt(uH));
+          diffuseColor.a = furA;`);
+    };
+    m.customProgramCacheKey = () => 'fur' + (P.aa ? 'aa' : '');   // one program; each shell keeps its own uniforms
+    const s = mesh.isSkinnedMesh ? new THREE.SkinnedMesh(mesh.geometry, m) : new THREE.Mesh(mesh.geometry, m);
+    s.name = mesh.name + '_fur' + i;
+    if (mesh.isSkinnedMesh) s.bind(mesh.skeleton, mesh.bindMatrix);
+    s.position.copy(mesh.position); s.quaternion.copy(mesh.quaternion); s.scale.copy(mesh.scale);
+    s.frustumCulled = false; s.castShadow = false; s.receiveShadow = false;
+    s.renderOrder = i;
+    shells.push(s); mesh.parent.add(s);
+  }
+  shells[0].onBeforeRender = sync;   // once per frame, before the shells draw
+  return { shells, params: P, setVisible(v) { shells.forEach(s => s.visible = v); } };
+}
