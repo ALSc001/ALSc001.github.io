@@ -79,16 +79,16 @@ const { base } = Astro.props;
   .home-robot:global(.is-still) .home-robot-looks { display: none }
   /* capsule: three rows of --h; fill and thumb slide to row --i. A slim frosted-glass track, a smoked-glass fill from
      the chosen look downwards, and a glossy pill for the chosen look that floats slightly above the glass */
-  .home-robot-looks { --i: 0; --h: 56px; --pad: 4px; --ease: cubic-bezier(.34, 1.25, .5, 1);
-    position: absolute; inset: 50% 0 auto auto; z-index: 1; width: 78px; height: calc(3 * var(--h) + 2 * var(--pad)); transform: translateY(-50%);
+  .home-robot-looks { --i: 0; --h: 40px; --pad: 3px; --ease: cubic-bezier(.34, 1.25, .5, 1);
+    position: absolute; inset: 50% 0 auto auto; z-index: 1; width: 58px; height: calc(3 * var(--h) + 2 * var(--pad)); transform: translateY(-50%);
     box-sizing: border-box; padding: var(--pad); display: flex; flex-direction: column; border-radius: 999px;
     background: linear-gradient(100deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .24) 55%, rgba(255, 255, 255, .4));
     -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
     border: 1px solid rgba(255, 255, 255, .75);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -3px 8px rgba(30, 30, 60, .07), inset -2px 0 6px rgba(30, 30, 60, .05),
-      0 0 0 .5px rgba(20, 20, 30, .14), 0 26px 44px -22px rgba(20, 20, 40, .38), 0 10px 18px -12px rgba(20, 20, 40, .2) }
+      0 0 0 .5px rgba(20, 20, 30, .14), 0 18px 30px -16px rgba(20, 20, 40, .34), 0 6px 12px -8px rgba(20, 20, 40, .2) }
   /* specular streak down the left edge of the glass */
-  .home-robot-looks::before { content: ''; position: absolute; z-index: 2; left: 3px; top: 14%; bottom: 14%; width: 5px; border-radius: 999px; pointer-events: none;
+  .home-robot-looks::before { content: ''; position: absolute; z-index: 2; left: 2px; top: 16%; bottom: 16%; width: 3px; border-radius: 999px; pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .85) 30%, rgba(255, 255, 255, .5) 70%, rgba(255, 255, 255, 0)); filter: blur(.6px); mix-blend-mode: screen }
   .home-robot-looks[data-i="1"] { --i: 1 }
   .home-robot-looks[data-i="2"] { --i: 2 }
@@ -99,9 +99,9 @@ const { base } = Astro.props;
   .look-thumb { left: calc(var(--pad) + 1px); right: calc(var(--pad) + 1px); top: calc(var(--pad) + 1px + var(--i) * var(--h)); height: calc(var(--h) - 2px);
     background: linear-gradient(180deg, #fff, rgba(250, 250, 252, .94) 48%, rgba(230, 231, 237, .9));
     border: 1px solid rgba(12, 12, 16, .88);
-    box-shadow: inset 0 1px 0 #fff, inset 0 -4px 7px rgba(20, 20, 40, .1), 0 6px 12px -5px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .18) }
+    box-shadow: inset 0 1px 0 #fff, inset 0 -4px 7px rgba(20, 20, 40, .1), 0 4px 8px -4px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .18) }
   .home-robot-looks button { position: relative; z-index: 1; height: var(--h); flex: none; margin: 0; padding: 0 4px; border: 0; border-radius: 999px; background: none;
-    font: 500 13px/1 var(--serif); letter-spacing: .04em; color: rgba(24, 24, 32, .4); cursor: pointer; transition: color .35s ease }
+    font: 500 12px/1 var(--serif); letter-spacing: .03em; color: rgba(24, 24, 32, .4); cursor: pointer; transition: color .35s ease }
   .home-robot-looks button[aria-pressed="true"] { color: #0b0b0d }
   /* rows inside the smoked fill: light text */
   .home-robot-looks[data-i="0"] button:nth-of-type(n+2), .home-robot-looks[data-i="1"] button:nth-of-type(3) { color: rgba(255, 255, 255, .6) }
@@ -116,14 +116,14 @@ const { base } = Astro.props;
   }
   /* medium widths: the stage is narrow, so keep a column for the switch here as well */
   @media (min-width: 901px) and (max-width: 1280px) {
-    .home-robot-stage > :is(img, canvas) { right: 88px; width: auto }
+    .home-robot-stage > :is(img, canvas) { right: 66px; width: auto }
   }
   @media (max-width: 900px) {
     .home-robot { margin: 18px 0 6px }
     .home-robot-stage { width: min(100%, 460px) }
     /* phones: the switch gets its own column so it never covers the robot */
-    .home-robot-stage > :is(img, canvas) { right: 80px; width: auto }
-    .home-robot-looks { --h: 48px; width: 66px }
-    .home-robot-looks button { font-size: 12px; letter-spacing: .02em; padding: 0 }
+    .home-robot-stage > :is(img, canvas) { right: 58px; width: auto }
+    .home-robot-looks { --h: 36px; width: 52px }
+    .home-robot-looks button { font-size: 11.5px; letter-spacing: .02em; padding: 0 }
   }
 </style>
