@@ -1,6 +1,6 @@
 // Homepage stage for 探685: loads the packed GLB, adds the scarf fur and cloth, runs the behaviour loop and
-// offers three looks (colour, clay, clay with wireframe). The robot watches the visitor's pointer anywhere on the
-// page; clicks on it trigger its reactions. Rendering pauses while the stage is off screen or the tab is hidden.
+// offers three looks (colour, clay, clay with wireframe). The loop plays by itself; clicks on the robot trigger its
+// reactions. Rendering pauses while the stage is off screen or the tab is hidden.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -54,19 +54,19 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
     const cloth = scarf ? createCloth(root, scarf, small ? { cell: 0.13, iters: 3 } : {}) : null;
     const bones = {}; root.traverse(o => { if (o.isBone || o.type === 'Bone') bones[o.name] = o; });
     anim = createAnim({ root, bones, camera, controls }, { canvas, pointer: false, cloth, fur });
+    host._anim = anim;   // for checks in the browser console
     looks = makeLooks(root, fur, renderer, scene, camera);
     setLook(look);
     host.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
     host.classList.add('is-ready'); onReady?.();
   }, undefined, err => { host.classList.add('is-failed'); console.warn('robot', err); });
 
-  // the robot follows the pointer anywhere on the page, and reacts to clicks on itself
+  // the loop plays on its own (Scout 2026-12-04): the pointer is not followed; a deliberate click on the robot still
+  // gets a reaction, after which the loop carries on
   const ndc = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
-  const onMove = e => { if (anim && e.pointerType !== 'touch') anim.pointer(...ndc(e), anim.state.t); };
   let down = null;
   const onDown = e => (down = [e.clientX, e.clientY]);
   const onUp = e => { if (!anim || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; anim.click(...ndc(e), anim.state.t); };
-  addEventListener('pointermove', onMove, { passive: true });
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointerup', onUp);
 
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: '80px' }); io.observe(host);
@@ -83,7 +83,7 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
     setLook,
     dispose() {
       disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect();
-      removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
       looks?.dispose(); pmrem.dispose(); renderer.dispose();
     },
