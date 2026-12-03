@@ -201,12 +201,17 @@ function loadFolioState(){
   inverseComparison=bounded('versus',1,5,5)-1;
   inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
   const onHome=page==='home';
-  gsState.medium=(onHome?['water']:['water','kernel']).includes(query.get('media'))?query.get('media'):'smoke';
+  const requestedMedium=query.get('media');
+  const smokeLink=['c00',...gsCameras].includes(query.get('cam'))||query.has('smoke');
+  const legacySmokeView=['compare','wipe','gsX','gsY'].some(key=>query.has(key))&&!query.has('waterFrame');
+  gsState.medium=(onHome?['smoke','water']:['smoke','water','kernel']).includes(requestedMedium)
+    ?requestedMedium:(onHome&&!smokeLink&&!legacySmokeView?'water':'smoke');
   // Older study links specified an Unreal comparison layer with an implicit camera 029.
   gsState.camera=['c00',...gsCameras].includes(query.get('cam'))?query.get('cam'):(!onHome&&query.has('smoke')?'029':'c00');
   gsState.smoke=onHome?'gradePair':['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
   gsState.water=!onHome&&query.get('water')==='png'?'png':'gs';
-  gsState.frame=bounded('waterFrame',1048,1095,1048)-1048;
+  // A previously shared media=water link without a frame played from 1048.
+  gsState.frame=bounded('waterFrame',1048,1095,onHome&&requestedMedium!=='water'?gsCardCoverFrame:1048)-1048;
   const views=onHome?['solo','wipe','detail']:['wipe','pair','detail','solo'];
   gsState.view=views.includes(query.get('compare'))?query.get('compare'):views[0];
   if(gsState.medium!=='kernel'){
@@ -268,6 +273,7 @@ function visitURL(href){
   const gaussianMode=gsState.medium;
   const gaussianHome=homeURL&&page==='home';
   const keepGaussian=gaussianURL||gaussianHome;
+  const defaultWaterCard=gaussianHome&&gaussianMode==='water'&&1048+gsState.frame===gsCardCoverFrame&&gsState.view==='solo'&&gsState.cut===50;
   const includeSmokeCamera=gsState.camera!=='c00'||(gaussianURL&&gsState.smoke!=='raw');
   const onInverse=page==='research'&&study==='inverse';
   const homeArchive=page==='home'&&homeURL,fromWaveCard=page==='home'&&inverseURL;
@@ -283,9 +289,9 @@ function visitURL(href){
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
     fxWipe:(homePreview||(fxURL&&url.searchParams.get('from')==='fx-card'))&&miniState.reel!==50?miniState.reel:null,
     from:fxURL&&(url.searchParams.get('from')==='fx-card'||(page==='fx'&&query.get('from')==='fx-card'))?'fx-card':null,
-    media:keepGaussian&&gaussianMode!=='smoke'?gaussianMode:null,cam:keepGaussian&&gaussianMode==='smoke'&&includeSmokeCamera?gsState.camera:null,
+    media:gaussianHome?(defaultWaterCard?null:gaussianMode):(gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null),cam:keepGaussian&&gaussianMode==='smoke'&&includeSmokeCamera?gsState.camera:null,
     smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
-    waterFrame:keepGaussian&&gsState.frame?1048+gsState.frame:null,
+    waterFrame:keepGaussian&&!defaultWaterCard&&gsState.frame?1048+gsState.frame:null,
     compare:keepGaussian&&gsState.view!==(gaussianHome?'solo':'wipe')?gsState.view:null,wipe:keepGaussian&&gsState.cut!==50?gsState.cut:null,
     gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,

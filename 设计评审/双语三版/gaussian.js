@@ -3,6 +3,7 @@
 const gsState = {medium:'smoke', camera:'c00', smoke:'raw', water:'gs', frame:0, view:'wipe', cut:50, cluster:null};
 const gsCameras = ['027','029','030'];
 const gsFrameCount = 48;
+const gsCardCoverFrame = 1079;
 // Position within the available pan distance for a 3× crop, in percent.
 const gsFocusDefaults={smoke:{x:28,y:68},water:{x:37,y:31}};
 const gsFocus={smoke:{...gsFocusDefaults.smoke},water:{...gsFocusDefaults.water}};
@@ -13,7 +14,7 @@ function gaussianEvidence(compact){
       <div class="gs-viewbar"><div class="gs-views" role="group" aria-label="${t('对照方式','Comparison layout')}">
         <button type="button" data-gs-view="solo">${t('渲染画面','Render')}</button><button type="button" data-gs-view="wipe">${t('拖动对照','Wipe')}</button>${compact?'':'<button type="button" data-gs-view="pair">'+t('并排查看','Side by side')+'</button>'}<button type="button" data-gs-view="detail">${t('局部放大 ×3','Detail ×3')}</button>
       </div><span class="gs-wipe-help" data-gs-help>${t('左右拖动 ↔','Drag to compare ↔')}</span></div>
-      <div class="gs-plates">${['left','right'].map(side=>`<figure><figcaption data-gs-label="${side}"></figcaption><div class="gs-window"><div class="gs-crop-frame"><img data-gs-image="${side}" alt="" draggable="false"></div></div></figure>`).join('')}
+      <div class="gs-plates">${['left','right'].map(side=>`<figure><figcaption data-gs-label="${side}"></figcaption><div class="gs-window"><div class="gs-crop-frame"><img data-gs-image="${side}" ${compact?'loading="lazy"':''} alt="" draggable="false"></div></div></figure>`).join('')}
         <span class="split-mark" aria-hidden="true"></span><input class="split-input" data-gs-cut type="range" min="0" max="100" step="1" aria-label="${t('左侧参考画面占比','Share of image showing the reference')}">
       </div>
       <div class="gs-detail-nav" data-gs-detail hidden>
@@ -41,7 +42,7 @@ function gaussianEvidence(compact){
 function gaussianCard(){
   return `<section class="gs-lab gs-card-demo" data-gs-card data-tile-interactive aria-label="${t('3D 高斯渲染预览','3D Gaussian render preview')}">
     <div class="gs-modes" role="group" aria-label="${t('选择介质','Select medium')}">
-      <button type="button" data-gs-medium="smoke">${t('烟雾','Smoke')}</button><button type="button" data-gs-medium="water">${t('水体','Water')}</button>
+      <button type="button" data-gs-medium="water">${t('水体','Water')}</button><button type="button" data-gs-medium="smoke">${t('烟雾','Smoke')}</button>
     </div>${gaussianEvidence(true)}</section>`;
 }
 
@@ -326,6 +327,26 @@ function wireGaussianCase(lab) {
     water:[['gs',t('高斯','Gaussian splats')],['png',t('PNG 贴片','PNG billboard')]]
   };
   let previewCamera = null, playback = null;
+  let disposed=false, detailFrame=null, detailTimer=null;
+  // Each photo contains both native crops. Keep the atlas visible while scrubbing or decoding.
+  function syncWaterDetail(){
+    if(!compact||!siteBuild)return;
+    const frame=!disposed&&gsState.medium==='water'&&gsState.view==='detail'&&playback===null?1048+gsState.frame:null;
+    if(frame===detailFrame)return;
+    detailFrame=frame;
+    clearTimeout(detailTimer);
+    plates.querySelectorAll('.gs-water-native').forEach(img=>img.remove());
+    if(frame===null)return;
+    detailTimer=setTimeout(async()=>{
+      const img=new Image();
+      img.className='gs-water-native';img.alt='';img.draggable=false;
+      img.src=siteAsset('gaussian/water-detail/'+frame+'.webp');
+      try {await img.decode()} catch {return}
+      if(frame!==detailFrame||!plates.isConnected||plates.querySelector('.gs-water-native'))return;
+      const [left,right]=plates.querySelectorAll('.gs-crop-frame');
+      left.append(img);right.append(img.cloneNode());
+    },100);
+  }
   function leftLabel(key){
     if(gsState.medium==='water')return t('水面网格','Water mesh');
     return key==='gradePair'?t('原色高斯','Original splats'):t('VDB 体积','VDB volume');
@@ -344,12 +365,13 @@ function wireGaussianCase(lab) {
     plates.style.setProperty('--cut',n+'%');
   }
   function paintView() {
-    const wipe=gsState.view==='wipe';
+    const wipe=gsState.view==='wipe'||(compact&&gsState.medium==='water'&&gsState.view==='detail');
     plates.dataset.view=gsState.view;
+    plates.toggleAttribute('data-divided',wipe);
     cut.hidden=plates.querySelector('.split-mark').hidden=find('[data-gs-help]').hidden=!wipe;
     find('[data-gs-detail]').hidden=gsState.view!=='detail';
     lab.querySelectorAll('[data-gs-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gsView===gsState.view)));
-    paintCut();paintFocus();
+    paintCut();paintFocus();syncWaterDetail();
   }
   function paintFrame() {
     const i=gsState.frame, source=1048+i;
@@ -359,6 +381,7 @@ function wireGaussianCase(lab) {
     const stamp=t('源帧 ','Frame ')+source+' · '+(i+1)+'/48';
     find('[data-gs-clock]').textContent=stamp;
     slider.setAttribute('aria-valuetext',stamp);
+    syncWaterDetail();
   }
   function paintPlates() {
     const smoke=gsState.medium==='smoke', camera=previewCamera||gsState.camera;
@@ -392,6 +415,7 @@ function wireGaussianCase(lab) {
     if(gradedPair)caption=t('同一机位、同一份静态高斯几何。两图只改变固定 RGB 调色，可以直接比较薄烟边缘的明暗。','Same camera and static splat geometry. Only the fixed RGB grade changes, so you can compare brightness along the plume edge directly.');
     if(!smoke)caption=t('同一机位、同一源帧。以每秒 24 帧循环回放 Houdini 源帧 1048 至 1095。','Both plates show the same camera and source frame. The loop runs through Houdini frames 1048–1095 at 24 fps.');
     if(compact)caption=smoke?t('三个机位拍摄同一团烟雾。拖动对照可查看调色前后薄烟边缘的明暗。','Three cameras show the same plume. Wipe between the original and graded splats to inspect the wispy edges.'):t('机位 048 · 24 fps。停在一处反光，拖动对照可比较同帧的网格与高斯水面。','Camera 048 · 24 fps. Pause on a reflection and wipe between the mesh and splats at the same frame.');
+    if(compact&&!smoke&&gsState.view==='detail')caption=t('移动取景框，再拖动分隔线。左边网格上的细碎反光，在右边的高斯拟合中更柔和。','Move the crop, then drag the divider. The fine highlights on the mesh at left are softer in the Gaussian fit at right.');
     if(firstFit)caption=t('第 1175 帧 · c00。用同一机位的体积参考，检查首次拟合保留了多少半透明烟边。','Frame 1175 · c00. Compare the translucent edge of my first fit with the Houdini volume from the same camera.');
     find('[data-gs-caption]').textContent=caption;
   }
@@ -402,7 +426,7 @@ function wireGaussianCase(lab) {
   function stop() {
     if(playback!==null)cancelAnimationFrame(playback);
     playback=null;
-    playLabel();
+    playLabel();syncWaterDetail();
   }
   function sync() {
     const mode=gsState.medium, smoke=mode==='smoke', kernel=mode==='kernel';
@@ -466,7 +490,7 @@ function wireGaussianCase(lab) {
       if(next!==gsState.frame){gsState.frame=next;paintFrame()}
       playback=requestAnimationFrame(tick);
     }
-    playback=requestAnimationFrame(tick);playLabel();
+    playback=requestAnimationFrame(tick);playLabel();syncWaterDetail();
   };
   const visibility=()=>{if(document.hidden&&playback!==null){stop();updateAddress()}};
   const share=find('[data-share-gs]');
@@ -474,7 +498,9 @@ function wireGaussianCase(lab) {
     stop();previewCamera=null;if(gsState.medium!=='kernel')paintPlates();
   });
   document.addEventListener('visibilitychange',visibility);
-  const observer=compact?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&playback!==null){stop();updateAddress()}}):null;
+  const observer=compact?new IntersectionObserver(entries=>{
+    if(!entries[entries.length-1].isIntersecting&&playback!==null){stop();updateAddress()}
+  }):null;
   observer?.observe(lab);
   if(compact){
     const link=lab.closest('#gaussian-card').querySelector('[data-gs-continue]');
@@ -489,7 +515,7 @@ function wireGaussianCase(lab) {
     for(const type of ['click','input','keyup','lostpointercapture'])lab.addEventListener(type,refreshLink);
   }
   sync();
-  return ()=>{stopContents?.();trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  return ()=>{disposed=true;stopContents?.();trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function wireGaussianBrush(kernel, drawBoth) {
