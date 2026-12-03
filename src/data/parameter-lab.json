@@ -47,18 +47,20 @@
       "text": [
         "固定梨形杯、喷口倾角和流速，只改变喷口的水平位置。A 机拍到的奶流与杯沿，是模型估计位置的输入。D 机留给之后的独立验证。",
         "Keep the pear-shaped glass, nozzle angle and flow rate fixed. Vary only the horizontal nozzle position. The model reads the stream and rim in camera A. Camera D is reserved for a separate check."
-      ]
+      ],
+      "still": "milk-v005-input.webp"
     },
     {
       "time": 125,
       "name": [
-        "估计位置",
-        "Estimate position"
+        "估计并写回 Houdini",
+        "Estimate and apply in Houdini"
       ],
       "text": [
-        "在 p10 的五个有效时刻，面板估计喷口向右偏移约四点一二毫米。合成场景设定的偏移是四点一毫米。面板把估计交给 Houdini，用这个位置重新模拟奶流。",
-        "Five valid samples from p10 place the nozzle about four point one two millimeters to the right. The synthetic setup specifies four point one millimeters. Houdini uses the estimate to simulate the stream again."
-      ]
+        "A 机的五个有效时刻给出 +4.1158 mm，合成样本 p10 的已知偏移是 +4.1000 mm。可以先手动调整这个值，再写入对应 Houdini 工程，重新模拟奶流。",
+        "Five camera A samples give +4.1158 mm for p10, whose known synthetic offset is +4.1000 mm. You can adjust the estimate before writing it into the matching Houdini scene and replaying the pour."
+      ],
+      "still": "milk-v005-apply.webp"
     },
     {
       "time": 145,
@@ -69,7 +71,8 @@
       "text": [
         "在留出的 D 机画面里，沿杯沿比较流束中心。五个有效时刻的绝对偏差中位数，从居中基线的七点四一像素降到零点一三像素。这是固定合成布景中的一次验证。",
         "Compare the stream center at the rim in the held-out D view. Across five valid samples, median absolute offset drops from seven point four one pixels for the centered baseline to zero point one three pixels for the predicted replay. This result is for the fixed synthetic setup."
-      ]
+      ],
+      "still": "milk-v005-validation.webp"
     }
   ]
 }

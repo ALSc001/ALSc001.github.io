@@ -178,7 +178,7 @@ function milkCapture(){
     ].map(([file,title,description])=>`<figure><a href="${archiveAsset('studies/milk-studio-'+file+'.webp')}" target="_blank" rel="noopener" aria-label="${t('放大','Enlarge')} · ${title}"><img loading="lazy" src="${archiveAsset('studies/milk-studio-'+file+'.webp')}" alt="${title}"></a><figcaption><strong>${title}</strong><span>${description}</span></figcaption></figure>`).join('')}</div>
     <p class="milk-figure-note">${t('两图来自同一版 Houdini 数字预演。机位和尺寸将在现场标定。','Both figures are from the same Houdini rehearsal. Camera poses and dimensions will be calibrated on set.')}</p>
     <table class="milk-capture-plan"><caption>${t('拍摄顺序与记录','Capture sequence and measurements')}</caption><thead><tr><th scope="col">${t('阶段','Stage')}</th><th scope="col">${t('怎么做','Procedure')}</th><th scope="col">${t('留下什么','What I record')}</th></tr></thead><tbody>${phases.map(([step,action,record])=>`<tr><th scope="row">${step}</th><td>${action}</td><td data-label="${t('记录','Record')}">${record}</td></tr>`).join('')}</tbody></table>
-    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-field">${t('在工具里预览本机拍摄片段','Preview a local take in the tool')} →</a></div></section>`;
+    <div class="paper-overview-links"><a href="${routes('labMilk')}#milk-field">${t('查看插件里的装置与机位','See the rig and camera layout in the plug-in')} →</a></div></section>`;
 }
 
 function milkNetwork(){

@@ -6,7 +6,6 @@ import panelCSS from '../p05-flow/panel.css?inline';
 import FlowMap from '../ocean-flow/FlowMap';
 import {definition,readView,samples,signed,sourceFrame,steps,useView} from './case';
 import {Choices,Gallery,Still} from './Footage';
-import {Prepared} from './Prepared';
 
 const keys=['Step','Frame','Sample','Pass','Wipe','Unit','Side','Estimate'];
 const savedKey='scout.studio-b.p10.view.v1';
@@ -78,6 +77,6 @@ function Steps({base,lang,tr}){
 }
 export function mountFlow(host){
   const lang=host.lang,tr=(zh,en)=>lang==='zh'?zh:en,base=host.dataset.base;
-  const Part={gallery:Gallery,case:Steps,field:Prepared}[host.dataset.part];
+  const Part={gallery:Gallery,case:Steps}[host.dataset.part];
   const app=createRoot(host);app.render(<Part {...{base,lang,tr}}/>);return ()=>app.unmount();
 }

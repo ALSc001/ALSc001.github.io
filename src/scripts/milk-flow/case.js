@@ -13,7 +13,7 @@ export const steps=[
   [['保存案例','Save the case'],['保留你的回放、采样帧和读数，稍后恢复同一视图。','Keep the selected replay, frame and measurement, then restore the same view.']]
 ];
 export const definition={names:steps.map(s=>s[0]),branches:[],label:['牛奶案例流程','Milk case workflow'],description:['从 A 机输入到 D 机验证','From A input to D validation'],wide:[[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2]],narrow:[[0,0],[1,0],[1,1],[0,1],[0,2],[1,2],[1,3],[0,3]],narrowPorts:['rl','bt','lr','bt','rl','bt','lr']};
-const limits={Step:[0,7,0],Frame:[0,15,8],Sample:[0,4,3],Pass:[0,1,1],Wipe:[0,100,50],Unit:[0,1,0],Side:[0,2,0],Estimate:[0,1,0],Camera:[0,1,0],Position:[0,3,3],ClipFrame:[0,15,8],Take:[0,2,0],Role:[0,1,0]};
+const limits={Step:[0,7,0],Frame:[0,15,8],Sample:[0,4,3],Pass:[0,1,1],Wipe:[0,100,50],Unit:[0,1,0],Side:[0,2,0],Estimate:[0,1,0],Camera:[0,1,0],Position:[0,3,3],ClipFrame:[0,15,8]};
 export function readView(url,keys){
   return Object.fromEntries(keys.map(k=>{
     const [min,max,initial]=limits[k],raw=url.searchParams.get('milk'+k),n=Number(raw);
