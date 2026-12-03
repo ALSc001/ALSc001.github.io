@@ -1,9 +1,47 @@
 import { test, expect } from '@playwright/test';
 
+test('the water cover loads native crops only for a paused detail and restores older links', async ({page}) => {
+  const frames=[];
+  page.on('request',request=>{if(request.url().includes('/gaussian/water-detail/'))frames.push(request.url())});
+  const home='/en.html?lang=en', anchor='#gaussian-card';
+  await page.goto(home+anchor);
+  const card=page.locator(anchor), frame=card.locator('[data-gs-frame]'), native=card.locator('.gs-water-native');
+  await expect(card.locator('[data-gs-medium]').first()).toHaveAttribute('data-gs-medium','water');
+  await expect(card.locator('[data-gs-medium="water"]')).toHaveAttribute('aria-pressed','true');
+  await expect(frame).toHaveValue('1079');
+  await card.locator('[data-gs-view="wipe"]').click();
+  await card.locator('[data-gs-cut]').fill('62');
+  expect(frames).toHaveLength(0);
+  await card.locator('[data-gs-view="detail"]').click();
+  await expect(native).toHaveCount(2);
+  await expect(native.first()).toHaveAttribute('src',/1079\.webp$/);
+  await expect(card.locator('[data-gs-cut]')).toHaveValue('62');
+  await card.locator('.gs-locator').press('ArrowRight');
+  await frame.fill('1048');
+  await frame.fill('1095');
+  await expect(native.first()).toHaveAttribute('src',/1095\.webp$/);
+  const count=frames.length;
+  const play=card.locator('[data-gs-play]');
+  await play.click();
+  await expect.poll(()=>frame.inputValue()).not.toBe('1095');
+  await expect(native).toHaveCount(0);
+  expect(frames).toHaveLength(count);
+  await play.click();
+  await expect(native).toHaveCount(2);
+  await page.goto(home+'&cam=030&compare=wipe'+anchor);
+  await expect(card.locator('[data-gs-camera="030"]')).toHaveAttribute('aria-pressed','true');
+  await page.goto(home+'&waterFrame=1081'+anchor);
+  await expect(frame).toHaveValue('1081');
+  await expect(card.locator('[data-gs-medium="water"]')).toHaveAttribute('aria-pressed','true');
+  await page.goto(home+'&media=water'+anchor);
+  await expect(frame).toHaveValue('1048');
+});
+
 test('the Gaussian card opens the paper or continues its selected view', async ({ page, context }) => {
   await page.goto('/en.html?lang=en');
   const card = page.locator('#gaussian-card');
   const compare = page.locator('#gs-compare');
+  await card.locator('[data-gs-medium="smoke"]').click();
   await card.locator('[data-gs-camera="030"]').click();
   await card.locator('[data-gs-view="wipe"]').click();
   await card.locator('[data-gs-cut]').fill('68');
@@ -43,6 +81,8 @@ for (const lang of ['en', 'zh']) {
     const card = page.locator('#gaussian-card');
     const first = card.locator('[data-gs-camera="c00"]');
     const press = button => isMobile ? button.tap() : button.click();
+    await press(card.locator('[data-gs-medium="smoke"]'));
+    await press(card.locator('[data-gs-view="wipe"]'));
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     for (const [side, pass] of [['left','ref'], ['right','fit']]) {
       const image = card.locator(`[data-gs-image="${side}"]`);
@@ -59,7 +99,7 @@ for (const lang of ['en', 'zh']) {
     await expect(card.locator('[data-gs-camera="029"]')).toHaveAttribute('aria-pressed', 'true');
     await press(card.locator('[data-gs-medium="water"]'));
     await press(card.locator('[data-gs-play]'));
-    await expect.poll(() => card.locator('[data-gs-frame]').inputValue()).not.toBe('1048');
+    await expect.poll(() => card.locator('[data-gs-frame]').inputValue()).not.toBe('1079');
     await press(card.locator('[data-gs-play]'));
     await press(card.locator('[data-gs-medium="smoke"]'));
     await expect(first).toHaveAttribute('aria-pressed', 'true');
