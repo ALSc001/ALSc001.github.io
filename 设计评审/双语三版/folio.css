@@ -133,11 +133,9 @@ body[data-layout=folio][data-paper=ivory] {--paper:#fbf6f1;--sheet-fill:linear-g
   .artist-intro.enter h1 span span {animation:letter-arrives .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--order)*25ms)}
   @keyframes letter-arrives {from{opacity:0;transform:translateY(110%)}}
   .artist-intro.enter .artist-bio {animation:folio-lift .8s cubic-bezier(.16,1,.3,1) both}
-  .artist-intro.enter .artist-actions {--lift:16px;animation:folio-lift .9s cubic-bezier(.16,1,.3,1) both}
   .artist-status i {animation:status-pulse 2s cubic-bezier(.4,0,.6,1) infinite}
   @keyframes status-pulse {50%{opacity:.5}}
-  .scroll-cue {animation:cue-down 1.4s ease-in-out 1s infinite alternate}
-  .artist-intro.enter .scroll-cue {animation:folio-lift .9s cubic-bezier(.16,1,.3,1) both,cue-down 1.4s ease-in-out 1s infinite alternate}
+  .scroll-cue span {animation:cue-down 1.4s ease-in-out 1s infinite alternate}
   @keyframes folio-lift {from{transform:translateY(var(--lift,12px))}}
   @keyframes cue-down {to{transform:translateY(6px)}}
 }
@@ -267,9 +265,9 @@ body[data-layout=folio][data-page] .folio-mast {
 .folio-mast .folio-bar nav [aria-current]::after {bottom:0;height:1px}
 .folio-bar .nav-contact {color:var(--ink)}
 .folio-bar .language {font:12px/1 var(--folio-meta);padding:7px 0 7px 12px}
-.artist-intro {min-height:calc(90svh - var(--mast-size));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(65px,16svh,210px) 0 clamp(38px,4.8svh,70px)}
+.artist-intro {display:flex;flex-direction:column;align-items:flex-start;padding:clamp(38px,8svh,96px) 0 clamp(38px,4.8svh,70px)}
 .artist-role,.folio-directory>span,.scroll-cue {font:400 clamp(11px,.93vw,15px)/1.5 var(--folio-meta);color:var(--muted);letter-spacing:.115em;text-transform:uppercase}
-.artist-intro h1 {font:500 clamp(80px,12.4vw,208px)/.99 var(--serif);letter-spacing:-.065em;word-spacing:.08em;padding-inline-end:.08em;margin:clamp(14px,1.5vw,25px) 0 0;white-space:nowrap;overflow:hidden}
+.artist-intro h1 {font:500 clamp(80px,12.4vw,208px)/.99 var(--serif);letter-spacing:-.065em;word-spacing:.08em;padding-inline-end:.08em;margin:clamp(10px,1.1vw,18px) 0 0;white-space:nowrap;overflow:hidden}
 .artist-byline {font-size:clamp(14px,1.15vw,18px);font-weight:600;text-transform:none;color:var(--ink);letter-spacing:.035em;white-space:nowrap}
 .artist-intro > .artist-role,.artist-identities {display:flex;flex-wrap:wrap;align-items:center;gap:0 1em}
 .artist-identities a {display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.28em}
@@ -277,13 +275,17 @@ body[data-layout=folio][data-page] .folio-mast {
 .artist-identities a:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
 #current-studies {scroll-margin-top:calc(var(--mast-size,60px) + 14px)}
 .artist-bio p {margin:0}
-.artist-bio p+p {margin-top:.65em}
-.artist-bio {margin:clamp(22px,2.25vw,38px) 0 0;font:400 clamp(17px,1.36vw,22px)/1.5 var(--serif);max-width:58ch;color:#49484a;text-wrap:pretty}
-:lang(zh-CN) .artist-bio {max-width:32em}
-.artist-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:clamp(24px,2.65vw,43px)}
-.artist-actions>a,.artist-status,.artist-actions>button {display:inline-flex;align-items:center;gap:9px;min-height:37px;padding:7px 13px;font:400 13px/1.25 var(--folio-meta);border:1px solid var(--edge);border-radius:5px;text-decoration:none;background:var(--paper);color:var(--ink)}
-.artist-actions>a:hover,.artist-actions>button:hover {border-color:var(--blue);color:var(--blue)}
-.artist-actions .selected-work-link {min-height:44px;color:var(--blue)}
+.artist-bio p+p {margin-top:.6em}
+.artist-bio {margin:clamp(18px,1.6vw,28px) 0 0;font:400 clamp(16px,1.18vw,19px)/1.52 var(--serif);max-width:63ch;color:#49484a;text-wrap:pretty}
+:lang(zh-CN) .artist-bio {max-width:34em}
+.artist-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:clamp(18px,1.8vw,30px)}
+.artist-actions>a,.artist-status,.artist-actions>button {display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:7px 13px;font:400 13px/1.25 var(--folio-meta);border:1px solid var(--edge);border-radius:5px;text-decoration:none;background:var(--paper);color:var(--ink)}
+.artist-intro :is(a,summary):focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+.artist-actions :is(a,summary,button):active {color:var(--blue);border-color:var(--blue)}
+@media(hover:hover) {
+  .artist-actions :is(a,summary,button):hover {border-color:var(--blue);color:var(--blue)}
+}
+.artist-actions .selected-work-link {color:var(--blue)}
 [data-page=home], [data-page=researchTools] {--folio-marker:#ffeb90}
 .selected-work-link>span {background:linear-gradient(transparent 62%,var(--folio-marker) 62%,var(--folio-marker) 94%,transparent 94%)}
 :is(.folio-filter,.archive-choices) button span {
@@ -299,7 +301,7 @@ body[data-layout=folio][data-page] .folio-mast {
 .selected-work-link i {font-style:normal}
 .artist-actions .artist-status {color:var(--blue);border-color:#b7c2df;background:#f1f0ef;border-radius:24px}
 .artist-status i {width:6px;height:6px;border-radius:50%;background:currentColor}
-.scroll-cue {display:inline-flex;align-items:center;gap:12px;min-height:32px;margin-top:clamp(30px,4vw,66px);letter-spacing:.055em;text-decoration:none}
+.scroll-cue {display:inline-flex;align-items:center;gap:12px;min-height:44px;margin-top:clamp(14px,2.2vw,34px);letter-spacing:.055em;text-decoration:none}
 .scroll-cue span {display:inline-block;color:var(--blue);font-size:18px}
 .folio-directory {margin:0 0 18px;padding-top:clamp(18px,2.2vw,37px)}
 .folio-directory h2 {font-size:clamp(34px,3.25vw,54px)}
@@ -373,12 +375,12 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
   .folio-grid {grid-template-columns:minmax(0,1fr)}
   .folio-grid .folio-small .mini-picture {height:clamp(117px,35vw,205px)}
   .folio-small .mini-slider,.folio-small .mini-legend,.folio-small .mini-buttons {font-size:13px;height:36px}
-  .artist-intro {min-height:calc(82svh - var(--mast-size));padding:clamp(55px,12svh,100px) 0 32px}
+  .artist-intro {padding:clamp(26px,5svh,46px) 0 32px}
   .artist-intro h1 {font-size:clamp(60px,19vw,130px)}
   .artist-identities {display:contents}
-  .artist-bio {font-size:17px;max-width:38ch}
+  .artist-bio {font-size:16px;max-width:42ch}
   .artist-actions {gap:6px;max-width:100%}
-  .artist-actions>a,.artist-actions>button,.artist-status {min-height:34px;padding:6px 9px;font-size:12px}
+  .artist-actions>a,.artist-actions>button,.artist-status {padding:6px 9px;font-size:12px}
   .folio-directory {margin:0 0 10px}
   .case-writeup {grid-template-columns:minmax(0,1fr);gap:12px}
   .related-grid {grid-template-columns:minmax(0,1fr)}
