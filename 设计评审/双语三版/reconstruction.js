@@ -906,7 +906,7 @@ function wirePaperContents(nav,revealHidden){
   }
   function sync(){
     frame=0;
-    const barHeight=tool?nav.offsetHeight:toggle.offsetHeight;
+    const barHeight=layout.classList.contains('tool-map-layout')?nav.offsetHeight:toggle.offsetHeight;
     if(tool)layout.style.setProperty('--tool-nav-height',barHeight+'px');
     const line=mast.getBoundingClientRect().height+barHeight+18;
     let here=entries[0];

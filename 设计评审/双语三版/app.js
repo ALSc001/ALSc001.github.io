@@ -243,7 +243,7 @@ function render(toolReadingTop=null){
     const mastHeight=root.querySelector('.folio-mast')?.offsetHeight??0;
     const projectContents=['rbd','procedural','commercial','kia','apple','edge'].includes(page);
     const toolContents=paper?.classList.contains('tool-layout');
-    const readingBar=paper?.querySelector(toolContents?'.paper-toc':'.paper-toc-toggle');
+    const readingBar=paper?.querySelector(paper.classList.contains('tool-map-layout')?'.paper-toc':'.paper-toc-toggle');
     const tocSpace=toolContents||projectContents?(readingBar?.offsetHeight??0)+18:1;
     let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash

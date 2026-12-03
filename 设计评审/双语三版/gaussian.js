@@ -1,6 +1,6 @@
 'use strict';
 
-const gsState = {medium:'smoke', camera:'029', smoke:'raw', water:'gs', frame:0, view:'wipe', cut:50, cluster:null};
+const gsState = {medium:'smoke', camera:'c00', smoke:'raw', water:'gs', frame:0, view:'wipe', cut:50, cluster:null};
 const gsCameras = ['027','029','030'];
 const gsFrameCount = 48;
 // Position within the available pan distance for a 3× crop, in percent.
@@ -20,9 +20,9 @@ function gaussianEvidence(compact){
         <button type="button" class="gs-locator" aria-describedby="gs-position-help"><img alt="" draggable="false"><i aria-hidden="true"></i></button>
         <div><strong>${t('取景范围','Crop position')}</strong><p id="gs-position-help">${compact?t('拖动小图中的框，检查放大后的细节。','Drag the box to inspect a detail in the render.'):t('点按或拖动框选细节，两图同步放大。方向键微调，回车复位。','Click or drag to inspect the same detail in both plates. Use arrow keys to adjust and Enter to reset.')}</p></div>
       </div>
-      <div class="gs-settings"><div data-gs-cameras>${compact?`<div class="gs-camera-options"><button type="button" data-gs-camera="c00">${t('首次拟合','First fit')} · c00</button></div>`:'<span>'+t('机位','Camera')+'</span>'}
-        <div class="gs-camera-options" role="group" aria-label="${compact?t('Unreal 烟雾机位','Unreal smoke cameras'):t('烟雾机位','Smoke camera')}">${compact?'<span>Unreal</span>':''}${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
-        <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
+      <div class="gs-settings"><div data-gs-cameras><div class="gs-camera-options"><button type="button" data-gs-camera="c00">${t('首次拟合','First fit')} · c00</button></div>
+        <div class="gs-camera-options" role="group" aria-label="${t('Unreal 烟雾机位','Unreal smoke cameras')}"><span>Unreal</span>${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
+      <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
         ${compact?'':'<label>'+t('对照组合','Compare')+' <select data-gs-layer></select></label>'}
       </div>
       <div class="gs-transport" data-gs-transport>
@@ -147,7 +147,7 @@ function wireGaussianRecordings(section){
 function gaussianIntro(project){
   const studyURL=routes('research',edition,'gaussian');
   return `<header class="case-head ocean-head research-head gs-intro" id="gaussian-overview">
-    <div class="ocean-status"><span>${t('在研论文','Research in progress')}</span>${paperResultsLink('gaussian-conclusions')}</div>
+    <div class="ocean-status"><span>${t('团队研究','Team study')}</span>${paperResultsLink('gaussian-conclusions')}</div>
     <h1>${project.title}</h1>
     <div class="gs-intro-copy">
       <p class="gs-question">${t('三维高斯是用大量半透明的小椭球拼出画面的一种表示，适合实时渲染。把一团烟、一道浪从 Houdini 带进 Unreal，逐帧换成三维高斯后，能保留多少细节，又能省下多少渲染时间？我们用同一段模拟生成不同版本，在同一机位看画面，再分别测量运行开销。','3D Gaussian splats build an image from many small, soft, semi-transparent ellipsoids, which makes them fast to render in real time. How much of a smoke plume or a wave crest survives when we render it this way, and how much render time do we save? We take the same Houdini simulation into Unreal, compare the versions from a matched camera, and time each one separately.')}</p>
@@ -156,9 +156,9 @@ function gaussianIntro(project){
       </div>
     </div>
     <div class="gs-intro-studies">
-      <section><div class="gs-intro-thumb"><img src="${siteAsset('gaussian/smoke-029-ref.webp')}" alt=""></div>
+      <section><div class="gs-intro-thumb"><img src="${siteAsset('gaussian/first-fit-f1175-c00-fit.webp')}" alt=""></div>
         <div><h2>${t('烟雾','Smoke')}</h2>
-        <p>${t('32 帧自训片段里，高斯跟住了烟团翻卷的轮廓，边缘的薄烟和内部褶皱仍比体积参考柔和。','In our 32-frame pilot, the splats follow the rolling outline of the plume. Wisps and folds inside the smoke look softer than in the volume reference.')}</p>
+        <p>${t('我先用 30 个机位的渲染拟合一帧烟雾。这里从 c00 对照第 1175 帧的参考与拟合，文末另有团队 32 帧回放的画质与计时。','I fitted one smoke frame from 30 rendered views. Compare frame 1175 at c00 with my first fit here. The findings below cover the team’s separate 32-frame replay.')}</p>
         <a data-fixed-view data-astro-reload href="${studyURL}&amp;media=smoke#gs-compare">${t('看烟雾实验','Explore smoke')} <span aria-hidden="true">→</span></a></div>
       </section>
       <section><div class="gs-intro-thumb gs-intro-water"><img src="${siteAsset('gaussian/water-ref.webp')}" alt=""></div>
@@ -280,7 +280,7 @@ function gaussianCase(project) {
   ${gaussianPipeline()}
   ${gaussianTrainingSection()}
   <aside class="try-demo ocean-hint"><h2>▸ ${t('试一试','Try the demo')}</h2><ol>
-    <li>${t('选「局部放大」，把取景框移到薄烟边缘。选「原色高斯 / 调色高斯」可以在相同几何上检查调色效果。','Choose Detail ×3 and move the crop to the thin edge of the plume. Select Original / graded splats to inspect the colour change on the same geometry.')}</li>
+    <li>${t('拖动分隔线，比较我首次拟合的烟边和同帧体积参考。选「局部放大」可在两幅图上检查同一处薄烟。','Wipe across the first fit and its volume reference. Choose Detail ×3 to inspect the same wisp in both images.')}</li>
     <li>${t('切到水体，拖到一帧有反光的画面，再切换高斯和 PNG 贴片。取景框留在原位，下方列出对应表示的实测 GPU 耗时。','Switch to Water and scrub to a reflection. Change between splats and the PNG billboard. The crop stays in place and the GPU table follows the selected representation.')}</li>
   </ol></aside>
   <section class="case-demo gs-lab" id="gs-compare" data-gs-lab tabindex="-1" style="view-transition-name:project-gaussian" aria-label="${t('高斯表示实验','Gaussian representation study')}">
@@ -294,7 +294,7 @@ function gaussianCase(project) {
     <div class="view-share"><button type="button" data-share-gs>${t('复制此视图链接','Copy link to this view')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>
   </section>
   ${gaussianConclusions()}
-  <div id="gs-materials">${studyReader(t('团队汇报','Team presentation'),[],'gaussian-slides',22)}</div></div></div>`;
+  <div id="gs-materials">${studyReader(t('阶段汇报 · 22 页','Progress presentation · 22 slides'),[],'gaussian-slides',22)}</div></div></div>`;
 }
 
 function wireGaussianCase(lab) {
@@ -365,7 +365,8 @@ function wireGaussianCase(lab) {
     const right=smoke?gsState.smoke:gsState.water;
     // Matched crops of the c00 reference and fitted render from smoke-first.webp.
     // The lab's v004.4 single-frame fit uses shot 1175 (cache 1223).
-    const firstFit=compact&&smoke&&camera==='c00';
+    const firstFit=smoke&&camera==='c00';
+    if(layer)layer.parentElement.hidden=firstFit;
     const gradedPair=smoke&&!firstFit&&right==='gradePair';
     const names=gradedPair?['raw','grade']:['ref',right];
     const labels=firstFit?[t('体积参考','Volume reference'),t('首次拟合','First fit')]:[leftLabel(right),choices[gsState.medium].find(([key])=>key===right)[1]];
@@ -447,11 +448,11 @@ function wireGaussianCase(lab) {
   cut.oninput=()=>{gsState.cut=Number(cut.value);paintCut()};
   lab.querySelectorAll('[data-gs-medium]').forEach(b=>b.onclick=()=>{
     stop();previewCamera=null;
-    if(compact&&gsState.medium==='water'&&b.dataset.gsMedium==='smoke')gsState.camera='c00';
+    if(gsState.medium!=='smoke'&&b.dataset.gsMedium==='smoke')gsState.camera='c00';
     gsState.medium=b.dataset.gsMedium;sync();updateAddress();
   });
   lab.querySelectorAll('[data-gs-camera]').forEach(b=>{
-    b.onpointerenter=e=>{if(e.pointerType==='mouse'){previewCamera=b.dataset.gsCamera;paintPlates()}};
+    b.onpointerenter=e=>{if(compact&&e.pointerType==='mouse'){previewCamera=b.dataset.gsCamera;paintPlates()}};
     b.onpointerleave=()=>{if(previewCamera){previewCamera=null;paintPlates()}};
     b.onclick=()=>{gsState.camera=b.dataset.gsCamera;previewCamera=null;paintPlates();updateAddress()};
   });
@@ -479,7 +480,7 @@ function wireGaussianCase(lab) {
     const link=lab.closest('#gaussian-card').querySelector('[data-gs-continue]');
     const refreshLink=()=>{
       const destination=new URL(link.href);
-      destination.hash=gsState.medium==='smoke'&&gsState.camera==='c00'?'smoke-training':'gs-compare';
+      destination.hash='gs-compare';
       link.href=visitURL(destination.href);
     };
     refreshLink();
