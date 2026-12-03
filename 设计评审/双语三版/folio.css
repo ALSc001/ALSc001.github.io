@@ -1,10 +1,10 @@
 /* A project index with the proportions of illustrated journal plates. */
-body[data-page=home][data-layout=folio] {
+body:is([data-page=home],[data-page=researchTools])[data-layout=folio] {
   color:var(--ink);
   background:var(--paper);
 }
-body[data-page=home][data-layout=folio] .sheet,
-body[data-page=home][data-layout=folio] .review-nav {width:min(calc(100% - 54px),1480px)}
+body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .sheet,
+body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .review-nav {width:min(calc(100% - 54px),1480px)}
 [data-layout=folio][data-page=home] .sheet {background:transparent}
 [data-layout=folio][data-page=home] .mast {min-height:70px;border-bottom:1px solid #242631}
 .folio-directory,.folio-filter,.folio-modes,.folio-foot,.folio-small-caption {display:flex;align-items:center}
@@ -24,10 +24,10 @@ body[data-page=home][data-layout=folio] .review-nav {width:min(calc(100% - 54px)
 .folio-intro h2 a,.folio-small-link {color:inherit;text-decoration:none}
 .folio-intro h2 a:hover,.folio-small-link:hover h2 {color:var(--blue)}
 .folio-intro>p:last-child {font-size:clamp(14px,2.9cqw,19px);line-height:1.45}
-body[data-page=home][data-layout=folio] .folio-large .ocean-frame {
+body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .folio-large .ocean-frame {
   height:var(--ocean-height,clamp(160px,32cqw,228px));aspect-ratio:auto
 }
-body[data-page=home][data-layout=folio] .folio-large .expanded .ocean-frame {height:min(75vh,840px)}
+body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .folio-large .expanded .ocean-frame {height:min(75vh,840px)}
 /* Keep the enlarged player anchored to the viewport, outside the card's query container. */
 .folio-large:has(.expanded) {container-type:normal}
 .folio-large .transport {gap:9px;padding:8px 0 3px}
@@ -98,7 +98,7 @@ body[data-page=home][data-layout=folio] .folio-large .expanded .ocean-frame {hei
   .folio-instrument #values {border-left:0;padding-left:0}
 }
 @media(max-width:700px) {
-  body[data-page=home][data-layout=folio] .sheet,body[data-page=home][data-layout=folio] .review-nav {width:calc(100% - 24px)}
+  body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .sheet,body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .review-nav {width:calc(100% - 24px)}
   .folio-directory {margin:15px 0 11px;gap:6px;flex-wrap:wrap}
   .folio-filter {gap:10px}.folio-filter button {font-size:14px}
   .folio-large {padding:15px}
@@ -284,7 +284,7 @@ body[data-layout=folio][data-page] .folio-mast {
 .artist-actions>a,.artist-status,.artist-actions>button {display:inline-flex;align-items:center;gap:9px;min-height:37px;padding:7px 13px;font:400 13px/1.25 var(--folio-meta);border:1px solid var(--edge);border-radius:5px;text-decoration:none;background:var(--paper);color:var(--ink)}
 .artist-actions>a:hover,.artist-actions>button:hover {border-color:var(--blue);color:var(--blue)}
 .artist-actions .selected-work-link {min-height:44px;color:var(--blue)}
-[data-page=home] {--folio-marker:#ffeb90}
+[data-page=home], [data-page=researchTools] {--folio-marker:#ffeb90}
 .selected-work-link>span {background:linear-gradient(transparent 62%,var(--folio-marker) 62%,var(--folio-marker) 94%,transparent 94%)}
 :is(.folio-filter,.archive-choices) button span {
   background:linear-gradient(var(--folio-marker),var(--folio-marker)) left 91% / 0 .37em no-repeat;
@@ -938,3 +938,15 @@ body[data-page="motion"] #motion-reel iframe {border-radius:12px}
   color:#53525b;font:400 clamp(13px,2.2cqw,15px)/1.45 var(--serif);
 }
 .folio-grid .card-try {margin:0 0 6px}
+
+body[data-page=researchTools][data-layout=folio] main {max-width:none}
+.research-tools-intro h1 {margin:18px 0 10px;font:500 clamp(38px,5.4vw,78px)/1.06 var(--serif);letter-spacing:-.045em}
+[data-page=researchTools] main>section {margin-top:clamp(24px,4vw,58px)}
+[data-page=researchTools] .folio-directory {border-top:1px solid var(--rule)}
+[data-page=researchTools] .folio-directory h2 {font-size:clamp(22px,2.2vw,34px)}
+@media(min-width:761px){
+  [data-page=researchTools] .folio-grid [data-project-tile=reconstruction] {grid-column:auto}
+  [data-page=researchTools] .folio-grid #gaussian-card {display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:clamp(20px,4vw,64px);align-items:start}
+  [data-page=researchTools] #gaussian-card :is(.plate-mast,.folio-foot) {grid-column:1/-1}
+  [data-page=researchTools] #gaussian-card .gs-card-demo {margin-top:0}
+}
