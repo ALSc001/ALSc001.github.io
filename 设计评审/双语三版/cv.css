@@ -196,7 +196,9 @@
   .cv-project-group + .cv-project-group {margin-top:2mm}
   .cv-project-group .cv-entries {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:3mm}
   .cv-entry,.cv-entry[hidden] {grid-column:span 2}
-  .cv-entry:is([data-cv-id="aim"],[data-cv-id="tokyo"]) {grid-column:span 3}
+  .cv-project-group[data-cv-section="film"] .cv-entries {grid-template-columns:repeat(8,minmax(0,1fr))}
+  .cv-entry:is([data-cv-id="aim"],[data-cv-id="tokyo"]) {grid-column:span 4}
+  .cv-entry:is([data-cv-id="hero"],[data-cv-id="campaigns"]) {grid-column:span 3}
   .cv-entry-kind {float:none;display:block;margin:0}
   .cv-entry summary strong {margin-bottom:.3mm}
   .cv-project-heading {gap:0 2mm}
