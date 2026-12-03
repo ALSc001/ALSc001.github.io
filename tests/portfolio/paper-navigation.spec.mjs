@@ -90,7 +90,40 @@ test('a tool chapter stays in view after a language switch', async ({ page, isMo
   await expect(active).toHaveText('面板导览');
   await expect(page.locator('#milk-workflow h2')).toBeInViewport();
   expect(await page.locator('#milk-workflow').evaluate(section => {
-    const bar = document.querySelector('.tool-layout .paper-toc');
-    return section.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1;
+    const nav=document.querySelector('.tool-layout .paper-toc');
+    const aside=nav.getBoundingClientRect(), area=section.getBoundingClientRect();
+    return nav.querySelector('button').offsetHeight ? area.top>=aside.bottom-1 : aside.right<=area.left;
   })).toBe(true);
 });
+
+const toolSubsections = [
+  ['oceanscope-en', 'ocean-observations'],
+  ['ocean-parameter-lab', 'lab-experiments'],
+  ['parameter-lab-ocean', 'lab-progress'],
+  ['parameter-lab-milk', 'milk-gallery'],
+];
+
+for (const [slug, target] of toolSubsections) {
+  test(`the ${slug} outline restores its subsection in both languages`, async ({ page, isMobile }) => {
+    await page.goto(`/projects/${slug}.html?lang=en#${target}`);
+    const nav = page.locator('.tool-layout .paper-toc');
+    const current = nav.locator('[aria-current="location"]');
+    const child = nav.locator(`ul ul a[href="#${target}"]`);
+    const top = nav.getByRole('link').first();
+    await expect(current).toHaveAttribute('href', '#' + target);
+    if (isMobile) await nav.getByRole('button').tap();
+    await expect(child).toBeVisible();
+    if (isMobile) await top.tap();
+    else await top.press('Enter');
+    await expect(page).toHaveURL(url => url.hash === '#lab-overview' || url.hash === '#ocean-overview');
+    await page.goBack();
+    await expect(current).toHaveAttribute('href', '#' + target);
+    await page.locator('[data-language]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(current).toHaveAttribute('href', '#' + target);
+    await page.reload();
+    await expect(current).toHaveAttribute('href', '#' + target);
+    await expect(page.locator('#' + target)).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  });
+}

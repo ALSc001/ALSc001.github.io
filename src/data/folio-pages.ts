@@ -13,5 +13,5 @@ export const projects = [
   {slug:'sci-fi-gun', page:'procedural', title:'Sci-Fi Gun', description:'Scout Liao 的 Houdini 程序化建模个人项目。沿时间轴对照 HDA 参数与模型外观，查看 Arnold 渲染。'},
   {slug:'ocean-reconstruction', page:'research', study:'reconstruction', title:'海洋重建与预测', titleEn:'Ocean reconstruction and forecasting', description:'在研论文。与导师及团队合作，从多机位视频重建运动海面并预测短时变化。'},
   {slug:'inverse-waves', page:'research', study:'inverse', title:'海洋与牛奶参数反演', titleEn:'Ocean and milk parameter inference', description:'在研论文。从视频估计可编辑的 Houdini 参数，比较五组海浪回放，检验牛奶喷口位置，并接入真实倾倒视频。'},
-  {slug:'gaussian-media', page:'research', study:'gaussian', title:'烟雾与水体的高斯表示', titleEn:'Gaussian representations of smoke and water', description:'切换三个烟雾机位，在 48 帧水体回放中比较网格、高斯与 PNG 贴片。'},
+  {slug:'gaussian-media', page:'research', study:'gaussian', title:'烟雾与水体的高斯表示', titleEn:'Gaussian representations of smoke and water', description:'查看烟雾首次拟合，在 48 帧水体回放中比较网格、高斯与 PNG 贴片，并对照团队测得的画质和 GPU 耗时。'},
 ];

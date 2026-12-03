@@ -14,7 +14,7 @@ function parameterLabHub() {
     [t('远期目标','Longer term'),t('围绕参考反复调参','Refine against the reference'),t('目标是让工具对照参考视频，自行调整参数、运行模拟并检查回放，直到运动更接近目标。','The goal is for the tool to adjust settings, run a simulation and compare its motion with the reference video over successive trials.')]
   ];
   return toolLayout([
-    ['lab-overview',t('工具简介','Overview')],['lab-experiments',t('选择实验','Experiments')],['lab-stages',t('开发计划','Development plan')],['panel-demo',t('面板演示','Panel demo')]
+    ['lab-overview',t('工具简介','Overview'),[['lab-experiments',t('选择实验','Experiments')]]],['lab-stages',t('开发计划','Development plan')],['panel-demo',t('面板演示','Panel demo')]
   ],`<header class="case-head ocean-head lab-hub-head" id="lab-overview"><h1 translate="no">Fluid Parameter Lab</h1><p>${t('看一段流体运动，能推回哪些模拟参数？在这项在研论文里，我们从海浪的起伏估计振幅、风速和风向，也从牛奶倾倒的画面估计喷口的位置。','Which simulation settings can we recover by watching a fluid move? In our ongoing study, we estimate amplitude, wind speed and direction from waves, and the nozzle position from a milk pour.')}</p>
     <p>${t('我为这项研究开发了 Houdini 插件。做特效镜头时，艺术家可以从一段参考视频出发，试用模型推荐的参数，把模拟回放和参考放在同一帧检查。','I built this Houdini plug-in for the study. An effects artist can start with reference footage, try the suggested settings, and check the simulated motion against the same frame in the reference.')}</p>
     <a class="case-next" href="${routes('research',edition,'inverse')}">${t('阅读流体参数反演研究','Read the fluid parameter inference study')} →</a></header>
@@ -46,7 +46,7 @@ function parameterBranch(medium) {
   const ocean=medium==='ocean', other=ocean?'milk':'ocean';
   const breadcrumb=`<nav class="lab-breadcrumb"><a href="${routes('tools')}">← Fluid Parameter Lab</a><a href="${routes(labPages[other])}">${labName(other)} →</a></nav>`;
   if(!ocean) return breadcrumb+toolLayout([
-    ['lab-overview',t('实验简介','Overview')],['milk-field',t('装置与机位','Rig and cameras')],['milk-gallery',t('喷口位置对照','Nozzle positions')],['milk-workflow',t('面板导览','Panel tour')],['milk-case',t('八步案例','Guided case')]
+    ['lab-overview',t('实验简介','Overview')],['milk-field',t('装置与机位','Rig and cameras'),[['milk-gallery',t('喷口位置对照','Nozzle positions')]]],['milk-workflow',t('面板导览','Panel tour'),[['milk-case',t('八步案例','Guided case')]]]
   ],`<header id="lab-overview" class="case-head ocean-head lab-head"><h1>${labName('milk')}</h1><h2>${t('从倒奶视频找回喷口位置','Finding the nozzle position from a pour')}</h2>
     <p>${t('只看牛奶流进杯子的视频，能推回模拟时该把喷口放在哪里吗？这是我们流体参数反演研究的一部分。我在 Houdini 里生成了喷口位置已知的倾倒样本，也开发了这个插件，用另一台相机检查模型推荐的位置能否重现奶流的落点。','Can a video of milk pouring into a glass tell us where to place the nozzle in a simulation? That is one question in our fluid parameter inference study. I generated pours with known nozzle positions in Houdini and built this plug-in to test whether a position inferred from one camera reproduces the stream in another.')}</p>
     <p>${t('下一步我会亲自拍摄真实牛奶倾倒，把参考片段载入 Houdini，让 AI 估计喷口位置，再调整参数、回放检验。更远的目标是根据已观察到的运动预测接下来的流体状态。','Next I’ll film real milk pours, load the reference clips into Houdini, and use the AI estimate as a starting point for adjusting and replaying the simulation. A longer-term research goal is to predict how the fluid moves after the observed frames.')}</p>
@@ -54,7 +54,7 @@ function parameterBranch(medium) {
     ${milkCaptureSetup()}${milkPart('gallery')}${parameterGuide('milk')}${milkPart('case')}
     <nav class="case-path-links"><a class="case-next" href="${routes('labOcean')}">${labName('ocean')} →</a><a href="${routes('cv')}">CV →</a></nav>`);
   return breadcrumb+toolLayout([
-    ['lab-overview',t('实验简介','Overview')],['lab-progress',t('研究进度','Research progress')],['ocean-data',t('海浪参数对照','Wave settings')],['native-walkthrough',t('面板导览','Panel tour')],['p05-flow',t('八步案例','Guided case')]
+    ['lab-overview',t('实验简介','Overview'),[['lab-progress',t('研究进度','Research progress')]]],['ocean-data',t('海浪参数对照','Wave settings')],['native-walkthrough',t('面板导览','Panel tour'),[['p05-flow',t('八步案例','Guided case')]]]
   ],`<header id="lab-overview" class="case-head ocean-head lab-head"><h1>${labName('ocean')}</h1><h2>${t('从海浪视频反推海况','Inferring sea state from waves')}</h2><p>${t('这项研究把海面视频转换为可编辑的 Houdini 参数。模型估计振幅、风速与风向，艺术家可以逐帧检查重放是否保留了参考波形。','This study turns a moving sea surface into editable Houdini settings. The model estimates amplitude, wind speed and direction. An artist can inspect the replay frame by frame against the reference.')}</p></header>
     <section id="lab-progress" class="lab-status"><div><h2>${t('所属研究','Research')}</h2><p>${t('海洋与牛奶参数反演','Ocean and milk parameter inference')}</p><a href="${routes('research',edition,'inverse')}#inverse-replay">${t('查看在研论文与实验','Read the research and experiments')} →</a></div>
     <div><h2>${t('目前进度','Current progress')}</h2><p>${t('现在可以把模型推荐的海浪参数放回 Houdini，逐帧对照参考与回放，再用整段误差检查这组参数是否值得保留。','I can now replay the suggested wave settings in Houdini, compare individual crests at the same frame, and check the error over the full clip before keeping a candidate.')}</p></div></section>

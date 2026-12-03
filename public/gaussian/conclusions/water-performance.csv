@@ -1,0 +1,4 @@
+route,samples,gpu_frame_median_ms,gpu_frame_p95_ms,viewport_elapsed_median_ms,viewport_elapsed_p95_ms,process_vram_median_MiB,process_vram_peak_MiB
+Mesh,1536,0.79695,0.8728,1.897,2.77175,462.5703125,463.8203125
+GS,1536,1.5184,1.761925,2.042,2.613,1680.8359375,1681.8359375
+PNG,1536,0.4204,0.4462,1.201,1.56225,516.2734375,516.2734375

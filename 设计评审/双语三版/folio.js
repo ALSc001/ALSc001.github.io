@@ -545,8 +545,8 @@ function wireChapterPlayers(){
   });
   return ()=>releases.forEach(fn=>fn());
 }
-function toolLayout(chapters,content){
-  return `<div class="paper-layout tool-layout">${paperContents(chapters,t('本页目录','On this page'))}<div class="paper-body">${content}</div></div>`;
+function toolLayout(chapters,content,hasFlowMap=false){
+  return `<div class="paper-layout tool-layout${hasFlowMap?' tool-map-layout':''}">${paperContents(chapters,t('本页目录','On this page'))}<div class="paper-body">${content}</div></div>`;
 }
 function wireToolContents(nav,initialTop){
   const stopContents=wirePaperContents(nav);
@@ -595,11 +595,10 @@ function oceanCase(){
     (siteBuild?'<section id="ocean-flow" class="ocean-steps-entry"><h2>'+t('波峰测量流程','Crest measurement workflow')+'</h2><ocean-case-flow lang="'+lang+'" data-media="'+archiveAsset('oceanscope-guide/')+'"><a href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-0">'+t('打开逐步图解','Open the illustrated walkthrough')+' →</a></ocean-case-flow></section>':'');
   if(!siteBuild)return content;
   return toolLayout([
-    ['ocean-overview',t('工具简介','Overview')],
-    ['ocean-observations',t('测量原理','Measurement method')],
+    ['ocean-overview',t('工具简介','Overview'),[['ocean-observations',t('测量原理','Measurement method')]]],
     ['ocean-workflow',t('工具演示','Video walkthrough')],
     ['ocean-flow',t('波峰测量流程','Crest measurement')]
-  ],content);
+  ],content,true);
 }
 
 const p05Pair={other:4,difference:false,side:'a'};
