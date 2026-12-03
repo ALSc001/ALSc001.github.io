@@ -123,12 +123,15 @@ const records = [
 ];
 const state = {time:0,index:4,layer:'heightA',candidate:0,p05Index:48,playing:false,shot:0};
 let release = () => {};
+function languageButton() {
+  return '<button class="language" data-language aria-label="'+t('切换到英语','Switch to Chinese')+'"><span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span> / <span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span></button>';
+}
 function header() {
   if(layout==='folio')return folioHeader();
   const role=t('FX 艺术家 · 图形学研究者','FX Artist &amp; Graphics Researcher');
   return '<header class="mast"><div class="identity"><a href="'+routes('home')+'">ALSc001</a><i>/</i><span>'+role+'</span></div>'+
     '<nav aria-label="'+t('主导航','Main navigation')+'">'+(layout==='folio'?'<a href="'+(page==='home'?'':routes('home'))+'#work">'+t('作品','Work')+'</a><i>·</i>':'')+['fx','tools','research','cv'].map(p=>'<a '+(p===page?'aria-current="page" ':'')+'href="'+routes(p)+'">'+names()[p]+'</a>').join('<i>·</i>')+'</nav>'+
-    '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></header>';
+    languageButton()+'</header>';
 }
 function foot() {
   const subtitles={fx:t('特效与镜头拆解','Effects & shot breakdowns'),research:t('图形学与在研论文','Graphics & ongoing studies'),cv:t('个人经历与项目','Experience & projects')};
