@@ -157,8 +157,8 @@
 .folio-grid #reconstruction-card {padding:clamp(12px,1.3vw,22px)}
 #reconstruction-card .plate-mast {margin-bottom:10px;padding-bottom:5px}
 #reconstruction-card .folio-intro {margin:0 0 10px}
-#reconstruction-card .folio-intro h2 {font-size:clamp(29px,3.5cqw,44px);margin:0}
-#reconstruction-card .mini-caption {font-size:clamp(14px,1.4cqw,17px);max-width:62ch;margin-top:4px}
+#reconstruction-card .folio-intro h2 {font-size:clamp(29px,3.5cqw,44px);margin:0 0 8px}
+#reconstruction-card .mini-caption {max-width:79ch}
 #reconstruction-card .paper-lab {margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .paper-panel-switch,.paper-view-select {display:none}
 .paper-workbench {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px clamp(16px,2cqw,32px)}
@@ -194,10 +194,6 @@
 .paper-card-foot details[open] {flex-basis:100%}
 #reconstruction-card .folio-foot {margin:0 0 0 auto;padding:0;border:0}
 #reconstruction-card .folio-foot a {display:inline-flex;align-items:center;min-height:44px}
-@container (min-width:760px) {
-  #reconstruction-card .folio-intro {display:flex;align-items:center;gap:22px}
-  #reconstruction-card .mini-caption {margin:0;padding-inline-start:16px;border-inline-start:1px solid var(--rule)}
-}
 @container (max-width:759px) {
   .paper-panel-switch {display:flex;border-bottom:1px solid var(--edge);margin-bottom:4px}
   .paper-panel-switch button {min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;padding:3px 9px;color:var(--ink);font:15px var(--serif);cursor:pointer}
