@@ -1,5 +1,20 @@
 import { test, expect } from '@playwright/test';
 
+test('milk workflow labels focus the timeline and both panels report the same source frame', async ({page, isMobile}) => {
+  for (const [path, name] of [['parameter-lab-milk', 'Sample frame'], ['parameter-lab-milk-zh', '采样帧']]) {
+    await page.goto('/projects/' + path + '.html#milk-case');
+    const flow = page.locator('#milk-case');
+    const sliders = flow.getByRole('slider', {name, exact:true});
+    await expect(sliders).toHaveCount(2);
+    const label = flow.locator('.pf-case .pf-range > span');
+    if (isMobile) await label.tap();
+    else await label.click();
+    await expect(sliders.first()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    for (const slider of await sliders.all()) await expect(slider).toHaveAttribute('aria-valuetext', 'F1019');
+  }
+});
+
 test('Fluid card switches experiments in place and restores a shared replay', async ({ page }) => {
   await page.goto('/index.html?lang=zh#houdini-card');
   const card = page.locator('#houdini-card');

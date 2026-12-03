@@ -13,7 +13,7 @@ export function Surface({base,frame,set=0,difference=false,label}) {
 }
 
 function Timeline({s,change,tr}) {
-  return <label className="pf-range"><span>{tr('采样帧','Sample frame')} <output>F{frameNumber(s.Frame)}</output></span>
+  return <label className="pf-range"><span>{tr('采样帧','Sample frame')} <span>F{frameNumber(s.Frame)}</span></span>
     <input aria-label={tr('采样帧','Sample frame')} aria-valuetext={'F'+frameNumber(s.Frame)} type="range" min="0" max="95" value={s.Frame} onChange={e=>change({Frame:+e.target.value})}/></label>;
 }
 function Readout({label,value}) {return <div className="pf-readout"><small>{label}</small><strong>{value}</strong></div>;}
