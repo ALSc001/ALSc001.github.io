@@ -122,6 +122,16 @@ for (const lang of ['en', 'zh']) {
     }
     await expect(page.locator('[data-cv-id="gaussian"] mark')).toHaveCount(0);
     const hero = page.locator('[data-cv-id="hero"]');
+    const campaigns = page.locator('[data-cv-id="campaigns"]');
+    for (const [entry, context] of [
+      [hero, /Aniplex.*AnimeJapan 2023.*Crunchyroll/],
+      [campaigns, zh ? /OPPO.*华为.*巴黎欧莱雅/ : /OPPO.*Huawei.*L’Oréal Paris/],
+    ]) {
+      await expect(entry).toHaveJSProperty('open', false);
+      await expect(entry.locator('summary .cv-project-intro')).toBeVisible();
+      await expect(entry.locator('summary .cv-project-intro')).toHaveText(context);
+      await expect(entry.locator('summary .cv-summary')).toBeVisible();
+    }
     await hero.locator('summary').click();
     await expect(hero).toContainText('Crunchyroll');
     await expect(hero.locator('a[href*="youtube.com"]')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=DY-0ntGxoPo');

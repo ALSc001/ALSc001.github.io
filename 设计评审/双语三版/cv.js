@@ -140,8 +140,7 @@ function cvPage(){
       {
         id:'hero',title:t('凸变英雄X','To Be Hero X'),kind:'2025 · Bilibili',
         role:t('动画制作','Animation'),
-        intro:t('在这部超级英雄动画中，公众的信任决定英雄的能力。剧集在国内由哔哩哔哩播出，在海外上线 Crunchyroll。','In this series, public trust gives heroes their powers. It streams on Bilibili in China and on Crunchyroll internationally.'),
-        detail:t('哔哩哔哩与 Aniplex 联合出品。早期预告在国内引发讨论，项目随后亮相 AnimeJapan 2023。','Bilibili and Aniplex co-produced the series. Early footage drew attention in China before the project was presented at AnimeJapan 2023.'),
+        intro:t('在这部由哔哩哔哩与 Aniplex 联合出品的动画中，公众的信任决定英雄的能力。早期预告在国内引发讨论，项目随后亮相 AnimeJapan 2023。剧集在国内由哔哩哔哩播出，海外观众可在 Crunchyroll 观看。','Bilibili and Aniplex co-produced this series about heroes whose powers depend on public trust. An early trailer drew attention in China before the project appeared at AnimeJapan 2023. The series streams on Bilibili in China and on Crunchyroll internationally.'),
         credit:t('我为作品集所示片段设计了动态图形和片名动画。','I designed the motion graphics and animated title for the excerpt shown in my portfolio.'),
         links:[[t('看我的片名动画','My title animation'),routes('motion')+'#title-animation'],[t('官方预告 · 2022','Official trailer · 2022'),'https://www.youtube.com/watch?v=DY-0ntGxoPo']]
       },
@@ -155,8 +154,8 @@ function cvPage(){
       {
         id:'campaigns',title:t('电子产品、汽车与游戏广告','Electronics, automotive and game campaigns'),kind:'The Mill',
         role:t('动态图形设计师','Motion Designer'),
+        intro:t('在 The Mill，我参与的客户项目还包括 OPPO、华为和巴黎欧莱雅。','My client work at The Mill also included projects for OPPO, Huawei and L’Oréal Paris.'),
         credit:t('OnePlus Pad 两段镜头的灯光、动画与合成。KIA 镜头的贴图、灯光、动画与特效合成。《原神》预告片镜头的灯光与渲染。','Lighting, animation and compositing on two OnePlus Pad shots. Texturing, lighting, animation and FX compositing on KIA shots. Lighting and rendering on a Genshin Impact trailer.'),
-        detail:t('其他客户项目包括 OPPO、华为和巴黎欧莱雅。','Other client work includes OPPO, Huawei and L’Oréal Paris.'),
         links:[['OnePlus Pad',routes('commercial')],['KIA',routes('kia')]]
       }
     ]}
