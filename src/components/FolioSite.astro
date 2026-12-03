@@ -9,10 +9,13 @@ import EntryText from './EntryText.astro';
 import HomeEntryControls from './HomeEntryControls.astro';
 import ProjectDirectory from './ProjectDirectory.astro';
 import languageResolver from '../scripts/folio-language.js?raw';
-const { page='home', study='', base='./', entryLanguage='', entryShot='' } = Astro.props;
+const { page='home', study='', base='./', entryShot='' } = Astro.props;
 const cgReel=page==='cg';
 const share=sharePages.find(entry=>entry.id===(study || page));
-const en=entryLanguage==='en'||((page==='home'||cgReel||share)&&!entryLanguage);
+// Shared editions have a language of their own, even when a returning visitor
+// last read the other edition. OceanScope's original URL is its Chinese edition.
+const entryLanguage=Astro.props.entryLanguage ?? (share ? 'en' : page==='ocean' ? 'zh' : '');
+const en=entryLanguage==='en'||((page==='home'||cgReel)&&!entryLanguage);
 const tr=(zh:string,eng:string)=>en?eng:zh;
 const edition=en?'en':'zh';
 const localizedCopy=share?.[edition];

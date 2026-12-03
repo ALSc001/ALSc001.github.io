@@ -8,6 +8,23 @@ const cases = [
   ['gaussian-media', /gaussian/i, 'media=water&waterFrame=1071#gs-compare'],
 ];
 
+test('shared editions open in their advertised language after a different language was saved', async ({page}) => {
+  await page.goto('/en.html');
+  await page.locator('[data-language]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  for (const path of ['/cv.html', '/projects.html', '/projects/kia.html?cut=forest#kia-shots']) {
+    await page.goto(path);
+    await expect(page.locator('[data-language]')).toHaveAccessibleName('Switch to Chinese');
+    await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path);
+  }
+  // The neutral homepage still remembers the visitor's own choice.
+  await page.goto('/');
+  await expect(page.locator('[data-language]')).toHaveAccessibleName('切换到英语');
+  await page.locator('[data-language]').click();
+  await page.goto('/projects/oceanscope.html');
+  await expect(page.locator('[data-language]')).toHaveAccessibleName('切换到英语');
+});
+
 for (const [slug, projectName, view] of cases) {
   test(`${slug} serves localized previews and keeps the shared view`, async ({ page, request }) => {
     const base = '/projects/'+slug;

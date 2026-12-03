@@ -20,7 +20,10 @@ function Steps({base,lang,tr}){
     message('');change({Step:Number(i)});
     if(fromMap&&matchMedia('(max-width:959px)').matches)inspect.current.scrollIntoView({block:'start'});
   }
-  const range=(title,key,max,display)=><label className="pf-range"><span>{title} <output>{display}</output></span><input type="range" min="0" max={max} step="1" value={s[key]} onChange={e=>change({[key]:+e.target.value})}/></label>;
+  const range=(title,key,max,display)=><label className="pf-range">
+    <span>{title} <span>{display}</span></span>
+    <input type="range" aria-label={title} aria-valuetext={display} min="0" max={max} step="1" value={s[key]} onChange={e=>change({[key]:+e.target.value})}/>
+  </label>;
   const frameRange=()=>range(tr('采样帧','Sample frame'),'Frame',15,'F'+sourceFrame(s.Frame));
   const sampleRange=()=>range(tr('有效时刻','Valid sample'),'Sample',4,'F'+sample[0]);
   const passes=()=> <Choices label={tr('回放位置','Replay position')} names={passNames} value={s.Pass} onChange={Pass=>change({Pass})}/>;
