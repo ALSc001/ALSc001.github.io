@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390" role="img" aria-labelledby="title description">
+  <title id="title">Studio B · A / B / C / D</title>
+  <desc id="description">Camera plan in perspective. A observes the rim from the front, B from the side, C from above, and D checks the replay at an oblique angle. Schematic, not to scale.</desc>
+  <defs>
+    <linearGradient id="glass"><stop stop-color="#8ab5c9" stop-opacity=".55"/><stop offset=".48" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="#a9c9d7" stop-opacity=".65"/></linearGradient>
+    <g id="tripod" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round">
+      <path d="M0 0v12m0-9-12 20m12-20 14 17m-14-17 2 22"/>
+    </g>
+    <g id="camera"><rect x="-11" y="-12" width="22" height="14" rx="3" fill="currentColor"/><path d="M10-8l8-4v13l-8-4z" fill="currentColor"/></g>
+  </defs>
+  <rect width="520" height="390" fill="#f5f6fa"/>
+  <path d="m38 220 220-111 229 99-218 124z" fill="#e9ecf1" stroke="#c5cbd6"/>
+  <g stroke="#d3d8e0" fill="none"><path d="m94 192 232 107m-177-135 231 105m-175-133 229 104m-341 3 215-112m-158 138 218-113m-163 138 219-112"/></g>
+  <path d="m169 204 83-42 91 39-82 46z" fill="#d2d9e3" stroke="#8e99a5"/>
+  <path d="M234 179c2 13 3 28 9 34 5 6 26 7 32 0 5-7 7-24 8-34" fill="url(#glass)" stroke="#526d80" stroke-width="2"/>
+  <ellipse cx="258.5" cy="179" rx="24.5" ry="7.5" fill="#e4eff6" stroke="#506e85" stroke-width="2"/>
+  <path d="m216 143 22-9 13 7" fill="none" stroke="#637486" stroke-width="7" stroke-linecap="round"/>
+  <path d="M251 143q5 11 7 34" stroke="#6285d5" stroke-width="3" fill="none"/>
+  <circle cx="258" cy="179" r="3" fill="#1f3264"/>
+  <g fill="none" stroke-dasharray="6 5" stroke-width="2">
+    <path d="m123 263 132-82" stroke="#3347bf"/><path d="m416 239-154-59" stroke="#986420"/>
+    <path d="m78 162 150 15m120-82-76 73" stroke="#99a2af"/>
+  </g>
+  <g color="#425979" transform="translate(74 164)"><use href="#tripod"/><use href="#camera"/></g>
+  <g color="#425979" transform="translate(353 96)"><path d="M0 0v50" stroke="currentColor" stroke-width="3"/><use href="#tripod" y="48"/><use href="#camera" transform="scale(-1 1)"/></g>
+  <g color="#3347bf" transform="translate(118 266)"><use href="#tripod"/><use href="#camera"/></g>
+  <g color="#926121" transform="translate(422 240)"><use href="#tripod"/><use href="#camera" transform="scale(-1 1)"/></g>
+  <g font-family="system-ui,sans-serif" font-size="24" font-weight="650" text-anchor="middle">
+    <text x="113" y="326" fill="#3347bf">A</text><text x="51" y="149" fill="#425979">B</text>
+    <text x="358" y="71" fill="#425979">C</text><text x="435" y="296" fill="#926121">D</text>
+  </g>
+</svg>

@@ -81,8 +81,8 @@ export const sharePages = [
   },
   {
     id: 'labMilk', path: 'projects/parameter-lab-milk',
-    en: {title: 'Milk · Fluid Parameter Lab', description: 'Compare three synthetic pours, follow a nozzle-position estimate from camera A to camera D, and explore the plan for filmed takes.'},
-    zh: {title: '牛奶 · Fluid Parameter Lab', description: '对照三组牛奶倾倒，跟随八步案例从 A 机估计喷口位置、在 D 机检验回放，并预览准备接入的实拍片段。'}
+    en: {title: 'Milk · Fluid Parameter Lab', description: 'Explore the planned camera rig, estimate a nozzle position from camera A, and check a Houdini replay against camera D.'},
+    zh: {title: '牛奶 · Fluid Parameter Lab', description: '看懂装置与拍摄机位，从 A 机估计喷口位置，把参数写回 Houdini，再用 D 机检查模拟落点。'}
   }
 ];
 
