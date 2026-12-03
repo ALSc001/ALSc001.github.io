@@ -14,6 +14,7 @@ function fluidCardDemo(){
   const controls=[['sweep',t('参数实验','Wave settings')],['replay',t('候选对照','Compare replays')]];
   return `<div class="fluid-modes" role="group" aria-label="${t('演示模式','Demo mode')}" data-tile-interactive>
     ${controls.map(([key,label])=>`<button type="button" data-fluid-mode="${key}" aria-controls="fluid-${key}" aria-pressed="${key===fluidCardState.panel}">${label}</button>`).join('')}</div>
+    <p class="card-try">${t('调一项海浪参数，再切到候选对照，看同一帧的差异。','Tune one wave setting, then compare two candidate runs at the same frame.')}</p>
     <div class="tool-workbench fluid-workbench">
       <div id="fluid-sweep" ${replay?'hidden':''}>${compactSweep()}</div>
       <div id="fluid-replay" ${replay?'':'hidden'}>${oceanReplayLab(true)}</div>

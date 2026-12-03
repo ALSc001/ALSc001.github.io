@@ -399,6 +399,7 @@ function reconstructionEvidence(){
       <div class="paper-view-tools">${viewGroups.map(([group,views])=>`<div class="folio-modes" role="group" aria-label="${group}">${views.map(([key,label])=>`<button type="button" data-map="${key}">${label}</button>`).join('')}</div>`).join('')}</div>
       <label class="paper-view-select">${t('水面视图','Surface view')} <select data-paper-map-select>${viewGroups.map(([group,views])=>`<optgroup label="${group}">${views.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</optgroup>`).join('')}</select></label>
     </div>
+    <p class="card-try">${t('选一帧，在对照视图中把分隔线拖过波峰，比较同一处的起伏。','Pick a frame and drag the divider across a crest in either wipe view to compare its shape.')}</p>
     <figure class="paper-plate">
       <figcaption><span>${t('平缓海况 · Best_1027 重建','Gentle sea · Best_1027 run')}</span><strong data-frame-label></strong></figcaption>
       <div class="paper-map" style="view-transition-name:project-reconstruction" role="group" aria-label="${t('水面高度对照','Matched surface heights')}">
