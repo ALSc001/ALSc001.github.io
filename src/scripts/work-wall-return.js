@@ -29,7 +29,7 @@ function presentWallReturn() {
   markWallOnArrival = false;
   const card = document.getElementById(currentWallVisit.card);
   const title = card?.querySelector('h2 a, h3 a');
-  if (!title || card.hidden) return false;
+  if (!title || card.closest('[hidden]')) return false;
   const mast = document.querySelector('.folio-mast')?.getBoundingClientRect().height || 0;
   const top = currentWallVisit.top;
   const target = top >= mast && top < innerHeight * .6 ? top : mast + 18;

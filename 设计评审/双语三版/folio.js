@@ -82,7 +82,7 @@ function folioHero(){
 
 function archiveCard(){
   const cover=siteBuild?siteAsset('fx/f1160-cover.webp'):'../../public/fx/f1160-cover.webp';
-  return `<section id="archive" class="archive-card" tabindex="-1" aria-labelledby="archive-heading">
+  return `<section id="archive" class="archive-card" data-section="fx" tabindex="-1" aria-labelledby="archive-heading">
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
     <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
@@ -1081,7 +1081,6 @@ function folioDetail(){
 
 function folioWall(){
   const entries=wallProjects();
-  const showGroup=group=>category==='all'||category===group?'':' hidden';
   const open=(url,label)=>'<a class="folio-link" tabindex="-1" href="'+url+'">'+label+' <span aria-hidden="true">→</span></a>';
   const mast=(kind,record,project)=>{
     const entry=project?'<a class="plate-route" '+(project.id==='reel'?'':'tabindex="-1" ')+'href="'+project.href+'" aria-label="'+(project.id==='reel'?record:compactTitle(project))+'">'+record+' <b aria-hidden="true">→</b></a>':'<span>'+record+'</span>';
@@ -1094,13 +1093,13 @@ function folioWall(){
   const footer=(left,right)=>'<footer class="folio-foot">'+left+right+'</footer>';
   const oceanProject={...entries[0],href:entries[0].href+'#ocean-flow'};
   const shareProbe=`<div class="view-share" data-tile-interactive><button type="button" data-share-transect>${t('复制视图','Copy view link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('此视图链接','Link to this view')}"></div>`;
-  const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools"'+showGroup('tools')+'>'+
+  const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools">'+
     mast(t('浏览器工具','Browser tool')+' · '+development,'OceanScope v2')+
     intro(oceanProject,'OceanScope',t('我为《海洋重建与预测》开发了这个工具，用它测量重建的海面与模拟参考相差多少。','I built OceanScope for our ocean reconstruction and forecasting study to measure how far the reconstructed surface departs from the simulation.'),tryLine(t('点一处波峰，沿剖线读出两张水面的高度。','Pick a crest and trace its height on both surfaces.')))+
     '<div class="ocean-card-modes">'+folioModes()+'</div><div class="tool-workbench ocean-workbench">'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+'</div>'+
     footer('<span class="ocean-card-source">'+(folioMeasured?t('平缓海况 · Best_1027 重建','Gentle sea · Best_1027 run'):t('公式生成的示意海浪 · 30 秒','Formula-driven waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
-  const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools"'+showGroup('tools')+'>'+
+  const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools">'+
     mast(entries[1].label+' · '+development,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
     intro(plugin,'Fluid Parameter Lab',t('我为海浪与牛奶的参数反演研究开发了这个 Houdini 插件，把估计的参数放回模拟，检验它们能否重现参考运动。','I built this Houdini plug-in for our wave and milk experiments. It replays the estimated parameters so we can check the motion against the reference.'),tryLine(siteBuild?t('改一项海浪参数，再选一组候选看同帧回放。','Change one wave setting, then compare a candidate with the same reference frame.'):t('选一组候选，沿误差曲线逐帧查看。','Choose a candidate and scrub the error curve.')))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument">'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
@@ -1114,7 +1113,7 @@ function folioWall(){
         t('我们研究如何从参考视频里的波浪起伏和牛奶流动，反推 Houdini 的模拟参数。','Can the motion in a wave or a pouring stream of milk tell us which Houdini settings produced it?'),
         t('我开发了参数回放插件，把模型给出的候选值放回 Houdini，和参考画面逐帧核对。','I built the plug-in that replays the candidate settings in Houdini and checks each simulation against the reference.'),
         t('选一组候选，找出海浪偏差最大的一帧。','Choose a candidate and find the frame with the largest spectral error.'));
-      return '<article id="inverse-card" class="folio-card folio-small" data-project-tile="inverse" data-section="research"'+showGroup('research')+'>'+
+      return '<article id="inverse-card" class="folio-card folio-small" data-project-tile="inverse" data-section="research">'+
         mast(p.label,'P05',project)+heading+inverseCard()+
         footer('<span>'+t('参考海浪 P05 · 96 帧','Reference waves P05 · 96 frames')+'</span>',open(project.href,t('看研究','Open study')))+'</article>';
     }
@@ -1125,7 +1124,7 @@ function folioWall(){
         t('我们用三维高斯实时渲染烟雾和水体，观察薄烟的边缘和浪面的反光能保留多少。','We tested how well 3D Gaussian splats preserve wisps of smoke and reflections on water in real time.'),
         t('我采集了多视角训练数据，完成首次烟雾拟合，并和团队在 Unreal 中比较渲染结果。','I captured the multi-view training data, fitted my first smoke model and compared renders with the team in Unreal.'),
         t('拖过烟边看拟合差异，或切到水体检查一帧反光。','Wipe across the plume edge, or switch to water and inspect a reflection.'));
-      return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="fx"'+showGroup('fx')+'>'+
+      return '<article id="gaussian-card" class="folio-card folio-small" data-project-tile="gaussian" style="view-transition-name:project-gaussian" data-section="team">'+
         mast(t('团队实验','Team study'),'3D Gaussian Splatting',p)+heading+gaussianCard()+
         footer('<span>'+t('团队实验 · Unreal Engine 5.5.4','Team study · Unreal Engine 5.5.4')+'</span>',actions)+'</article>';
     }
@@ -1134,7 +1133,7 @@ function folioWall(){
         t('读研期间，我和导师、团队一起研究如何从多个视角重建海面，并预测接下来的波形。','In my graduate research, my advisor, our team and I study how to reconstruct the sea surface from multiple views and forecast its motion.'),
         t('我生成训练数据、协助训练模型，并开发了评估重建误差的 OceanScope。','I generated training data, helped train the models and built OceanScope to measure reconstruction error.'),
         t('选一帧，拖过波峰，看看它比参考水面高还是低。','Pick a frame and wipe across a crest to see where the reconstruction rises above or falls below the reference.'));
-      return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research"'+showGroup('research')+'>'+
+      return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research">'+
         mast(p.label,recordsById[p.id],p)+heading+reconstructionEvidence()+
         '<div class="paper-card-foot">'+reconstructionEvidenceNotes()+footer('',open(p.href,t('看研究','Open study')))+'</div></article>';
     }
@@ -1142,16 +1141,66 @@ function folioWall(){
     if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
     const title=reel?'F1160':compactTitle(p);
     const transition=' style="view-transition-name:project-'+p.id+'"';
-    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'"'+showGroup(p.group)+'>'+
+    return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'">'+
       mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:routes('f1160')+'#full-film'}:p,title,captions[p.id]||p.summary)+miniDemo(p.id,true)+
       (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看完整短片与镜头拆解','Full film and shot breakdowns')+' · 03:14 →</a>':'')+'</article>';
   }).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
-    '</div><div class="folio-grid">'+ocean+tool+small+'</div><p class="visually-hidden" role="status" id="folio-status"></p></section>'+archiveCard();
+    '</div><div class="folio-grid">'+ocean+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
 }
 
-function wireFolio(){
+function wireFolioFilters(initialHash){
+  const sections=root.querySelectorAll('#work [data-section]');
+  const buttons=root.querySelectorAll('[data-folio-filter]');
+  const archive=root.querySelector('#archive');
+  const note=root.querySelector('.wall-filter-note');
+  let timer;
+  function applyFilter(next,announce){
+    category=next;
+    for(const section of sections)section.hidden=next!=='all'&&section.dataset.section!==next;
+    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.folioFilter===next));
+    if(state.playing&&root.querySelector('#oceanscope-card').hidden)root.querySelector('#play').click();
+    if(archive.hidden)archive.querySelector('[data-archive-toggle][aria-expanded="true"]')?.click();
+    clearTimeout(timer);
+    note.textContent='';
+    if(announce){
+      if(next==='research'){
+        const count=root.querySelectorAll('.folio-grid [data-section="research"]').length;
+        note.textContent=t(count+' 项在研',count+' studies in progress');
+        timer=setTimeout(()=>{note.textContent=''},2500);
+      }
+      const label=filterLabels()[next];
+      root.querySelector('#folio-status').textContent=note.textContent||t('当前筛选：'+label,'Showing '+label);
+    }
+  }
+  function revealTarget(hash,announce=false){
+    const target=document.getElementById(hash.slice(1));
+    const section=target?.closest('[data-section][hidden]');
+    if(!section)return;
+    // The team study appears in All. Named links still open older filtered bookmarks.
+    applyFilter(section.dataset.section==='team'?'all':section.dataset.section,announce);
+    return target;
+  }
+  applyFilter(category,false);
+  if(revealTarget(initialHash))updateAddress();
+  for(const button of buttons)button.onclick=()=>{
+    applyFilter(button.dataset.folioFilter,true);
+    updateAddress();
+  };
+  function followFragment(){
+    const target=revealTarget(location.hash,true);
+    if(!target)return;
+    updateAddress();
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  window.addEventListener('hashchange',followFragment);
+  return ()=>{clearTimeout(timer);window.removeEventListener('hashchange',followFragment)};
+}
+
+function wireFolio(initialHash){
+  const stopFilters=wireFolioFilters(initialHash);
   const studies=root.querySelector('.home-studies');
   if(studies){
     studies.open=history.state?.homeStudiesOpen ?? (location.hash==='#current-studies');
@@ -1192,23 +1241,5 @@ function wireFolio(){
       archiveView.replaceChildren();
     }
   };
-  const filterNote=root.querySelector('.wall-filter-note');
-  let filterNoteTimer;
-  root.querySelectorAll('[data-folio-filter]').forEach(button=>button.onclick=()=>{
-    category=button.dataset.folioFilter;
-    if(state.playing&&category!=='all'&&category!=='tools')root.querySelector('#play').click();
-    let count=0;
-    root.querySelectorAll('[data-section]').forEach(c=>{
-      c.hidden=category!=='all'&&c.dataset.section!==category;
-      if(!c.hidden)count++;
-    });
-    root.querySelectorAll('[data-folio-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    const note=category==='research'?t(count+' 项在研',count+' studies in progress'):'';
-    clearTimeout(filterNoteTimer);
-    filterNote.textContent=note;
-    if(note)filterNoteTimer=setTimeout(()=>{filterNote.textContent=''},2500);
-    root.querySelector('#folio-status').textContent=note||t('显示 '+count+' 个项目',count+' projects shown');
-    updateAddress();
-  });
-  return ()=>{clearTimeout(filterNoteTimer);stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive()};
+  return ()=>{stopFilters();stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive()};
 }

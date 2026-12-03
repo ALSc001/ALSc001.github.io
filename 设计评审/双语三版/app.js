@@ -65,9 +65,6 @@ if(siteBuild && page==='research' && study==='reconstruction' && routeURL.hash==
   target.hash='paper-evidence';
   location.replace(target.href);
 }
-if(page==='home' && ['#paper-evidence','#reconstruction-card'].includes(routeURL.hash) && category!=='all'){
-  category='research';
-}
 function routes(p, otherEdition=edition, paper=study) {
   const params=new URLSearchParams({lang});
   if(query.get('paper')==='ivory')params.set('paper','ivory');
@@ -201,7 +198,7 @@ function sectionPage(){
   if(page==='cv')return crumb+'<div class="section-split"><aside><h1>'+t('个人履历','Curriculum Vitae')+'</h1><p>ALSc001 · '+t('FX 艺术家与图形学研究者','FX Artist &amp; Graphics Researcher')+'</p></aside><section><h2>'+t('项目与研究','Projects and research')+'</h2><div class="study-list"><a href="'+routes('tools','a')+'">Ocean Parameter Lab →</a><a href="'+routes('ocean','b')+'">OceanScope →</a><a href="'+routes('research','b')+'">'+t('在研课题','Ongoing research')+' →</a></div></section></div>';
   return crumb+'<div class="section-split"><aside><h1>'+t('FX 作品集','FX Portfolio')+'</h1><p>'+t('个人 Reel 与镜头拆解','Personal reel and shot breakdowns')+'</p></aside><section><h2>'+t('镜头拆解预览','Shot breakdown preview')+'</h2><p class="lead">'+t('片单筹备中。先用示意海面体验镜头时间轴。','The reel is in preparation. Explore the shot timeline with a schematic ocean surface.')+'</p>'+viewer()+'</section></div>';
 }
-function render(toolReadingTop=null){
+function render(toolReadingTop=null,homeHash=location.hash){
   release();release=()=>{};
   if(layout==='folio'){
     const ivory=query.get('paper')==='ivory';
@@ -302,7 +299,7 @@ function render(toolReadingTop=null){
     const review=root.querySelector('.review-nav a');
     review.href='home-options.html?lang='+lang;
     review.textContent=t('比较首页方案 →','Compare homepage designs →');
-    release=layout==='folio'?wireFolio():layout?wireAlternateWall():wireWall();
+    release=layout==='folio'?wireFolio(homeHash):layout?wireAlternateWall():wireWall();
   }else {
     if(pluginLab)release=wireHoudiniCase(pluginLab);
     else if(page==='commercial')release=wirePadCase(root.querySelector('[data-pad-case]'));
@@ -444,4 +441,4 @@ function wireViewer(){
   draw();if(state.playing&&range)animation=requestAnimationFrame(tick);
 }
 if(layout==='folio')loadFolioState();
-render();
+render(null,routeURL.hash);
