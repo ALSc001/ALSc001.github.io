@@ -66,7 +66,7 @@ function folioHero(){
   const name='Scout Liao';
   const letters=[...name].map((c,i)=>c===' '?' ':'<span style="--order:'+i+'">'+c+'</span>').join('');
   const entrance=introSeen?'':' enter';introSeen=true;
-  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" lang="zh-CN" translate="no">廖雪帆</strong> <span class="artist-identities"><a href="'+routes('vfx')+'">'+t('VFX 艺术家','VFX Artist')+'</a><a href="'+(siteBuild?'#current-studies':routes('home').replace(/&filter=[^&]*/,'')+'&filter=research#work')+'">'+t('可视化硕士研究生','Master’s Student in Visualization')+'</a></span></p>'+
+  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" lang="zh-CN" translate="no">廖雪帆</strong> <span class="artist-identities"><a href="'+routes('vfx')+'">'+t('VFX 艺术家','VFX Artist')+'</a><a href="'+(siteBuild?routes('researchTools'):routes('home').replace(/&filter=[^&]*/,'')+'&filter=research#work')+'">'+t('可视化硕士研究生','Master’s Student in Visualization')+'</a></span></p>'+
     '<h1 id="artist-name" lang="en" aria-label="'+name+'" translate="no"><span aria-hidden="true">'+letters+'</span></h1>'+
     '<div class="artist-bio"><p>'+homeBioLead()+'</p><p>'+t('我为团队生成多视角海洋训练数据，用来重建和预测海面。我也开发了 OceanScope 来评估重建误差，并用自己的 Houdini 插件回放 AI 从参考视频推算的参数，看看模拟能否还原片中的运动。','I generate multiview training data for our team’s ocean reconstruction and forecasting research. I built OceanScope to measure reconstruction errors and a Houdini plug-in to replay the settings AI infers from reference footage.')+'</p></div>'+
     (siteBuild?document.getElementById('home-entries-'+lang).innerHTML:
@@ -1105,7 +1105,7 @@ function folioWall(){
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入插件','Open the lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:t('平缓海况 · Best_1027','Gentle sea · Best_1027'),inverse:'P05'};
   const captions={reel:t('两台机器人在雪地里展开追逐。《F1160》是我 2022 年在中国传媒大学的毕业短片，建模、绑定、动画和渲染都由我独立完成。正式版还在打磨，尚未发布。这里可以看当前剪辑。','One robot chases another across the snow in F1160, my 2022 graduation film at Communication University of China. I handled the modeling, rigging, animation and rendering myself. The final version is still in production. You can watch the current cut here.')};
-  const small=entries.filter(p=>p.group==='research').concat(entries.filter(p=>p.group==='fx')).map(p=>{
+  const projectCard=p=>{
     if(p.id==='inverse'){
       const project={...p,href:p.href+'#inverse-replay'};
       const heading=studyIntro(project,compactTitle(p),
@@ -1140,7 +1140,16 @@ function folioWall(){
     return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'">'+
       mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:routes('f1160')+'#full-film'}:p,title,captions[p.id]||p.summary)+miniDemo(p.id,true)+
       (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看完整短片与镜头拆解','Full film and shot breakdowns')+' · 03:14 →</a>':'')+'</article>';
-  }).join('');
+  };
+  const research=entries.filter(p=>p.group==='research');
+  if(page==='researchTools'){
+    const section=(id,label,cards)=>'<section aria-labelledby="'+id+'"><header class="folio-directory"><h2 id="'+id+'">'+label+'</h2></header><div class="folio-grid">'+cards+'</div></section>';
+    return '<header class="research-tools-intro"><a class="back-wall" href="'+routes('home')+'">← '+names().home+'</a><h1>'+names().researchTools+inkDot+'</h1></header>'+
+      section('ongoing-studies',t('在研论文','Studies in progress'),research.filter(p=>p.id!=='gaussian').map(projectCard).join(''))+
+      section('research-instruments',t('研究工具','Research tools'),ocean+tool)+
+      section('team-experiment',t('团队实验','Team experiment'),projectCard(research.find(p=>p.id==='gaussian')));
+  }
+  const small=research.concat(entries.filter(p=>p.group==='fx')).map(projectCard).join('');
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
     '</div><div class="folio-grid">'+ocean+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
@@ -1196,14 +1205,10 @@ function wireFolioFilters(initialHash){
 }
 
 function wireFolio(initialHash){
-  const stopFilters=wireFolioFilters(initialHash);
+  const stopFilters=page==='home'?wireFolioFilters(initialHash):null;
   const studies=root.querySelector('.home-studies');
   if(studies){
     studies.open=history.state?.homeStudiesOpen ?? (location.hash==='#current-studies');
-    const researchIdentity=root.querySelector('.artist-identities a[href="#current-studies"]');
-    if(researchIdentity)researchIdentity.onclick=event=>{
-      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)studies.open=true;
-    };
     studies.ontoggle=()=>{if(studies.isConnected)history.replaceState({...history.state,homeStudiesOpen:studies.open},'')};
     studies.onkeydown=e=>{
       if(e.key==='Escape'&&studies.open){
@@ -1217,11 +1222,11 @@ function wireFolio(initialHash){
   const stopGaussian=wireGaussianCase(root.querySelector('[data-gs-card]'));
   const stopInverse=wireInverseCard(root.querySelector('#inverse-card'));
   const stopEvidence=wireReconstructionEvidence(root.querySelector('[data-reconstruction-lab]'));
-  const stopArchive=wireArchiveTiles();
+  const stopArchive=page==='home'?wireArchiveTiles():null;
   wireFolioModes();
   const archiveToggle=root.querySelector('[data-archive-toggle]');
   const archiveView=root.querySelector('#archive-view');
-  archiveToggle.onclick=()=>{
+  if(archiveToggle)archiveToggle.onclick=()=>{
     const open=archiveView.hidden;
     archiveView.hidden=!open;
     archiveToggle.setAttribute('aria-expanded',String(open));
@@ -1237,5 +1242,5 @@ function wireFolio(initialHash){
       archiveView.replaceChildren();
     }
   };
-  return ()=>{stopFilters();stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive()};
+  return ()=>{stopFilters?.();stopViewer();stopCard();stopEvidence();stopInverse();stopGaussian();stopArchive?.()};
 }

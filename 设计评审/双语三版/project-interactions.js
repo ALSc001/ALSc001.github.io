@@ -134,7 +134,7 @@ function loadFolioState(){
       if(Number.isFinite(time))padState.times[padState.selected]=Math.max(0,Math.min(time,(clip.count-.5)/padFPS));
     }
   }
-  if((page==='home'||(page==='research'&&study==='reconstruction'))&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
+  if((onCardWall||(page==='research'&&study==='reconstruction'))&&gentleCameras.some(c=>c[0]===query.get('inputCamera')))paperState.camera=query.get('inputCamera');
   cvFocus=({film:'film',fx:'film',tools:'research',research:'research'})[query.get('cvFocus')]||'all';
   // A copied project URL starts at the exact interaction shown on its card.
   const bounded=(key,lo,hi,fallback)=>{
@@ -147,13 +147,13 @@ function loadFolioState(){
     modelState.view=modelState.frame>=modelClip.comparison&&['model','panel'].includes(view)?view:'full';
   }
   oceanModeChosen=['samples','schematic'].includes(query.get('mode'));
-  folioMeasured=query.get('mode')==='samples'||((page==='ocean'||page==='home')&&!oceanModeChosen&&!query.has('time'));
+  folioMeasured=query.get('mode')==='samples'||((page==='ocean'||onCardWall)&&!oceanModeChosen&&!query.has('time'));
   state.index=bounded('frame',0,8,state.index);state.time=bounded('time',0,300,0)/10;
   state.candidate=bounded('candidate',1,5,1)-1;state.layer=query.get('layer')==='b'?'heightB':'heightA';
   const inversePage=page==='research'&&study==='inverse';
   const fromFilmTile=page==='f1160'&&query.get('from')==='archive-f1160';
-  if((page==='tools'||page==='labOcean')||inversePage||page==='home')p05Pair.difference=query.get('p05Map')==='delta';
-  if(page==='home'){
+  if((page==='tools'||page==='labOcean')||inversePage||onCardWall)p05Pair.difference=query.get('p05Map')==='delta';
+  if(onCardWall){
     if(siteBuild && currentWallVisit){
       Object.assign(archiveChoice,currentWallVisit.choices);
       filmPreviewMode=currentWallVisit.filmMode;
@@ -171,16 +171,16 @@ function loadFolioState(){
     archiveFrames.f1160=bounded('filmFrame',1,101,entryFrame);
     archiveCuts.f1160=bounded('filmCut',0,100,50);
   }
-  if(siteBuild && (page==='home'||page==='labOcean')){
+  if(siteBuild && (onCardWall||page==='labOcean')){
     sweepState.parameter=Math.max(0,sweepParameters.findIndex(p=>p.key===query.get('sweep')));
-    sweepState.level=page==='home'?bounded('sweepLevel',0,2,1):bounded('sweepLevel',0,3,3);
+    sweepState.level=onCardWall?bounded('sweepLevel',0,2,1):bounded('sweepLevel',0,3,3);
     sweepState.frame=bounded('sweepSample',0,95,48);
-    if(page==='home'){
+    if(onCardWall){
       fluidCardState.panel=routeURL.hash==='#p05-replay'||query.get('labDemo')==='replay'?'replay':'sweep';
       fluidCardState.view=['clay','pair'].includes(query.get('sweepView'))?query.get('sweepView'):'render';
     }
   }
-  if(page==='home'||page==='tools'||page==='labOcean'){
+  if(onCardWall||page==='tools'||page==='labOcean'){
     p05Pair.other=bounded('versus',1,5,5)-1;
     if(p05Pair.other===state.candidate)p05Pair.other=state.candidate===4?0:4;
     p05Pair.side=query.get('p05Side')==='b'?'b':'a';
@@ -188,19 +188,19 @@ function loadFolioState(){
   const frame=bounded('p05Frame',1097,1287,1193);
   state.p05Index=frame%2===1?(frame-1097)/2:48;
   const sample=window.oceanSamples.frames.findIndex(f=>f.id===Number(query.get('sample')));
-  if(page==='ocean'||page==='home'){
+  if(page==='ocean'||onCardWall){
     if(page==='ocean'&&sample>=0)state.index=sample;
     oceanProbe.row=bounded('row',1,window.oceanSamples.height,23)-1;
     oceanProbe.column=bounded('column',1,window.oceanSamples.width,58)-1;
   }
-  paperState.frame=sample<0?4:sample;paperState.column=bounded(page==='home'?'paperColumn':'column',1,window.oceanSamples.width,58)-1;
+  paperState.frame=sample<0?4:sample;paperState.column=bounded(onCardWall?'paperColumn':'column',1,window.oceanSamples.width,58)-1;
   paperState.mode=['reference','reconstruction','delta','plan'].includes(query.get('map'))?query.get('map'):'split';
   paperState.panel=['camera','profile'].includes(query.get('paperPanel'))?query.get('paperPanel'):'surface';
   miniState.reconstruction=bounded('split',0,100,50);
   miniState.inverse=bounded('point',0,4,inversePage?2:0);miniState.gaussian=bounded('sigma',1,12,3);
   inverseComparison=bounded('versus',1,5,5)-1;
   inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
-  const onHome=page==='home';
+  const onHome=onCardWall;
   const requestedMedium=query.get('media');
   const smokeLink=['c00',...gsCameras].includes(query.get('cam'))||query.has('smoke');
   const legacySmokeView=['compare','wipe','gsX','gsY'].some(key=>query.has(key))&&!query.has('waterFrame');
@@ -267,23 +267,24 @@ function visitURL(href){
   const fxURL=siteBuild?/\/(?:fx-work|shot2-(?:en|zh))\.html$/.test(url.pathname):url.searchParams.get('p')==='fx';
   const cvURL=siteBuild?/\/cv(?:-zh)?\.html$/.test(url.pathname):url.searchParams.get('p')==='cv';
   const homeURL=siteBuild?url.pathname===new URL(routes('home'),location.href).pathname:url.searchParams.get('p')==='home';
+  const wallURL=homeURL||(siteBuild&&url.pathname===new URL(routes('researchTools')).pathname);
   const homePreview=homeURL&&(page==='home'||url.hash==='#fx-shot2')&&fxState.shot===homeFxShot;
   const filmPage=(page==='f1160'||page==='rbd')&&url.pathname===new URL(routes(page),location.href).pathname;
   const fxShot=fxURL||homePreview||filmPage?fxShots().find(s=>s.id===fxState.shot):null;
   const gaussianMode=gsState.medium;
-  const gaussianHome=homeURL&&page==='home';
+  const gaussianHome=wallURL&&onCardWall;
   const keepGaussian=gaussianURL||gaussianHome;
   const defaultWaterCard=gaussianHome&&gaussianMode==='water'&&1048+gsState.frame===gsCardCoverFrame&&gsState.view==='solo'&&gsState.cut===50;
   const includeSmokeCamera=gsState.camera!=='c00'||(gaussianURL&&gsState.smoke!=='raw');
   const onInverse=page==='research'&&study==='inverse';
-  const homeArchive=page==='home'&&homeURL,fromWaveCard=page==='home'&&inverseURL;
+  const wallState=onCardWall&&wallURL,fromWaveCard=onCardWall&&inverseURL;
   let paperCandidate=2;
-  if(onInverse||page==='home')paperCandidate=miniState.inverse;
+  if(onInverse||onCardWall)paperCandidate=miniState.inverse;
   if(page==='tools'||page==='labOcean')paperCandidate=state.candidate;
   const pluginCandidate=pluginURL&&onInverse?miniState.inverse:state.candidate;
   const otherCandidate=onInverse?inverseComparison:p05Pair.other;
   const pluginOther=otherCandidate!==pluginCandidate?otherCandidate:pluginCandidate===4?0:4;
-  const keepSketch=(oceanURL||homeURL)&&(oceanModeChosen||page==='ocean'||state.time>0||(oceanURL&&page==='home'));
+  const keepSketch=(oceanURL||wallURL)&&(oceanModeChosen||page==='ocean'||state.time>0||(oceanURL&&onCardWall));
   const values={mode:folioMeasured?'samples':keepSketch?'schematic':null,frame:!oceanURL&&state.index!==4?state.index:null,
     cvFocus:cvURL&&cvFocus!=='all'?cvFocus:null,
     shot:fxShot?fxShot.id:null,pass:fxShot?fxState.pass:null,shotFrame:fxShot?fxShot.start+fxState.frame:null,
@@ -296,30 +297,30 @@ function visitURL(href){
     gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
-    filmFrame:homeArchive&&archiveFrames.f1160!==13?archiveFrames.f1160:null,rbdFrame:homeArchive&&archiveFrames.rbd!==30?archiveFrames.rbd:null,
-    filmCut:homeArchive&&archiveCuts.f1160!==50?archiveCuts.f1160:null,rbdCut:homeArchive&&archiveCuts.rbd!==50?archiveCuts.rbd:null,
-    waveIndex:homeArchive&&inverseCardState.index!==48?inverseCardState.index:null,waveView:homeArchive&&inverseCardState.difference?'delta':null,
-    p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(homeURL&&page==='home'&&state.p05Index!==48)?1097+state.p05Index*2:null,
-    p05Wipe:homeURL&&page==='home'&&miniState.houdini!==50?miniState.houdini:null,
-    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL||homeArchive?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
-    p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||homeArchive)&&p05Pair.difference)?'delta':null,p05Side:(pluginURL||homeArchive)&&p05Pair.side==='b'?'b':null,
+    filmFrame:wallState&&archiveFrames.f1160!==13?archiveFrames.f1160:null,rbdFrame:wallState&&archiveFrames.rbd!==30?archiveFrames.rbd:null,
+    filmCut:wallState&&archiveCuts.f1160!==50?archiveCuts.f1160:null,rbdCut:wallState&&archiveCuts.rbd!==50?archiveCuts.rbd:null,
+    waveIndex:wallState&&inverseCardState.index!==48?inverseCardState.index:null,waveView:wallState&&inverseCardState.difference?'delta':null,
+    p05Frame:fromWaveCard?1097+2*inverseCardState.index:pluginURL||inverseURL||(wallURL&&onCardWall&&state.p05Index!==48)?1097+state.p05Index*2:null,
+    p05Wipe:wallURL&&onCardWall&&miniState.houdini!==50?miniState.houdini:null,
+    versus:fromWaveCard?(paperCandidate===4?3:5):pluginURL||wallState?pluginOther+1:inverseURL?((page==='tools'||page==='labOcean')?p05Pair.other:inverseComparison)+1:null,
+    p05Map:(fromWaveCard?inverseCardState.difference:(pluginURL||inverseURL||wallState)&&p05Pair.difference)?'delta':null,p05Side:(pluginURL||wallState)&&p05Pair.side==='b'?'b':null,
     invCol:inverseURL?inverseProbe.column:null,invRow:inverseURL?inverseProbe.row:null,
-    sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:homeArchive&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
-    row:(oceanURL||homeURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
-    column:(oceanURL||homeURL)&&oceanProbe.column!==57?oceanProbe.column+1:null,
-    map:homeArchive&&paperState.mode!=='split'?paperState.mode:null,
-    paperPanel:homeArchive&&paperState.panel!=='surface'?paperState.panel:null,
-    paperColumn:homeArchive&&paperState.column!==57?paperState.column+1:null,
-    inputCamera:homeArchive&&paperState.camera!=='29'?paperState.camera:null,
+    sample:oceanURL&&(folioMeasured||page==='ocean')?window.oceanSamples.frames[state.index].id:wallState&&paperState.frame!==4?window.oceanSamples.frames[paperState.frame].id:null,
+    row:(oceanURL||wallURL)&&oceanProbe.row!==22?oceanProbe.row+1:null,
+    column:(oceanURL||wallURL)&&oceanProbe.column!==57?oceanProbe.column+1:null,
+    map:wallState&&paperState.mode!=='split'?paperState.mode:null,
+    paperPanel:wallState&&paperState.panel!=='surface'?paperState.panel:null,
+    paperColumn:wallState&&paperState.column!==57?paperState.column+1:null,
+    inputCamera:wallState&&paperState.camera!=='29'?paperState.camera:null,
     time:state.time?Math.round(state.time*10):null,candidate:pluginURL||pluginCandidate?pluginCandidate+1:null,
     layer:state.layer==='heightB'?'b':null,split:miniState.reconstruction!==50?miniState.reconstruction:null,
     point:inverseURL?paperCandidate:miniState.inverse||null,
     sigma:miniState.gaussian!==3?miniState.gaussian:null,filter:category!=='all'?category:null};
-  if(siteBuild && (page==='home'||page==='labOcean')&&(homeURL||pluginURL)){
+  if(siteBuild && (onCardWall||page==='labOcean')&&(wallURL||pluginURL)){
     values.sweep=sweepState.parameter?sweepParameters[sweepState.parameter].key:null;
-    values.sweepLevel=sweepState.level!==(homeURL?1:3)?sweepState.level:null;
+    values.sweepLevel=sweepState.level!==(wallURL?1:3)?sweepState.level:null;
     values.sweepSample=sweepState.frame!==48?sweepState.frame:null;
-    if(page==='home'&&homeURL){
+    if(onCardWall&&wallURL){
       values.labDemo=fluidCardState.panel==='replay'?'replay':null;
       values.sweepView=fluidCardState.view==='render'?null:fluidCardState.view;
     }
@@ -350,7 +351,7 @@ function wireFolioNavigation(){
   // own settings. Some detail pages also have a separate route back to a tool.
   let wallBack;
   function wallBackURL(){
-    const home=new URL(routes('home'),location.href);
+    const home=new URL(routes(currentWallVisit.origin==='researchTools'?'researchTools':'home'),location.href);
     home.search=currentWallVisit.search;
     home.searchParams.set('lang',lang);
     home.hash=currentWallVisit.card;
@@ -360,7 +361,7 @@ function wireFolioNavigation(){
     }
     return home.href;
   }
-  if(siteBuild&&page!=='home'&&currentWallVisit){
+  if(siteBuild&&!onCardWall&&currentWallVisit){
     const homePath=new URL(routes('home'),location.href).pathname;
     wallBack=[...root.querySelectorAll('.back-wall')].find(link=>link.pathname===homePath);
     if(!wallBack){
@@ -382,7 +383,7 @@ function wireFolioNavigation(){
           a.hasAttribute('download')||a.target&&a.target!=='_self'||a.pathname===location.pathname)return;
       if(a===wallBack){
         handOffWallVisit(a.href,currentWallVisit,true);
-      }else if(page==='home'){
+      }else if(onCardWall){
         const card=a.closest('[data-project-tile], [data-archive-project]');
         const title=card?.querySelector('h2 a, h3 a');
         if(!title){
@@ -390,7 +391,7 @@ function wireFolioNavigation(){
           return;
         }
         const keepHeading=card.id==='archive-f1160'&&location.hash==='#selected-work'&&Boolean(a.closest('h3'));
-        const visit={card:card.id,search:location.search,top:title.getBoundingClientRect().top,
+        const visit={origin:page,card:card.id,search:location.search,top:title.getBoundingClientRect().top,
           keyboard:e.detail===0 && document.activeElement===a,keepHeading,choices:{...archiveChoice},
           filmMode:filmPreviewMode,loopTime:root.querySelector('[data-loop-screen] video')?.currentTime,loopPaused:filmLoopPaused};
         history.replaceState({...history.state,wallVisit:visit},'',location.search+(keepHeading?'#selected-work':'#'+card.id));

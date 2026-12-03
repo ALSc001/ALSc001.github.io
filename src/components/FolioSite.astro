@@ -88,7 +88,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
     {page==='kia' && <template id="kia-frame-samples" data-city={kiaFrames.city} data-forest={kiaFrames.forest}></template>}
     <div id="app"><div class="sheet">
       <header class="mast folio-mast" transition:persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href={base+'index.html'} aria-label="ALSc001">als<span class="ink-dot">.</span></a><nav><a href={base+'index.html#work'}><EntryText zh="作品" en="Work" /></a><a href={cvPath}><EntryText zh="关于" en="About" /></a></nav></div></header>
-      <main>{page==='home' ? <section class="artist-intro" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" lang="zh-CN" translate="no">廖雪帆</strong> <span class="artist-identities"><a href={base+sharePaths.vfx+suffix+'?lang='+edition}><EntryText zh="VFX 艺术家" en="VFX Artist" /></a><a href="#current-studies"><EntryText zh="可视化硕士研究生" en="Master’s Student in Visualization" /></a></span></p><h1 id="artist-name" lang="en" translate="no">Scout Liao</h1><div class="artist-bio">
+      <main>{page==='home' ? <section class="artist-intro" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" lang="zh-CN" translate="no">廖雪帆</strong> <span class="artist-identities"><a href={base+sharePaths.vfx+suffix+'?lang='+edition}><EntryText zh="VFX 艺术家" en="VFX Artist" /></a><a href={base+sharePaths.researchTools+suffix}><EntryText zh="可视化硕士研究生" en="Master’s Student in Visualization" /></a></span></p><h1 id="artist-name" lang="en" translate="no">Scout Liao</h1><div class="artist-bio">
           <p><EntryText zh="我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。" en="I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&M University." /></p>
           <p><EntryText zh="我为团队生成多视角海洋训练数据，用来重建和预测海面。我也开发了 OceanScope 来评估重建误差，并用自己的 Houdini 插件回放 AI 从参考视频推算的参数，看看模拟能否还原片中的运动。" en="I generate multiview training data for our team’s ocean reconstruction and forecasting research. I built OceanScope to measure reconstruction errors and a Houdini plug-in to replay the settings AI infers from reference footage." /></p>
         </div>
@@ -140,8 +140,8 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript><p><a href={base+'cv/ALSc001-CV-zh.pdf'}>下载中文履历 PDF</a> · <a href={base+'cv/ALSc001-CV-en.pdf'}>Download the English CV</a></p></noscript>}
         {page!=='projects' && <nav id="work" class="case-list" aria-label={tr('项目目录','Project index')}>
-          {projects.filter(entry => page!=='home' || !homeSelection.includes(entry.page)).map(entry => <a href={base+'projects/'+entry.slug+(sharePaths[entry.study || entry.page]?suffix:'.html')+(entry.page==='motion'?'#motion-reel':'')}>{entry.titleEn ? <EntryText zh={entry.title} en={entry.titleEn} /> : entry.title}</a>)}
-          <a href={cvPath}>CV</a>
+          {projects.filter(entry => page==='researchTools' ? ['research','tools','ocean'].includes(entry.page) : page!=='home' || !homeSelection.includes(entry.page)).map(entry => <a href={base+'projects/'+entry.slug+(sharePaths[entry.study || entry.page]?suffix:entry.page==='ocean'&&en?'-en.html':'.html')+(entry.page==='motion'?'#motion-reel':'')}>{entry.titleEn ? <EntryText zh={entry.title} en={entry.titleEn} /> : entry.title}</a>)}
+          {page!=='researchTools' && <a href={cvPath}>CV</a>}
         </nav>}
         {page==='home' && <section aria-labelledby="selected-work">
           <h2 id="selected-work" tabindex="-1"><EntryText zh="精选作品" en="Selected work" /></h2>

@@ -65,13 +65,9 @@ for (const lang of ['en', 'zh']) {
     }
     await page.goBack();
     await activate(roles.last());
-    const studies = page.locator('#current-studies');
-    await expect(studies).toBeInViewport();
-    await expect(studies.getByRole('link')).toHaveCount(2);
-    await activate(studies.getByRole('link').last());
-    await expect(page.locator('body')).toHaveAttribute('data-study', 'inverse');
+    await expect(page.locator('body')).toHaveAttribute('data-page', 'researchTools');
+    await expect(page.locator('main article[data-project-tile]')).toHaveCount(5);
     await page.goBack();
-    await expect(studies).toBeInViewport();
     await expect(page.locator('#archive-reels small')).toHaveText(['1:52','2:24','1:20']);
     await expect(page.locator('#fx-shot2')).toContainText(lang === 'en' ? 'current cut' : '当前剪辑');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

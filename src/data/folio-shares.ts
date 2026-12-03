@@ -1,5 +1,10 @@
 export const sharePages = [
   {
+    id: 'researchTools', path: 'research-tools', cover: 'inverse-waves',
+    en: {title: 'Research & tools · Scout Liao', description: 'Explore my graduate research on ocean reconstruction and fluid parameter inference, try the tools I built for both studies, and view our team’s Gaussian rendering experiment.', imageAlt: 'A simulated sea surface and a glass from the milk-pour study.'},
+    zh: {title: '研究与工具 · Scout Liao', description: '浏览我的海洋重建与流体参数反演研究，试用为两项课题开发的工具，并查看团队的高斯渲染实验。', imageAlt: '模拟海面与牛奶倾倒实验中的玻璃杯。'}
+  },
+  {
     id: 'edge', path: 'projects/edge-of-time', cover: 'edge-of-time',
     en: {title:'Edge of Time · Scout Liao', description:'Watch my 5:09 Unreal short film and explore its Maya character rig, animation and forest environment built with Quixel assets.', imageAlt:'A still from Scout Liao’s short film Edge of Time.'},
     zh: {title:'Edge of Time · Scout Liao', description:'观看我的 5 分 09 秒 Unreal 独立短片，了解 Maya 角色绑定、角色动画，以及用 Quixel 素材搭建的森林场景。', imageAlt:'Scout Liao 的 Unreal 短片 Edge of Time 剧照。'}

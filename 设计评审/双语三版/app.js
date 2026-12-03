@@ -12,9 +12,10 @@ const siteBase = new URL(document.body.dataset.base || './', routeURL).href;
 const siteAsset = file => (siteBuild ? siteBase : '') + file;
 const edition = ['a','b','c'].includes(query.get('v')) ? query.get('v') : 'a';
 const layout = siteBuild ? 'folio' : ['lab','cinema','shelf','folio'].includes(query.get('layout')) ? query.get('layout') : (query.get('layout')==='classic'?'':'folio');
-const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd','apple','edge']:[])];
+const pages = ['home','ocean','tools','fx','research','cv',...(layout==='folio'?['researchTools','projects','labOcean','labMilk','commercial','kia','procedural','cg','vfx','motion','f1160','rbd','apple','edge']:[])];
 const requestedPage = siteBuild ? document.body.dataset.pageId : query.get('p');
 let page = pages.includes(requestedPage) ? requestedPage : 'home';
+const onCardWall=page==='home'||page==='researchTools';
 if(siteBuild && (page==='tools'||page==='labOcean') && routeURL.hash==='#p05-replay'){
   const cn=(query.get('lang')||document.body.dataset.entryLanguage)==='zh';
   const next=new URL(cn?'index.html':'en.html',siteBase);
@@ -43,7 +44,7 @@ let lang=initialLanguage();
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const names = () => ({
   edge:'Edge of Time',apple:t('Apple 广告复现','Recreating an Apple commercial'),f1160:'F1160',rbd:t('《失控玩家》镜头复现','Free Guy shot recreation'),
-  labOcean:t('海洋','Ocean'),labMilk:t('牛奶','Milk'),home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
+  researchTools:t('研究与工具','Research & tools'),labOcean:t('海洋','Ocean'),labMilk:t('牛奶','Milk'),home:t('首页','Home'), ocean:'OceanScope', fx:t('特效','FX'), tools:t('工具','Tools'), research:t('研究','Research'), cv:'CV', projects:t('项目目录','Project index'),cg:'CG Generalist Demo Reel',commercial:'OnePlus Pad',kia:'KIA',procedural:'Sci-Fi Gun',vfx:'VFX Artist',motion:t('动态图形','Motion Graphics')
 });
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
@@ -136,7 +137,7 @@ function foot() {
 }
 function viewer(measured=false) {
   const value=measured?state.index:Math.round(state.time*10);
-  const transect=layout==='folio'&&(page==='home'||(page==='ocean'&&measured));
+  const transect=layout==='folio'&&(onCardWall||(page==='ocean'&&measured));
   const inspect=layout==='folio'&&!transect?' data-inspect-surface data-tile-interactive tabindex="0" role="slider" aria-label="'+t('在海面上预览时间','Preview time across the surface')+'" aria-valuemin="0" aria-valuemax="'+(measured?8:300)+'" aria-valuenow="'+value+'"':'';
   return '<div class="viewer" data-tile-interactive><div class="ocean-frame"'+inspect+'><canvas data-surface="'+(measured?'measured':'wave')+'" role="img" aria-label="'+(measured?t('研究样本水面网格','Study-data surface wireframe'):t('示意海面高度场','Schematic ocean height field'))+'"></canvas>'+
     (transect?'<canvas class="ocean-transect-overlay" aria-hidden="true"></canvas>':'')+
@@ -213,7 +214,7 @@ function render(toolReadingTop=null,homeHash=location.hash){
   const homeView = ()=>layout==='folio'?folioWall():layout?alternateWall():projectWall();
   const mast=siteBuild?root.querySelector('.folio-mast:has([data-language])'):null;
   const focused=mast?.contains(document.activeElement)?document.activeElement:null;
-  const markup='<a class="skip" href="#content">'+t('跳至正文','Skip to content')+'</a><div class="sheet">'+header()+'<main id="content" tabindex="-1">'+(page==='home'?homeView():layout==='folio'?folioDetail():page==='ocean'?oceanPage():page==='tools'?toolPage():sectionPage())+'</main>'+(layout==='folio'?folioFooter():page==='home'?'':foot())+'</div>'+
+  const markup='<a class="skip" href="#content">'+t('跳至正文','Skip to content')+'</a><div class="sheet">'+header()+'<main id="content" tabindex="-1">'+(onCardWall?homeView():layout==='folio'?folioDetail():page==='ocean'?oceanPage():page==='tools'?toolPage():sectionPage())+'</main>'+(layout==='folio'?folioFooter():page==='home'?'':foot())+'</div>'+
     '<aside class="review-nav" aria-label="'+t('设计评审','Design review')+'"><a href="directions.html?lang='+lang+'">'+t('比较内页版式','Compare detail layouts')+' →</a>'+(page==='ocean'||page==='tools'?'<div>'+['a','b','c'].map(v=>'<a href="'+routes(page,v)+'" '+(v===edition?'aria-current="true"':'')+'>'+v.toUpperCase()+'</a>').join('')+'</div>':'')+'</aside>';
   const reel=page==='motion'&&root.querySelector('#motion-reel iframe');
   if(reel)translateMotionPage(markup,reel);else root.innerHTML=markup;
@@ -295,7 +296,7 @@ function render(toolReadingTop=null,homeHash=location.hash){
     state.shot=Number(b.dataset.shotButton);document.querySelector('.native-shot').dataset.shot=state.shot;
     root.querySelectorAll('[data-shot-button]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
   });
-  if(page==='home'){
+  if(onCardWall){
     const review=root.querySelector('.review-nav a');
     review.href='home-options.html?lang='+lang;
     review.textContent=t('比较首页方案 →','Compare homepage designs →');

@@ -25,7 +25,7 @@ function enterWallHistory(url, type) {
 }
 
 function presentWallReturn() {
-  if (!markWallOnArrival || document.body.dataset.pageId !== 'home') return false;
+  if (!markWallOnArrival || document.body.dataset.pageId !== (currentWallVisit?.origin || 'home')) return false;
   markWallOnArrival = false;
   const card = document.getElementById(currentWallVisit.card);
   const title = card?.querySelector('h2 a, h3 a');
