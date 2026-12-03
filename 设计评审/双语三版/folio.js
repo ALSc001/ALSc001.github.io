@@ -28,7 +28,7 @@ function folioHeader(){
   return '<header class="mast folio-mast" data-astro-transition-persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href="'+routes('home')+'" aria-label="'+t('ALSc001 首页','ALSc001 home')+'">als'+inkDot+'</a>'+
     '<nav aria-label="'+t('主导航','Main navigation')+'"><a href="'+homeAnchor('work')+'">'+t('作品','work')+'</a><a href="'+routes('cv')+'" '+(page==='cv'?'aria-current="page"':'')+'>'+t('关于','about')+'</a>'+
     '<a class="nav-contact" href="'+homeAnchor('contact')+'">'+t('联系','say hi')+'</a></nav>'+
-    '<button class="language" data-language aria-label="'+t('Switch to English','切换到中文')+'"><span lang="zh-CN" class="'+(lang==='zh'?'selected':'')+'">中</span> / <span lang="en" class="'+(lang==='en'?'selected':'')+'">EN</span></button></div></header>';
+    languageButton()+'</div></header>';
 }
 function homeBioLead(){
   return t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University.');
@@ -63,10 +63,11 @@ function folioFooter(){
   return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a>${page==='cv'?'':'<a href="'+githubProfile+'">GitHub ↗</a>'}</nav></footer>`;
 }
 function folioHero(){
-  const name=[...'ALSc001'].map((c,i)=>'<span style="--order:'+i+'">'+c+'</span>').join('');
+  const name='Scout Liao';
+  const letters=[...name].map((c,i)=>c===' '?' ':'<span style="--order:'+i+'">'+c+'</span>').join('');
   const entrance=introSeen?'':' enter';introSeen=true;
-  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" translate="no">Scout Liao</strong> <span class="artist-identities"><a href="'+routes('vfx')+'">'+t('VFX 艺术家','VFX Artist')+'</a><a href="'+(siteBuild?'#current-studies':routes('home').replace(/&filter=[^&]*/,'')+'&filter=research#work')+'">'+t('可视化硕士研究生','Master’s Student in Visualization')+'</a></span></p>'+
-    '<h1 id="artist-name" aria-label="ALSc001" translate="no"><span aria-hidden="true">'+name+'</span></h1>'+
+  return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" lang="zh-CN" translate="no">廖雪帆</strong> <span class="artist-identities"><a href="'+routes('vfx')+'">'+t('VFX 艺术家','VFX Artist')+'</a><a href="'+(siteBuild?'#current-studies':routes('home').replace(/&filter=[^&]*/,'')+'&filter=research#work')+'">'+t('可视化硕士研究生','Master’s Student in Visualization')+'</a></span></p>'+
+    '<h1 id="artist-name" lang="en" aria-label="'+name+'" translate="no"><span aria-hidden="true">'+letters+'</span></h1>'+
     '<div class="artist-bio"><p>'+homeBioLead()+'</p><p>'+t('我为团队生成多视角海洋训练数据，用来重建和预测海面。我也开发了 OceanScope 来评估重建误差，并用自己的 Houdini 插件回放 AI 从参考视频推算的参数，看看模拟能否还原片中的运动。','I generate multiview training data for our team’s ocean reconstruction and forecasting research. I built OceanScope to measure reconstruction errors and a Houdini plug-in to replay the settings AI infers from reference footage.')+'</p></div>'+
     (siteBuild?document.getElementById('home-entries-'+lang).innerHTML:
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+

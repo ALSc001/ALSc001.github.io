@@ -269,7 +269,7 @@ body[data-layout=folio][data-page] .folio-mast {
 .folio-bar .language {font:12px/1 var(--folio-meta);padding:7px 0 7px 12px}
 .artist-intro {min-height:calc(90svh - var(--mast-size));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(65px,16svh,210px) 0 clamp(38px,4.8svh,70px)}
 .artist-role,.folio-directory>span,.scroll-cue {font:400 clamp(11px,.93vw,15px)/1.5 var(--folio-meta);color:var(--muted);letter-spacing:.115em;text-transform:uppercase}
-.artist-intro h1 {font:500 clamp(80px,12.4vw,208px)/.99 var(--serif);letter-spacing:-.065em;margin:clamp(14px,1.5vw,25px) 0 0;white-space:nowrap;overflow:hidden}
+.artist-intro h1 {font:500 clamp(80px,12.4vw,208px)/.99 var(--serif);letter-spacing:-.065em;word-spacing:.08em;padding-inline-end:.08em;margin:clamp(14px,1.5vw,25px) 0 0;white-space:nowrap;overflow:hidden}
 .artist-byline {font-size:clamp(14px,1.15vw,18px);font-weight:600;text-transform:none;color:var(--ink);letter-spacing:.035em;white-space:nowrap}
 .artist-intro > .artist-role,.artist-identities {display:flex;flex-wrap:wrap;align-items:center;gap:0 1em}
 .artist-identities a {display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.28em}
@@ -374,7 +374,8 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
   .folio-grid .folio-small .mini-picture {height:clamp(117px,35vw,205px)}
   .folio-small .mini-slider,.folio-small .mini-legend,.folio-small .mini-buttons {font-size:13px;height:36px}
   .artist-intro {min-height:calc(82svh - var(--mast-size));padding:clamp(55px,12svh,100px) 0 32px}
-  .artist-intro h1 {font-size:clamp(74px,18vw,130px)}
+  .artist-intro h1 {font-size:clamp(60px,19vw,130px)}
+  .artist-identities {display:contents}
   .artist-bio {font-size:17px;max-width:38ch}
   .artist-actions {gap:6px;max-width:100%}
   .artist-actions>a,.artist-actions>button,.artist-status {min-height:34px;padding:6px 9px;font-size:12px}
