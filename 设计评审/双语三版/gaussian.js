@@ -327,11 +327,11 @@ function wireGaussianCase(lab) {
     water:[['gs',t('高斯','Gaussian splats')],['png',t('PNG 贴片','PNG billboard')]]
   };
   let previewCamera = null, playback = null;
-  let cardVisible=false, detailFrame=null, detailTimer=null;
+  let disposed=false, detailFrame=null, detailTimer=null;
   // Each photo contains both native crops. Keep the atlas visible while scrubbing or decoding.
   function syncWaterDetail(){
     if(!compact||!siteBuild)return;
-    const frame=cardVisible&&gsState.medium==='water'&&gsState.view==='detail'&&playback===null?1048+gsState.frame:null;
+    const frame=!disposed&&gsState.medium==='water'&&gsState.view==='detail'&&playback===null?1048+gsState.frame:null;
     if(frame===detailFrame)return;
     detailFrame=frame;
     clearTimeout(detailTimer);
@@ -498,10 +498,8 @@ function wireGaussianCase(lab) {
     stop();previewCamera=null;if(gsState.medium!=='kernel')paintPlates();
   });
   document.addEventListener('visibilitychange',visibility);
-  const observer=compact?new IntersectionObserver(([entry])=>{
-    cardVisible=entry.isIntersecting;
-    if(!cardVisible&&playback!==null){stop();updateAddress()}
-    syncWaterDetail();
+  const observer=compact?new IntersectionObserver(entries=>{
+    if(!entries[entries.length-1].isIntersecting&&playback!==null){stop();updateAddress()}
   }):null;
   observer?.observe(lab);
   if(compact){
@@ -517,7 +515,7 @@ function wireGaussianCase(lab) {
     for(const type of ['click','input','keyup','lostpointercapture'])lab.addEventListener(type,refreshLink);
   }
   sync();
-  return ()=>{cardVisible=false;stopContents?.();trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  return ()=>{disposed=true;stopContents?.();trainingReplays.forEach(dispose=>dispose());stopRecording?.();stop();disposeShare?.();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)};
 }
 
 function wireGaussianBrush(kernel, drawBoth) {
