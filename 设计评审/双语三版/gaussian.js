@@ -2,6 +2,7 @@
 
 const gsState = {medium:'smoke', camera:'c00', smoke:'raw', water:'gs', frame:0, view:'wipe', cut:50, cluster:null};
 const gsCameras = ['027','029','030'];
+const gsHdCameras = ['030-HD','R012'];
 const gsFrameCount = 48;
 const gsCardCoverFrame = 1079;
 // Position within the available pan distance for a 3× crop, in percent.
@@ -22,7 +23,8 @@ function gaussianEvidence(compact){
         <div><strong>${t('取景范围','Crop position')}</strong><p id="gs-position-help">${compact?t('拖动小图中的框，检查放大后的细节。','Drag the box to inspect a detail in the render.'):t('点按或拖动框选细节，两图同步放大。方向键微调，回车复位。','Click or drag to inspect the same detail in both plates. Use arrow keys to adjust and Enter to reset.')}</p></div>
       </div>
       <div class="gs-settings"><div data-gs-cameras><div class="gs-camera-options"><button type="button" data-gs-camera="c00">${t('首次拟合','First fit')} · c00</button></div>
-        <div class="gs-camera-options" role="group" aria-label="${t('Unreal 烟雾机位','Unreal smoke cameras')}"><span>Unreal</span>${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
+        <div class="gs-camera-options" role="group" aria-label="${t('高清烟雾机位','HD smoke cameras')}"><span>HD</span>${gsHdCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n==='030-HD'?'030':n}</button>`).join('')}</div>
+        <div class="gs-camera-options" role="group" aria-label="${t('早期烟雾机位','Earlier smoke cameras')}"><span>${t('早期','Earlier')}</span>${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
       <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
         ${compact?'':'<label>'+t('对照组合','Compare')+' <select data-gs-layer></select></label>'}
       </div>
@@ -34,7 +36,7 @@ function gaussianEvidence(compact){
         <table><caption>${t('水体 · GPU 帧耗时','Water · GPU frame time')}</caption>
         <thead><tr><th scope="col">${t('整段测量','Sequence statistic')}</th><th scope="col">${t('水面网格','Water mesh')}</th><th scope="col" data-gs-timing-name></th></tr></thead>
         <tbody>${[t('中位数','Median'),t('第 95 百分位','95th percentile')].map((name,i)=>`<tr><th scope="row">${name}</th><td>${gsTimings.ref[i]} ms</td><td data-gs-time="${i}"></td></tr>`).join('')}</tbody></table>
-        <p>${t('UE 5.5.4 · RTX 4080 SUPER · 640 × 640。每种表示单独运行四轮，共 1,536 个样本。','UE 5.5.4 · RTX 4080 SUPER · 640 × 640. Each representation ran separately for four runs and 1,536 samples in total.')}</p>
+        <p>${t('画面为 1920 × 1920 采集的新版。表中是早期 640 × 640 的 GPU 测量，每种表示独立运行四轮。高清版尚未重新计时。','The new plates were captured at 1920 × 1920. The GPU figures come from four separate runs per representation at 640 × 640. Timing the HD version is still pending.')}</p>
       </div>`}
     </div>`;
 }
@@ -46,7 +48,25 @@ function gaussianCard(){
     </div>${gaussianEvidence(true)}</section>`;
 }
 
-const gsRecording = {medium:'smoke',route:'gs',zoom:false,times:{smoke:0,water:0},playing:false,top:null};
+const gsRecording = {medium:'smoke',selected:{smoke:'smoke-hd',water:'water-hd'},zoom:false,times:{},playing:false,top:null};
+
+function gaussianFilms(){
+  const pilot=t('早期 32 帧实验，镜头依次距烟雾 40、80 和 120 米。三种表示分别录制。','The earlier 32-frame pilot at 40, 80 and 120 metres. Each representation was recorded separately.');
+  return {
+    smoke:[
+      {id:'smoke-hd',name:t('48 帧 · 三路对照','48 frames · Three-way comparison'),caption:t('030 机位。从左到右是 Unreal 的 VDB、PNG 贴片和高斯。三路同步回放模拟帧 1201–1248。','Camera 030. From left to right, Unreal replays the VDB, PNG billboard and splats together over simulation frames 1201–1248.'),loop:true},
+      {id:'smoke-hd-stats',name:t('Unreal · 性能录屏','Unreal · Performance recording'),caption:t('画面下方列出三种表示在独立 1920 × 1080 测量中的平均 FPS、GPU 帧耗时中位数和显存峰值。','Below each view are mean FPS, median GPU frame time and peak VRAM from its own 1920 × 1080 measurement.'),stats:true},
+      {id:'smoke-hd-gs',name:t('030 · 高斯回放','030 · Splats only'),caption:t('稳定化后的 48 帧高斯序列，030 机位，每秒 24 帧。','The stabilized 48-frame splat sequence from camera 030 at 24 fps.'),loop:true},
+      ...[['gs','Gaussian · Niagara'],['vdb','VDB · SVT'],['png','PNG']].map(([id,name])=>({id,name:t('早期测量','Earlier timings')+' · '+name,caption:pilot,stats:true,distance:true}))
+    ],
+    water:[
+      {id:'water-hd',name:t('48 帧 · 四路高清对照','48 frames · Four-way HD comparison'),caption:t('上排是 Houdini 参考与更新透光材质的 UE 网格，下排是 UE 的高清 PNG 与高斯。048 机位逐帧以 1920 × 1920 采集，再用相同裁切并排。高斯沿用原来的 48 帧模型。','Top row: Houdini reference and UE mesh with updated refraction. Bottom row: UE HD billboard and splats. Each frame was captured at 1920 × 1920 from camera 048 and cropped identically. The splats use the original 48 models.'),loop:true},
+      {id:'water-eight',name:t('8 帧实验 · 水面反光','8-frame study · Crest highlights'),caption:t('第 24–31 帧往返播放。从左到右对照 Houdini、已交付高斯和借助水面几何修正的实验结果。','Frames 24–31 play back and forth. From left to right: Houdini, the delivered splats and an experimental fit guided by the simulated surface.'),loop:true},
+      {id:'water-eight-detail',name:t('8 帧实验 · 原尺寸细节','8-frame study · Native detail'),caption:t('同一组 8 帧的等比例局部。沿着浪脊比较三幅画面里分开的小亮斑。','A 1:1 crop of the same eight frames. Follow individual highlights along the crest across all three versions.'),loop:true},
+      {id:'water',name:t('早期测量 · 三路录屏','Earlier timings · Three-way recording'),caption:t('从左到右是网格、高斯与 PNG。左上是早期 640 × 640 的独立测量，右侧是三路同屏时的实时读数。','Mesh, splats and PNG from left to right. The upper-left figures are the earlier separate 640 × 640 timings. The live counters at right cover the combined scene.'),stats:true}
+    ]
+  };
+}
 
 function gaussianRecordings(){
   return `<section class="chapter-player gs-recordings" id="smoke-capture" data-paper-stop aria-labelledby="gs-record-title">
@@ -55,10 +75,8 @@ function gaussianRecordings(){
         <button type="button" data-record-medium="smoke">${t('烟雾','Smoke')}</button>
         <button type="button" data-record-medium="water">${t('水体','Water')}</button>
       </div></div>
-    <div class="gs-record-options"><label data-record-routes>${t('烟雾表示','Smoke representation')}
-      <select><option value="gs">Gaussian · Niagara</option><option value="vdb">VDB · SVT</option><option value="png">${t('PNG 贴片','PNG billboard')}</option></select></label>
-      <span data-water-order>${t('从左到右　网格 / 高斯 / PNG 贴片','Left to right　Mesh / Splats / PNG billboard')}</span>
-      <button type="button" data-record-zoom>${t('放大实时读数','Enlarge live stats')}</button>
+    <div class="gs-record-options"><label data-record-routes>${t('选择回放','Choose a recording')} <select></select></label>
+      <button type="button" data-record-zoom>${t('放大性能读数','Enlarge performance stats')}</button>
     </div>
     <div class="gs-record-player"><div class="gs-record-screen"><video playsinline muted preload="metadata"></video></div>
       <div class="gs-record-transport"><button type="button" data-record-play></button>
@@ -71,17 +89,23 @@ function gaussianRecordings(){
       ${[[0,40],[12,80],[24,120]].map(([time,d])=>`<button type="button" data-record-jump="${time}">${d} m</button>`).join('')}
     </div>
     <p class="gs-caption" data-record-caption></p>
+    <div class="paper-overview-links" data-record-stills hidden>
+      <a href="${siteAsset('gaussian/water-f1071-resolution.png')}" target="_blank" rel="noopener">${t('第 1071 帧 · PNG 三档分辨率','Frame 1071 · Three PNG resolutions')} ↗</a>
+      <a href="${siteAsset('gaussian/water-f1071-transmission.png')}" target="_blank" rel="noopener">${t('第 1071 帧 · 网格透光对照','Frame 1071 · Mesh transmission test')} ↗</a>
+    </div>
   </section>`;
 }
 
 function wireGaussianRecordings(section){
-  const state=gsRecording, find=s=>section.querySelector(s);
+  const state=gsRecording, films=gaussianFilms(), find=s=>section.querySelector(s);
   const video=find('video'), screen=find('.gs-record-screen'), timeline=find('input'), play=find('[data-record-play]');
   const route=find('select'), zoom=find('[data-record-zoom]'), error=find('[data-record-error]');
   const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
   let pendingTime=null;
   const time=()=>pendingTime??video.currentTime;
-  const duration=()=>state.medium==='smoke'?30:24;
+  const clip=()=>films[state.medium].find(f=>f.id===state.selected[state.medium]);
+  const timeKey=()=>clip().distance?'smoke-distance':clip().id;
+  const duration=()=>Number.isFinite(video.duration)?video.duration:0;
   function transport(){
     const position=Math.min(duration(),time());
     timeline.value=position;timeline.setAttribute('aria-valuetext',clock(position));
@@ -96,36 +120,39 @@ function wireGaussianRecordings(section){
   }
   function resume(){video.play().catch(()=>transport())}
   function load(playing){
-    const smoke=state.medium==='smoke', key=smoke?state.route:'water';
-    const path=archiveAsset('studies/unreal-replays/'+key);
+    const film=clip(), path=archiveAsset('studies/unreal-replays/'+film.id);
     section.dataset.recording=state.medium;
+    section.dataset.clip=film.id;
     section.querySelectorAll('[data-record-medium]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.recordMedium===state.medium)));
-    zoom.setAttribute('aria-pressed',String(state.zoom));screen.classList.toggle('gs-record-zoomed',state.zoom);
-    find('[data-record-routes]').hidden=find('[data-record-distance]').hidden=!smoke;
-    find('[data-water-order]').hidden=smoke;route.value=state.route;
-    find('[data-record-caption]').textContent=smoke
-      ?t('32 帧烟雾循环回放，相机从 40 米退到 120 米。切换表示会停留在相同的录屏时间，右侧数字是各次录制时 Unreal 的实时读数。','A 32-frame smoke loop plays as the camera moves from 40 to 120 metres. Switching representations keeps the same point in each recording. The counters on the right were recorded live in Unreal.')
-      :t('048 机位的 48 帧水面每两秒循环一次。左上角是每种表示单独运行时的测量，右侧是三路同屏时的实时 FPS 和帧耗时。','The 48 water frames at camera 048 repeat every two seconds. The upper-left figures come from timing each version separately. The live FPS and frame times on the right cover the combined view.');
-    video.setAttribute('aria-label',smoke?t('Unreal 烟雾实录','Unreal smoke recording')+' · '+route.selectedOptions[0].textContent:t('Unreal 水体三路对照实录','Unreal water comparison recording'));
+    zoom.hidden=!film.stats;
+    zoom.setAttribute('aria-pressed',String(state.zoom));screen.classList.toggle('gs-record-zoomed',Boolean(film.stats&&state.zoom));
+    find('[data-record-distance]').hidden=!film.distance;
+    find('[data-record-stills]').hidden=film.id!=='water-hd';
+    route.replaceChildren(...films[state.medium].map(f=>new Option(f.name,f.id)));route.value=film.id;
+    find('[data-record-caption]').textContent=film.caption;
+    video.setAttribute('aria-label',film.name);video.loop=Boolean(film.loop);
     error.hidden=true;find('[data-record-file]').href=path+'.mp4';
     video.poster=path+'.webp';video.src=path+'.mp4';video.load();
-    timeline.max=duration();seek(state.times[state.medium]);if(playing)resume();
+    pendingTime=state.times[timeKey()]??0;timeline.max=0;transport();if(playing)resume();
   }
   function change(medium,key){
     const playing=!video.paused&&!video.ended;
-    state.times[state.medium]=time();state.medium=medium;state.route=key;
+    state.times[timeKey()]=time();state.medium=medium;state.selected[medium]=key;
     load(playing);
   }
   section.querySelectorAll('[data-record-medium]').forEach(b=>b.onclick=()=>{
-    if(b.dataset.recordMedium!==state.medium)change(b.dataset.recordMedium,state.route);
+    if(b.dataset.recordMedium!==state.medium)change(b.dataset.recordMedium,state.selected[b.dataset.recordMedium]);
   });
-  route.onchange=()=>change('smoke',route.value);
+  route.onchange=()=>change(state.medium,route.value);
   zoom.onclick=()=>{state.zoom=!state.zoom;zoom.setAttribute('aria-pressed',String(state.zoom));screen.classList.toggle('gs-record-zoomed',state.zoom)};
   section.querySelectorAll('[data-record-jump]').forEach(b=>b.onclick=()=>seek(Number(b.dataset.recordJump)));
   play.onclick=()=>{if(video.paused)resume();else video.pause()};
   video.onclick=play.onclick;
   timeline.oninput=()=>seek(Number(timeline.value));
-  video.onloadedmetadata=()=>{if(pendingTime!==null)seek(pendingTime)};
+  video.onloadedmetadata=()=>{
+    section.style.setProperty('--record-aspect',video.videoWidth/video.videoHeight);
+    timeline.max=duration();if(pendingTime!==null)seek(Math.min(duration(),pendingTime));
+  };
   video.ontimeupdate=video.onplay=video.onpause=video.onended=transport;
   video.onerror=()=>{error.hidden=false;transport()};
   const player=find('.gs-record-player'),full=find('[data-record-full]');
@@ -140,7 +167,7 @@ function wireGaussianRecordings(section){
   return ()=>{
     const rect=player.getBoundingClientRect();
     state.top=rect.bottom>65&&rect.top<innerHeight?rect.top:null;
-    state.times[state.medium]=time();state.playing=!video.paused&&!video.ended;
+    state.times[timeKey()]=time();state.playing=!video.paused&&!video.ended;
     video.onloadedmetadata=video.ontimeupdate=video.onplay=video.onpause=video.onended=video.onerror=null;
     video.pause();
   };
@@ -159,12 +186,12 @@ function gaussianIntro(project){
     <div class="gs-intro-studies">
       <section><div class="gs-intro-thumb"><img src="${siteAsset('gaussian/first-fit-f1175-c00-fit.webp')}" alt=""></div>
         <div><h2>${t('烟雾','Smoke')}</h2>
-        <p>${t('我先用 30 个机位的渲染拟合一帧烟雾。这里从 c00 对照第 1175 帧的参考与拟合，文末另有团队 32 帧回放的画质与计时。','I fitted one smoke frame from 30 rendered views. Compare frame 1175 at c00 with my first fit here. The findings below cover the team’s separate 32-frame replay.')}</p>
+        <p>${t('我先用 30 个机位拟合一帧烟雾。新版从 030 机位同步回放 48 帧 VDB、PNG 和高斯，也能从 R012 看固定贴片换视角后的偏移。','I first fitted a single smoke frame from 30 views. The new replay compares 48 frames of VDB, billboards and splats from camera 030. At R012 you can see how the fixed billboard shifts when the view changes.')}</p>
         <a data-fixed-view data-astro-reload href="${studyURL}&amp;media=smoke#gs-compare">${t('看烟雾实验','Explore smoke')} <span aria-hidden="true">→</span></a></div>
       </section>
       <section><div class="gs-intro-thumb gs-intro-water"><img src="${siteAsset('gaussian/water-ref.webp')}" alt=""></div>
         <div><h2>${t('水体','Water')}</h2>
-        <p>${t('这个两秒镜头里，网格每帧占用的 GPU 时间少于高斯，中位数分别为 0.797 和 1.518 ms。PNG 贴片最省时，为 0.420 ms。','In this two-second shot, the mesh took less GPU time per frame than splats. The medians were 0.797 and 1.518 ms. The PNG billboard was fastest at 0.420 ms.')}</p>
+        <p>${t('我从同一机位重新渲染了 48 张高清水面贴片，也调整了网格材质的折射和吸收。沿着一道浪脊，能看到哪些反光在高斯回放里变柔。','I re-rendered all 48 billboards at higher resolution and adjusted refraction and absorption in the mesh material. Follow one crest to see which highlights soften in the splat replay.')}</p>
         <a data-fixed-view data-astro-reload href="${studyURL}&amp;media=water&amp;waterFrame=1071#gs-compare">${t('看水体实验','Explore water')} <span aria-hidden="true">→</span></a></div>
       </section>
     </div>
@@ -229,7 +256,7 @@ function gaussianPipeline(){
       action:t('烟雾在 Unreal 里回放体积、高斯和贴片。水体的三路是网格、高斯和贴片，按同一帧号在 048 机位循环两秒。先对上时间和视角，再观察轮廓和高光。','Replay the smoke as a volume, splats and a billboard in Unreal. For water, loop the mesh, splats and billboard for two seconds from camera 048. Match the time and viewpoint before inspecting silhouettes and highlights.'),
       input:t('模拟参考、高斯序列和按机位渲染的 PNG','Simulation reference, splat sequence and camera-specific PNGs'),
       output:t('可以在同一视角检查的三路回放','Three render variants to inspect from a matched view'),
-      picture:'studies/unreal-replays/water.webp',caption:t('Unreal 水体实录，从左往右是网格、高斯和 PNG 贴片。','Water in Unreal, with mesh, splats and PNG billboard from left to right.')
+      picture:'studies/unreal-replays/water-hd.webp',caption:t('048 机位四路对照。上排是 Houdini 参考和 UE 网格，下排是 UE 的 PNG 贴片和高斯。','Camera 048. Houdini reference and UE mesh above, UE billboard and splats below.')
     },
     {
       name:t('对照与测量','Compare & measure'),title:t('分开读画质和 GPU 耗时','Read image quality and GPU time separately'),
@@ -328,9 +355,9 @@ function wireGaussianCase(lab) {
   };
   let previewCamera = null, playback = null;
   let disposed=false, detailFrame=null, detailTimer=null;
-  // Each photo contains both native crops. Keep the atlas visible while scrubbing or decoding.
+  // One on-demand sheet holds the matching mesh, GS and billboard crops.
   function syncWaterDetail(){
-    if(!compact||!siteBuild)return;
+    if(!siteBuild)return;
     const frame=!disposed&&gsState.medium==='water'&&gsState.view==='detail'&&playback===null?1048+gsState.frame:null;
     if(frame===detailFrame)return;
     detailFrame=frame;
@@ -347,8 +374,9 @@ function wireGaussianCase(lab) {
       left.append(img);right.append(img.cloneNode());
     },100);
   }
-  function leftLabel(key){
+  function leftLabel(key,camera=gsState.camera){
     if(gsState.medium==='water')return t('水面网格','Water mesh');
+    if(gsHdCameras.includes(camera))return t('Houdini 参考','Houdini reference');
     return key==='gradePair'?t('原色高斯','Original splats'):t('VDB 体积','VDB volume');
   }
   function paintFocus(){
@@ -385,14 +413,26 @@ function wireGaussianCase(lab) {
   }
   function paintPlates() {
     const smoke=gsState.medium==='smoke', camera=previewCamera||gsState.camera;
-    const right=smoke?gsState.smoke:gsState.water;
+    const hd=smoke&&gsHdCameras.includes(camera);
+    const options=hd?[['raw',t('高斯','Splats')],['vdb','VDB'],['png',t('PNG 贴片','PNG billboard')]]:choices[gsState.medium];
+    const chosen=smoke?gsState.smoke:gsState.water;
+    const right=options.some(([key])=>key===chosen)?chosen:options[0][0];
     // Matched crops of the c00 reference and fitted render from smoke-first.webp.
     // The lab's v004.4 single-frame fit uses shot 1175 (cache 1223).
     const firstFit=smoke&&camera==='c00';
-    if(layer)layer.parentElement.hidden=firstFit;
+    if(layer){
+      layer.parentElement.hidden=firstFit;
+      const group=hd?'hd':gsState.medium;
+      if(layer.dataset.group!==group){
+        layer.replaceChildren(...options.map(([key,label])=>new Option(leftLabel(key)+' / '+label,key)));
+        layer.dataset.group=group;
+      }
+      layer.value=right;
+    }
+    plates.dataset.waterPass=gsState.water;
     const gradedPair=smoke&&!firstFit&&right==='gradePair';
     const names=gradedPair?['raw','grade']:['ref',right];
-    const labels=firstFit?[t('体积参考','Volume reference'),t('首次拟合','First fit')]:[leftLabel(right),choices[gsState.medium].find(([key])=>key===right)[1]];
+    const labels=firstFit?[t('体积参考','Volume reference'),t('首次拟合','First fit')]:[leftLabel(right,camera),options.find(([key])=>key===right)[1]];
     ['left','right'].forEach((side,i)=>{
       const name=names[i], img=find('[data-gs-image="'+side+'"]');
       const stem=smoke?'smoke-'+camera+'-':'water-';
@@ -417,6 +457,9 @@ function wireGaussianCase(lab) {
     if(compact)caption=smoke?t('三个机位拍摄同一团烟雾。拖动对照可查看调色前后薄烟边缘的明暗。','Three cameras show the same plume. Wipe between the original and graded splats to inspect the wispy edges.'):t('机位 048 · 24 fps。停在一处反光，拖动对照可比较同帧的网格与高斯水面。','Camera 048 · 24 fps. Pause on a reflection and wipe between the mesh and splats at the same frame.');
     if(compact&&!smoke&&gsState.view==='detail')caption=t('移动取景框，再拖动分隔线。左边网格上的细碎反光，在右边的高斯拟合中更柔和。','Move the crop, then drag the divider. The fine highlights on the mesh at left are softer in the Gaussian fit at right.');
     if(firstFit)caption=t('第 1175 帧 · c00。用同一机位的体积参考，检查首次拟合保留了多少半透明烟边。','Frame 1175 · c00. Compare the translucent edge of my first fit with the Houdini volume from the same camera.');
+    if(hd)caption=camera==='R012'
+      ?t('第 24 帧 · R012 测试机位 · 1920 × 1080。从这个角度看烟团边缘，也能看到固定在 030 机位的贴片随视角产生的偏移。','Frame 24 · R012 test camera · 1920 × 1080. Inspect the plume edge from this angle. The billboard was made for camera 030, so its position shifts in this view.')
+      :t('第 24 帧 · 030 机位 · 1920 × 1080。Houdini 参考和三种 Unreal 表示共用相机与显示变换。','Frame 24 · Camera 030 · 1920 × 1080. The Houdini reference and three Unreal representations share the same camera and display transform.');
     find('[data-gs-caption]').textContent=caption;
   }
   function playLabel() {
@@ -440,8 +483,6 @@ function wireGaussianCase(lab) {
     find('[data-gs-transport]').hidden=smoke;
     if(!compact){
       find('[data-gs-timing]').hidden=smoke;
-      layer.replaceChildren(...choices[mode].map(([key,label])=>new Option(leftLabel(key)+' / '+label,key)));
-      layer.value=gsState[mode];
     }
     paintPlates();paintFrame();paintView();playLabel();
   }
