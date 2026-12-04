@@ -11,6 +11,9 @@ for (const [path, names] of [
     await expect(robot).toBeInViewport();
     await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0.15);
     await expect(robot).toHaveClass(/is-playing/);
+    const pixelsPerMaterial = await video.evaluate(v => v.videoWidth / 3);
+    expect(pixelsPerMaterial).toBe(isMobile ? 896 : 1280);
+    expect(await video.evaluate(v => v.videoHeight)).toBe(pixelsPerMaterial);
     const figure = await robot.boundingBox();
     const caption = await robot.locator('figcaption').boundingBox();
     expect(caption.y).toBeGreaterThan(figure.y + figure.height * 0.85);

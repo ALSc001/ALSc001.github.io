@@ -1,16 +1,19 @@
 ---
 import EntryText from './EntryText.astro';
 const { base } = Astro.props;
+const narrow = '(max-width: 900px)';
+const autoplay = '(prefers-reduced-motion: no-preference)';
 ---
 <figure class="home-robot" data-glb={base+'robots/tan685.glb'} data-glb-small={base+'robots/tan685_m.glb'}>
   <div class="home-robot-stage">
     <div class="home-robot-frame">
       <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset={base+'robots/tan685-looks-still.webp'} />
-        <img class="robot-strip" src={base+'robots/tan685-arrival.webp'} data-motion={base+'robots/tan685-arrival.webp'} width="600" height="200" fetchpriority="high" alt="" />
+        <source media="(prefers-reduced-motion: reduce)" srcset={base+'robots/tan685-still-hd.webp'} />
+        <img class="robot-strip" src={base+'robots/tan685-arrival-hq.webp'} data-motion={base+'robots/tan685-arrival-hq.webp'} width="1536" height="512" fetchpriority="high" alt="" />
       </picture>
       <video class="robot-strip" autoplay muted playsinline loop preload="auto" aria-hidden="true" disablepictureinpicture>
-        <source media="(prefers-reduced-motion: no-preference)" src={base+'robots/tan685-looks.mp4'} type="video/mp4" />
+        <source media={narrow+' and '+autoplay} data-viewport={narrow} src={base+'robots/tan685-looks-896.mp4'} type="video/mp4" />
+        <source media={autoplay} src={base+'robots/tan685-looks-1280.mp4'} type="video/mp4" />
       </video>
       <canvas aria-label="探685 · F1160" role="img"></canvas>
     </div>
