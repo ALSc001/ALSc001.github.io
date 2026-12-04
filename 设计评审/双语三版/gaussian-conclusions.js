@@ -33,7 +33,7 @@ function gaussianConclusionStudy(smoke){
     reference:t('Houdini 水面参考','Houdini surface reference'),settingLabel:t('GPU 统计量','GPU statistic'),
     settings:[t('中位数','Median'),'P95'], statistic:t('GPU 帧耗时','GPU frame time'), scale:2,
     qualityScope:t('画面均为机位 048 的第 1071 帧，使用相同裁切。可以沿着同一道浪脊，比较细小反光的形状。','All images use the same crop at frame 1071 from camera 048. Follow one crest to compare the shape of its narrow highlights.'),
-    timingScope:t('640 × 640 · 每条路线独立运行四轮，共 1,536 个样本。中位数给出典型耗时，P95 表示 95% 的样本耗时在该值及以下。','640 × 640 · Four separate runs per route, 1,536 samples per route. The median describes a typical frame. At P95, 95% of samples took that long or less.'),
+    timingScope:t('画面采用新版高清采集。这里的计时来自早期 640 × 640 基准，每条路线独立运行四轮，共 1,536 个样本。高清版尚未重新计时。','The plates use the new HD captures. These timings come from the earlier 640 × 640 benchmark, with four runs and 1,536 samples per route. HD timings are still pending.'),
     routes:[
       {key:'mesh',name:t('水面网格','Water mesh'),times:gsTimings.ref,
        observation:t('看靠近左侧的亮纹。网格保留了浪面几何，亮纹在 Unreal 的灯光下变得更亮、更宽。','Look at the bright streaks on the left. The mesh retains the surface geometry, and Unreal lighting makes the highlights brighter and broader.')},

@@ -1,5 +1,40 @@
 import { test, expect } from '@playwright/test';
 
+for (const lang of ['en','zh']) {
+  test('HD smoke and water recordings play, seek and show matched plates in '+lang, async ({page,isMobile}) => {
+    const press=el=>isMobile?el.tap():el.click();
+    await page.goto('/projects/gaussian-media'+(lang==='zh'?'-zh':'')+'.html#smoke-capture');
+    const section=page.locator('#smoke-capture'), video=section.locator('video');
+    const timeline=section.getByRole('slider'), choice=section.getByRole('combobox');
+    for(const [id,seconds] of [['smoke-hd',2],['smoke-hd-stats',16],['smoke-hd-gs',2],['water-hd',2],['water-eight',3.5],['water-eight-detail',3.5]]){
+      if(id==='water-hd')await press(section.locator('[data-record-medium="water"]'));
+      await choice.selectOption(id);
+      await expect(video).toHaveAttribute('src',new RegExp(id+'\\.mp4$'));
+      await expect(timeline).toHaveAttribute('max',String(seconds));
+      await timeline.fill('0.5');
+      await press(section.locator('[data-record-play]'));
+      await expect.poll(()=>video.evaluate(el=>el.currentTime)).toBeGreaterThan(0.55);
+      await press(section.locator('[data-record-play]'));
+      expect(await video.evaluate(el=>el.paused)).toBe(true);
+    }
+    const lab=page.locator('#gs-compare');
+    await press(lab.locator('[data-gs-medium="smoke"]'));
+    for(const camera of ['030-HD','R012']){
+      await press(lab.locator('[data-gs-camera="'+camera+'"]'));
+      await lab.locator('[data-gs-layer]').selectOption('vdb');
+      const plate=lab.locator('[data-gs-image="right"]');
+      await expect(plate).toHaveAttribute('src',new RegExp(camera+'-vdb\\.webp$'));
+      await expect.poll(()=>plate.evaluate(el=>el.naturalWidth)).toBe(1920);
+    }
+    await press(lab.locator('[data-gs-medium="water"]'));
+    await lab.locator('[data-gs-layer]').selectOption('png');
+    await press(lab.locator('[data-gs-view="detail"]'));
+    await lab.locator('[data-gs-frame]').fill('1071');
+    await expect(lab.locator('.gs-water-native').last()).toHaveAttribute('src',/1071\.webp$/);
+    await expect(lab.locator('.gs-plates')).toHaveAttribute('data-water-pass','png');
+  });
+}
+
 test('the water cover loads native crops only for a paused detail and restores older links', async ({page}) => {
   const frames=[];
   page.on('request',request=>{if(request.url().includes('/gaussian/water-detail/'))frames.push(request.url())});
