@@ -11,7 +11,7 @@ const { base } = Astro.props;
     <div class="home-robot-looks" role="group" aria-label="Render look" data-i="0">
       <span class="look-fill" aria-hidden="true"></span><span class="look-thumb" aria-hidden="true"></span>
       <button type="button" data-look="color" aria-pressed="true">
-        <svg viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="look-color-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0a15a" /><stop offset=".55" stop-color="#9a6a46" /><stop offset="1" stop-color="#4d6a8c" /></linearGradient></defs><circle cx="6" cy="6" r="4.6" fill="url(#look-color-g)" /></svg>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><circle class="look-dot" cx="6" cy="6" r="4.6" /><circle cx="4.6" cy="4.5" r="1.4" fill="#fff" opacity=".35" /></svg>
         <span class="look-tip"><EntryText zh="彩色" en="Color" /></span>
       </button>
       <button type="button" data-look="clay" aria-pressed="false">
@@ -119,6 +119,7 @@ const { base } = Astro.props;
   .home-robot-looks[data-i="0"] button:nth-of-type(n+2):hover, .home-robot-looks[data-i="1"] button:nth-of-type(3):hover { color: #fff }
   .home-robot-looks button svg { width: 10px; height: 10px; display: block }
   .home-robot-looks button[aria-pressed="true"] svg[fill="none"], .home-robot-looks button[aria-pressed="true"] circle[fill="currentColor"] { color: #4a4b55 }
+  .look-dot { fill: var(--blue, #153ccd) }   /* the site's dark blue */
   /* the look's name, shown to the left of its icon on hover and keyboard focus */
   .look-tip { position: absolute; right: calc(100% + 8px); top: 50%; transform: translate(4px, -50%); white-space: nowrap; padding: 4px 8px; border-radius: 999px;
     font: 11px/1 var(--serif); letter-spacing: .02em; color: #3a3b44; background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 .5px rgba(60, 62, 72, .2), 0 4px 10px -6px rgba(30, 30, 50, .3);
