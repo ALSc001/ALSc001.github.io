@@ -14,7 +14,6 @@ const VIEW_AZ = 28, VIEW_EL = 10, VIEW_K = 1.45;   // the framing confirmed on t
 export function mountRobot(host, { glb, small = false, onReady } = {}) {
   const canvas = host.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -27,7 +26,9 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
 
   function frameCamera() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;   // the canvas may leave room beside it for the look switch
-    renderer.setSize(w, h, false); camera.aspect = w / h;
+    // Give a tapped model the same detail budget as its movie on high-density screens.
+    const ratio = Math.min(devicePixelRatio || 1, (small ? 896 : 1280) / Math.max(w, h));
+    renderer.setDrawingBufferSize(w, h, ratio); camera.aspect = w / h;
     if (size) {
       // same view as the review loops; narrow stages back the camera off so the arms and the roaming stay in frame
       const k = VIEW_K / Math.min(1, camera.aspect), a = VIEW_AZ * Math.PI / 180, e = VIEW_EL * Math.PI / 180, r = size.length() * k;

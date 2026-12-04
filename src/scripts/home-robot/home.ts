@@ -123,7 +123,11 @@ export function mountHomeRobot(host: HTMLElement) {
       poster.src = source.srcset;
     } else {
       poster.src = poster.dataset.motion!;
-      if (!video.currentSrc && motion.matches) video.src = video.querySelector('source')!.src;
+      if (!video.currentSrc && motion.matches) {
+        const sources = Array.from(video.querySelectorAll('source'));
+        const selected = sources.find(s => !s.dataset.viewport || matchMedia(s.dataset.viewport).matches);
+        if (selected) video.src = selected.src;
+      }
       playMovie();
     }
     host.classList.toggle('robot-paused', pinned && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
