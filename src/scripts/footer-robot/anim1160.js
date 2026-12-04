@@ -23,10 +23,13 @@ class Spring3 {
   step(dt) { return V(this.s[0].step(dt), this.s[1].step(dt), this.s[2].step(dt)); }
 }
 
+// card: walk under one of the cards above the strip, then jump and touch it (skipped when the page has none there)
 export const LOOP = [
-  { kind: 'walk', to: 0.6 }, { kind: 'guard', dur: 3.2 }, { kind: 'scan', dur: 4.2 },
-  { kind: 'walk', to: -0.6 }, { kind: 'kneel', dur: 4.0 },
+  { kind: 'walk', to: 0.6 }, { kind: 'guard', dur: 3.6 }, { kind: 'scan', dur: 4.2 },
+  { kind: 'walk', card: true }, { kind: 'jump' },
+  { kind: 'walk', to: -0.6, sneak: true }, { kind: 'kneel', dur: 5.4 },
   { kind: 'walk', to: 0.05 }, { kind: 'check', dur: 3.4 },
+  { kind: 'walk', to: 0.45 }, { kind: 'squat', dur: 4.6 },
   { kind: 'walk', to: -0.3 }, { kind: 'port', dur: 3.4 },
 ];
 
@@ -154,23 +157,84 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     footFix[sd] = new THREE.Quaternion().setFromAxisAngle(Y, -Math.atan2(e.x - a.x, e.z - a.z) + sg * 0.1);   // rest foot -> straight ahead, toes a little out
     ankleQ0[sd] = wq(B['Ankle_' + sd]);
   }
+  // take a knee: the right foot steps back and rolls up over its toes so the knee lands under the hip; the left foot
+  // steps forward so its shin stands upright. The spots are solved from the leg lengths, so nothing slides.
+  const TUCK = 1.25;
+  const kneelOff = (() => {
+    const hipK = V(0, hipY0 - kneelDrop, restW.Root_M.z - 0.04 * K), kneeZ = hipK.z - 0.05 * K;
+    const ankY = ankleH * Math.cos(TUCK) + LTOE * Math.sin(TUCK);
+    const ankZ = kneeZ - Math.sqrt(Math.max(0, shin * shin - (ankY - kneeR) ** 2));
+    const zR = ankZ - LTOE - (ankleH * Math.sin(TUCK) - LTOE * Math.cos(TUCK));
+    const zL = hipK.z + Math.sqrt(Math.max(0, thigh * thigh - (hipK.y - (ankleH + shin * 0.98)) ** 2));
+    return { R: V(stanceOff.R.x, 0, zR), L: V(stanceOff.L.x + 0.02 * K, 0, zL) };
+  })();
+  // squat: feet a little wider, toes out; hips sink down and back, knees track over the toes
+  const squatOff = { R: V(stanceOff.R.x * 1.6, 0, stanceOff.R.z), L: V(stanceOff.L.x * 1.6, 0, stanceOff.L.z) };
+  const SQ_DROP = 0.4 * K;
 
   // walking: one cycle = two steps; each foot swings for SW of the cycle
-  const CYCLE = 1.2, SW = 0.38, VWALK = 1.3 * K;
+  const CYCLE = 1.2, SW = 0.38, VWALK = 1.3 * K, BOB = 0.032 * K;   // bob: peak to peak, ~1.4% of the height (people ~3%)
   const SWING0 = { R: 0, L: 0.5 };
 
   // ---- state ----
   const S = { yaw: new Spring(1.0, 9), v: new Spring(0, 14), twist: new Spring(0, 30), crouch: new Spring(0.04 * K, 18), kneel: new Spring(0, 12),
     shift: new Spring(0, 10), roll: new Spring(0, 24), lhW: new Spring(0, 30), hy: new Spring(0, 40), hp: new Spring(0, 40), laser: new Spring(0, 22),
+    squat: new Spring(0, 9), reach: new Spring(0, 16), hitch: new Spring(0, 30),
     G: new Spring3(POSE.low.G, 20), D: new Spring3(POSE.low.D, 22) };
   let bx = 0, bz = 0, dirSign = 1, phase = 0, walking = false, step = 0, stepT0 = 0, salute = -10, lastT = null;
-  let feet = null;
+  let feet = null, cardSel = null, jump = null, cardTurn = 0;
   const lastMuzzleL = muzzle0.clone();
-  const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), laser: 0, locked: false };
+  const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), laser: 0, locked: false, touch: null };
 
   const ground = () => V(bx, 0, bz);
-  const spot = (sd, yaw) => ground().add(rotY(stanceOff[sd], yaw));
+  const spot = (sd, yaw, off = stanceOff) => ground().add(rotY(off[sd], yaw));
   function placeFeet() { const y = S.yaw.x; feet = {}; for (const [sd] of SIDES) feet[sd] = { p: spot(sd, y), yaw: y, sw: null }; }
+
+  // jump and touch a card: turn to face out, crouch (anticipation), drive up off the toes, hang at the top with the free
+  // hand on the card's lower edge, land toes first and take it in the knees (deeper for a higher jump), stand back up
+  const GJ = 16 * K, T_ANT = 0.5, T_PUSH = 0.14, T_LAND = 0.22, T_REC = 0.85, DJ = 0.3 * K;
+  function jumpFrame(t, c, ci, pose) {
+    pose.facing = 0.2 * dirSign; pose.rifle = 'low'; pose.headY = 0; pose.headP = 0.05;
+    const J = { air: 0, drop: 0.05 * K, lean: 0, pitch: 0, tuck: 0, reachW: 0, hand: V(), touchNow: false, busy: false, done: false };
+    if (!jump) jump = {};
+    if (jump.ts == null) {
+      if (!c) { J.done = true; return J; }
+      const still = !feet.R.sw && !feet.L.sw && Math.abs(S.yaw.x - pose.facing) < 0.06 && S.v.x < 0.03 * K;
+      if (!still) return J;
+      // plan from where the body stands: the touch point above the left shoulder, and the height that puts the hand there
+      const sh = restW.Shoulder_L, yw = robot.rotation.y, zs = sh.z + 0.12 * K;
+      const shW = robot.localToWorld(sh.clone());
+      const wx = clamp(shW.x, c.x0 + 0.12, c.x1 - 0.12);
+      const a = (wx - robot.position.x - zs * Math.sin(yw)) / Math.cos(yw);
+      const ly = robot.worldToLocal(V(wx, c.y, 0)).y;
+      const reach = 0.95 * armL, d = Math.hypot(a - sh.x, zs - sh.z);
+      const need = ly - sh.y - Math.sqrt(Math.max(0, reach * reach - d * d));
+      Object.assign(jump, { ts: t, H: clamp(need, 0.2 * K, 1.9 * K), ok: need <= 1.9 * K, hand: V(a, ly, zs), world: V(wx, c.y, 0), card: ci });
+      jump.T = 2 * Math.sqrt(2 * jump.H / GJ);
+      jump.DL = (0.14 + 0.1 * jump.H / (1.2 * K)) * K;
+    }
+    const { H, T, DL } = jump, u = t - jump.ts, t2 = T_ANT + T_PUSH, t3 = t2 + T, t4 = t3 + T_LAND, t5 = t4 + T_REC;
+    J.busy = true; J.hand = jump.hand; J.world = jump.world; J.card = jump.card;
+    pose.headP = u < t3 ? -0.3 : 0.1 * (1 - smooth((u - t3) / T_REC));
+    if (u < T_ANT) {                                   // anticipation: sink, lean in
+      const w = smooth(u / T_ANT); J.drop = lerp(0.05 * K, DJ, w); J.lean = 0.22 * w;
+    } else if (u < t2) {                               // drive: legs extend, heels come up
+      const w = smooth((u - T_ANT) / T_PUSH); J.drop = lerp(DJ, -0.03 * K, w); J.pitch = 0.55 * w; J.lean = 0.22 * (1 - w);
+    } else if (u < t3) {                               // flight: a parabola; knees tuck a little at the top
+      const f = (u - t2) / T; J.air = 4 * H * f * (1 - f); J.drop = -0.03 * K; J.pitch = lerp(0.55, 0.3, f);
+      J.tuck = 0.1 * K * Math.sin(Math.PI * f); J.lean = -0.04;
+      J.touchNow = jump.ok && f >= 0.5 && !jump.touched;
+      if (J.touchNow) jump.touched = true;
+    } else if (u < t4) {                               // landing: toes first, then the knees give
+      const w = (u - t3) / T_LAND; J.drop = lerp(-0.03 * K, DL, 1 - (1 - w) * (1 - w)); J.pitch = 0.3 * (1 - smooth(w / 0.35)); J.lean = 0.16 * w;
+    } else {                                           // recover
+      const w = smooth((u - t4) / T_REC); J.drop = lerp(DL, 0.05 * K, w); J.lean = 0.16 * (1 - w);
+      if (u >= t5) J.done = true;
+    }
+    // the free hand: off the rifle as the legs drive, up through the flight, back on the rifle after the landing
+    J.reachW = u < T_ANT - 0.05 ? 0 : u < t2 + 0.3 * T ? smooth((u - T_ANT + 0.05) / (T_PUSH + 0.3 * T + 0.05)) : u < t2 + 0.8 * T ? 1 : 1 - smooth((u - t2 - 0.8 * T) / (0.2 * T + T_LAND + 0.35));
+    return J;
+  }
 
   function frame(t, dt, env = {}) {
     const halfW = env.halfW ?? api.halfW;
@@ -179,24 +243,44 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
     // ---- what to do now ----
     const saluting = t - salute < 2.2, locking = !saluting && env.lockTarget;
-    const pose = { rifle: 'low', target: null, facing: null, crouch: 0.045, kneel: 0, shift: 0, roll: 0, lh: null, headY: null, headP: null, walk: false };
-    let label;
+    const pose = { rifle: 'low', target: null, facing: null, crouch: 0.05, kneel: false, squat: false, shift: 0, roll: 0, lh: null, headY: null, headP: null,
+      walk: false, sneak: false, feet: null, reach: null, hitch: 0, lean: 0 };
+    const cards = env.cards || [];
+    const lim = Math.max(0, halfW - 0.7);
+    api.touch = null;
+    let label, J = null;
     if (saluting) {
       label = 'salute'; const q = (t - salute) / 2.2;
       pose.rifle = q < 0.8 ? 'present' : 'low'; pose.facing = 0.2 * dirSign; pose.headY = 0; pose.headP = q > 0.25 && q < 0.6 ? 0.22 : 0;
     } else if (locking) {
       label = 'lock'; pose.rifle = 'aim'; pose.target = env.lockTarget.clone(); pose.crouch = 0.07;
     } else {
-      const st = LOOP[step]; label = st.kind;
+      let st = LOOP[step];
+      // the card steps need a card above the strip, within reach of the walkway
+      const reachable = cards.map((c, i) => [c, i]).filter(([c]) => c.x1 > -lim + 0.2 && c.x0 < lim - 0.2);
+      if ((st.card || st.kind === 'jump') && !reachable.length && !jump) { step = (step + (st.card ? 2 : 1)) % LOOP.length; stepT0 = t; st = LOOP[step]; }
+      label = st.sneak ? 'sneak' : st.kind;
       if (st.kind === 'walk') {
-        const goal = st.to * Math.max(0, halfW - 1.0); dirSign = goal > bx ? 1 : -1; pose.walk = true;
-        pose.facing = dirSign * (Math.PI / 2 - 0.5); pose.crouch = 0.06; pose.headY = 0; pose.headP = 0.05;
+        let goal;
+        if (st.card) {
+          if (cardSel == null || !cards[cardSel]) { const r = reachable[cardTurn++ % reachable.length]; cardSel = r[1]; }
+          const c = cards[cardSel]; goal = clamp((c.x0 + c.x1) / 2, Math.max(-lim, c.x0 + 0.3), Math.min(lim, c.x1 - 0.3));
+        } else goal = st.to * Math.max(0, halfW - 1.0);
+        dirSign = goal > bx ? 1 : -1; pose.walk = true; pose.sneak = !!st.sneak;
+        pose.facing = dirSign * (Math.PI / 2 - 0.5); pose.crouch = st.sneak ? 0.15 : 0.06; pose.headY = 0; pose.headP = st.sneak ? 0.02 : 0.05;
+        if (st.sneak) { pose.rifle = 'ready'; pose.lean = 0.12; }
         if (Math.abs(goal - bx) < 0.12 * K) { step = (step + 1) % LOOP.length; stepT0 = t; pose.walk = false; }
+      } else if (st.kind === 'jump') {
+        if (cardSel == null || !cards[cardSel]) cardSel = (reachable.find(([c]) => bx > c.x0 && bx < c.x1) || reachable[0] || [null, null])[1];
+        J = jumpFrame(t, cards[cardSel], cardSel, pose);
+        if (J.done) { step = (step + 1) % LOOP.length; stepT0 = t; jump = null; cardSel = null; }
       } else {
         const p = clamp((t - stepT0) / st.dur, 0, 1), io = smooth(clamp(Math.min(p / 0.15, (1 - p) / 0.15), 0, 1));
         if (st.kind === 'guard') {
+          // weight shifts from foot to foot, a look around, and once a hitch of the rifle back into the hands
           pose.facing = 0.45 * dirSign; pose.shift = Math.sin(p * Math.PI * 2) * io;
           pose.headY = 0.45 * Math.sin(p * Math.PI * 2 + 0.4) * io; pose.headP = 0.05;
+          pose.hitch = p > 0.62 && p < 0.7 ? 1 : 0;
         } else if (st.kind === 'scan') {
           // sweep the laser along two lines of text: across one way, then back along the next line
           const sp = clamp((p - 0.12) / 0.78, 0, 1), li = sp < 0.5 ? 0 : 1, sx = smooth(li ? (sp - 0.5) * 2 : sp * 2);
@@ -208,8 +292,19 @@ export function createPatrol({ root, robot, height = 1.95 }) {
             pose.target = V(tx, (env.scanLines || [-1.15, -1.75])[li], 1.6);
           }
         } else if (st.kind === 'kneel') {
-          pose.rifle = io > 0.2 ? 'kneel' : 'low'; pose.kneel = io; pose.headY = 0; pose.headP = 0.08;
-          pose.facing = dirSign * (Math.PI / 2 - 0.6);
+          // step back, settle, lower onto the knee; rise, then step the feet home
+          pose.facing = dirSign * (Math.PI / 2 - 0.6); pose.crouch = 0;
+          const down = p > 0.04 && p < 0.8;
+          pose.kneel = down; pose.feet = down || S.kneel.x > 0.03 ? kneelOff : null;
+          pose.rifle = S.kneel.x > 0.35 ? 'kneel' : 'low'; pose.headY = 0; pose.headP = 0.08;
+        } else if (st.kind === 'squat') {
+          // crouch down to look at something on the floor and touch it with the free hand
+          pose.facing = 0.35 * dirSign; pose.crouch = 0.04;
+          const down = p > 0.04 && p < 0.8;
+          pose.squat = down; pose.feet = down || S.squat.x > 0.03 ? squatOff : null;
+          pose.rifle = S.squat.x > 0.2 ? 'port' : 'low';
+          pose.headY = 0.1 * dirSign; pose.headP = S.squat.x > 0.5 && p < 0.78 ? 0.5 : 0.05;
+          pose.reach = S.squat.x > 0.8 && p > 0.32 && p < 0.62 ? 'ground' : null;
         } else if (st.kind === 'check') {
           pose.rifle = io > 0.1 ? 'check' : 'low'; pose.roll = POSE.check.roll * io;
           pose.headY = 0.55 * io; pose.headP = 0.35 * io; pose.facing = dirSign * 0.6;
@@ -232,18 +327,23 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       yawGoal = clamp(want, -1.3, 1.3);
       twistGoal = clamp(want - S.yaw.x, -0.45, 0.45);
     }
+    const rawYaw = yawGoal;
+    if (!walking && !J?.air) {
+      const fm = ((feet.R.sw ? feet.R.sw.toYaw : feet.R.yaw) + (feet.L.sw ? feet.L.sw.toYaw : feet.L.yaw)) / 2;
+      yawGoal = clamp(yawGoal, fm - 0.4, fm + 0.4);
+    }
     S.yaw.to = yawGoal; const yaw = S.yaw.step(dt);
     S.twist.to = twistGoal; S.twist.step(dt);
 
     // ---- travel: along the facing direction in the ground frame ----
-    walking = pose.walk && Math.abs(yaw - (pose.facing ?? yaw)) < 0.35 && S.kneel.x < 0.1;
-    S.v.to = walking ? VWALK : 0; const v = Math.max(0, S.v.step(dt)), walkW = clamp(v / VWALK, 0, 1);
+    walking = pose.walk && Math.abs(yaw - (pose.facing ?? yaw)) < 0.35 && S.kneel.x < 0.1 && S.squat.x < 0.1;
+    const cyc = pose.sneak ? 1.4 : CYCLE, VW = pose.sneak ? 0.55 * VWALK : VWALK;
+    S.v.to = walking ? VW : 0; const v = Math.max(0, S.v.step(dt)), walkW = clamp(v / VW, 0, 1);
     const fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
     bx += fwd.x * v * dt; bz += fwd.z * v * dt;
-    const lim = Math.max(0, halfW - 0.7);
     if (Math.abs(bx) > lim) bx = clamp(bx, -lim, lim);
     const prevPhase = phase;
-    if (walking || feet.R.sw?.walk || feet.L.sw?.walk) phase = (phase + dt / CYCLE) % 1;
+    if (walking || feet.R.sw?.walk || feet.L.sw?.walk) phase = (phase + dt / cyc) % 1;
 
     // ---- foot planner ----
     const inWin = (ph, sd) => (ph - SWING0[sd] + 1) % 1 < SW;
@@ -254,11 +354,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         if (!inWin(phase, sd) || u < f.sw.u) { f.p.copy(f.sw.to); f.yaw = f.sw.toYaw; f.sw = null; continue; }
         f.sw.u = u;
         // land ahead of the hip by half the distance the body covers during the stance
-        const remain = (1 - u) * SW * CYCLE, d = v * (1 - SW) * CYCLE / 2;
+        const remain = (1 - u) * SW * cyc, d = v * (1 - SW) * cyc / 2;
         f.sw.to = ground().addScaledVector(fwd, v * remain + d).add(rotY(stanceOff[sd], yaw)); f.sw.to.y = 0; f.sw.toYaw = yaw;
       } else if (f.sw) {
         f.sw.u = clamp((t - f.sw.t0) / f.sw.dur, 0, 1);
-        f.sw.to = spot(sd, yaw); f.sw.toYaw = yaw;
         if (f.sw.u >= 1) { f.p.copy(f.sw.to); f.yaw = f.sw.toYaw; f.sw = null; }
       } else if (walking && inWin(phase, sd) && (!inWin(prevPhase, sd) || (phase - SWING0[sd] + 1) % 1 < 0.6 * SW)) {
         // a foot caught planted inside its swing window (walk just started) steps now, over what is left of the window
@@ -266,56 +365,83 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         f.sw = { walk: true, from: f.p.clone(), fromYaw: f.yaw, to: f.p.clone(), toYaw: yaw, u: u0, u0 };
       }
     }
-    // standing: re-plant a foot that is out of place (after a stop, a turn, or a kneel)
-    if (!walking && !feet.R.sw && !feet.L.sw && pose.kneel < 0.05 && S.kneel.x < 0.05) {
+    // standing: re-plant a foot that is out of place (after a stop, for a turn, a kneel or a squat). A turn is taken in
+    // steps of at most ~0.55 rad, the foot on the turning side first, so the legs never cross.
+    const stepYaw = clamp(rawYaw, yaw - 0.55, yaw + 0.55), turnDir = Math.sign(rawYaw - yaw);
+    const want = sd => spot(sd, stepYaw, pose.feet || stanceOff);
+    // the next foot may lift once the stepping one is mostly down, so a pair of steps flows
+    const late = sd => !feet[sd].sw || (!feet[sd].sw.walk && feet[sd].sw.u > 0.6);
+    if (!walking && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && S.kneel.x < 0.03 && S.squat.x < 0.03) {
       let worst = null, we = 0;
-      for (const [sd] of SIDES) {
-        const f = feet[sd], e = f.p.distanceTo(spot(sd, yaw)) / (0.09 * K) + Math.abs(f.yaw - yaw) / 0.4;
-        if (e > 1 && e > we) { we = e; worst = sd; }
+      for (const [sd, sg] of SIDES) {
+        if (feet[sd].sw) continue;
+        const f = feet[sd], e = f.p.distanceTo(want(sd)) / (0.08 * K) + Math.abs(f.yaw - stepYaw) / 0.35;
+        const pri = e + (sg * turnDir > 0 ? 0.6 : 0);
+        if (e > 1 && pri > we) { we = pri; worst = sd; }
       }
-      if (worst) { const f = feet[worst]; f.sw = { walk: false, from: f.p.clone(), fromYaw: f.yaw, to: spot(worst, yaw), toYaw: yaw, u: 0, t0: t, dur: 0.34 }; }
+      if (worst) {
+        const f = feet[worst], to = want(worst), far = f.p.distanceTo(to) > 0.3 * K;
+        f.sw = { walk: false, from: f.p.clone(), fromYaw: f.yaw, to, toYaw: stepYaw, u: 0, t0: t, dur: far ? 0.5 : 0.4 };
+      }
     }
+    // settled: both feet on (or nearly on) their spots; kneel and squat may begin as the last foot comes down
+    const settled = ['R', 'L'].every(sd => feet[sd].sw ? !feet[sd].sw.walk && feet[sd].sw.u > 0.7 && feet[sd].sw.to.distanceTo(want(sd)) < 0.1 * K
+      : feet[sd].p.distanceTo(want(sd)) < 0.1 * K);
 
     // ---- pose springs ----
-    for (const k of ['kneel', 'shift', 'roll']) { S[k].to = pose[k]; S[k].step(dt); }
+    for (const k of ['shift', 'roll', 'hitch']) { S[k].to = pose[k]; S[k].step(dt); }
+    // kneel and squat start only once the feet stand where they need to be
+    S.kneel.to = pose.kneel && settled ? 1 : 0; S.kneel.step(dt);
+    S.squat.to = pose.squat && settled ? 1 : 0; S.squat.step(dt);
+    S.reach.to = pose.reach ? 1 : 0; S.reach.step(dt);
     S.crouch.to = pose.crouch * K; S.crouch.step(dt);
-    const kneel = S.kneel.x;
+    if (J) { S.crouch.x = S.crouch.to = J.drop; S.crouch.v = 0; }
+    const kneel = clamp(S.kneel.x, 0, 1), sq = clamp(S.squat.x, 0, 1), air = J ? J.air : 0;
     robot.position.x = bx; robot.position.z = 0; robot.rotation.y = yaw; robot.updateMatrixWorld(true);
     api.x = bx;
 
     // ---- pelvis and spine ----
     const ph = phase * Math.PI * 2;
-    // weight: each heel strike sinks the body (knees take the load), then it rises over the standing leg
+    // weight: the body is lowest just after each heel strike, while the front knee takes the load, and highest as it
+    // passes over the standing foot. A smooth wave (no jolt), small for a robot this heavy, as in human gait data.
     const sStep = (((phase - SW) % 0.5) + 0.5) % 0.5 / 0.5;                            // 0 at a heel strike, 1 at the next
-    const impact = Math.exp(-(((sStep - 0.13) / 0.1) ** 2));
-    const bob = walkW * K * (0.045 * impact - 0.018 * (1 - Math.cos(2 * Math.PI * sStep)) / 2);
-    const sway = -0.04 * K * walkW * Math.sin(ph - (SW + 0.2) * Math.PI * 2);         // over the standing foot
-    const pelvisYaw = 0.1 * walkW * Math.cos(ph - SW * Math.PI * 2);                  // the swinging leg's hip comes forward
-    const hipDrop = 0.06 * walkW * Math.sin(ph - (SW + 0.2) * Math.PI * 2);           // the swing side's hip drops
-    const shiftX = S.shift.x * 0.045 * K;
-    moveW(B.Root_M, V(sway + shiftX, -(S.crouch.x + kneel * kneelDrop + bob), -kneel * 0.04 * K));
-    rotW(B.Root_M, eul(0.05 * walkW, pelvisYaw, hipDrop - S.shift.x * 0.04));
-    // the upper body is carried: it nods forward a little on each impact and counters the hips, so the rifle stays level
-    rotW(B.Spine1_M, eul(0.09 * walkW + 0.05 * walkW * impact + kneel * 0.12, -pelvisYaw, -hipDrop * 0.7 + S.shift.x * 0.03));
-    rotW(B.Chest_M, eul(0.03 * walkW, S.twist.x, -hipDrop * 0.3));
+    const low = (1 + Math.cos(2 * Math.PI * (sStep - 0.12))) / 2;                      // 1 at the lowest point
+    const bob = walkW * BOB * low;
+    const sway = -0.03 * K * walkW * Math.sin(ph - (SW + 0.2) * Math.PI * 2);         // over the standing foot
+    const pelvisYaw = 0.08 * walkW * Math.cos(ph - SW * Math.PI * 2);                 // the swinging leg's hip comes forward
+    const hipDrop = 0.05 * walkW * Math.sin(ph - (SW + 0.2) * Math.PI * 2);           // the swing side's hip drops
+    // a standing step: the weight moves over the other foot first
+    let stepShift = 0;
+    for (const [sd, sg] of SIDES) if (feet[sd].sw && !feet[sd].sw.walk) stepShift += -sg * 0.035 * K * Math.sin(Math.PI * clamp(feet[sd].sw.u * 1.15, 0, 1));
+    const shiftX = S.shift.x * 0.045 * K + stepShift;
+    moveW(B.Root_M, V(sway + shiftX, -(S.crouch.x + kneel * kneelDrop + bob + sq * SQ_DROP) + air, -kneel * 0.04 * K - sq * 0.13 * K));
+    rotW(B.Root_M, eul(0.05 * walkW + sq * 0.3, pelvisYaw, hipDrop - S.shift.x * 0.04));
+    // the upper body is carried level: it counters the hips, so the rifle and head stay steady
+    const lean = 0.08 * walkW + 0.012 * walkW * low + kneel * 0.1 + sq * 0.22 + pose.lean + (J ? J.lean : 0);
+    rotW(B.Spine1_M, eul(lean, -pelvisYaw, -hipDrop * 0.7 + S.shift.x * 0.03));
+    rotW(B.Chest_M, eul(0.03 * walkW + sq * 0.08, S.twist.x, -hipDrop * 0.3));
 
     // ---- rifle ----
     const chestQ = wq(B.Chest_M), chestP = toRobot(B.Chest_M);
     const dQc = chestQ.clone().multiply(restChestQ.clone().invert());
     const carry = p => p.clone().sub(restW.Chest_M).applyQuaternion(dQc).add(chestP);
     const P = POSE[pose.rifle] || POSE.low;
-    const Gt = carry(P.G);
-    let Dt = P.D.clone().applyQuaternion(dQc);
+    // the rifle's springs work in the chest's frame: the hands carry it with the body (no lag on a jump or a kneel),
+    // and only changes of grip ease in
+    const dQi = dQc.clone().invert();
+    const Gl = P.G.clone().add(V(0, 0.05 * K * S.hitch.x, 0.02 * K * S.hitch.x));
+    let Dl = P.D.clone();
     if (pose.target) {
       const tl = robot.worldToLocal(pose.target.clone());
-      Dt = tl.sub(lastMuzzleL).normalize();
+      let Dt = tl.sub(lastMuzzleL).normalize();
       // keep it a shoulder shot: limit how far the barrel strays from the chest's aiming direction
       const base = POSE.aim.D.clone().applyQuaternion(dQc), thb = Math.atan2(base.x, base.z);
       let dth = Math.atan2(Dt.x, Dt.z) - thb; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
       Dt = dirOf(thb + clamp(dth, -0.5, 0.5), clamp(Math.asin(clamp(Dt.y, -1, 1)), -0.85, 0.6));
+      Dl = Dt.applyQuaternion(dQi);
     }
-    S.G.set(Gt); S.D.set(Dt);
-    const G = S.G.step(dt), D = S.D.step(dt).normalize();
+    S.G.set(Gl); S.D.set(Dl);
+    const G = carry(S.G.step(dt)), D = S.D.step(dt).normalize().applyQuaternion(dQc).normalize();
     const T = Y.clone().lerp(V(0, 0, 1), smooth(clamp((Math.abs(D.y) - 0.6) / 0.35, 0, 1)));
     T.addScaledVector(D, -T.dot(D)).normalize();
     T.applyAxisAngle(D, S.roll.x);
@@ -324,14 +450,25 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const handle = G.clone().add(offL.clone().multiplyScalar(0.3).add(V(0, 0.07 * K, 0.02 * K * Math.max(0, Math.sin(t * 8)))).applyQuaternion(Rq));
     S.lhW.to = pose.lh ? 1 : 0; S.lhW.step(dt);
     let handL = gripL.lerp(handle, clamp(S.lhW.x, 0, 1));
+    // the free hand: to the floor in a squat, up to the card in a jump
+    const reachW = J ? J.reachW : clamp(S.reach.x, 0, 1);
+    const reachT = J ? J.hand : V(stanceOff.L.x * 0.4, 0.07 * K, restW.Root_M.z + 0.5 * K);
     for (const [sh, len, isL] of [[B.Shoulder_L, armL, true], [B.Shoulder_R, armR, false]]) {
+      if (isL && reachW > 0.01) continue;
       const sp = toRobot(sh), h = isL ? handL : G, d = h.distanceTo(sp), m = 0.92 * len;
       if (d > m) { const pull = sp.sub(h).normalize().multiplyScalar(d - m); G.add(pull); handL = handL.clone().add(pull); }
     }
     ik2(B.Shoulder_R, B.Elbow_R, B.Wrist_R, G, V(-0.6, -0.8, -0.2));
     setW(B.Wrist_R, Rq.clone().multiply(wristRQ0));
-    ik2(B.Shoulder_L, B.Elbow_L, B.Wrist_L, handL, V(0.4, -0.9, 0));
-    setW(B.Wrist_L, Rq.clone().multiply(wristLQ0));
+    // the hand travels out to the side and around, never through the head
+    if (reachW > 0.01) handL = handL.clone().lerp(reachT, smooth(reachW)).add(V(0.32 * K * Math.sin(Math.PI * reachW), 0, 0.1 * K * Math.sin(Math.PI * reachW)));
+    ik2(B.Shoulder_L, B.Elbow_L, B.Wrist_L, handL, reachW > 0.01 ? V(0.6, -0.3, -0.5) : V(0.4, -0.9, 0));
+    const followL = wq(B.Wrist_L);
+    setW(B.Wrist_L, Rq.clone().multiply(wristLQ0).slerp(followL, smooth(reachW)));
+    if (J && J.touchNow) {
+      const hw = robot.localToWorld(toRobot(B.Wrist_L));
+      api.touch = { i: J.card, x: J.world.x, y: J.world.y, miss: +hw.distanceTo(J.world).toFixed(3) };
+    }
     const muzzleL = robot.worldToLocal(B.Wrist_R.localToWorld(muzzleInWrist.clone()));
     lastMuzzleL.copy(muzzleL);
 
@@ -357,7 +494,9 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       if (f.sw) {
         const u = f.sw.walk ? clamp((f.sw.u - f.sw.u0) / (1 - f.sw.u0), 0, 1) : f.sw.u, e = smooth(u);
         gp = f.sw.from.clone().lerp(f.sw.to, e); fy = lerp(f.sw.fromYaw, f.sw.toYaw, e);
-        lift = Math.sin(Math.PI * u) * (f.sw.walk ? 0.11 : 0.06) * K;
+        // the foot clears the floor early in the swing (knee bends first), then reaches out and sets down
+        lift = Math.sin(Math.PI * Math.pow(u, 0.75)) * (f.sw.walk ? (pose.sneak ? 0.08 : 0.1) : 0.06) * K;
+        gp.add(rotY(V(sg * (f.sw.walk ? 0.012 : 0.04) * K * Math.sin(Math.PI * u), 0, 0), fy));   // around the other foot
         if (f.sw.walk) pitch = walkW * (u < 0.3 ? lerp(0.5, -0.1, smooth(u / 0.3)) : lerp(-0.1, -0.3, smooth((u - 0.3) / 0.7)));
         else pitch = -0.15 * Math.sin(Math.PI * u);
       } else {
@@ -371,16 +510,15 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       const loc = rotY(gp.sub(G0), -yaw);                // foot ground point, robot space
       const ff = V(Math.sin(rel), 0, Math.cos(rel)), lat = Y.clone().cross(ff).normalize();
       // the kneeling foot tucks its toes: it rolls up over the toes, so they stay on the floor
-      const tuck = sd === 'R' ? 1.25 * kneel : 0, pt = pitch * (1 - kneel) + tuck;
+      const tuck = sd === 'R' ? TUCK * kneel : 0;
+      let pt = pitch * (1 - kneel) + tuck;
+      if (J) pt = J.pitch;
       const pv = loc.clone().addScaledVector(ff, pt > 0 ? LTOE : -LHEEL);
       const ank = loc.clone().add(V(0, ankleH, 0)).sub(pv).applyAxisAngle(lat, pt).add(pv);
-      ank.y += lift;
-      // kneel: right knee down under the hip with the shin flat behind it and the toes tucked; left shin upright ahead
-      const hip = toRobot(B['Hip_' + sd]);
-      const kT = sd === 'R' ? V(hip.x, footLen * 0.75, hip.z - 0.04 * height - shin * 0.95) : V(hip.x + 0.02 * height, ankleH, hip.z + thigh * 0.95);
-      const T2 = ank.lerp(kT, kneel);
-      const pole = ff.clone().add(V(sg * 0.12, sd === 'L' ? 0.3 * kneel : 0, 0));
-      ik2(B['Hip_' + sd], B['Knee_' + sd], B['Ankle_' + sd], T2, pole);
+      ank.y += lift + air + (J ? J.tuck : 0);
+      // knees point where the toes point; in a squat they open out over the toes
+      const pole = ff.clone().add(lat.clone().multiplyScalar(sg * (0.12 + 0.6 * sq)));
+      ik2(B['Hip_' + sd], B['Knee_' + sd], B['Ankle_' + sd], ank, pole);
       setW(B['Ankle_' + sd], new THREE.Quaternion().setFromAxisAngle(Y, rel).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), pt))
         .multiply(footFix[sd]).multiply(ankleQ0[sd]));
       // toes stay on the ground while the heel lifts
@@ -404,8 +542,8 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   };
   api.at = (t, dt, env) => frame(t, dt, env);
   api.salute = t => { salute = t; };
-  api.goto = (i, t, at = 0) => { step = i; stepT0 = t; bx = at; bz = 0; feet = null; };
-  api.reset = () => { bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; };
+  api.goto = (i, t, at = 0) => { step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; };
+  api.reset = () => { bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; };
   // reach check for the carry poses: hand distance / arm length, right and left (over 1 = the hand cannot reach)
   api.reach = () => Object.fromEntries(Object.entries(POSE).map(([k, p]) => {
     const T = Y.clone().lerp(V(0, 0, 1), smooth(clamp((Math.abs(p.D.y) - 0.6) / 0.35, 0, 1))); T.addScaledVector(p.D, -T.dot(p.D)).normalize();
