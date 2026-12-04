@@ -23,6 +23,23 @@ class Spring3 {
   step(dt) { return V(this.s[0].step(dt), this.s[1].step(dt), this.s[2].step(dt)); }
 }
 
+// Gait tables measured from Mixamo motion capture ("Rifle Walk", "Rifle Crouch Walk"), by mxtable.py.
+// Lengths are fractions of the leg length, angles in radians. Phase 0 = the right foot leaves the floor.
+// swing (u = 0 toe-off .. 1 heel down): e = share of the step covered, lat = out from the body, lift = ankle
+// height above the foot model (toe or heel pivot), pitch = foot pitch (+ heel up). stance: pitch from heel strike to toe-off.
+// body (over the cycle): hy = hip height above the ankle line; sway, pelvis pp/py/pr and chest cp/cy/cr about their means.
+const GAIT = {
+  walk: {"land":0.3511,"cyc":1.3,"v":1.3443,"sw":0.5,"l0":0.4872,"ankleH":0.0982,"ltoe":0.1204,"swing":{"e":[0.0,0.012,0.068,0.135,0.195,0.26,0.346,0.453,0.567,0.682,0.792,0.889,0.958,0.99,0.997,1.0,1.0],"lat":[0.0,0.002,0.007,0.014,0.025,0.039,0.048,0.052,0.047,0.036,0.026,0.019,0.013,0.009,0.004,0.001,0.0],"lift":[0.002,0.024,0.071,0.118,0.132,0.121,0.098,0.074,0.056,0.055,0.052,0.053,0.054,0.041,0.021,0.009,0.003],"pitch":[0.565,0.785,0.634,0.538,0.646,0.768,0.737,0.532,0.304,0.09,-0.127,-0.359,-0.516,-0.53,-0.401,-0.253,-0.108]},"stance":[-0.108,-0.023,-0.003,-0.002,-0.001,-0.001,-0.001,-0.001,-0.001,-0.0,0.002,0.011,0.046,0.119,0.261,0.513,0.812],"body":{"hy":[0.913,0.914,0.925,0.944,0.959,0.965,0.964,0.957,0.945,0.931,0.922,0.922,0.928,0.938,0.945,0.955,0.97,0.98,0.983,0.979,0.968,0.954,0.938,0.924,0.913],"sway":[0.007,0.018,0.026,0.029,0.03,0.029,0.028,0.026,0.023,0.019,0.012,0.002,-0.008,-0.016,-0.024,-0.03,-0.033,-0.032,-0.028,-0.025,-0.023,-0.017,-0.01,-0.002,0.007],"pp":[0.021,0.012,0.004,-0.006,-0.009,-0.004,0.003,0.011,0.015,0.016,0.015,0.005,-0.009,-0.021,-0.032,-0.035,-0.03,-0.018,-0.007,0.004,0.009,0.014,0.019,0.022,0.021],"py":[-0.112,-0.11,-0.099,-0.076,-0.046,-0.013,0.01,0.022,0.037,0.064,0.092,0.107,0.111,0.104,0.093,0.072,0.038,0.01,-0.008,-0.02,-0.041,-0.062,-0.08,-0.097,-0.112],"pr":[0.041,0.054,0.062,0.051,0.033,0.016,0.004,-0.0,0.005,0.009,0.001,-0.018,-0.035,-0.042,-0.052,-0.054,-0.044,-0.027,-0.014,-0.006,-0.007,-0.003,0.006,0.02,0.041],"cp":[-0.022,-0.015,-0.011,-0.009,-0.004,0.004,0.011,0.014,0.008,-0.002,-0.006,-0.007,-0.005,-0.002,0.003,0.01,0.018,0.022,0.023,0.02,0.003,-0.011,-0.018,-0.023,-0.022],"cy":[0.054,0.041,0.023,0.007,-0.013,-0.029,-0.026,-0.029,-0.035,-0.03,-0.025,-0.026,-0.025,-0.02,-0.014,-0.008,-0.003,-0.001,0.005,0.006,0.015,0.031,0.046,0.056,0.054],"cr":[-0.029,-0.027,-0.021,-0.012,-0.003,0.003,0.006,0.007,0.007,0.012,0.019,0.024,0.026,0.024,0.021,0.013,0.001,-0.004,-0.005,-0.008,-0.01,-0.011,-0.014,-0.02,-0.029]}},
+  sneak: {"land":0.4281,"cyc":1.9667,"v":0.6873,"sw":0.3983,"l0":0.5085,"ankleH":0.0982,"ltoe":0.1204,"swing":{"e":[0.0,0.011,0.034,0.066,0.106,0.17,0.252,0.339,0.44,0.561,0.679,0.779,0.862,0.928,0.97,0.988,1.0],"lat":[0.0,0.011,0.026,0.039,0.047,0.053,0.058,0.063,0.065,0.066,0.062,0.054,0.044,0.033,0.021,0.01,0.0],"lift":[0.001,0.009,0.023,0.038,0.051,0.057,0.055,0.047,0.037,0.032,0.025,0.026,0.029,0.025,0.016,0.007,0.002],"pitch":[0.369,0.563,0.687,0.767,0.838,0.79,0.669,0.578,0.482,0.27,0.079,-0.069,-0.186,-0.274,-0.313,-0.272,-0.196]},"stance":[-0.196,-0.084,-0.038,-0.005,-0.001,-0.001,-0.001,-0.0,0.001,0.002,0.004,0.007,0.019,0.045,0.086,0.223,0.512],"body":{"hy":[0.812,0.816,0.822,0.831,0.84,0.848,0.851,0.848,0.84,0.831,0.826,0.823,0.822,0.828,0.838,0.85,0.861,0.863,0.855,0.842,0.828,0.818,0.813,0.811,0.812],"sway":[0.006,0.012,0.018,0.022,0.025,0.026,0.024,0.022,0.019,0.016,0.011,0.004,-0.003,-0.007,-0.011,-0.014,-0.019,-0.027,-0.029,-0.029,-0.027,-0.022,-0.014,-0.004,0.006],"pp":[-0.017,-0.013,-0.006,0.001,0.01,0.022,0.032,0.034,0.027,0.017,0.008,-0.001,-0.008,-0.012,-0.012,-0.009,-0.007,-0.003,-0.004,-0.007,-0.01,-0.012,-0.014,-0.016,-0.017],"py":[-0.068,-0.088,-0.103,-0.112,-0.111,-0.081,-0.043,-0.015,0.008,0.029,0.049,0.067,0.08,0.083,0.073,0.056,0.044,0.052,0.049,0.042,0.03,0.013,-0.012,-0.041,-0.068],"pr":[0.03,0.015,-0.003,-0.023,-0.038,-0.038,-0.035,-0.036,-0.036,-0.03,-0.025,-0.025,-0.025,-0.019,-0.011,-0.002,0.011,0.028,0.038,0.045,0.048,0.048,0.044,0.038,0.03],"cp":[-0.022,-0.014,-0.006,0.002,0.01,0.017,0.022,0.023,0.018,0.012,0.008,0.005,0.003,0.003,0.005,0.008,0.012,0.012,0.002,-0.01,-0.023,-0.031,-0.031,-0.028,-0.022],"cy":[-0.004,-0.018,-0.031,-0.042,-0.05,-0.048,-0.04,-0.033,-0.025,-0.016,-0.009,-0.006,-0.002,0.004,0.013,0.023,0.033,0.044,0.047,0.046,0.043,0.036,0.024,0.011,-0.004],"cr":[0.006,0.007,0.007,0.006,0.004,-0.0,-0.004,-0.006,-0.004,-0.001,0.002,0.006,0.009,0.009,0.006,0.001,-0.005,-0.012,-0.013,-0.011,-0.007,-0.003,-0.0,0.003,0.006]}},
+};
+// Taking a knee, measured from Mixamo motion capture ("Rifle Stand To Kneel", "Rifle Kneel Idle", "Rifle Kneel To Stand"),
+// by mxclip.py, at 15 fps. Each row (positions relative to the planted left foot, / leg length; angles in rad):
+// hip centre x y z, right ankle x y z, left lift, left pitch, right knee x y z, left knee x y z,
+// pelvis pitch yaw roll and chest (relative to the pelvis) pitch yaw roll, both from the standing start.
+const KNEEL = {"down":[[-0.203,1.068,-0.14,-0.291,0.098,-0.286,-0.0,0.0,-0.32,0.566,-0.107,-0.05,0.597,-0.002,-0.0,0.0,0.0,-0.0,0.0,-0.0],[-0.179,1.064,-0.146,-0.274,0.117,-0.346,-0.0,-0.0,-0.317,0.566,-0.129,-0.035,0.597,0.03,0.062,-0.064,-0.05,0.036,-0.051,0.026],[-0.156,1.06,-0.152,-0.257,0.136,-0.411,-0.0,-0.0,-0.31,0.568,-0.162,-0.019,0.596,0.051,0.121,-0.13,-0.103,0.074,-0.1,0.047],[-0.134,1.054,-0.161,-0.229,0.16,-0.493,-0.0,0.0,-0.294,0.566,-0.207,-0.01,0.595,0.066,0.172,-0.175,-0.144,0.125,-0.15,0.052],[-0.118,1.033,-0.182,-0.194,0.189,-0.587,-0.0,-0.0,-0.277,0.547,-0.247,-0.013,0.592,0.084,0.207,-0.182,-0.153,0.178,-0.2,0.032],[-0.113,0.982,-0.221,-0.181,0.204,-0.659,-0.0,0.0,-0.283,0.495,-0.265,-0.021,0.587,0.109,0.222,-0.163,-0.134,0.217,-0.24,-0.004],[-0.111,0.924,-0.264,-0.181,0.202,-0.703,-0.0,-0.0,-0.293,0.436,-0.274,-0.026,0.583,0.122,0.23,-0.142,-0.109,0.251,-0.277,-0.043],[-0.113,0.846,-0.301,-0.183,0.193,-0.719,-0.0,-0.0,-0.311,0.363,-0.266,-0.03,0.579,0.138,0.232,-0.131,-0.087,0.278,-0.301,-0.074],[-0.116,0.755,-0.334,-0.187,0.19,-0.711,-0.0,0.0,-0.332,0.284,-0.241,-0.034,0.575,0.149,0.231,-0.127,-0.069,0.303,-0.319,-0.1],[-0.12,0.659,-0.362,-0.193,0.191,-0.69,-0.0,-0.0,-0.354,0.208,-0.216,-0.036,0.576,0.147,0.228,-0.128,-0.053,0.325,-0.333,-0.124],[-0.125,0.581,-0.385,-0.198,0.19,-0.668,-0.0,-0.0,-0.376,0.15,-0.201,-0.037,0.58,0.131,0.224,-0.132,-0.039,0.345,-0.344,-0.144],[-0.129,0.509,-0.397,-0.202,0.188,-0.65,-0.0,0.0,-0.403,0.093,-0.201,-0.036,0.584,0.115,0.219,-0.139,-0.032,0.363,-0.353,-0.162],[-0.132,0.438,-0.404,-0.206,0.186,-0.631,-0.0,-0.0,-0.43,0.033,-0.21,-0.041,0.589,0.093,0.215,-0.148,-0.026,0.373,-0.352,-0.17],[-0.135,0.387,-0.409,-0.21,0.183,-0.612,-0.0,-0.0,-0.447,-0.012,-0.216,-0.051,0.592,0.069,0.21,-0.157,-0.022,0.38,-0.354,-0.177],[-0.138,0.363,-0.408,-0.213,0.18,-0.592,-0.0,0.0,-0.459,-0.026,-0.207,-0.055,0.593,0.059,0.206,-0.159,-0.017,0.386,-0.361,-0.182]],"idle":[[-0.139,0.363,-0.408,-0.213,0.18,-0.592,-0.0,0.0,-0.459,-0.026,-0.207,-0.056,0.592,0.059,0.206,-0.159,-0.017,0.386,-0.361,-0.182],[-0.139,0.363,-0.408,-0.214,0.18,-0.592,-0.0,0.0,-0.459,-0.026,-0.207,-0.056,0.592,0.059,0.205,-0.159,-0.017,0.387,-0.361,-0.182],[-0.139,0.363,-0.408,-0.214,0.18,-0.592,-0.0,0.0,-0.459,-0.026,-0.207,-0.057,0.592,0.059,0.205,-0.159,-0.017,0.387,-0.36,-0.183],[-0.139,0.363,-0.408,-0.214,0.181,-0.592,-0.0,-0.0,-0.459,-0.026,-0.207,-0.058,0.592,0.058,0.204,-0.159,-0.017,0.388,-0.36,-0.183],[-0.14,0.364,-0.409,-0.215,0.181,-0.592,-0.0,-0.0,-0.46,-0.025,-0.207,-0.059,0.592,0.058,0.203,-0.159,-0.017,0.389,-0.36,-0.183],[-0.14,0.364,-0.409,-0.215,0.181,-0.592,-0.0,-0.0,-0.46,-0.025,-0.207,-0.06,0.592,0.058,0.203,-0.159,-0.016,0.39,-0.36,-0.183],[-0.14,0.364,-0.409,-0.215,0.181,-0.592,-0.0,-0.0,-0.46,-0.025,-0.207,-0.061,0.592,0.058,0.202,-0.159,-0.016,0.391,-0.36,-0.183],[-0.14,0.364,-0.409,-0.216,0.181,-0.592,-0.0,-0.0,-0.461,-0.025,-0.207,-0.062,0.592,0.058,0.201,-0.16,-0.016,0.392,-0.359,-0.183],[-0.141,0.364,-0.41,-0.216,0.181,-0.592,-0.0,-0.0,-0.461,-0.025,-0.207,-0.063,0.592,0.058,0.201,-0.16,-0.016,0.392,-0.36,-0.184],[-0.141,0.364,-0.41,-0.216,0.181,-0.592,0.0,-0.0,-0.461,-0.024,-0.207,-0.063,0.592,0.058,0.2,-0.16,-0.016,0.393,-0.359,-0.184],[-0.141,0.364,-0.41,-0.216,0.181,-0.592,0.0,-0.0,-0.461,-0.024,-0.207,-0.064,0.592,0.057,0.2,-0.16,-0.015,0.394,-0.359,-0.184],[-0.141,0.364,-0.41,-0.217,0.181,-0.592,0.0,-0.0,-0.462,-0.024,-0.207,-0.064,0.592,0.057,0.199,-0.16,-0.015,0.394,-0.359,-0.184],[-0.141,0.364,-0.41,-0.217,0.181,-0.592,0.0,-0.0,-0.462,-0.024,-0.207,-0.065,0.592,0.057,0.199,-0.16,-0.015,0.395,-0.359,-0.184],[-0.141,0.364,-0.41,-0.217,0.182,-0.592,0.0,-0.0,-0.462,-0.024,-0.207,-0.065,0.592,0.058,0.2,-0.16,-0.015,0.395,-0.359,-0.184],[-0.141,0.364,-0.409,-0.217,0.182,-0.592,0.0,0.0,-0.462,-0.024,-0.207,-0.064,0.592,0.058,0.201,-0.16,-0.015,0.395,-0.36,-0.183],[-0.14,0.364,-0.409,-0.216,0.181,-0.592,0.0,0.0,-0.462,-0.024,-0.207,-0.063,0.592,0.058,0.202,-0.159,-0.015,0.394,-0.36,-0.183],[-0.14,0.364,-0.409,-0.216,0.181,-0.592,0.0,0.0,-0.462,-0.024,-0.207,-0.063,0.592,0.058,0.203,-0.159,-0.015,0.394,-0.36,-0.183],[-0.14,0.364,-0.409,-0.216,0.181,-0.592,0.0,0.0,-0.461,-0.024,-0.207,-0.062,0.592,0.058,0.204,-0.158,-0.015,0.393,-0.361,-0.183],[-0.139,0.364,-0.409,-0.215,0.181,-0.592,0.0,0.0,-0.461,-0.024,-0.207,-0.061,0.592,0.058,0.205,-0.157,-0.015,0.39,-0.362,-0.183],[-0.139,0.364,-0.409,-0.215,0.181,-0.592,0.0,-0.0,-0.46,-0.025,-0.207,-0.06,0.592,0.058,0.205,-0.158,-0.015,0.39,-0.362,-0.183],[-0.139,0.363,-0.408,-0.214,0.181,-0.592,0.0,0.0,-0.46,-0.025,-0.207,-0.059,0.592,0.058,0.204,-0.159,-0.017,0.391,-0.36,-0.183],[-0.138,0.363,-0.408,-0.214,0.18,-0.592,0.0,-0.0,-0.459,-0.025,-0.207,-0.058,0.592,0.058,0.205,-0.158,-0.017,0.389,-0.362,-0.183],[-0.138,0.363,-0.408,-0.214,0.18,-0.592,-0.0,0.0,-0.459,-0.025,-0.207,-0.057,0.592,0.058,0.205,-0.158,-0.017,0.388,-0.363,-0.183],[-0.138,0.363,-0.408,-0.214,0.18,-0.592,-0.0,-0.0,-0.459,-0.025,-0.207,-0.056,0.592,0.059,0.205,-0.159,-0.018,0.388,-0.362,-0.183],[-0.138,0.363,-0.408,-0.213,0.18,-0.592,-0.0,-0.0,-0.459,-0.026,-0.207,-0.055,0.593,0.059,0.206,-0.159,-0.018,0.387,-0.361,-0.182],[-0.138,0.363,-0.408,-0.213,0.18,-0.592,-0.0,-0.0,-0.459,-0.026,-0.207,-0.055,0.593,0.059,0.206,-0.159,-0.018,0.386,-0.361,-0.182]],"up":[[-0.139,0.363,-0.408,-0.213,0.18,-0.592,-0.0,-0.0,-0.459,-0.026,-0.207,-0.056,0.592,0.059,0.206,-0.159,-0.017,0.386,-0.361,-0.182],[-0.133,0.362,-0.394,-0.214,0.18,-0.593,-0.0,-0.0,-0.474,-0.023,-0.216,-0.031,0.593,0.071,0.184,-0.174,-0.056,0.402,-0.329,-0.13],[-0.127,0.364,-0.379,-0.215,0.182,-0.593,-0.0,0.0,-0.49,-0.012,-0.222,-0.01,0.591,0.087,0.163,-0.187,-0.093,0.413,-0.301,-0.079],[-0.118,0.377,-0.355,-0.215,0.182,-0.594,-0.0,0.0,-0.492,0.001,-0.217,-0.008,0.584,0.12,0.153,-0.184,-0.101,0.396,-0.29,-0.065],[-0.101,0.416,-0.319,-0.213,0.183,-0.6,-0.0,0.0,-0.464,0.022,-0.197,-0.019,0.566,0.177,0.157,-0.156,-0.069,0.344,-0.299,-0.099],[-0.089,0.478,-0.286,-0.205,0.183,-0.62,-0.0,-0.0,-0.407,0.046,-0.183,-0.029,0.545,0.225,0.165,-0.119,-0.029,0.283,-0.311,-0.14],[-0.085,0.548,-0.255,-0.2,0.182,-0.638,-0.0,0.0,-0.365,0.09,-0.174,-0.028,0.528,0.256,0.167,-0.083,-0.011,0.235,-0.309,-0.16],[-0.083,0.622,-0.225,-0.195,0.18,-0.655,-0.0,-0.0,-0.336,0.149,-0.175,-0.025,0.518,0.272,0.164,-0.052,-0.02,0.199,-0.289,-0.155],[-0.083,0.698,-0.201,-0.193,0.174,-0.675,-0.0,-0.0,-0.31,0.215,-0.19,-0.025,0.519,0.271,0.16,-0.026,-0.035,0.169,-0.256,-0.139],[-0.085,0.774,-0.186,-0.194,0.167,-0.696,-0.0,-0.0,-0.291,0.287,-0.219,-0.022,0.529,0.254,0.152,-0.01,-0.049,0.146,-0.211,-0.111],[-0.088,0.846,-0.172,-0.195,0.164,-0.705,-0.0,-0.0,-0.273,0.361,-0.251,-0.018,0.543,0.229,0.142,0.002,-0.058,0.127,-0.161,-0.081],[-0.094,0.914,-0.164,-0.204,0.177,-0.676,-0.0,-0.0,-0.27,0.428,-0.248,-0.017,0.56,0.193,0.128,0.006,-0.057,0.115,-0.105,-0.047],[-0.104,0.97,-0.16,-0.224,0.202,-0.609,-0.0,0.0,-0.291,0.48,-0.197,-0.019,0.576,0.15,0.112,0.006,-0.047,0.099,-0.065,-0.028],[-0.119,1.015,-0.156,-0.246,0.219,-0.529,-0.0,-0.0,-0.315,0.525,-0.139,-0.022,0.588,0.103,0.095,0.003,-0.033,0.079,-0.036,-0.018],[-0.143,1.038,-0.151,-0.262,0.205,-0.459,-0.0,-0.0,-0.33,0.547,-0.099,-0.031,0.593,0.072,0.077,0.0,-0.019,0.052,-0.023,-0.017],[-0.169,1.05,-0.146,-0.276,0.164,-0.38,-0.0,0.0,-0.333,0.557,-0.075,-0.041,0.595,0.052,0.059,-0.002,-0.01,0.026,-0.015,-0.015],[-0.187,1.058,-0.141,-0.288,0.118,-0.31,-0.0,0.0,-0.326,0.561,-0.079,-0.047,0.596,0.035,0.042,-0.002,-0.009,0.009,-0.009,-0.008],[-0.196,1.063,-0.14,-0.292,0.098,-0.287,-0.0,-0.0,-0.319,0.562,-0.1,-0.05,0.596,0.019,0.025,-0.001,-0.008,0.003,-0.006,-0.006],[-0.201,1.066,-0.141,-0.292,0.098,-0.286,-0.0,-0.0,-0.32,0.564,-0.105,-0.053,0.596,0.006,0.008,-0.0,-0.003,0.002,-0.003,-0.007]],"ankleH":0.0982};
+// a table sampled evenly over 0..1 (both ends included), read with linear interpolation; wrap for a cycle
+const tab = (a, x, wrap = false) => { x = wrap ? ((x % 1) + 1) % 1 : clamp(x, 0, 1); const f = x * (a.length - 1), i = Math.min(Math.floor(f), a.length - 2); return a[i] + (a[i + 1] - a[i]) * (f - i); };
+
 // card: walk under one of the cards above the strip, then jump and touch it (skipped when the page has none there)
 export const LOOP = [
   { kind: 'walk', to: 0.6 }, { kind: 'guard', dur: 3.6 }, { kind: 'scan', dur: 5.2 },
@@ -180,9 +197,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   const squatOff = { R: V(stanceOff.R.x * 1.6, 0, stanceOff.R.z), L: V(stanceOff.L.x * 1.6, 0, stanceOff.L.z) };
   const SQ_DROP = 0.4 * K;
 
-  // walking: one cycle = two steps; each foot swings for SW of the cycle
-  const CYCLE = 1.2, SW = 0.42, VWALK = 1.3 * K, BOB = 0.032 * K;   // bob: peak to peak, ~1.4% of the height (people ~3%)
-  const SWING0 = { R: 0, L: 0.5 };
+  // walking: one cycle = two steps, timed, spaced and shaped by the motion-capture tables (scaled by leg length)
+  const VWALK = GAIT.walk.v * legL;
+  let gt = GAIT.walk, SW = gt.sw;
+  const SWING0 = { R: 0, L: gt.l0 };
 
   // ---- state ----
   const S = { yaw: new Spring(1.0, 9), v: new Spring(0, 14), twist: new Spring(0, 30), crouch: new Spring(0.01 * K, 18), lift: new Spring(1, 14), kneel: new Spring(0, 12),
@@ -190,6 +208,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     squat: new Spring(0, 9), reach: new Spring(0, 16), hitch: new Spring(0, 30),
     G: new Spring3(POSE.low.G, 20), D: new Spring3(POSE.low.D, 22) };
   let bx = 0, bz = 0, dirSign = 1, phase = 0, walking = false, step = 0, stepT0 = 0, salute = -10, lastT = null;
+  let kc = null, lastHipC = null;   // kc: the captured kneel playing (stage, start time, where it started)
   let feet = null, cardSel = null, jump = null, cardTurn = 0, lastSettled = true, sneakFor = null, sneakGoal = 0, stanceYaw = null, lastDy = 0;
   const lastMuzzleL = muzzle0.clone();
   const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), laser: 0, locked: false, touch: null };
@@ -251,7 +270,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
     // ---- what to do now ----
     const saluting = t - salute < 2.2, locking = !saluting && env.lockTarget;
-    const pose = { rifle: 'low', target: null, facing: null, crouch: 0.01, kneel: false, squat: false, shift: 0, roll: 0, lh: null, headY: null, headP: null,
+    const pose = { kneelClip: null, rifle: 'low', target: null, facing: null, crouch: 0.01, kneel: false, squat: false, shift: 0, roll: 0, lh: null, headY: null, headP: null,
       walk: false, sneak: false, feet: null, reach: null, hitch: 0, lean: 0 };
     const cards = env.cards || [];
     const lim = Math.max(0, halfW - 0.7);
@@ -279,7 +298,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
           goal = sneakGoal;
         } else goal = st.to * Math.max(0, halfW - 1.0);
         dirSign = goal > bx ? 1 : -1; pose.walk = true; pose.sneak = !!st.sneak;
-        pose.facing = dirSign * (Math.PI / 2 - 0.5); pose.crouch = st.sneak ? 0.13 : 0; pose.headY = 0; pose.headP = st.sneak ? 0.02 : 0.05;
+        pose.facing = dirSign * (Math.PI / 2 - 0.5); pose.crouch = 0; pose.headY = 0; pose.headP = st.sneak ? 0.02 : 0.05;
         if (st.sneak) { pose.rifle = 'ready'; pose.lean = 0.12; }
         if (Math.abs(goal - bx) < (S.v.x > 0.5 * VWALK * (st.sneak ? 0.55 : 1) ? 0.36 : 0.12) * K * (st.sneak ? 0.55 : 1)) { step = (step + 1) % LOOP.length; stepT0 = t; pose.walk = false; }
       } else if (st.kind === 'jump') {
@@ -306,10 +325,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
           }
         } else if (st.kind === 'kneel') {
           // step back, settle, lower onto the knee; rise, then step the feet home
-          pose.facing = dirSign * (Math.PI / 2 - 0.6); pose.crouch = 0;
-          const down = p > 0.04 && p < 0.8;
-          pose.kneel = down; pose.feet = down || S.kneel.x > 0.03 ? kneelOff : null;
-          pose.rifle = S.kneel.x > 0.35 ? 'kneel' : 'low'; pose.headY = 0; pose.headP = 0.08;
+          // the captured kneel: the right foot steps back and the knee goes down, a held kneel, then up again
+          pose.facing = dirSign * (Math.PI / 2 - 0.6); pose.crouch = 0; pose.headY = 0; pose.headP = 0.08;
+          pose.kneelClip = p > 0.04 && p < 0.8 ? 'down' : 'up';
+          pose.rifle = kc && kc.w > 0.5 ? 'kneel' : 'low';
         } else if (st.kind === 'squat') {
           // crouch down to look at something on the floor and touch it with the free hand
           pose.facing = 0.55 * dirSign; pose.crouch = 0.04;
@@ -326,7 +345,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
           pose.rifle = io > 0.1 ? 'port' : 'low'; pose.facing = 0.6 * dirSign;
           pose.headY = p > 0.35 && p < 0.7 ? -0.5 * dirSign : 0.1 * dirSign; pose.headP = 0;
         }
-        const home = (st.kind !== 'kneel' && st.kind !== 'squat') || (S.kneel.x < 0.03 && S.squat.x < 0.03 && lastSettled);
+        const home = (st.kind !== 'kneel' && st.kind !== 'squat') || (!kc && S.squat.x < 0.03 && lastSettled);
         if (p >= 1 && home) { step = (step + 1) % LOOP.length; stepT0 = t; }
       }
     }
@@ -351,8 +370,12 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     S.twist.to = twistGoal; S.twist.step(dt);
 
     // ---- travel: along the facing direction in the ground frame ----
+    const v0 = S.v.x;
     walking = pose.walk && Math.abs(yaw - (pose.facing ?? yaw)) < 0.6 && S.kneel.x < 0.1 && S.squat.x < 0.1;
-    const cyc = pose.sneak ? 1.4 : CYCLE, VW = pose.sneak ? 0.55 * VWALK : VWALK;
+    // the gait table changes only between walks (both feet down), so a step never jumps between two tables
+    const gWant = pose.sneak ? GAIT.sneak : GAIT.walk;
+    if (gWant !== gt && !feet.R.sw && !feet.L.sw && v0 < 0.02 * K) { gt = gWant; SW = gt.sw; SWING0.L = gt.l0; }
+    const cyc = gt.cyc, VW = gt.v * legL;
     // a stop brakes over about one step (people stop within a stride), not a long glide the feet have to chase
     S.v.k = walking ? 14 : 30; S.v.d = 2 * Math.sqrt(S.v.k);
     S.v.to = walking ? VW : 0; const v = Math.max(0, S.v.step(dt)), walkW = clamp(v / VW, 0, 1);
@@ -372,8 +395,8 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         const u = ((phase - SWING0[sd] + 1) % 1) / SW;
         if (!inWin(phase, sd) || u < f.sw.u) { f.p.copy(f.sw.to); f.yaw = f.yaw0 = f.sw.toYaw; f.sw = null; continue; }
         f.sw.u = u;
-        // land ahead of the hip by half the distance the body covers during the stance
-        const remain = (1 - u) * SW * cyc, d = v * (1 - SW) * cyc / 2;
+        // land ahead of the hip where the captured walk puts the heel (less when walking slower)
+        const remain = (1 - u) * SW * cyc, d = gt.land * legL * clamp(v / VW, 0, 1);
         f.sw.to = ground().addScaledVector(fwd, v * remain + d).add(rotY(stanceOff[sd], yaw)); f.sw.to.y = 0; f.sw.toYaw = yaw;
       } else if (f.sw) {
         f.sw.u = clamp((t - f.sw.t0) / f.sw.dur, 0, 1);
@@ -396,7 +419,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const want = sd => spot(sd, stepYaw, pose.feet || stanceOff).add(restAhead);
     // the next foot may lift once the stepping one is mostly down, so a pair of steps flows
     const late = sd => !feet[sd].sw || (!feet[sd].sw.walk && feet[sd].sw.u > 0.6);
-    if (!walking && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && S.kneel.x < 0.03 && S.squat.x < 0.03) {
+    if (!walking && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && !kc && S.kneel.x < 0.03 && S.squat.x < 0.03) {
       let worst = null, we = 0;
       for (const [sd, sg] of SIDES) {
         if (feet[sd].sw) continue;
@@ -412,6 +435,27 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // settled: both feet on (or nearly on) their spots; kneel and squat may begin as the last foot comes down
     const settled = lastSettled = ['R', 'L'].every(sd => feet[sd].sw ? !feet[sd].sw.walk && feet[sd].sw.u > 0.7 && feet[sd].sw.to.distanceTo(want(sd)) < 0.1 * K
       : feet[sd].p.distanceTo(want(sd)) < 0.1 * K);
+
+    // ---- captured kneel: start once the feet stand still at the stance, hold, rise, hand the feet back ----
+    if (!kc && pose.kneelClip === 'down' && settled && !feet.R.sw && !feet.L.sw && Math.abs(yaw - S.yaw.to) < 0.08 && S.v.x < 0.02 * K) kc = { stage: 'down', t0: t, w: 0 };
+    if (kc) {
+      const DUR = { down: (KNEEL.down.length - 1) / 15, up: (KNEEL.up.length - 1) / 15 }, u = t - kc.t0;
+      if (kc.stage === 'down' && u >= DUR.down) { kc.stage = 'idle'; kc.t0 = t; }
+      else if (kc.stage === 'idle' && pose.kneelClip === 'up') {
+        kc.stage = 'up'; kc.t0 = t;
+        // the right foot ends where the rise puts it; the planner takes over from there
+        const end = KNEEL.up[KNEEL.up.length - 1], Lf = feet.L;
+        feet.R.p.copy(Lf.p).add(rotY(V(end[3] * legL, 0, end[5] * legL), Lf.yaw)); feet.R.p.y = 0; feet.R.yaw = feet.R.yaw0 = Lf.yaw;
+      } else if (kc.stage === 'up' && u >= DUR.up) kc = null;
+      if (kc) {
+        const uu = t - kc.t0, rows = KNEEL[kc.stage], n = rows.length;
+        const f = kc.stage === 'idle' ? ((uu * 15) % (n - 1)) : clamp(uu * 15, 0, n - 1), i = Math.min(Math.floor(f), n - 2), a = f - i;
+        kc.row = rows[i].map((x, k) => x + (rows[i + 1][k] - x) * a);
+        const q = kc.stage === 'down' ? uu / DUR.down : kc.stage === 'up' ? uu / DUR.up : 0;
+        kc.w = kc.stage === 'down' ? smooth(q / 0.3) : kc.stage === 'up' ? 1 - smooth((q - 0.85) / 0.15) : 1;
+        kc.start = kc.stage === 'down' ? 1 - smooth(q / 0.4) : 0;   // how much of the start mismatch is still blended out
+      }
+    }
 
     // ---- pose springs ----
     for (const k of ['shift', 'roll', 'hitch']) { S[k].to = pose[k]; S[k].step(dt); }
@@ -437,19 +481,24 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         const u = f.sw.walk ? clamp((f.sw.u - f.sw.u0) / (1 - f.sw.u0), 0, 1) : f.sw.u;
         // a walking foot leaves the floor already moving forward (it does not hang back while the body goes on, which
         // would straighten the knee again just after toe-off); a standing step eases in and out
-        const e = f.sw.walk ? 0.5 * smooth(u) + 0.5 * (1 - (1 - u) * (1 - u)) : smooth(u);
+        const W = gt.swing, e = f.sw.walk ? tab(W.e, u) : smooth(u);
         gp = f.sw.from.clone().lerp(f.sw.to, e); fy = lerp(f.sw.fromYaw, f.sw.toYaw, e);
-        // the foot clears the floor early in the swing (knee bends first), then reaches out and sets down
-        lift = Math.sin(Math.PI * Math.pow(u, 0.75)) * (f.sw.walk ? (pose.sneak ? 0.09 : 0.125) : 0.06) * K;
-        gp.add(rotY(V(sg * (f.sw.walk ? 0.012 : 0.04) * K * Math.sin(Math.PI * u), 0, 0), fy));   // around the other foot
-        if (f.sw.walk) pitch = walkW * (u < 0.35 ? lerp(TOEOFF, -0.1, smooth(u / 0.35)) : lerp(-0.1, -0.3, smooth((u - 0.35) / 0.65)));
-        else pitch = -0.15 * Math.sin(Math.PI * u);
+        if (f.sw.walk) {
+          // the captured swing: toe-off, the knee folds and the foot clears the floor, reaches out heel first
+          lift = tab(W.lift, u) * legL;
+          gp.add(rotY(V(sg * tab(W.lat, u) * legL, 0, 0), fy));   // around the other foot
+          pitch = walkW * tab(W.pitch, u);
+        } else {
+          lift = Math.sin(Math.PI * Math.pow(u, 0.75)) * 0.06 * K;
+          gp.add(rotY(V(sg * 0.04 * K * Math.sin(Math.PI * u), 0, 0), fy));
+          pitch = -0.15 * Math.sin(Math.PI * u);
+        }
       } else {
         gp = f.p.clone(); fy = f.yaw;
         if (walking || walkW > 0.05) {
           const sp = ((((phase - SWING0[sd] - SW) % 1) + 1) % 1) / (1 - SW);   // 0 at heel strike, 1 at toe-off
-          // toe-off: the heel rises until the ankle is as high as rolling over the toes can put it, so the knee bends on into the swing
-          pitch = sp > 1 ? 0 : walkW * (sp < 0.15 ? lerp(-0.3, 0, smooth(sp / 0.15)) : sp > 0.62 ? lerp(0, TOEOFF, smooth((sp - 0.62) / 0.38)) : 0);
+          // heel strike rolls flat, the heel rises late in the stance and the foot pushes off over the toes (captured)
+          pitch = sp > 1 ? 0 : walkW * tab(gt.stance, sp);
         }
       }
       const rel = fy - yaw;
@@ -463,28 +512,52 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       const ank = loc.clone().add(V(0, ankleH, 0)).sub(pv).applyAxisAngle(lat, pt).add(pv);
       ank.y += lift + air + (J ? J.tuck : 0);
       const pole = ff.clone().add(lat.clone().multiplyScalar(sg * (0.12 + 0.6 * sq)));   // knees over the toes; out in a squat
-      legT.push({ sd, f, rel, lat, pt, tuck, ank, pole });
+      legT.push({ sd, f, rel, lat, pt, tuck, ank, pole, loc: rotY(f.p.clone().sub(G0), -yaw) });
     }
 
 
+    // the captured kneel, placed on the planted left foot (robot space); the right foot and hips start from where they are
+    let KC = null;
+    if (kc) {
+      const r = kc.row, w = kc.w, L = legT[1], Lo = V(L.loc.x, 0, L.loc.z), fq = L.rel;
+      const at = (x, y, z) => Lo.clone().add(rotY(V(x * legL, 0, z * legL), fq)).setY(y * legL);
+      const r0 = KNEEL.down[0];
+      // the capture sits back on its heel; the robot's thick thighs and calves would fold into each other there, so
+      // it kneels taller (hips up to 0.13 leg lengths at the deepest)
+      const tall = 0.13 * clamp((1.07 - r[1]) / 0.7, 0, 1);
+      const hip = at(r[0], 0, r[2]).setY(ankleH + (r[1] + tall - KNEEL.ankleH) * legL);
+      const ankR = at(r[3], 0, r[5]).setY(ankleH + (r[4] - KNEEL.ankleH) * legL);
+      if (kc.start > 0) {   // the robot's own starting stance differs from the capture's: blend that out as the foot moves
+        const R0 = legT[0], d = R0.ank.clone().sub(at(r0[3], 0, r0[5]).setY(ankleH)); d.y = 0;
+        ankR.addScaledVector(d, kc.start);
+        const hc0 = lastHipC || hip, dh = hc0.clone().sub(at(r0[0], 0, r0[2]).setY(ankleH + (r0[1] - KNEEL.ankleH) * legL));
+        hip.addScaledVector(dh, kc.start);
+      }
+      // right foot: ankle from the capture; pitched so the ball of the foot stays on the floor, toes laid flat
+      const Rr = Math.hypot(ankleH, LTOE), ph0 = Math.atan2(ankleH, LTOE);
+      const pR = clamp(Math.asin(clamp(ankR.y / Rr, -1, 1)) - ph0, 0, 1.4);
+      const kneeR = at(r[8], 0, r[10]).setY(r[9] * legL), kneeL = at(r[11], 0, r[13]).setY(r[12] * legL);
+      // the capture leans well over the rifle; the robot's chest plates and the long rifle need it more upright
+      KC = { w, hip, ankR, pR, kneeR, kneeL, pe: [0.45 * r[14], r[15], r[16]], ce: [0.3 * r[17], 0.6 * r[18], 0.6 * r[19]] };
+      const R = legT[0], Lg = legT[1];
+      R.ank.lerp(ankR, w); R.pt = lerp(R.pt, pR, w); R.tuck = lerp(R.tuck, pR, w);
+      const hipR = hip.clone().add(V(restW.Hip_R.x - (restW.Hip_R.x + restW.Hip_L.x) / 2, 0, 0)), hipL = hip.clone().add(V(restW.Hip_L.x - (restW.Hip_R.x + restW.Hip_L.x) / 2, 0, 0));
+      R.pole.lerp(kneeR.clone().sub(hipR.clone().add(R.ank).multiplyScalar(0.5)).normalize(), w);
+      Lg.pole.lerp(kneeL.clone().sub(hipL.clone().add(Lg.ank).multiplyScalar(0.5)).normalize(), w);
+    }
+
     // ---- pelvis and spine ----
-    const ph = phase * Math.PI * 2;
-    // weight: the body is lowest just after each heel strike, while the front knee takes the load, and highest as it
-    // passes over the standing foot. A smooth wave (no jolt), small for a robot this heavy, as in human gait data.
-    const sStep = (((phase - SW) % 0.5) + 0.5) % 0.5 / 0.5;                            // 0 at a heel strike, 1 at the next
-    const low = (1 + Math.cos(2 * Math.PI * (sStep - 0.12))) / 2;                      // 1 at the lowest point
-    // plus a short settle as the heel takes the weight: the step lands with a felt (not jarring) thud
-    const impact = Math.exp(-(((sStep - 0.1) / 0.085) ** 2));
-    const bob = walkW * (0.35 * BOB * low + 0.016 * K * impact);   // most of the dip comes from the leg-length cap below
-    const sway = -0.03 * K * walkW * Math.sin(ph - (SW + 0.2) * Math.PI * 2);         // over the standing foot
-    const pelvisYaw = 0.08 * walkW * Math.cos(ph - SW * Math.PI * 2);                 // the swinging leg's hip comes forward
-    const hipDrop = 0.05 * walkW * Math.sin(ph - (SW + 0.2) * Math.PI * 2);           // the swing side's hip drops
+    // the captured body: hips drop as the front heel takes the weight and rise over the standing foot, sway over it,
+    // turn with the swinging leg and dip on its side; the chest counters the hips
+    const Bd = gt.body, bt = k => walkW * tab(Bd[k], phase, true);
+    const sway = bt('sway') * legL;
     // a standing step: the weight moves over the other foot first
     let stepShift = 0;
     for (const [sd, sg] of SIDES) if (feet[sd].sw && !feet[sd].sw.walk) stepShift += -sg * 0.035 * K * Math.sin(Math.PI * clamp(feet[sd].sw.u * 1.15, 0, 1));
     const shiftX = S.shift.x * 0.045 * K + stepShift;
     const off = V(sway + shiftX, 0, -kneel * 0.04 * K - sq * 0.13 * K);
-    let dy = (standLift + walkW * (WALK_R - STAND_R) * legL) * liftW - (S.crouch.x + kneel * kneelDrop + bob + sq * SQ_DROP) + air;
+    const walkLift = ankleH + tab(Bd.hy, phase, true) * legL - hipY0;
+    let dy = lerp(standLift, walkLift, walkW) * liftW - (S.crouch.x + kneel * kneelDrop + sq * SQ_DROP) + air;
     // a leg can't stretch past straight: where a long step needs it the hips come down (the low point of each step,
     // as in an inverted-pendulum walk), so the feet never pull off the floor
     for (const L of legT) {
@@ -494,12 +567,17 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // on the way down to a knee the hips only ever sink (no dip-and-rise as the back foot lands and rolls onto its toes)
     if (pose.kneel && kneel < 0.99) dy = Math.min(dy, lastDy + 0.02 * K * dt);
     lastDy = dy;
+    if (KC) {   // hips from the capture (the hip centre's rest point is the middle of the two hip joints)
+      const hc = V((restW.Hip_R.x + restW.Hip_L.x) / 2, hipY0, (restW.Hip_R.z + restW.Hip_L.z) / 2);
+      off.x = lerp(off.x, KC.hip.x - hc.x, KC.w); off.z = lerp(off.z, KC.hip.z - hc.z, KC.w); dy = lerp(dy, KC.hip.y - hc.y, KC.w);
+    }
+    lastHipC = V((restW.Hip_R.x + restW.Hip_L.x) / 2 + off.x, hipY0 + dy, (restW.Hip_R.z + restW.Hip_L.z) / 2 + off.z);
     moveW(B.Root_M, off.setY(dy));
-    rotW(B.Root_M, eul(0.02 * walkW + sq * 0.3, pelvisYaw, hipDrop - S.shift.x * 0.04));
-    // the upper body is carried level: it counters the hips, so the rifle and head stay steady
-    const lean = 0.03 * walkW + 0.01 * walkW * low + 0.02 * walkW * impact + kneel * 0.1 + sq * 0.22 + pose.lean + (J ? J.lean : 0);
-    rotW(B.Spine1_M, eul(lean, -pelvisYaw, -hipDrop * 0.7 + S.shift.x * 0.03));
-    rotW(B.Chest_M, eul(sq * 0.08, S.twist.x, -hipDrop * 0.3));
+    const kw = KC ? KC.w : 0, kpe = KC ? KC.pe : [0, 0, 0], kce = KC ? KC.ce : [0, 0, 0];
+    rotW(B.Root_M, eul(bt('pp') + sq * 0.3 + kw * kpe[0], bt('py') + kw * kpe[1], bt('pr') - S.shift.x * 0.04 + kw * kpe[2]));
+    const lean = kneel * 0.1 + sq * 0.22 + pose.lean + (J ? J.lean : 0);
+    rotW(B.Spine1_M, eul(lean + bt('cp') - bt('pp') + kw * kce[0], bt('cy') - bt('py') + kw * kce[1], bt('cr') - bt('pr') + S.shift.x * 0.03 + kw * kce[2]));
+    rotW(B.Chest_M, eul(sq * 0.08, S.twist.x, 0));
 
     // ---- rifle ----
     const chestQ = wq(B.Chest_M), chestP = toRobot(B.Chest_M);
@@ -593,8 +671,8 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   };
   api.at = (t, dt, env) => frame(t, dt, env);
   api.salute = t => { salute = t; };
-  api.goto = (i, t, at = 0) => { step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; };
-  api.reset = () => { bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; };
+  api.goto = (i, t, at = 0) => { step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; kc = null; };
+  api.reset = () => { bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; kc = null; };
   // reach check for the carry poses: hand distance / arm length, right and left (over 1 = the hand cannot reach)
   api.reach = () => Object.fromEntries(Object.entries(POSE).map(([k, p]) => {
     const T = Y.clone().lerp(V(0, 0, 1), smooth(clamp((Math.abs(p.D.y) - 0.6) / 0.35, 0, 1))); T.addScaledVector(p.D, -T.dot(p.D)).normalize();
