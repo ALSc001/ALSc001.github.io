@@ -1,0 +1,82 @@
+---
+import EntryText from './EntryText.astro';
+const { base } = Astro.props;
+---
+<!-- 侦 F1160 patrols a strip just above the footer, standing on the footer's top rule. folio.js re-draws the footer on
+     load and on every language switch, so the strip is kept as one element and put back before whichever footer is current. -->
+<div class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="img">
+  <img class="footer-patrol-poster" src={base+'robots/f1160-poster.webp'} width="305" height="571" alt="" decoding="async" loading="lazy" fetchpriority="low" />
+  <canvas aria-hidden="true"></canvas>
+  <p class="footer-patrol-status" aria-hidden="true">
+    <EntryText zh="侦 F1160" en="F1160 Scout" /> · <b>
+      <span data-state="walk"><EntryText zh="巡逻中" en="On patrol" /></span>
+      <span data-state="guard"><EntryText zh="原地警戒" en="Standing guard" /></span>
+      <span data-state="scan"><EntryText zh="扫描页面" en="Scanning the page" /></span>
+      <span data-state="kneel"><EntryText zh="半跪观察" en="Kneeling watch" /></span>
+      <span data-state="check"><EntryText zh="检查武器" en="Checking weapon" /></span>
+      <span data-state="port"><EntryText zh="持枪待命" en="At port arms" /></span>
+      <span data-state="salute"><EntryText zh="敬礼" en="Salute" /></span>
+      <span data-state="lock"><EntryText zh="已锁定" en="Target locked" /></span>
+    </b>
+  </p>
+</div>
+
+<script>
+  let stage: { dispose(): void } | null = null;
+  let strip: HTMLElement | null = null;
+  let watch: MutationObserver | null = null;
+  function dock() {
+    const footer = document.querySelector('.home-colophon');
+    if (footer && strip && footer.previousElementSibling !== strip) footer.before(strip);
+  }
+  function mount() {
+    const host = document.querySelector<HTMLElement>('.footer-patrol');
+    if (!host || host.dataset.mounted) return;
+    strip = host; dock(); watch?.disconnect(); watch = new MutationObserver(dock); watch.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+    host.dataset.mounted = '1'; host.dataset.state = 'guard';
+    const small = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+    // software WebGL (no GPU) keeps the still image, like the robot in the introduction; ?robot=3d forces the live one
+    const probe = document.createElement('canvas').getContext('webgl2');
+    const info = probe?.getExtension('WEBGL_debug_renderer_info');
+    const gpu = probe ? String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER)) : '';
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
+    if (!probe || (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu) && new URLSearchParams(location.search).get('robot') !== '3d')) {
+      host.classList.add('is-still'); return;
+    }
+    const go = async () => {
+      const { mountPatrol } = await import('../scripts/footer-robot/patrol.js');
+      if (!host.isConnected) return;
+      stage = mountPatrol(host, host.querySelector('canvas')!, { glb: small ? host.dataset.glbSmall! : host.dataset.glb!, small, onLabel: (l: string) => { host.dataset.state = l; } });
+    };
+    // the footer is far down the page: load the model only once the reader gets near it
+    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(go as any, { timeout: 1500 } as any); }, { rootMargin: '600px' });
+    near.observe(host);
+  }
+  document.addEventListener('astro:page-load', mount);
+  document.addEventListener('astro:before-swap', () => { watch?.disconnect(); watch = null; stage?.dispose(); stage = null; strip = null; });
+</script>
+
+<style>
+  /* same column as the footer below it */
+  .footer-patrol { position: relative; width: min(calc(100% - 2 * var(--folio-gutter, 24px)), var(--folio-width, 1330px)); margin-inline: auto; height: clamp(250px, 25vw, 370px); margin-top: clamp(40px, 6vw, 96px); user-select: none; -webkit-user-select: none }
+  :global(.footer-patrol + .home-colophon) { margin-top: 0 }
+  /* the canvas reaches from the strip's top to the footer's bottom (height set by the stage), so the laser can
+     cross the contact text; clicks and selection pass through to the footer */
+  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease }
+  .footer-patrol:global(.is-ready) canvas { opacity: 1 }
+  /* still image: the robot standing guard at the right, feet on the rule */
+  .footer-patrol-poster { position: absolute; right: 14%; bottom: 0; height: 67%; width: auto; max-width: 40%; object-fit: contain; object-position: bottom; transition: opacity .6s ease }
+  .footer-patrol:global(.is-ready) .footer-patrol-poster { opacity: 0 }
+  .footer-patrol-status { position: absolute; left: 0; top: 0; margin: 0; font: 12px/1.4 var(--folio-meta, ui-monospace, monospace); letter-spacing: .02em; color: var(--muted, #6b6b72) }
+  .footer-patrol-status b { font-weight: 500; color: #c2321f }
+  .footer-patrol-status [data-state] { display: none }
+  .footer-patrol[data-state="walk"] [data-state="walk"], .footer-patrol[data-state="guard"] [data-state="guard"], .footer-patrol[data-state="scan"] [data-state="scan"],
+  .footer-patrol[data-state="kneel"] [data-state="kneel"], .footer-patrol[data-state="check"] [data-state="check"], .footer-patrol[data-state="port"] [data-state="port"],
+  .footer-patrol[data-state="salute"] [data-state="salute"], .footer-patrol[data-state="lock"] [data-state="lock"] { display: inline }
+  /* the email reacts when the laser holds on it */
+  :global(.home-footer-email.is-locked > span:first-child) { text-decoration-color: #c2321f }
+  @media (max-width: 900px) {
+    .footer-patrol { height: 230px; margin-top: 40px }
+    .footer-patrol-poster { right: 8% }
+  }
+</style>
