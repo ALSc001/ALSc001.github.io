@@ -22,11 +22,11 @@ function gaussianEvidence(compact){
         <button type="button" class="gs-locator" aria-describedby="gs-position-help"><img alt="" draggable="false"><i aria-hidden="true"></i></button>
         <div><strong>${t('取景范围','Crop position')}</strong><p id="gs-position-help">${compact?t('拖动小图中的框，检查放大后的细节。','Drag the box to inspect a detail in the render.'):t('点按或拖动框选细节，两图同步放大。方向键微调，回车复位。','Click or drag to inspect the same detail in both plates. Use arrow keys to adjust and Enter to reset.')}</p></div>
       </div>
-      <div class="gs-settings"><div data-gs-cameras><div class="gs-camera-options"><button type="button" data-gs-camera="c00">${t('首次拟合','First fit')} · c00</button></div>
+      <div class="gs-settings"><div data-gs-cameras><div class="gs-camera-options" data-gs-archive><button type="button" data-gs-camera="c00">${t('首次拟合','First fit')} · c00</button></div>
         <div class="gs-camera-options" role="group" aria-label="${t('高清烟雾机位','HD smoke cameras')}"><span>HD</span>${gsHdCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n==='030-HD'?'030':n}</button>`).join('')}</div>
-        <div class="gs-camera-options" role="group" aria-label="${t('早期烟雾机位','Earlier smoke cameras')}"><span>${t('早期','Earlier')}</span>${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
+        <div class="gs-camera-options" data-gs-archive role="group" aria-label="${t('早期烟雾机位','Earlier smoke cameras')}"><span>${t('早期','Earlier')}</span>${gsCameras.map(n=>`<button type="button" data-gs-camera="${n}">${n}</button>`).join('')}</div></div>
       <div data-gs-fixed><span>${t('机位','Camera')}</span><strong>048</strong></div>
-        ${compact?'':'<label>'+t('对照组合','Compare')+' <select data-gs-layer></select></label>'}
+        <label>${t('对照组合','Compare')} <select data-gs-layer></select></label>
       </div>
       <div class="gs-transport" data-gs-transport>
         <button type="button" data-gs-play></button><label><span class="visually-hidden">${t('水体源帧','Water source frame')}</span><input type="range" data-gs-frame min="1048" max="1095" step="1"></label><output data-gs-clock></output>
@@ -355,9 +355,50 @@ function wireGaussianCase(lab) {
   };
   let previewCamera = null, playback = null;
   let disposed=false, detailFrame=null, detailTimer=null;
+  // Each card sheet has four aligned 1728 × 972 frames in a 2 × 2 grid.
+  const waterSheets=new Map();
+  function waterSheet(route,frame){
+    return siteAsset('gaussian/water-hd/'+route+'-'+(1048+frame-frame%4)+'.webp');
+  }
+  function paintWaterCard(frame){
+    for(const [side,route] of [['left','mesh'],['right',gsState.water]]){
+      const img=find('[data-gs-image="'+side+'"]'), src=waterSheet(route,frame);
+      if(img.getAttribute('src')!==src)img.src=src;
+      if(side==='right'&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
+    }
+    lab.style.setProperty('--gs-x',-(frame%2)*50+'%');
+    lab.style.setProperty('--gs-y',-Math.floor(frame%4/2)*50+'%');
+  }
+  function prepareWaterPlayback(frame){
+    const routes=gsState.view==='solo'?[gsState.water]:['mesh',gsState.water];
+    const wanted=new Set();
+    let ready=true;
+    for(const offset of [0,4]){
+      for(const route of routes){
+        const src=waterSheet(route,(frame+offset)%gsFrameCount);
+        wanted.add(src);
+        if(!waterSheets.has(src)){
+          const image=new Image();
+          const sheet={image,ready:false,failed:false};
+          waterSheets.set(src,sheet);
+          image.src=src;
+          image.decode().then(()=>{sheet.ready=true},()=>{sheet.failed=true});
+        }
+        const sheet=waterSheets.get(src);
+        if(offset===0&&sheet.failed){
+          stop();
+          find('[data-gs-caption]').textContent=t('这组水面帧加载失败，可重新播放。','These water frames could not load. Press play to retry.');
+          return false;
+        }
+        if(offset===0&&!sheet.ready)ready=false;
+      }
+    }
+    for(const src of waterSheets.keys())if(!wanted.has(src))waterSheets.delete(src);
+    return ready;
+  }
   // One on-demand sheet holds the matching mesh, GS and billboard crops.
   function syncWaterDetail(){
-    if(!siteBuild)return;
+    if(!siteBuild||compact)return;
     const frame=!disposed&&gsState.medium==='water'&&gsState.view==='detail'&&playback===null?1048+gsState.frame:null;
     if(frame===detailFrame)return;
     detailFrame=frame;
@@ -403,8 +444,11 @@ function wireGaussianCase(lab) {
   }
   function paintFrame() {
     const i=gsState.frame, source=1048+i;
-    lab.style.setProperty('--gs-x', -(i%8)*12.5+'%');
-    lab.style.setProperty('--gs-y', -Math.floor(i/8)*100/6+'%');
+    if(compact&&gsState.medium==='water')paintWaterCard(i);
+    else{
+      lab.style.setProperty('--gs-x', -(i%8)*12.5+'%');
+      lab.style.setProperty('--gs-y', -Math.floor(i/8)*100/6+'%');
+    }
     slider.value=source;
     const stamp=t('源帧 ','Frame ')+source+' · '+(i+1)+'/48';
     find('[data-gs-clock]').textContent=stamp;
@@ -420,11 +464,12 @@ function wireGaussianCase(lab) {
     // Matched crops of the c00 reference and fitted render from smoke-first.webp.
     // The lab's v004.4 single-frame fit uses shot 1175 (cache 1223).
     const firstFit=smoke&&camera==='c00';
+    lab.querySelectorAll('[data-gs-archive]').forEach(group=>{group.hidden=compact&&gsHdCameras.includes(gsState.camera)});
     if(layer){
       layer.parentElement.hidden=firstFit;
       const group=hd?'hd':gsState.medium;
       if(layer.dataset.group!==group){
-        layer.replaceChildren(...options.map(([key,label])=>new Option(leftLabel(key)+' / '+label,key)));
+        layer.replaceChildren(...options.map(([key,label])=>new Option(leftLabel(key,camera)+' / '+label,key)));
         layer.dataset.group=group;
       }
       layer.value=right;
@@ -437,11 +482,14 @@ function wireGaussianCase(lab) {
       const name=names[i], img=find('[data-gs-image="'+side+'"]');
       const stem=smoke?'smoke-'+camera+'-':'water-';
       const src=siteAsset('gaussian/'+(firstFit?'first-fit-f1175-c00-'+(i?'fit':'ref'):stem+name)+'.webp');
-      if(img.getAttribute('src')!==src)img.src=src;
-      if(i===(compact?1:0)&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
+      if(!compact||smoke){
+        if(img.getAttribute('src')!==src)img.src=src;
+        if(i===(compact?1:0)&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
+      }
       find('[data-gs-label="'+side+'"]').textContent=labels[i]+' · '+(smoke?camera:'048');
       img.alt=labels[i]+' · '+t('机位 ','Camera ')+(smoke?camera:'048');
     });
+    if(compact&&!smoke)paintWaterCard(gsState.frame);
     lab.querySelectorAll('[data-gs-camera]').forEach(b=>{
       b.setAttribute('aria-pressed',String(b.dataset.gsCamera===gsState.camera));
       b.toggleAttribute('data-preview',b.dataset.gsCamera===previewCamera);
@@ -454,8 +502,9 @@ function wireGaussianCase(lab) {
     if(smoke&&right==='png')caption=t('同一机位与裁切范围，左图为 VDB 候选缓存 1049，右图为 PNG 贴片。','The VDB candidate cache 1049 and the PNG billboard are shown with the same camera and crop.');
     if(gradedPair)caption=t('同一机位、同一份静态高斯几何。两图只改变固定 RGB 调色，可以直接比较薄烟边缘的明暗。','Same camera and static splat geometry. Only the fixed RGB grade changes, so you can compare brightness along the plume edge directly.');
     if(!smoke)caption=t('同一机位、同一源帧。以每秒 24 帧循环回放 Houdini 源帧 1048 至 1095。','Both plates show the same camera and source frame. The loop runs through Houdini frames 1048–1095 at 24 fps.');
-    if(compact)caption=smoke?t('三个机位拍摄同一团烟雾。拖动对照可查看调色前后薄烟边缘的明暗。','Three cameras show the same plume. Wipe between the original and graded splats to inspect the wispy edges.'):t('机位 048 · 24 fps。停在一处反光，拖动对照可比较同帧的网格与高斯水面。','Camera 048 · 24 fps. Pause on a reflection and wipe between the mesh and splats at the same frame.');
+    if(compact&&!smoke)caption=t('048 机位 · 48 帧高清采集。网格上的细碎反光，在同帧的高斯水面上更柔和。','Camera 048 · 48 HD frames. The fine highlights on the mesh look softer on the Gaussian surface at the same instant.');
     if(compact&&!smoke&&gsState.view==='detail')caption=t('移动取景框，再拖动分隔线。左边网格上的细碎反光，在右边的高斯拟合中更柔和。','Move the crop, then drag the divider. The fine highlights on the mesh at left are softer in the Gaussian fit at right.');
+    if(compact&&!smoke&&right==='png')caption=t('048 机位 · 24 fps。同帧对照更新透光材质的网格与高清 PNG 贴片。','Camera 048 · 24 fps. Compare the updated refractive mesh and the HD PNG billboard at the same instant.');
     if(firstFit)caption=t('第 1175 帧 · c00。用同一机位的体积参考，检查首次拟合保留了多少半透明烟边。','Frame 1175 · c00. Compare the translucent edge of my first fit with the Houdini volume from the same camera.');
     if(hd)caption=camera==='R012'
       ?t('第 24 帧 · R012 测试机位 · 1920 × 1080。从这个角度看烟团边缘，也能看到固定在 030 机位的贴片随视角产生的偏移。','Frame 24 · R012 test camera · 1920 × 1080. Inspect the plume edge from this angle. The billboard was made for camera 030, so its position shifts in this view.')
@@ -469,6 +518,7 @@ function wireGaussianCase(lab) {
   function stop() {
     if(playback!==null)cancelAnimationFrame(playback);
     playback=null;
+    waterSheets.clear();
     playLabel();syncWaterDetail();
   }
   function sync() {
@@ -513,7 +563,10 @@ function wireGaussianCase(lab) {
   cut.oninput=()=>{gsState.cut=Number(cut.value);paintCut()};
   lab.querySelectorAll('[data-gs-medium]').forEach(b=>b.onclick=()=>{
     stop();previewCamera=null;
-    if(gsState.medium!=='smoke'&&b.dataset.gsMedium==='smoke')gsState.camera='c00';
+    if(gsState.medium!=='smoke'&&b.dataset.gsMedium==='smoke'){
+      gsState.camera=compact?'030-HD':'c00';
+      if(compact)gsState.smoke='raw';
+    }
     gsState.medium=b.dataset.gsMedium;sync();updateAddress();
   });
   lab.querySelectorAll('[data-gs-camera]').forEach(b=>{
@@ -525,11 +578,13 @@ function wireGaussianCase(lab) {
   slider.oninput=()=>{stop();gsState.frame=Number(slider.value)-1048;paintFrame()};
   play.onclick=()=>{
     if(playback!==null){stop();updateAddress();return}
-    const start=performance.now(), first=gsState.frame;
+    let start=performance.now(), first=gsState.frame;
     function tick(now) {
       const next=(first+Math.floor(Math.max(0,now-start)*24/1000))%gsFrameCount;
-      if(next!==gsState.frame){gsState.frame=next;paintFrame()}
-      playback=requestAnimationFrame(tick);
+      if(compact&&!prepareWaterPlayback(next)){
+        first=gsState.frame;start=now;
+      }else if(next!==gsState.frame){gsState.frame=next;paintFrame()}
+      if(playback!==null)playback=requestAnimationFrame(tick);
     }
     playback=requestAnimationFrame(tick);playLabel();syncWaterDetail();
   };
