@@ -207,9 +207,9 @@ function loadFolioState(){
   gsState.medium=(onHome?['smoke','water']:['smoke','water','kernel']).includes(requestedMedium)
     ?requestedMedium:(onHome&&!smokeLink&&!legacySmokeView?'water':'smoke');
   // Older study links specified an Unreal comparison layer with an implicit camera 029.
-  gsState.camera=['c00',...gsCameras,...gsHdCameras].includes(query.get('cam'))?query.get('cam'):(!onHome&&query.has('smoke')?'029':'c00');
-  gsState.smoke=onHome?'gradePair':['grade','gradePair','png','vdb'].includes(query.get('smoke'))?query.get('smoke'):'raw';
-  gsState.water=!onHome&&query.get('water')==='png'?'png':'gs';
+  gsState.camera=['c00',...gsCameras,...gsHdCameras].includes(query.get('cam'))?query.get('cam'):(query.has('smoke')?'029':onHome?'030-HD':'c00');
+  gsState.smoke=['grade','gradePair','png','vdb'].includes(query.get('smoke'))?query.get('smoke'):(onHome&&gsCameras.includes(gsState.camera)?'gradePair':'raw');
+  gsState.water=query.get('water')==='png'?'png':'gs';
   // A previously shared media=water link without a frame played from 1048.
   gsState.frame=bounded('waterFrame',1048,1095,onHome&&requestedMedium!=='water'?gsCardCoverFrame:1048)-1048;
   const views=onHome?['solo','wipe','detail']:['wipe','pair','detail','solo'];
@@ -275,7 +275,7 @@ function visitURL(href){
   const gaussianHome=wallURL&&onCardWall;
   const keepGaussian=gaussianURL||gaussianHome;
   const defaultWaterCard=gaussianHome&&gaussianMode==='water'&&1048+gsState.frame===gsCardCoverFrame&&gsState.view==='solo'&&gsState.cut===50;
-  const includeSmokeCamera=gsState.camera!=='c00'||(gaussianURL&&gsState.smoke!=='raw');
+  const includeSmokeCamera=gaussianHome||gsState.camera!=='c00'||(gaussianURL&&gsState.smoke!=='raw');
   const onInverse=page==='research'&&study==='inverse';
   const wallState=onCardWall&&wallURL,fromWaveCard=onCardWall&&inverseURL;
   let paperCandidate=2;
@@ -291,7 +291,7 @@ function visitURL(href){
     fxWipe:(homePreview||(fxURL&&url.searchParams.get('from')==='fx-card'))&&miniState.reel!==50?miniState.reel:null,
     from:fxURL&&(url.searchParams.get('from')==='fx-card'||(page==='fx'&&query.get('from')==='fx-card'))?'fx-card':null,
     media:gaussianHome?(defaultWaterCard?null:gaussianMode):(gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null),cam:keepGaussian&&gaussianMode==='smoke'&&includeSmokeCamera?gsState.camera:null,
-    smoke:gaussianURL&&gsState.smoke!=='raw'?gsState.smoke:null,water:gaussianURL&&gsState.water!=='gs'?gsState.water:null,
+    smoke:keepGaussian&&gaussianMode==='smoke'&&gsState.smoke!=='raw'?gsState.smoke:null,water:keepGaussian&&gaussianMode==='water'&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:keepGaussian&&!defaultWaterCard&&gsState.frame?1048+gsState.frame:null,
     compare:keepGaussian&&gsState.view!==(gaussianHome?'solo':'wipe')?gsState.view:null,wipe:keepGaussian&&gsState.cut!==50?gsState.cut:null,
     gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,

@@ -234,6 +234,7 @@
 .gs-plates .split-input::-moz-range-thumb {width:1px;height:1px;border:0}
 .gs-plates:has(.split-input:focus-visible) {outline:3px solid var(--blue);outline-offset:2px}
 .gs-lab[data-medium=water] :is(.gs-window,.gs-locator) img:not(.gs-water-native) {width:800%;height:600%;transform:translate(var(--gs-x),var(--gs-y))}
+.gs-card-demo.gs-lab[data-medium=water] :is(.gs-window,.gs-locator) img {width:200%;height:200%;transform:translate(var(--gs-x),var(--gs-y))}
 .gs-window .gs-water-native {position:absolute;inset:0 auto auto 0;width:300%;height:100%;max-width:none;pointer-events:none}
 .gs-plates figure:nth-of-type(2) .gs-water-native {transform:translateX(-33.333333%)}
 .gs-plates[data-water-pass=png] figure:nth-of-type(2) .gs-water-native {transform:translateX(-66.666667%)}
@@ -285,7 +286,7 @@
 .gs-card-demo .gs-plates:not([data-divided]) figcaption {position:absolute;z-index:1;inset:0 auto auto 0;padding:7px 9px;color:white;background:#0b0c12d9}
 .gs-card-demo .gs-viewbar {margin:10px 0 0}
 .gs-card-demo .gs-settings {padding:8px 0}
-.gs-card-demo[data-medium=water] .gs-settings {display:none}
+.gs-card-demo .gs-camera-options[hidden] {display:none}
 .gs-card-demo .gs-transport input {min-height:32px}
 .gs-card-demo .gs-caption {margin-top:8px}
 @media(max-width:560px) {
