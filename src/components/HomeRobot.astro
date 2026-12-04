@@ -125,8 +125,8 @@ const { base } = Astro.props;
     font: 11px/1 var(--serif); letter-spacing: .02em; color: #3a3b44; background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 .5px rgba(60, 62, 72, .2), 0 4px 10px -6px rgba(30, 30, 50, .3);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease }
   .home-robot-looks button:hover .look-tip, .home-robot-looks button:focus-visible .look-tip { opacity: 1; transform: translate(0, -50%) }
-  /* a slightly larger invisible hit area than the 22px row */
-  .home-robot-looks button::after { content: ''; position: absolute; inset: -2px -8px }
+  /* a slightly larger invisible hit area than the 22px row, reaching left only so it never widens the page */
+  .home-robot-looks button::after { content: ''; position: absolute; inset: -2px 0 -2px -8px }
   .home-robot-looks button:focus-visible { outline: 1.5px solid var(--blue); outline-offset: 0 }
   @media (prefers-reduced-motion: reduce) { .look-fill, .look-thumb, .home-robot-looks button { transition: none } }
   /* wide screens: the robot owns the empty right half of the introduction */
@@ -136,13 +136,13 @@ const { base } = Astro.props;
   }
   /* medium widths: the stage is narrow, so keep a column for the switch here as well */
   @media (min-width: 901px) and (max-width: 1280px) {
-    .home-robot-stage > :is(img, canvas) { right: 30px; width: auto }
+    .home-robot-stage > :is(img, canvas) { width: calc(100% - 30px) }
   }
   @media (max-width: 900px) {
     .home-robot { margin: 18px 0 6px }
     .home-robot-stage { width: min(100%, 460px) }
     /* phones: the switch gets its own column so it never covers the robot */
-    .home-robot-stage > :is(img, canvas) { right: 32px; width: auto }
+    .home-robot-stage > :is(img, canvas) { width: calc(100% - 32px) }
     .home-robot-looks { --h: 26px; width: 26px }
     .home-robot-looks button svg { width: 11px; height: 11px }
   }

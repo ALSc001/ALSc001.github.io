@@ -26,7 +26,7 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
   let anim = null, size = null, centre = null, look = 'color', looks = null, disposed = false, visible = true;
 
   function frameCamera() {
-    const w = host.clientWidth || 1, h = host.clientHeight || 1;
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;   // the canvas may leave room beside it for the look switch
     renderer.setSize(w, h, false); camera.aspect = w / h;
     if (size) {
       // same view as the review loops; narrow stages back the camera off so the arms and the roaming stay in frame
@@ -36,7 +36,7 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
     }
     camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(frameCamera); ro.observe(host);
+  const ro = new ResizeObserver(frameCamera); ro.observe(canvas);
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const T0 = performance.now();
