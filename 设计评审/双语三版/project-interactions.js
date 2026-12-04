@@ -212,7 +212,7 @@ function loadFolioState(){
   gsState.water=query.get('water')==='png'?'png':'gs';
   // A previously shared media=water link without a frame played from 1048.
   gsState.frame=bounded('waterFrame',1048,1095,onHome&&requestedMedium!=='water'?gsCardCoverFrame:1048)-1048;
-  const views=onHome?['solo','wipe','detail']:['wipe','pair','detail','solo'];
+  const views=onHome?['wipe']:['wipe','pair','detail','solo'];
   gsState.view=views.includes(query.get('compare'))?query.get('compare'):views[0];
   if(gsState.medium!=='kernel'){
     const start=gsFocusDefaults[gsState.medium];
@@ -274,7 +274,7 @@ function visitURL(href){
   const gaussianMode=gsState.medium;
   const gaussianHome=wallURL&&onCardWall;
   const keepGaussian=gaussianURL||gaussianHome;
-  const defaultWaterCard=gaussianHome&&gaussianMode==='water'&&1048+gsState.frame===gsCardCoverFrame&&gsState.view==='solo'&&gsState.cut===50;
+  const defaultWaterCard=gaussianHome&&gaussianMode==='water'&&1048+gsState.frame===gsCardCoverFrame&&gsState.cut===50;
   const includeSmokeCamera=gaussianHome||gsState.camera!=='c00'||(gaussianURL&&gsState.smoke!=='raw');
   const onInverse=page==='research'&&study==='inverse';
   const wallState=onCardWall&&wallURL,fromWaveCard=onCardWall&&inverseURL;
@@ -293,7 +293,7 @@ function visitURL(href){
     media:gaussianHome?(defaultWaterCard?null:gaussianMode):(gaussianURL&&gaussianMode!=='smoke'?gaussianMode:null),cam:keepGaussian&&gaussianMode==='smoke'&&includeSmokeCamera?gsState.camera:null,
     smoke:keepGaussian&&gaussianMode==='smoke'&&gsState.smoke!=='raw'?gsState.smoke:null,water:keepGaussian&&gaussianMode==='water'&&gsState.water!=='gs'?gsState.water:null,
     waterFrame:keepGaussian&&!defaultWaterCard&&gsState.frame?1048+gsState.frame:null,
-    compare:keepGaussian&&gsState.view!==(gaussianHome?'solo':'wipe')?gsState.view:null,wipe:keepGaussian&&gsState.cut!==50?gsState.cut:null,
+    compare:gaussianURL&&gsState.view!=='wipe'?gsState.view:null,wipe:keepGaussian&&gsState.cut!==50?gsState.cut:null,
     gsX:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].x:null,
     gsY:keepGaussian&&gaussianMode!=='kernel'&&gsState.view==='detail'?gsFocus[gaussianMode].y:null,
     cx:gaussianURL&&gsState.cluster?gsState.cluster.x:null,cy:gaussianURL&&gsState.cluster?gsState.cluster.y:null,
