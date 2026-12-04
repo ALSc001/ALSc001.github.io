@@ -35,34 +35,39 @@ for (const lang of ['en','zh']) {
   });
 }
 
-test('the water cover loads native crops only for a paused detail and restores older links', async ({page}) => {
-  const frames=[];
-  page.on('request',request=>{if(request.url().includes('/gaussian/water-detail/'))frames.push(request.url())});
+test('the water cover keeps native frames in render, wipe, detail and playback', async ({page}) => {
+  const older=[];
+  page.on('request',request=>{if(/\/gaussian\/water-(gs|ref|png)\.webp$/.test(request.url()))older.push(request.url())});
   const home='/en.html?lang=en', anchor='#gaussian-card';
   await page.goto(home+anchor);
-  const card=page.locator(anchor), frame=card.locator('[data-gs-frame]'), native=card.locator('.gs-water-native');
+  const card=page.locator(anchor), frame=card.locator('[data-gs-frame]');
+  const left=card.locator('[data-gs-image="left"]'), right=card.locator('[data-gs-image="right"]');
   await expect(card.locator('[data-gs-medium]').first()).toHaveAttribute('data-gs-medium','water');
   await expect(card.locator('[data-gs-medium="water"]')).toHaveAttribute('aria-pressed','true');
   await expect(frame).toHaveValue('1079');
+  await expect(right).toHaveAttribute('src',/water-hd\/gs-1076\.webp$/);
+  await right.scrollIntoViewIfNeeded();
+  await expect.poll(()=>right.evaluate(img=>img.naturalWidth)).toBe(3456);
+  expect(await right.evaluate(img=>img.clientWidth/img.parentElement.clientWidth)).toBeCloseTo(2,1);
   await card.locator('[data-gs-view="wipe"]').click();
   await card.locator('[data-gs-cut]').fill('62');
-  expect(frames).toHaveLength(0);
+  await expect(left).toHaveAttribute('src',/water-hd\/mesh-1076\.webp$/);
+  await card.locator('[data-gs-layer]').selectOption('png');
   await card.locator('[data-gs-view="detail"]').click();
-  await expect(native).toHaveCount(2);
-  await expect(native.first()).toHaveAttribute('src',/1079\.webp$/);
+  await expect(card.locator('.gs-locator img')).toHaveAttribute('src',/water-hd\/png-1076\.webp$/);
   await expect(card.locator('[data-gs-cut]')).toHaveValue('62');
   await card.locator('.gs-locator').press('ArrowRight');
   await frame.fill('1048');
   await frame.fill('1095');
-  await expect(native.first()).toHaveAttribute('src',/1095\.webp$/);
-  const count=frames.length;
+  await expect(left).toHaveAttribute('src',/water-hd\/mesh-1092\.webp$/);
+  await expect(right).toHaveAttribute('src',/water-hd\/png-1092\.webp$/);
   const play=card.locator('[data-gs-play]');
   await play.click();
   await expect.poll(()=>frame.inputValue()).not.toBe('1095');
-  await expect(native).toHaveCount(0);
-  expect(frames).toHaveLength(count);
   await play.click();
-  await expect(native).toHaveCount(2);
+  const group=1048+Math.floor((Number(await frame.inputValue())-1048)/4)*4;
+  await expect(right).toHaveAttribute('src',new RegExp('png-'+group+'\\.webp$'));
+  expect(older).toEqual([]);
   await page.goto(home+'&cam=030&compare=wipe'+anchor);
   await expect(card.locator('[data-gs-camera="030"]')).toHaveAttribute('aria-pressed','true');
   await page.goto(home+'&waterFrame=1081'+anchor);
@@ -77,7 +82,8 @@ test('the Gaussian card opens the paper or continues its selected view', async (
   const card = page.locator('#gaussian-card');
   const compare = page.locator('#gs-compare');
   await card.locator('[data-gs-medium="smoke"]').click();
-  await card.locator('[data-gs-camera="030"]').click();
+  await card.locator('[data-gs-camera="030-HD"]').click();
+  await card.locator('[data-gs-layer]').selectOption('vdb');
   await card.locator('[data-gs-view="wipe"]').click();
   await card.locator('[data-gs-cut]').fill('68');
 
@@ -88,12 +94,13 @@ test('the Gaussian card opens the paper or continues its selected view', async (
   await expect(card).toBeInViewport();
   await card.getByRole('link', { name: 'More comparisons' }).click();
   await expect(compare).toBeInViewport();
-  await expect(compare.locator('[data-gs-camera="030"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(compare.locator('[data-gs-layer]')).toHaveValue('gradePair');
+  await expect(compare.locator('[data-gs-camera="030-HD"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(compare.locator('[data-gs-layer]')).toHaveValue('vdb');
   await expect(compare.locator('[data-gs-cut]')).toHaveValue('68');
   await page.goBack();
 
   await card.locator('[data-gs-medium="water"]').click();
+  await card.locator('[data-gs-layer]').selectOption('png');
   await card.locator('[data-gs-frame]').fill('1071');
   await page.locator('[data-language]').click();
   const resume = card.getByRole('link', { name: '看更多对照' });
@@ -103,6 +110,7 @@ test('the Gaussian card opens the paper or continues its selected view', async (
   await expect(restored).toBeInViewport();
   await expect(restored).toHaveAttribute('data-medium', 'water');
   await expect(restored.locator('[data-gs-frame]')).toHaveValue('1071');
+  await expect(restored.locator('[data-gs-layer]')).toHaveValue('png');
   await expect(recipient.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await recipient.close();
   await card.getByRole('link', { name: '看研究' }).click();
@@ -110,28 +118,29 @@ test('the Gaussian card opens the paper or continues its selected view', async (
 });
 
 for (const lang of ['en', 'zh']) {
-  test(`the first smoke fit opens and resumes the matched frame in ${lang}`, async ({ page, isMobile }) => {
+  test(`the HD smoke cover opens and resumes the matched frame in ${lang}`, async ({ page, isMobile }) => {
     const home = lang === 'en' ? '/en.html' : '/index.html';
     await page.goto(home + '?lang=' + lang + '#gaussian-card');
     const card = page.locator('#gaussian-card');
-    const first = card.locator('[data-gs-camera="c00"]');
+    const first = card.locator('[data-gs-camera="030-HD"]');
     const press = button => isMobile ? button.tap() : button.click();
     await press(card.locator('[data-gs-medium="smoke"]'));
     await press(card.locator('[data-gs-view="wipe"]'));
     await expect(first).toHaveAttribute('aria-pressed', 'true');
-    for (const [side, pass] of [['left','ref'], ['right','fit']]) {
+    await expect(card.locator('[data-gs-camera="c00"]')).toBeHidden();
+    for (const [side, pass] of [['left','ref'], ['right','raw']]) {
       const image = card.locator(`[data-gs-image="${side}"]`);
-      await expect(image).toHaveAttribute('src', new RegExp('first-fit-f1175-c00-' + pass));
-      await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
+      await expect(image).toHaveAttribute('src', new RegExp('smoke-030-HD-' + pass));
+      await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(1920);
     }
     await press(card.locator('[data-gs-view="wipe"]'));
     await card.locator('[data-gs-cut]').fill('73');
     await expect(card.locator('[data-gs-cut]')).toHaveValue('73');
     await press(card.locator('[data-gs-view="detail"]'));
-    await expect(card.locator('.gs-locator img')).toHaveAttribute('src', /first-fit-f1175-c00-fit/);
-    await press(card.locator('[data-gs-camera="029"]'));
+    await expect(card.locator('.gs-locator img')).toHaveAttribute('src', /smoke-030-HD-raw/);
+    await press(card.locator('[data-gs-camera="R012"]'));
     await page.reload();
-    await expect(card.locator('[data-gs-camera="029"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(card.locator('[data-gs-camera="R012"]')).toHaveAttribute('aria-pressed', 'true');
     await press(card.locator('[data-gs-medium="water"]'));
     await press(card.locator('[data-gs-play]'));
     await expect.poll(() => card.locator('[data-gs-frame]').inputValue()).not.toBe('1079');
@@ -142,6 +151,8 @@ for (const lang of ['en', 'zh']) {
     await press(card.locator('[data-gs-continue]'));
     const compare=page.locator('#gs-compare');
     await expect(compare).toBeInViewport();
+    await expect(compare.locator('[data-gs-image="right"]')).toHaveAttribute('src', /smoke-030-HD-raw/);
+    await press(compare.locator('[data-gs-camera="c00"]'));
     await expect(compare.locator('[data-gs-image="right"]')).toHaveAttribute('src', /first-fit-f1175-c00-fit/);
     await expect(compare.locator('[data-gs-layer]')).toBeHidden();
     await press(compare.locator('[data-gs-camera="029"]'));
