@@ -35,7 +35,7 @@ for (const lang of ['en','zh']) {
   });
 }
 
-test('the water cover keeps native frames in render, wipe, detail and playback', async ({page}) => {
+test('the water cover opens in wipe and keeps native frames during playback', async ({page}) => {
   const older=[];
   page.on('request',request=>{if(/\/gaussian\/water-(gs|ref|png)\.webp$/.test(request.url()))older.push(request.url())});
   const home='/en.html?lang=en', anchor='#gaussian-card';
@@ -49,14 +49,15 @@ test('the water cover keeps native frames in render, wipe, detail and playback',
   await right.scrollIntoViewIfNeeded();
   await expect.poll(()=>right.evaluate(img=>img.naturalWidth)).toBe(3456);
   expect(await right.evaluate(img=>img.clientWidth/img.parentElement.clientWidth)).toBeCloseTo(2,1);
-  await card.locator('[data-gs-view="wipe"]').click();
+  await expect(card.locator('.gs-plates')).toHaveAttribute('data-view','wipe');
+  await expect(card.locator('[data-gs-view], .gs-locator')).toHaveCount(0);
+  await expect(card.locator('[data-gs-cut]')).toBeVisible();
   await card.locator('[data-gs-cut]').fill('62');
   await expect(left).toHaveAttribute('src',/water-hd\/mesh-1076\.webp$/);
   await card.locator('[data-gs-layer]').selectOption('png');
-  await card.locator('[data-gs-view="detail"]').click();
-  await expect(card.locator('.gs-locator img')).toHaveAttribute('src',/water-hd\/png-1076\.webp$/);
   await expect(card.locator('[data-gs-cut]')).toHaveValue('62');
-  await card.locator('.gs-locator').press('ArrowRight');
+  await card.locator('[data-gs-cut]').press('ArrowRight');
+  await expect(card.locator('[data-gs-cut]')).toHaveValue('63');
   await frame.fill('1048');
   await frame.fill('1095');
   await expect(left).toHaveAttribute('src',/water-hd\/mesh-1092\.webp$/);
@@ -73,7 +74,9 @@ test('the water cover keeps native frames in render, wipe, detail and playback',
   await page.goto(home+'&waterFrame=1081'+anchor);
   await expect(frame).toHaveValue('1081');
   await expect(card.locator('[data-gs-medium="water"]')).toHaveAttribute('aria-pressed','true');
-  await page.goto(home+'&media=water'+anchor);
+  await page.goto(home+'&media=water&compare=detail&wipe=71'+anchor);
+  await expect(card.locator('.gs-plates')).toHaveAttribute('data-view','wipe');
+  await expect(card.locator('[data-gs-cut]')).toHaveValue('71');
   await expect(frame).toHaveValue('1048');
 });
 
@@ -84,7 +87,6 @@ test('the Gaussian card opens the paper or continues its selected view', async (
   await card.locator('[data-gs-medium="smoke"]').click();
   await card.locator('[data-gs-camera="030-HD"]').click();
   await card.locator('[data-gs-layer]').selectOption('vdb');
-  await card.locator('[data-gs-view="wipe"]').click();
   await card.locator('[data-gs-cut]').fill('68');
 
   await card.getByRole('link', { name: 'Open study' }).click();
@@ -125,7 +127,7 @@ for (const lang of ['en', 'zh']) {
     const first = card.locator('[data-gs-camera="030-HD"]');
     const press = button => isMobile ? button.tap() : button.click();
     await press(card.locator('[data-gs-medium="smoke"]'));
-    await press(card.locator('[data-gs-view="wipe"]'));
+    await expect(card.locator('.gs-plates')).toHaveAttribute('data-view','wipe');
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     await expect(card.locator('[data-gs-camera="c00"]')).toBeHidden();
     for (const [side, pass] of [['left','ref'], ['right','raw']]) {
@@ -133,11 +135,9 @@ for (const lang of ['en', 'zh']) {
       await expect(image).toHaveAttribute('src', new RegExp('smoke-030-HD-' + pass));
       await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(1920);
     }
-    await press(card.locator('[data-gs-view="wipe"]'));
     await card.locator('[data-gs-cut]').fill('73');
     await expect(card.locator('[data-gs-cut]')).toHaveValue('73');
-    await press(card.locator('[data-gs-view="detail"]'));
-    await expect(card.locator('.gs-locator img')).toHaveAttribute('src', /smoke-030-HD-raw/);
+    await expect(card.locator('[data-gs-view], .gs-locator')).toHaveCount(0);
     await press(card.locator('[data-gs-camera="R012"]'));
     await page.reload();
     await expect(card.locator('[data-gs-camera="R012"]')).toHaveAttribute('aria-pressed', 'true');
