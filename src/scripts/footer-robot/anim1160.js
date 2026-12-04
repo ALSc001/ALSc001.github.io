@@ -29,8 +29,8 @@ class Spring3 {
 // height above the foot model (toe or heel pivot), pitch = foot pitch (+ heel up). stance: pitch from heel strike to toe-off.
 // body (over the cycle): hy = hip height above the ankle line; sway, pelvis pp/py/pr and chest cp/cy/cr about their means.
 const GAIT = {
-  walk: {"land":0.3511,"cyc":1.3,"v":1.3443,"sw":0.5,"l0":0.4872,"ankleH":0.0982,"ltoe":0.1204,"swing":{"e":[0.0,0.012,0.068,0.135,0.195,0.26,0.346,0.453,0.567,0.682,0.792,0.889,0.958,0.99,0.997,1.0,1.0],"lat":[0.0,0.002,0.007,0.014,0.025,0.039,0.048,0.052,0.047,0.036,0.026,0.019,0.013,0.009,0.004,0.001,0.0],"lift":[0.002,0.024,0.071,0.118,0.132,0.121,0.098,0.074,0.056,0.055,0.052,0.053,0.054,0.041,0.021,0.009,0.003],"pitch":[0.565,0.785,0.634,0.538,0.646,0.768,0.737,0.532,0.304,0.09,-0.127,-0.359,-0.516,-0.53,-0.401,-0.253,-0.108]},"stance":[-0.108,-0.023,-0.003,-0.002,-0.001,-0.001,-0.001,-0.001,-0.001,-0.0,0.002,0.011,0.046,0.119,0.261,0.513,0.812],"body":{"hy":[0.913,0.914,0.925,0.944,0.959,0.965,0.964,0.957,0.945,0.931,0.922,0.922,0.928,0.938,0.945,0.955,0.97,0.98,0.983,0.979,0.968,0.954,0.938,0.924,0.913],"sway":[0.007,0.018,0.026,0.029,0.03,0.029,0.028,0.026,0.023,0.019,0.012,0.002,-0.008,-0.016,-0.024,-0.03,-0.033,-0.032,-0.028,-0.025,-0.023,-0.017,-0.01,-0.002,0.007],"pp":[0.021,0.012,0.004,-0.006,-0.009,-0.004,0.003,0.011,0.015,0.016,0.015,0.005,-0.009,-0.021,-0.032,-0.035,-0.03,-0.018,-0.007,0.004,0.009,0.014,0.019,0.022,0.021],"py":[-0.112,-0.11,-0.099,-0.076,-0.046,-0.013,0.01,0.022,0.037,0.064,0.092,0.107,0.111,0.104,0.093,0.072,0.038,0.01,-0.008,-0.02,-0.041,-0.062,-0.08,-0.097,-0.112],"pr":[0.041,0.054,0.062,0.051,0.033,0.016,0.004,-0.0,0.005,0.009,0.001,-0.018,-0.035,-0.042,-0.052,-0.054,-0.044,-0.027,-0.014,-0.006,-0.007,-0.003,0.006,0.02,0.041],"cp":[-0.022,-0.015,-0.011,-0.009,-0.004,0.004,0.011,0.014,0.008,-0.002,-0.006,-0.007,-0.005,-0.002,0.003,0.01,0.018,0.022,0.023,0.02,0.003,-0.011,-0.018,-0.023,-0.022],"cy":[0.054,0.041,0.023,0.007,-0.013,-0.029,-0.026,-0.029,-0.035,-0.03,-0.025,-0.026,-0.025,-0.02,-0.014,-0.008,-0.003,-0.001,0.005,0.006,0.015,0.031,0.046,0.056,0.054],"cr":[-0.029,-0.027,-0.021,-0.012,-0.003,0.003,0.006,0.007,0.007,0.012,0.019,0.024,0.026,0.024,0.021,0.013,0.001,-0.004,-0.005,-0.008,-0.01,-0.011,-0.014,-0.02,-0.029]}},
-  sneak: {"land":0.4281,"cyc":1.9667,"v":0.6873,"sw":0.3983,"l0":0.5085,"ankleH":0.0982,"ltoe":0.1204,"swing":{"e":[0.0,0.011,0.034,0.066,0.106,0.17,0.252,0.339,0.44,0.561,0.679,0.779,0.862,0.928,0.97,0.988,1.0],"lat":[0.0,0.011,0.026,0.039,0.047,0.053,0.058,0.063,0.065,0.066,0.062,0.054,0.044,0.033,0.021,0.01,0.0],"lift":[0.001,0.009,0.023,0.038,0.051,0.057,0.055,0.047,0.037,0.032,0.025,0.026,0.029,0.025,0.016,0.007,0.002],"pitch":[0.369,0.563,0.687,0.767,0.838,0.79,0.669,0.578,0.482,0.27,0.079,-0.069,-0.186,-0.274,-0.313,-0.272,-0.196]},"stance":[-0.196,-0.084,-0.038,-0.005,-0.001,-0.001,-0.001,-0.0,0.001,0.002,0.004,0.007,0.019,0.045,0.086,0.223,0.512],"body":{"hy":[0.812,0.816,0.822,0.831,0.84,0.848,0.851,0.848,0.84,0.831,0.826,0.823,0.822,0.828,0.838,0.85,0.861,0.863,0.855,0.842,0.828,0.818,0.813,0.811,0.812],"sway":[0.006,0.012,0.018,0.022,0.025,0.026,0.024,0.022,0.019,0.016,0.011,0.004,-0.003,-0.007,-0.011,-0.014,-0.019,-0.027,-0.029,-0.029,-0.027,-0.022,-0.014,-0.004,0.006],"pp":[-0.017,-0.013,-0.006,0.001,0.01,0.022,0.032,0.034,0.027,0.017,0.008,-0.001,-0.008,-0.012,-0.012,-0.009,-0.007,-0.003,-0.004,-0.007,-0.01,-0.012,-0.014,-0.016,-0.017],"py":[-0.068,-0.088,-0.103,-0.112,-0.111,-0.081,-0.043,-0.015,0.008,0.029,0.049,0.067,0.08,0.083,0.073,0.056,0.044,0.052,0.049,0.042,0.03,0.013,-0.012,-0.041,-0.068],"pr":[0.03,0.015,-0.003,-0.023,-0.038,-0.038,-0.035,-0.036,-0.036,-0.03,-0.025,-0.025,-0.025,-0.019,-0.011,-0.002,0.011,0.028,0.038,0.045,0.048,0.048,0.044,0.038,0.03],"cp":[-0.022,-0.014,-0.006,0.002,0.01,0.017,0.022,0.023,0.018,0.012,0.008,0.005,0.003,0.003,0.005,0.008,0.012,0.012,0.002,-0.01,-0.023,-0.031,-0.031,-0.028,-0.022],"cy":[-0.004,-0.018,-0.031,-0.042,-0.05,-0.048,-0.04,-0.033,-0.025,-0.016,-0.009,-0.006,-0.002,0.004,0.013,0.023,0.033,0.044,0.047,0.046,0.043,0.036,0.024,0.011,-0.004],"cr":[0.006,0.007,0.007,0.006,0.004,-0.0,-0.004,-0.006,-0.004,-0.001,0.002,0.006,0.009,0.009,0.006,0.001,-0.005,-0.012,-0.013,-0.011,-0.007,-0.003,-0.0,0.003,0.006]}},
+  walk: {"land":0.3511,"cyc":1.3,"v":1.3443,"sw":0.5256,"l0":0.4872,"ankleH":0.0982,"ltoe":0.1204,"swing":{"e":[0.0,0.012,0.068,0.135,0.195,0.26,0.346,0.453,0.567,0.682,0.792,0.889,0.958,0.99,0.997,1.0,1.0],"lat":[0.0,0.002,0.007,0.014,0.025,0.039,0.048,0.052,0.047,0.036,0.026,0.019,0.013,0.009,0.004,0.001,0.0],"lift":[0.0,0.0219,0.0689,0.1158,0.1298,0.1187,0.0956,0.0716,0.0535,0.0524,0.0494,0.0503,0.0512,0.0382,0.0181,0.0061,0.0],"pitch":[0.565,0.785,0.634,0.538,0.646,0.768,0.737,0.532,0.304,0.09,-0.127,-0.359,-0.516,-0.53,-0.401,-0.253,-0.108]},"stance":[-0.108,-0.024,-0.003,-0.002,-0.001,-0.001,-0.001,-0.001,-0.001,-0.001,0.001,0.003,0.022,0.066,0.148,0.302,0.565],"body":{"hy":[0.919,0.912,0.917,0.932,0.951,0.962,0.965,0.962,0.953,0.94,0.927,0.921,0.924,0.932,0.941,0.948,0.961,0.974,0.982,0.982,0.976,0.963,0.948,0.933,0.919],"sway":[0.001,0.012,0.022,0.028,0.03,0.03,0.029,0.027,0.025,0.022,0.017,0.008,-0.002,-0.011,-0.019,-0.027,-0.032,-0.034,-0.03,-0.027,-0.024,-0.021,-0.015,-0.007,0.001],"pp":[0.022,0.018,0.009,0.0,-0.009,-0.007,-0.001,0.006,0.013,0.015,0.017,0.012,-0.001,-0.014,-0.025,-0.034,-0.034,-0.024,-0.015,-0.002,0.006,0.011,0.016,0.02,0.022],"py":[-0.104,-0.112,-0.107,-0.091,-0.065,-0.032,-0.002,0.015,0.027,0.047,0.076,0.1,0.11,0.109,0.1,0.087,0.059,0.026,0.002,-0.012,-0.027,-0.049,-0.069,-0.087,-0.104],"pr":[0.028,0.046,0.059,0.059,0.044,0.027,0.01,0.001,0.0,0.007,0.009,-0.006,-0.025,-0.038,-0.044,-0.055,-0.051,-0.038,-0.021,-0.01,-0.006,-0.007,0.0,0.01,0.028],"cp":[-0.023,-0.019,-0.013,-0.01,-0.007,-0.001,0.007,0.013,0.014,0.003,-0.004,-0.007,-0.007,-0.004,-0.0,0.005,0.013,0.02,0.023,0.023,0.015,-0.004,-0.015,-0.02,-0.023],"cy":[0.057,0.051,0.034,0.018,-0.001,-0.02,-0.029,-0.026,-0.032,-0.034,-0.027,-0.025,-0.026,-0.024,-0.018,-0.011,-0.007,-0.003,0.001,0.006,0.009,0.021,0.037,0.051,0.057],"cr":[-0.023,-0.029,-0.025,-0.018,-0.008,-0.001,0.005,0.006,0.007,0.009,0.014,0.022,0.026,0.026,0.023,0.018,0.009,-0.002,-0.004,-0.007,-0.009,-0.01,-0.012,-0.016,-0.023]}},
+  sneak: {"land":0.4281,"cyc":1.9667,"v":0.6873,"sw":0.4153,"l0":0.5085,"ankleH":0.0982,"ltoe":0.1204,"swing":{"e":[0.0,0.011,0.034,0.066,0.106,0.17,0.252,0.339,0.44,0.561,0.679,0.779,0.862,0.928,0.97,0.988,1.0],"lat":[0.0,0.011,0.026,0.039,0.047,0.053,0.058,0.063,0.065,0.066,0.062,0.054,0.044,0.033,0.021,0.01,0.0],"lift":[0.0,0.0079,0.0219,0.0368,0.0497,0.0557,0.0536,0.0456,0.0355,0.0304,0.0234,0.0243,0.0272,0.0232,0.0141,0.0051,0.0],"pitch":[0.369,0.563,0.687,0.767,0.838,0.79,0.669,0.578,0.482,0.27,0.079,-0.069,-0.186,-0.274,-0.313,-0.272,-0.196]},"stance":[-0.196,-0.085,-0.04,-0.007,-0.001,-0.001,-0.001,-0.001,0.0,0.002,0.004,0.006,0.014,0.034,0.063,0.153,0.369],"body":{"hy":[0.811,0.814,0.819,0.827,0.836,0.845,0.851,0.85,0.844,0.835,0.827,0.825,0.822,0.824,0.834,0.845,0.857,0.863,0.859,0.847,0.834,0.821,0.814,0.811,0.811],"sway":[0.002,0.01,0.016,0.02,0.024,0.026,0.025,0.023,0.021,0.017,0.013,0.007,0.0,-0.006,-0.009,-0.012,-0.016,-0.024,-0.028,-0.029,-0.028,-0.025,-0.017,-0.008,0.002],"pp":[-0.017,-0.015,-0.009,-0.002,0.006,0.017,0.029,0.034,0.03,0.021,0.012,0.003,-0.005,-0.011,-0.012,-0.01,-0.007,-0.004,-0.004,-0.006,-0.008,-0.011,-0.014,-0.016,-0.017],"py":[-0.059,-0.08,-0.098,-0.109,-0.113,-0.097,-0.058,-0.025,-0.002,0.02,0.041,0.06,0.076,0.084,0.078,0.063,0.047,0.05,0.051,0.046,0.036,0.022,-0.001,-0.029,-0.059],"pr":[0.034,0.022,0.005,-0.015,-0.033,-0.04,-0.035,-0.036,-0.036,-0.034,-0.027,-0.025,-0.026,-0.022,-0.014,-0.006,0.005,0.021,0.034,0.043,0.047,0.049,0.046,0.041,0.034],"cp":[-0.025,-0.017,-0.009,-0.001,0.007,0.015,0.021,0.023,0.02,0.015,0.009,0.006,0.004,0.003,0.004,0.007,0.01,0.012,0.007,-0.005,-0.018,-0.029,-0.031,-0.029,-0.025],"cy":[0.002,-0.012,-0.026,-0.038,-0.048,-0.05,-0.043,-0.036,-0.028,-0.019,-0.012,-0.007,-0.004,0.001,0.009,0.019,0.029,0.041,0.046,0.047,0.045,0.04,0.03,0.016,0.002],"cr":[0.005,0.007,0.007,0.007,0.005,0.002,-0.003,-0.005,-0.005,-0.002,0.001,0.004,0.008,0.01,0.007,0.003,-0.002,-0.01,-0.013,-0.013,-0.009,-0.005,-0.001,0.002,0.005]}},
 };
 // Taking a knee, measured from Mixamo motion capture ("Rifle Stand To Kneel", "Rifle Kneel Idle", "Rifle Kneel To Stand"),
 // by mxclip.py, at 15 fps. Each row (positions relative to the planted left foot, / leg length; angles in rad):
@@ -205,10 +205,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   // ---- state ----
   const S = { yaw: new Spring(1.0, 9), v: new Spring(0, 14), twist: new Spring(0, 30), crouch: new Spring(0.01 * K, 18), lift: new Spring(1, 14), kneel: new Spring(0, 12),
     shift: new Spring(0, 10), roll: new Spring(0, 24), lhW: new Spring(0, 30), hy: new Spring(0, 40), hp: new Spring(0, 40), laser: new Spring(0, 22),
-    squat: new Spring(0, 9), reach: new Spring(0, 16), hitch: new Spring(0, 30),
+    squat: new Spring(0, 9), reach: new Spring(0, 16), hitch: new Spring(0, 30), lean: new Spring(0, 20),
     G: new Spring3(POSE.low.G, 20), D: new Spring3(POSE.low.D, 22) };
   let bx = 0, bz = 0, dirSign = 1, phase = 0, walking = false, step = 0, stepT0 = 0, salute = -10, lastT = null;
-  let kc = null, lastHipC = null;   // kc: the captured kneel playing (stage, start time, where it started)
+  let kc = null, lastHipC = null, wasWalking = false;   // kc: the captured kneel playing (stage, start time, where it started)
   let feet = null, cardSel = null, jump = null, cardTurn = 0, lastSettled = true, sneakFor = null, sneakGoal = 0, stanceYaw = null, lastDy = 0;
   const lastMuzzleL = muzzle0.clone();
   const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), laser: 0, locked: false, touch: null };
@@ -219,7 +219,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
   // jump and touch a card: turn to face out, crouch (anticipation), drive up off the toes, hang at the top with the free
   // hand on the card's lower edge, land toes first and take it in the knees (deeper for a higher jump), stand back up
-  const GJ = 16 * K, T_ANT = 0.5, T_PUSH = 0.14, T_LAND = 0.22, T_REC = 0.85, DJ = 0.3 * K;
+  const GJ = 12 * K, T_ANT = 0.55, T_REC = 0.85, DJ = 0.36 * K;   // a softer, floatier hop than 16 g-units with a shallow dip
   function jumpFrame(t, c, ci, pose) {
     pose.facing = 0.35 * dirSign; pose.rifle = 'low'; pose.headY = 0; pose.headP = 0.05;
     const J = { air: 0, drop: 0.01 * K, lean: 0, pitch: 0, tuck: 0, reachW: 0, hand: V(), touchNow: false, busy: false, done: false };
@@ -236,30 +236,34 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       const ly = robot.worldToLocal(V(wx, c.y, 0)).y;
       const reach = 0.95 * armL, d = Math.hypot(a - sh.x, zs - sh.z);
       const need = ly - sh.y - standLift - Math.sqrt(Math.max(0, reach * reach - d * d));
-      Object.assign(jump, { ts: t, H: clamp(need, 0.2 * K, 1.9 * K), ok: need <= 1.9 * K, hand: V(a, ly, zs), world: V(wx, c.y, 0), card: ci });
+      Object.assign(jump, { c0: S.crouch.x, ts: t, H: clamp(need, 0.2 * K, 1.9 * K), ok: need <= 1.9 * K, hand: V(a, ly, zs), world: V(wx, c.y, 0), card: ci });
       jump.T = 2 * Math.sqrt(2 * jump.H / GJ);
       jump.DL = (0.14 + 0.1 * jump.H / (1.2 * K)) * K;
+      // the drive ends at take-off speed and the landing starts at the speed of the fall (no jolt at either end):
+      // both are a constant-acceleration ramp over their depth, so each lasts 2 * depth / speed
+      const v0 = GJ * jump.T / 2;
+      jump.TP = clamp(2 * (DJ + 0.03 * K) / v0, 0.1, 0.3); jump.TL = clamp(2 * (jump.DL + 0.03 * K) / v0, 0.08, 0.3);
     }
-    const { H, T, DL } = jump, u = t - jump.ts, t2 = T_ANT + T_PUSH, t3 = t2 + T, t4 = t3 + T_LAND, t5 = t4 + T_REC;
+    const { H, T, DL, TP, TL } = jump, u = t - jump.ts, t2 = T_ANT + TP, t3 = t2 + T, t4 = t3 + TL, t5 = t4 + T_REC;
     J.busy = true; J.hand = jump.hand; J.world = jump.world; J.card = jump.card;
     pose.headP = u < t3 ? -0.3 : 0.1 * (1 - smooth((u - t3) / T_REC));
     if (u < T_ANT) {                                   // anticipation: sink, lean in
-      const w = smooth(u / T_ANT); J.drop = lerp(0.01 * K, DJ, w); J.lean = 0.22 * w;
+      const w = smooth(u / T_ANT); J.drop = lerp(jump.c0, DJ, w); J.lean = 0.22 * w;
     } else if (u < t2) {                               // drive: legs extend, heels come up
-      const w = smooth((u - T_ANT) / T_PUSH); J.drop = lerp(DJ, -0.03 * K, w); J.pitch = 0.55 * w; J.lean = 0.22 * (1 - w);
+      const w = (u - T_ANT) / TP; J.drop = lerp(DJ, -0.03 * K, w * w); J.pitch = 0.55 * smooth(w); J.lean = 0.22 * (1 - smooth(w));
     } else if (u < t3) {                               // flight: a parabola; knees tuck a little at the top
       const f = (u - t2) / T; J.air = 4 * H * f * (1 - f); J.drop = -0.03 * K; J.pitch = lerp(0.55, 0.3, f);
       J.tuck = 0.1 * K * Math.sin(Math.PI * f); J.lean = -0.04;
       J.touchNow = jump.ok && f >= 0.5 && !jump.touched;
       if (J.touchNow) jump.touched = true;
     } else if (u < t4) {                               // landing: toes first, then the knees give
-      const w = (u - t3) / T_LAND; J.drop = lerp(-0.03 * K, DL, 1 - (1 - w) * (1 - w)); J.pitch = 0.3 * (1 - smooth(w / 0.35)); J.lean = 0.16 * w;
+      const w = (u - t3) / TL; J.drop = lerp(-0.03 * K, DL, 1 - (1 - w) * (1 - w)); J.pitch = 0.3 * (1 - smooth(w / 0.35)); J.lean = 0.16 * smooth(w);
     } else {                                           // recover
       const w = smooth((u - t4) / T_REC); J.drop = lerp(DL, 0.01 * K, w); J.lean = 0.16 * (1 - w);
       if (u >= t5) J.done = true;
     }
     // the free hand: off the rifle as the legs drive, up through the flight, back on the rifle after the landing
-    J.reachW = u < T_ANT - 0.05 ? 0 : u < t2 + 0.3 * T ? smooth((u - T_ANT + 0.05) / (T_PUSH + 0.3 * T + 0.05)) : u < t2 + 0.8 * T ? 1 : 1 - smooth((u - t2 - 0.8 * T) / (0.2 * T + T_LAND + 0.35));
+    J.reachW = u < T_ANT - 0.05 ? 0 : u < t2 + 0.3 * T ? smooth((u - T_ANT + 0.05) / (TP + 0.3 * T + 0.05)) : u < t2 + 0.8 * T ? 1 : 1 - smooth((u - t2 - 0.8 * T) / (0.2 * T + TL + 0.35));
     return J;
   }
 
@@ -371,7 +375,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
     // ---- travel: along the facing direction in the ground frame ----
     const v0 = S.v.x;
-    walking = pose.walk && Math.abs(yaw - (pose.facing ?? yaw)) < 0.6 && S.kneel.x < 0.1 && S.squat.x < 0.1;
+    // ready to walk once facing the way (within 0.6 rad); the walk itself waits for any standing step to finish, and no
+    // new standing step starts meanwhile, so the first walking step is a whole one from two planted feet
+    const walkReady = pose.walk && Math.abs(yaw - (pose.facing ?? yaw)) < 0.6 && S.kneel.x < 0.1 && S.squat.x < 0.1 && !kc;
+    walking = walkReady && (wasWalking || (!feet.R.sw && !feet.L.sw));
     // the gait table changes only between walks (both feet down), so a step never jumps between two tables
     const gWant = pose.sneak ? GAIT.sneak : GAIT.walk;
     if (gWant !== gt && !feet.R.sw && !feet.L.sw && v0 < 0.02 * K) { gt = gWant; SW = gt.sw; SWING0.L = gt.l0; }
@@ -384,8 +391,18 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const wv = Math.sqrt(S.v.k), restAhead = walking ? V() : fwd.clone().multiplyScalar(Math.max(0, 2 * v / wv + S.v.v / (wv * wv)));
     bx += fwd.x * v * dt; bz += fwd.z * v * dt;
     if (Math.abs(bx) > lim) bx = clamp(bx, -lim, lim);
+    // a walk starts with a whole step: the gait clock is set so the foot that should lead (a free one, the one further
+    // back) is just about to lift; never a swing squeezed into what is left of its window
+    if (walking && !wasWalking) {
+      const back = sd => feet[sd].p.clone().sub(ground()).dot(fwd);
+      const lead = back('R') <= back('L') ? 'R' : 'L';
+      phase = (SWING0[lead] - 1e-4 + 1) % 1;
+    }
+    wasWalking = walking;
     const prevPhase = phase;
-    if (walking || feet.R.sw?.walk || feet.L.sw?.walk) phase = (phase + dt / cyc) % 1;
+    // the gait clock also runs while the body brakes, so the step that is due is taken (the stopping step)
+    const braking = !walking && walkW > 0.35 && !J?.busy && !kc;
+    if (walking || braking || feet.R.sw?.walk || feet.L.sw?.walk) phase = (phase + dt / cyc) % 1;
 
     // ---- foot planner ----
     const inWin = (ph, sd) => (ph - SWING0[sd] + 1) % 1 < SW;
@@ -393,18 +410,25 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       const f = feet[sd];
       if (f.sw?.walk) {
         const u = ((phase - SWING0[sd] + 1) % 1) / SW;
-        if (!inWin(phase, sd) || u < f.sw.u) { f.p.copy(f.sw.to); f.yaw = f.yaw0 = f.sw.toYaw; f.sw = null; continue; }
+        if (!inWin(phase, sd) || u < f.sw.u) { f.p.copy(f.sw.to); f.yaw = f.yaw0 = f.sw.toYaw; f.sw = null; f.down = t; continue; }
         f.sw.u = u;
         // land ahead of the hip where the captured walk puts the heel (less when walking slower)
         const remain = (1 - u) * SW * cyc, d = gt.land * legL * clamp(v / VW, 0, 1);
-        f.sw.to = ground().addScaledVector(fwd, v * remain + d).add(rotY(stanceOff[sd], yaw)); f.sw.to.y = 0; f.sw.toYaw = yaw;
+        const to = walking ? ground().addScaledVector(fwd, v * remain + d).add(rotY(stanceOff[sd], yaw))
+          : spot(sd, yaw).add(restAhead);   // a stopping step lands where the body comes to rest
+        to.y = 0;
+        // the landing spot moves on smoothly when the plan changes mid-swing (the walk stops, the speed changes)
+        if (f.sw.toSet) f.sw.to.lerp(to, Math.min(1, dt * 12)); else { f.sw.to.copy(to); f.sw.toSet = true; }
+        f.sw.toYaw = yaw;
       } else if (f.sw) {
         f.sw.u = clamp((t - f.sw.t0) / f.sw.dur, 0, 1);
-        if (f.sw.u >= 1) { f.p.copy(f.sw.to); f.yaw = f.yaw0 = f.sw.toYaw; f.sw = null; }
-      } else if (walking && inWin(phase, sd) && (!inWin(prevPhase, sd) || (phase - SWING0[sd] + 1) % 1 < 0.6 * SW)) {
+        if (f.sw.u >= 1) { f.p.copy(f.sw.to); f.yaw = f.yaw0 = f.sw.toYaw; f.sw = null; f.down = t; }
+      } else if (inWin(phase, sd) && ((walking && (!inWin(prevPhase, sd) || (phase - SWING0[sd] + 1) % 1 < 0.6 * SW)) || (braking && !inWin(prevPhase, sd)))) {
         // a foot caught planted inside its swing window (walk just started) steps now, over what is left of the window
-        const u0 = ((phase - SWING0[sd] + 1) % 1) / SW;
-        f.sw = { walk: true, from: f.p.clone(), fromYaw: f.yaw, to: f.p.clone(), toYaw: yaw, u: u0, u0 };
+        // entering the window as the clock passes its start, the swing is already that far in (no lost frame);
+        // caught later inside it (a walk starting), it is squeezed into what is left
+        const u0 = inWin(prevPhase, sd) ? ((phase - SWING0[sd] + 1) % 1) / SW : 0;
+        f.sw = { walk: true, from: f.p.clone(), fromYaw: f.yaw, to: f.p.clone(), toYaw: yaw, u: ((phase - SWING0[sd] + 1) % 1) / SW, u0 };
       }
     }
     // standing: re-plant a foot that is out of place (after a stop, for a turn, a kneel or a squat). A turn is taken in
@@ -419,7 +443,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const want = sd => spot(sd, stepYaw, pose.feet || stanceOff).add(restAhead);
     // the next foot may lift once the stepping one is mostly down, so a pair of steps flows
     const late = sd => !feet[sd].sw || (!feet[sd].sw.walk && feet[sd].sw.u > 0.6);
-    if (!walking && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && !kc && S.kneel.x < 0.03 && S.squat.x < 0.03) {
+    if (!walking && !walkReady && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && !kc && S.kneel.x < 0.03 && S.squat.x < 0.03) {
       let worst = null, we = 0;
       for (const [sd, sg] of SIDES) {
         if (feet[sd].sw) continue;
@@ -429,7 +453,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       }
       if (worst) {
         const f = feet[worst], to = want(worst), far = f.p.distanceTo(to) > 0.3 * K;
-        f.sw = { walk: false, from: f.p.clone(), fromYaw: f.yaw, to, toYaw: stepYaw, u: 0, t0: t, dur: far ? (pose.kneel && worst === 'R' ? 0.8 : 0.5) : 0.4 };   // the step back into a kneel is a slow lunge
+        f.sw = { walk: false, pt0: f.pt ?? 0, from: f.p.clone(), fromYaw: f.yaw, to, toYaw: stepYaw, u: 0, t0: t, dur: far ? (pose.kneel && worst === 'R' ? 0.8 : 0.5) : 0.4 };   // the step back into a kneel is a slow lunge
       }
     }
     // settled: both feet on (or nearly on) their spots; kneel and squat may begin as the last foot comes down
@@ -458,7 +482,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     }
 
     // ---- pose springs ----
-    for (const k of ['shift', 'roll', 'hitch']) { S[k].to = pose[k]; S[k].step(dt); }
+    for (const k of ['shift', 'roll', 'hitch', 'lean']) { S[k].to = pose[k]; S[k].step(dt); }
     // kneel and squat start only once the feet stand where they need to be
     S.kneel.to = pose.kneel && settled ? 1 : 0; S.kneel.step(dt);
     S.squat.to = pose.squat && settled ? 1 : 0; S.squat.step(dt);
@@ -467,8 +491,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // going down to a knee or a squat, the hips first sink back to the shot's crouch, so the step back into the kneel
     // is a lunge at that height instead of a plunge from full height
     S.lift.to = pose.kneel || pose.squat ? 0 : 1; const liftW = clamp(S.lift.step(dt), 0, 1);
-    if (J) { S.crouch.x = S.crouch.to = J.drop; S.crouch.v = 0; }
-    const kneel = clamp(S.kneel.x, 0, 1), sq = clamp(S.squat.x, 0, 1), air = J ? J.air : 0;
+    // the jump drives the body only once it has started (while it waits for the feet to settle, the walk's pose eases out)
+    const JB = J && J.busy ? J : null;
+    if (JB) { S.crouch.x = S.crouch.to = J.drop; S.crouch.v = 0; }
+    const kneel = clamp(S.kneel.x, 0, 1), sq = clamp(S.squat.x, 0, 1), air = JB ? J.air : 0;
     robot.position.x = bx; robot.position.z = 0; robot.rotation.y = yaw; robot.updateMatrixWorld(true);
     api.x = bx;
 
@@ -491,7 +517,8 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         } else {
           lift = Math.sin(Math.PI * Math.pow(u, 0.75)) * 0.06 * K;
           gp.add(rotY(V(sg * 0.04 * K * Math.sin(Math.PI * u), 0, 0), fy));
-          pitch = -0.15 * Math.sin(Math.PI * u);
+          // a step that starts with the heel still up (the walk just stopped) lifts from there: no heel-drop first
+          pitch = (f.sw.pt0 || 0) * (1 - smooth(u / 0.6)) - 0.15 * Math.sin(Math.PI * u);
         }
       } else {
         gp = f.p.clone(); fy = f.yaw;
@@ -507,10 +534,16 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       // the kneeling foot tucks its toes: it rolls up over the toes, so they stay on the floor
       const tuck = sd === 'R' ? TUCK * kneel : 0;
       let pt = pitch * (1 - kneel) + tuck;
-      if (J) pt = J.pitch;
+      if (JB) pt = J.pitch;
+      // a foot never snaps to a new pitch (a walk that starts or stops mid-step, a step that begins flat): it turns at
+      // most 10 rad/s while walking or jumping, faster than any captured roll (about 6); standing, a heel left up as
+      // the walk stops settles at 3 rad/s
+      const maxRate = walking || f.sw?.walk || JB ? 10 : 3;
+      if (f.pt != null && dt > 0) pt = f.pt + clamp(pt - f.pt, -maxRate * dt, maxRate * dt);
+      f.pt = pt;
       const pv = loc.clone().addScaledVector(ff, pt > 0 ? LTOE : -LHEEL);
       const ank = loc.clone().add(V(0, ankleH, 0)).sub(pv).applyAxisAngle(lat, pt).add(pv);
-      ank.y += lift + air + (J ? J.tuck : 0);
+      ank.y += lift + air + (JB ? J.tuck : 0);
       const pole = ff.clone().add(lat.clone().multiplyScalar(sg * (0.12 + 0.6 * sq)));   // knees over the toes; out in a squat
       legT.push({ sd, f, rel, lat, pt, tuck, ank, pole, loc: rotY(f.p.clone().sub(G0), -yaw) });
     }
@@ -567,6 +600,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // on the way down to a knee the hips only ever sink (no dip-and-rise as the back foot lands and rolls onto its toes)
     if (pose.kneel && kneel < 0.99) dy = Math.min(dy, lastDy + 0.02 * K * dt);
     lastDy = dy;
+    // a light filter (~40 ms) on the hip height takes out single-frame dips where a foot lands or the walk starts;
+    // the jump and the captured kneel move faster and bypass it
+    if (JB || kc || S.hf == null) S.hf = { x: dy, v: 0 };
+    else { const k = 600, c = 2 * Math.sqrt(k); for (let i = 0; i < 2; i++) { const h = dt / 2; S.hf.v += (k * (dy - S.hf.x) - c * S.hf.v) * h; S.hf.x += S.hf.v * h; } dy = S.hf.x; }
     if (KC) {   // hips from the capture (the hip centre's rest point is the middle of the two hip joints)
       const hc = V((restW.Hip_R.x + restW.Hip_L.x) / 2, hipY0, (restW.Hip_R.z + restW.Hip_L.z) / 2);
       off.x = lerp(off.x, KC.hip.x - hc.x, KC.w); off.z = lerp(off.z, KC.hip.z - hc.z, KC.w); dy = lerp(dy, KC.hip.y - hc.y, KC.w);
@@ -575,7 +612,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     moveW(B.Root_M, off.setY(dy));
     const kw = KC ? KC.w : 0, kpe = KC ? KC.pe : [0, 0, 0], kce = KC ? KC.ce : [0, 0, 0];
     rotW(B.Root_M, eul(bt('pp') + sq * 0.3 + kw * kpe[0], bt('py') + kw * kpe[1], bt('pr') - S.shift.x * 0.04 + kw * kpe[2]));
-    const lean = kneel * 0.1 + sq * 0.22 + pose.lean + (J ? J.lean : 0);
+    const lean = kneel * 0.1 + sq * 0.22 + S.lean.x + (JB ? J.lean : 0);
     rotW(B.Spine1_M, eul(lean + bt('cp') - bt('pp') + kw * kce[0], bt('cy') - bt('py') + kw * kce[1], bt('cr') - bt('pr') + S.shift.x * 0.03 + kw * kce[2]));
     rotW(B.Chest_M, eul(sq * 0.08, S.twist.x, 0));
 
@@ -611,16 +648,20 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // the free hand: to the floor in a squat, up to the card in a jump
     const reachW = J ? J.reachW : clamp(S.reach.x, 0, 1);
     const reachT = J ? J.hand : V(stanceOff.L.x * 0.4, 0.07 * K, restW.Root_M.z + 0.5 * K);
+    // the rifle comes in toward the body where a hand could not reach it (the free hand stops counting as it lets go)
     for (const [sh, len, isL] of [[B.Shoulder_L, armL, true], [B.Shoulder_R, armR, false]]) {
-      if (isL && reachW > 0.01) continue;
       const sp = toRobot(sh), h = isL ? handL : G, d = h.distanceTo(sp), m = 0.92 * len;
-      if (d > m) { const pull = sp.sub(h).normalize().multiplyScalar(d - m); G.add(pull); handL = handL.clone().add(pull); }
+      if (d > m) { const pull = sp.sub(h).normalize().multiplyScalar((d - m) * (isL ? 1 - smooth(reachW) : 1)); G.add(pull); handL = handL.clone().add(pull); }
     }
     ik2(B.Shoulder_R, B.Elbow_R, B.Wrist_R, G, V(-0.6, -0.8, -0.2));
     setW(B.Wrist_R, Rq.clone().multiply(wristRQ0));
     // the hand travels out to the side and around, never through the head
-    if (reachW > 0.01) handL = handL.clone().lerp(reachT, smooth(reachW)).add(V(0.32 * K * Math.sin(Math.PI * reachW), 0, 0.1 * K * Math.sin(Math.PI * reachW)));
-    ik2(B.Shoulder_L, B.Elbow_L, B.Wrist_L, handL, reachW > 0.01 ? V(0.6, -0.3, -0.5) : V(0.4, -0.9, 0));
+    if (reachW > 0) handL = handL.clone().lerp(reachT, smooth(reachW)).add(V(0.32 * K * Math.sin(Math.PI * reachW), 0, 0.1 * K * Math.sin(Math.PI * reachW)));
+    // a reach never pulls the arm dead straight (the elbow would flick as the IK runs out of length)
+    { const sp = toRobot(B.Shoulder_L), d = handL.distanceTo(sp), m = 0.95 * armL;
+      if (d > m) handL = sp.clone().add(handL.clone().sub(sp).multiplyScalar(lerp(1, (m + (d - m) * 0.2) / d, smooth(reachW)))); }
+    // the elbow swings from under the rifle to out and back as the hand reaches (no switch of bend plane)
+    ik2(B.Shoulder_L, B.Elbow_L, B.Wrist_L, handL, V(0.4, -0.9, 0).lerp(V(0.6, -0.3, -0.5), smooth(reachW)));
     const followL = wq(B.Wrist_L);
     setW(B.Wrist_L, Rq.clone().multiply(wristLQ0).slerp(followL, smooth(reachW)));
     if (J && J.touchNow) {
