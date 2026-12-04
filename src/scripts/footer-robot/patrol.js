@@ -79,10 +79,11 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       const m = collar.material.clone(), w = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
       w.needsUpdate = true;
       Object.assign(m, { map: w, emissiveMap: null, metalnessMap: null, roughnessMap: null, metalness: 0, roughness: 1 });
-      m.color.copy(HAIR).multiplyScalar(0.85); m.emissive.setRGB(0, 0, 0);
+      m.color.copy(HAIR).multiplyScalar(0.75); m.emissive.setRGB(0, 0, 0);
       collar.material = m;   // keeps a map: the fur shader places strands by its UVs
-      addFur(collar, { root: g.scene, layers: small ? 24 : 40, length: 0.2, density: 1400, thickness: 0.9, aaGain: 2.5,
-        curl: 0.8, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.7, lumps: 22, lumpDepth: 0.55, lumpShade: 0.4 });
+      // coarse, shaggy fleece: few thick curly strands in clumps
+      addFur(collar, { root: g.scene, layers: small ? 28 : 48, length: 0.24, density: 900, thickness: 0.8, aaGain: 2,
+        curl: 1.0, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.5, lumps: 22, lumpDepth: 0.55, lumpShade: 0.55 });
     }
     strip._patrol = P;   // for checks in the browser console
     strip.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
