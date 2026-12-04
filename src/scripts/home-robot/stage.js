@@ -81,6 +81,11 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
   function setLook(name) { look = name; looks?.set(name); }
   return {
     setLook,
+    reactAt(x, y) {
+      if (!anim) return;
+      anim.tick(performance.now());
+      anim.click(x, y, anim.state.t);
+    },
     dispose() {
       disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect();
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
