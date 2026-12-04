@@ -67,6 +67,12 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   const K = height / 2.25;   // the numbers below were measured on a 2.25-unit robot
 
   const toRobot = o => robot.worldToLocal(o.getWorldPosition(V()));
+  // a planned standing turn: body yaw and rate at time t (cubic from the yaw and rate it had to the goal, at rest)
+  const TURN_STEP = 0.28, TURN_DUR = 0.44;
+  const turnAt = (tr, t) => {
+    const s = clamp((t - tr.t0) / tr.T, 0, 1), s2 = s * s, s3 = s2 * s, D = tr.y1 - tr.y0;
+    return [tr.y0 + tr.v0 * tr.T * (s - 2 * s2 + s3) + D * (3 * s2 - 2 * s3), s >= 1 ? 0 : tr.v0 * (1 - 4 * s + 3 * s2) + D * (6 * s - 6 * s2) / tr.T];
+  };
   const restW = {}; for (const n of [...need, 'Toes_R', 'Toes_L', 'ToesEnd_R', 'ToesEnd_L']) if (B[n]) restW[n] = toRobot(B[n]);
   const rq = () => robot.getWorldQuaternion(new THREE.Quaternion());   // robot turn in the world, parents included
   const wq = b => rq().invert().multiply(b.getWorldQuaternion(new THREE.Quaternion()));   // robot-space rotation
@@ -119,7 +125,11 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     aim: { G: restW.Shoulder_R.clone().add(V(0.08, -0.15, 0.24).multiplyScalar(K)), D: dirOf(0.38, 0) },         // stock in the shoulder
     kneel: { G: restW.Shoulder_R.clone().add(V(0.08, -0.16, 0.24).multiplyScalar(K)), D: dirOf(0.38, -0.12) },
     port: { G: handR0.clone().add(V(0.05, -0.12, -0.06).multiplyScalar(K)), D: dirOf(th0 + 0.05, 0.6) },       // port arms: across the chest, muzzle up-left
-    check: { G: handR0.clone().add(V(0.0, 0.04, 0.02).multiplyScalar(K)), D: dirOf(0.75, 0.15), roll: 0.85 },   // tilted to look into the receiver
+    // squatting: port arms held higher and steeper, so the barrel clears the thighs when the chest leans over the knees
+    squat: { G: handR0.clone().add(V(0.06, -0.02, 0.04).multiplyScalar(K)), D: dirOf(th0 + 0.1, 1.15) },
+    // raised against the chest, muzzle down to the floor in front, rolled so the receiver faces the eyes (reads as
+    // handling the rifle, not aiming, from the front camera)
+    check: { G: handR0.clone().add(V(0.05, 0.10, 0.02).multiplyScalar(K)), D: dirOf(0.5, -0.9), roll: 1.2 },
     present: { G: V(restW.Root_M.x, 1.38 * K, restW.Root_M.z + 0.55 * K), D: V(0.05, 1, 0.14).normalize() },
   };
   const armR = restW.Shoulder_R.distanceTo(restW.Elbow_R) + restW.Elbow_R.distanceTo(restW.Wrist_R);
@@ -209,7 +219,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     G: new Spring3(POSE.low.G, 20), D: new Spring3(POSE.low.D, 22) };
   let bx = 0, bz = 0, dirSign = 1, phase = 0, walking = false, step = 0, stepT0 = 0, salute = -10, lastT = null;
   let kc = null, lastHipC = null, wasWalking = false;   // kc: the captured kneel playing (stage, start time, where it started)
-  let feet = null, cardSel = null, jump = null, cardTurn = 0, lastSettled = true, sneakFor = null, sneakGoal = 0, stanceYaw = null, lastDy = 0;
+  let feet = null, cardSel = null, jump = null, cardTurn = 0, lastSettled = true, sneakFor = null, sneakGoal = 0, stanceYaw = null, lastDy = 0, turn = null;
   const lastMuzzleL = muzzle0.clone();
   const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), laser: 0, locked: false, touch: null };
 
@@ -304,7 +314,8 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         dirSign = goal > bx ? 1 : -1; pose.walk = true; pose.sneak = !!st.sneak;
         pose.facing = dirSign * (Math.PI / 2 - 0.5); pose.crouch = 0; pose.headY = 0; pose.headP = st.sneak ? 0.02 : 0.05;
         if (st.sneak) { pose.rifle = 'ready'; pose.lean = 0.12; }
-        if (Math.abs(goal - bx) < (S.v.x > 0.5 * VWALK * (st.sneak ? 0.55 : 1) ? 0.36 : 0.12) * K * (st.sneak ? 0.55 : 1)) { step = (step + 1) % LOOP.length; stepT0 = t; pose.walk = false; }
+        // a walk too short to be worth turning for is skipped (the next action starts from here)
+        if ((!walking && S.v.x < 0.02 * K && Math.abs(goal - bx) < 0.3 * K) || Math.abs(goal - bx) < (S.v.x > 0.5 * VWALK * (st.sneak ? 0.55 : 1) ? 0.36 : 0.12) * K * (st.sneak ? 0.55 : 1)) { step = (step + 1) % LOOP.length; stepT0 = t; pose.walk = false; }
       } else if (st.kind === 'jump') {
         if (cardSel == null || !cards[cardSel]) cardSel = (reachable.find(([c]) => bx > c.x0 && bx < c.x1) || reachable[0] || [null, null])[1];
         J = jumpFrame(t, cards[cardSel], cardSel, pose);
@@ -332,21 +343,21 @@ export function createPatrol({ root, robot, height = 1.95 }) {
           // the captured kneel: the right foot steps back and the knee goes down, a held kneel, then up again
           pose.facing = dirSign * (Math.PI / 2 - 0.6); pose.crouch = 0; pose.headY = 0; pose.headP = 0.08;
           pose.kneelClip = p > 0.04 && p < 0.8 ? 'down' : 'up';
-          pose.rifle = kc && kc.w > 0.5 ? 'kneel' : 'low';
+          pose.rifle = 'kneel'; pose.rw = kc ? smooth(kc.w) : 0;
         } else if (st.kind === 'squat') {
           // crouch down to look at something on the floor and touch it with the free hand
           pose.facing = 0.55 * dirSign; pose.crouch = 0.04;
           const down = p > 0.04 && p < 0.8;
           pose.squat = down; pose.feet = down || S.squat.x > 0.03 ? squatOff : null;
-          pose.rifle = S.squat.x > 0.2 ? 'port' : 'low';
+          pose.rifle = 'squat'; pose.rw = smooth(clamp(S.squat.x / 0.6, 0, 1));
           pose.headY = 0.1 * dirSign; pose.headP = S.squat.x > 0.5 && p < 0.78 ? 0.5 : 0.05;
           pose.reach = S.squat.x > 0.8 && p > 0.32 && p < 0.62 ? 'ground' : null;
         } else if (st.kind === 'check') {
-          pose.rifle = io > 0.1 ? 'check' : 'low'; pose.roll = POSE.check.roll * io;
+          pose.rifle = 'check'; pose.rw = io; pose.roll = POSE.check.roll * io;
           pose.headY = 0.55 * io; pose.headP = 0.35 * io; pose.facing = dirSign * 0.75;
           pose.lh = p > 0.35 && p < 0.7 ? 'handle' : null;
         } else if (st.kind === 'port') {
-          pose.rifle = io > 0.1 ? 'port' : 'low'; pose.facing = 0.6 * dirSign;
+          pose.rifle = 'port'; pose.rw = io; pose.facing = 0.6 * dirSign;
           pose.headY = p > 0.35 && p < 0.7 ? -0.5 * dirSign : 0.1 * dirSign; pose.headP = 0;
         }
         const home = (st.kind !== 'kneel' && st.kind !== 'squat') || (!kc && S.squat.x < 0.03 && lastSettled);
@@ -366,18 +377,22 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       twistGoal = clamp(want - S.yaw.x, -0.45, 0.45);
     }
     const rawYaw = yawGoal;
-    if (!walking && !J?.air) {
+    if (!walking && !J?.air && !turn) {
       const fm = ((feet.R.sw ? feet.R.sw.toYaw : feet.R.yaw) + (feet.L.sw ? feet.L.sw.toYaw : feet.L.yaw)) / 2;
       yawGoal = clamp(yawGoal, fm - 0.4, fm + 0.4);
     }
-    S.yaw.to = yawGoal; const yaw = S.yaw.step(dt);
+    S.yaw.to = yawGoal;
+    // a planned standing turn drives the body on its own curve (set up with the feet below); otherwise the spring
+    let yaw;
+    if (turn) { const [y, dy] = turnAt(turn, t); S.yaw.x = y; S.yaw.v = dy; yaw = y; } else yaw = S.yaw.step(dt);
     S.twist.to = twistGoal; S.twist.step(dt);
 
     // ---- travel: along the facing direction in the ground frame ----
     const v0 = S.v.x;
     // ready to walk once facing the way (within 0.6 rad); the walk itself waits for any standing step to finish, and no
     // new standing step starts meanwhile, so the first walking step is a whole one from two planted feet
-    const walkReady = pose.walk && Math.abs(yaw - (pose.facing ?? yaw)) < 0.6 && S.kneel.x < 0.1 && S.squat.x < 0.1 && !kc;
+    const fmW = ((feet.R.sw ? feet.R.sw.toYaw : feet.R.yaw) + (feet.L.sw ? feet.L.sw.toYaw : feet.L.yaw)) / 2;
+    const walkReady = pose.walk && !turn && Math.abs(yaw - (pose.facing ?? yaw)) < 0.6 && (wasWalking || Math.abs((pose.facing ?? yaw) - fmW) <= 0.45) && S.kneel.x < 0.1 && S.squat.x < 0.1 && !kc;
     walking = walkReady && (wasWalking || (!feet.R.sw && !feet.L.sw));
     // the gait table changes only between walks (both feet down), so a step never jumps between two tables
     const gWant = pose.sneak ? GAIT.sneak : GAIT.walk;
@@ -406,6 +421,9 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
     // ---- foot planner ----
     const inWin = (ph, sd) => (ph - SWING0[sd] + 1) % 1 < SW;
+    // the stopping step already turns toward the facing the next action wants (as far as 0.4 rad), so no extra
+    // standing step is needed just to turn after a stop
+    const stanceGoal = pose.yawBand != null ? pose.facing : rawYaw, bYaw = clamp(stanceGoal, yaw - 0.4, yaw + 0.4);
     for (const [sd] of SIDES) {
       const f = feet[sd];
       if (f.sw?.walk) {
@@ -415,11 +433,11 @@ export function createPatrol({ root, robot, height = 1.95 }) {
         // land ahead of the hip where the captured walk puts the heel (less when walking slower)
         const remain = (1 - u) * SW * cyc, d = gt.land * legL * clamp(v / VW, 0, 1);
         const to = walking ? ground().addScaledVector(fwd, v * remain + d).add(rotY(stanceOff[sd], yaw))
-          : spot(sd, yaw).add(restAhead);   // a stopping step lands where the body comes to rest
+          : spot(sd, bYaw, pose.feet || stanceOff).add(restAhead);   // a stopping step lands where the body comes to rest
         to.y = 0;
         // the landing spot moves on smoothly when the plan changes mid-swing (the walk stops, the speed changes)
         if (f.sw.toSet) f.sw.to.lerp(to, Math.min(1, dt * 12)); else { f.sw.to.copy(to); f.sw.toSet = true; }
-        f.sw.toYaw = yaw;
+        f.sw.toYaw = walking ? yaw : bYaw;
       } else if (f.sw) {
         f.sw.u = clamp((t - f.sw.t0) / f.sw.dur, 0, 1);
         if (f.sw.u >= 1) { f.p.copy(f.sw.to); f.yaw = f.yaw0 = f.sw.toYaw; f.sw = null; f.down = t; }
@@ -435,15 +453,40 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // steps of at most ~0.55 rad, the foot on the turning side first, so the legs never cross.
     // the feet are set for a stance yaw that only moves when the body has turned well past it (or when the action names
     // a stance, as the scan does), so a chest or rifle sweep inside that range never makes the feet shuffle
-    const stanceGoal = pose.yawBand != null ? pose.facing : rawYaw;
-    if (walking || stanceYaw == null || Math.abs(stanceGoal - stanceYaw) > (pose.yawBand != null ? 0.02 : 0.35)) stanceYaw = walking ? yaw : stanceGoal;
+    // (as a walk stops, the stance takes the new facing at once: the stopping step already turned toward it)
+    if (walking || braking || stanceYaw == null || Math.abs(stanceGoal - stanceYaw) > (pose.yawBand != null ? 0.02 : 0.35)) stanceYaw = walking ? yaw : stanceGoal;
     const stepYaw = clamp(stanceYaw, yaw - 0.9, yaw + 0.9), turnDir = Math.sign(stanceYaw - yaw);
     // a planted foot pivots on the spot to follow a small turn (up to 0.3 rad from where it was set down)
     if (!walking) for (const [sd] of SIDES) { const f = feet[sd]; if (!f.sw) { f.yaw0 ??= f.yaw; f.yaw = clamp(yaw, f.yaw0 - 0.3, f.yaw0 + 0.3); } }
     const want = sd => spot(sd, stepYaw, pose.feet || stanceOff).add(restAhead);
+    // a big standing turn (over ~0.45 rad): 2, 4 or 6 alternating steps, the foot on the turning side first, each foot
+    // turning up to ~1.1 rad; the body turns on one smooth curve that keeps a little ahead of the feet (no stop-and-go
+    // while it waits for a foot, no shuffle of small corrective steps)
+    // (while one is due the small re-planting steps below hold off, so the turn starts from two planted feet)
+    const fmNow = ((feet.R.sw ? feet.R.sw.toYaw : feet.R.yaw) + (feet.L.sw ? feet.L.sw.toYaw : feet.L.yaw)) / 2;
+    const bigTurn = !walking && !J && !kc && Math.abs(stanceGoal - fmNow) > 0.45;
+    if (!turn && bigTurn && S.v.x < 0.05 * K && !feet.R.sw && !feet.L.sw && S.kneel.x < 0.03 && S.squat.x < 0.03) {
+      const fm = (feet.R.yaw + feet.L.yaw) / 2, goal = stanceGoal;
+      {
+        const n = 2 * Math.ceil(Math.abs(goal - fm) / 1.1), Tf = (n - 1) * TURN_STEP + TURN_DUR, T = Math.max(0.45, Tf - 0.1);
+        const D = goal - S.yaw.x; let v0 = S.yaw.v;
+        if (v0 * D < 0) v0 = 0; if (Math.abs(v0) > 1.5 * Math.abs(D) / T) v0 = 1.5 * D / T;
+        turn = { t0: t, T, y0: S.yaw.x, v0, y1: goal, n, k: 0, first: goal > fm ? 'L' : 'R' };
+      }
+    }
+    if (turn) {
+      while (turn.k < turn.n && t >= turn.t0 + turn.k * TURN_STEP) {
+        const k = turn.k, sd = k % 2 === 0 ? turn.first : (turn.first === 'R' ? 'L' : 'R'), f = feet[sd];
+        if (f.sw) break;   // that foot is still coming down: it lifts once it lands
+        const ty = k >= turn.n - 2 ? turn.y1 : turnAt(turn, turn.t0 + k * TURN_STEP + TURN_DUR)[0];
+        f.sw = { walk: false, pt0: f.pt ?? 0, from: f.p.clone(), fromYaw: f.yaw, to: spot(sd, ty, pose.feet || stanceOff), toYaw: ty, u: 0, t0: t, dur: TURN_DUR };
+        turn.k++;
+      }
+      if (turn.k >= turn.n && t >= turn.t0 + turn.T && !feet.R.sw && !feet.L.sw) { stanceYaw = turn.y1; turn = null; }
+    }
     // the next foot may lift once the stepping one is mostly down, so a pair of steps flows
     const late = sd => !feet[sd].sw || (!feet[sd].sw.walk && feet[sd].sw.u > 0.6);
-    if (!walking && !walkReady && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && !kc && S.kneel.x < 0.03 && S.squat.x < 0.03) {
+    if (!walking && !walkReady && !turn && !(bigTurn && S.squat.x < 0.03 && S.kneel.x < 0.03) && late('R') && late('L') && !(feet.R.sw && feet.L.sw) && !J?.busy && !kc && S.kneel.x < 0.03 && S.squat.x < 0.03) {
       let worst = null, we = 0;
       for (const [sd, sg] of SIDES) {
         if (feet[sd].sw) continue;
@@ -490,7 +533,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     S.crouch.to = pose.crouch * K; S.crouch.step(dt);
     // going down to a knee or a squat, the hips first sink back to the shot's crouch, so the step back into the kneel
     // is a lunge at that height instead of a plunge from full height
-    S.lift.to = pose.kneel || pose.squat ? 0 : 1; const liftW = clamp(S.lift.step(dt), 0, 1);
+    S.lift.to = pose.kneel || pose.squat || pose.kneelClip === 'down' ? 0 : 1; const liftW = clamp(S.lift.step(dt), 0, 1);
     // the jump drives the body only once it has started (while it waits for the feet to settle, the walk's pose eases out)
     const JB = J && J.busy ? J : null;
     if (JB) { S.crouch.x = S.crouch.to = J.drop; S.crouch.v = 0; }
@@ -620,7 +663,9 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const chestQ = wq(B.Chest_M), chestP = toRobot(B.Chest_M);
     const dQc = chestQ.clone().multiply(restChestQ.clone().invert());
     const carry = p => p.clone().sub(restW.Chest_M).applyQuaternion(dQc).add(chestP);
-    const P = POSE[pose.rifle] || POSE.low;
+    // a carry pose blends in from the low carry by the action's weight (a switch would kick the hands, even through springs)
+    const P1 = POSE[pose.rifle] || POSE.low, rw = clamp(pose.rw ?? 1, 0, 1);
+    const P = rw >= 1 ? P1 : { G: POSE.low.G.clone().lerp(P1.G, rw), D: POSE.low.D.clone().lerp(P1.D, rw).normalize() };
     // the rifle's springs work in the chest's frame: the hands carry it with the body (no lag on a jump or a kneel),
     // and only changes of grip ease in
     const dQi = dQc.clone().invert();
@@ -712,8 +757,8 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   };
   api.at = (t, dt, env) => frame(t, dt, env);
   api.salute = t => { salute = t; };
-  api.goto = (i, t, at = 0) => { step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; kc = null; };
-  api.reset = () => { bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; kc = null; };
+  api.goto = (i, t, at = 0) => { turn = null; step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; kc = null; };
+  api.reset = () => { turn = null; bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; kc = null; };
   // reach check for the carry poses: hand distance / arm length, right and left (over 1 = the hand cannot reach)
   api.reach = () => Object.fromEntries(Object.entries(POSE).map(([k, p]) => {
     const T = Y.clone().lerp(V(0, 0, 1), smooth(clamp((Math.abs(p.D.y) - 0.6) / 0.35, 0, 1))); T.addScaledVector(p.D, -T.dot(p.D)).normalize();
@@ -723,6 +768,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     return [k, [+(p.G.distanceTo(restW.Shoulder_R) / armR).toFixed(2), +(hl.distanceTo(restW.Shoulder_L) / armL).toFixed(2)]];
   }));
   api.rifle = { b0, muzzle0, th0 };
+  api.dbg = () => ({ R: feet?.R.sw ? (feet.R.sw.walk ? 2 : 1) : 0, L: feet?.L.sw ? (feet.L.sw.walk ? 2 : 1) : 0, yaw: S.yaw.x, v: S.v.x, kc: kc ? kc.stage : null, sq: S.squat.x, re: S.reach.x });
   api.bones = B; api.rest = rest;
   return api;
 }
