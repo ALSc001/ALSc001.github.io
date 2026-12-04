@@ -6,12 +6,22 @@ const { base } = Astro.props;
   <div class="home-robot-stage">
     <img class="home-robot-poster" src={base+'robots/tan685-poster.webp'} width="640" height="640" alt="" decoding="async" fetchpriority="low" />
     <canvas aria-label="探685 · F1160" role="img"></canvas>
-    <!-- vertical capsule switch: the black fill runs from the chosen look to the end, the chosen look is a white pill -->
+    <!-- vertical capsule switch: a grey glass fill runs from the chosen look to the end, the chosen look is a clear pill.
+         Each look is a small icon; its name shows beside it on hover and keyboard focus and is what screen readers read. -->
     <div class="home-robot-looks" role="group" aria-label="Render look" data-i="0">
       <span class="look-fill" aria-hidden="true"></span><span class="look-thumb" aria-hidden="true"></span>
-      <button type="button" data-look="color" aria-pressed="true"><EntryText zh="彩色" en="Color" /></button>
-      <button type="button" data-look="clay" aria-pressed="false"><EntryText zh="白模" en="Clay" /></button>
-      <button type="button" data-look="wire" aria-pressed="false"><EntryText zh="线框" en="Wire" /></button>
+      <button type="button" data-look="color" aria-pressed="true">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="look-color-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0a15a" /><stop offset=".55" stop-color="#9a6a46" /><stop offset="1" stop-color="#4d6a8c" /></linearGradient></defs><circle cx="6" cy="6" r="4.6" fill="url(#look-color-g)" /></svg>
+        <span class="look-tip"><EntryText zh="彩色" en="Color" /></span>
+      </button>
+      <button type="button" data-look="clay" aria-pressed="false">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="currentColor" /><circle cx="4.6" cy="4.5" r="1.4" fill="#fff" opacity=".45" /></svg>
+        <span class="look-tip"><EntryText zh="白模" en="Clay" /></span>
+      </button>
+      <button type="button" data-look="wire" aria-pressed="false">
+        <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><circle cx="6" cy="6" r="4.6" /><ellipse cx="6" cy="6" rx="2" ry="4.6" /><path d="M1.4 6h9.2" /></svg>
+        <span class="look-tip"><EntryText zh="线框" en="Wire" /></span>
+      </button>
     </div>
   </div>
   <figcaption>
@@ -79,35 +89,44 @@ const { base } = Astro.props;
   .home-robot:global(.is-still) .home-robot-looks { display: none }
   /* capsule: three rows of --h; fill and thumb slide to row --i. A slim, clear glass track, a grey tinted-glass fill
      from the chosen look downwards, and a clear glossy pill for the chosen look */
-  .home-robot-looks { --i: 0; --h: 40px; --pad: 3px; --ease: cubic-bezier(.34, 1.25, .5, 1);
-    position: absolute; inset: 50% 0 auto auto; z-index: 1; width: 46px; height: calc(3 * var(--h) + 2 * var(--pad)); transform: translateY(-50%);
+  .home-robot-looks { --i: 0; --h: 22px; --pad: 2px; --ease: cubic-bezier(.34, 1.25, .5, 1);
+    position: absolute; inset: 50% 0 auto auto; z-index: 1; width: 24px; height: calc(3 * var(--h) + 2 * var(--pad)); transform: translateY(-50%);
     box-sizing: border-box; padding: var(--pad); display: flex; flex-direction: column; border-radius: 999px;
     background: linear-gradient(100deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 55%, rgba(255, 255, 255, .18));
     -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
     border: 1px solid rgba(255, 255, 255, .55);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, .8), inset 0 -2px 6px rgba(60, 60, 80, .06),
-      0 0 0 .5px rgba(60, 62, 72, .2), 0 14px 24px -16px rgba(30, 30, 50, .28) }
+      0 0 0 .5px rgba(60, 62, 72, .2), 0 8px 14px -9px rgba(30, 30, 50, .3) }
   /* specular streak down the left edge of the glass */
-  .home-robot-looks::before { content: ''; position: absolute; z-index: 2; left: 2px; top: 16%; bottom: 16%; width: 2px; border-radius: 999px; pointer-events: none;
+  .home-robot-looks::before { content: ''; position: absolute; z-index: 2; left: 1.5px; top: 18%; bottom: 18%; width: 1.5px; border-radius: 999px; pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .9) 30%, rgba(255, 255, 255, .5) 70%, rgba(255, 255, 255, 0)); filter: blur(.4px) }
   .home-robot-looks[data-i="1"] { --i: 1 }
   .home-robot-looks[data-i="2"] { --i: 2 }
   .look-fill, .look-thumb { position: absolute; border-radius: 999px; box-sizing: border-box; transition: top .55s var(--ease) }
   .look-fill { left: var(--pad); right: var(--pad); top: calc(var(--pad) + var(--i) * var(--h)); bottom: var(--pad);
     background: linear-gradient(100deg, rgba(150, 152, 160, .42), rgba(112, 114, 124, .5) 60%, rgba(132, 134, 144, .44));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -6px 10px rgba(40, 40, 50, .12) }
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -3px 5px rgba(40, 40, 50, .12) }
   .look-thumb { left: calc(var(--pad) + 1px); right: calc(var(--pad) + 1px); top: calc(var(--pad) + 1px + var(--i) * var(--h)); height: calc(var(--h) - 2px);
     background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(248, 248, 250, .5) 50%, rgba(236, 237, 241, .58));
     border: 1px solid rgba(110, 112, 122, .5);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -3px 5px rgba(60, 60, 80, .08), 0 3px 6px -3px rgba(40, 40, 50, .3) }
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -3px 5px rgba(60, 60, 80, .08), 0 2px 3px -1px rgba(40, 40, 50, .3) }
   .home-robot-looks button { position: relative; z-index: 1; height: var(--h); flex: none; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none;
-    font: 500 11px/1 var(--serif); letter-spacing: .02em; color: rgba(60, 62, 72, .45); cursor: pointer; transition: color .35s ease }
+    display: grid; place-items: center; font: 12px/1 var(--serif); color: rgba(60, 62, 72, .5); cursor: pointer; transition: color .35s ease }
   .home-robot-looks button[aria-pressed="true"] { color: #3a3b44 }
   /* rows inside the grey fill: light text */
   .home-robot-looks[data-i="0"] button:nth-of-type(n+2), .home-robot-looks[data-i="1"] button:nth-of-type(3) { color: rgba(255, 255, 255, .88) }
   .home-robot-looks button:not([aria-pressed="true"]):hover { color: rgba(60, 62, 72, .8) }
   .home-robot-looks[data-i="0"] button:nth-of-type(n+2):hover, .home-robot-looks[data-i="1"] button:nth-of-type(3):hover { color: #fff }
-  .home-robot-looks button:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px }
+  .home-robot-looks button svg { width: 10px; height: 10px; display: block }
+  .home-robot-looks button[aria-pressed="true"] svg[fill="none"], .home-robot-looks button[aria-pressed="true"] circle[fill="currentColor"] { color: #4a4b55 }
+  /* the look's name, shown to the left of its icon on hover and keyboard focus */
+  .look-tip { position: absolute; right: calc(100% + 8px); top: 50%; transform: translate(4px, -50%); white-space: nowrap; padding: 4px 8px; border-radius: 999px;
+    font: 11px/1 var(--serif); letter-spacing: .02em; color: #3a3b44; background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 .5px rgba(60, 62, 72, .2), 0 4px 10px -6px rgba(30, 30, 50, .3);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease }
+  .home-robot-looks button:hover .look-tip, .home-robot-looks button:focus-visible .look-tip { opacity: 1; transform: translate(0, -50%) }
+  /* a slightly larger invisible hit area than the 22px row */
+  .home-robot-looks button::after { content: ''; position: absolute; inset: -2px -8px }
+  .home-robot-looks button:focus-visible { outline: 1.5px solid var(--blue); outline-offset: 0 }
   @media (prefers-reduced-motion: reduce) { .look-fill, .look-thumb, .home-robot-looks button { transition: none } }
   /* wide screens: the robot owns the empty right half of the introduction */
   @media (min-width: 901px) {
@@ -116,14 +135,14 @@ const { base } = Astro.props;
   }
   /* medium widths: the stage is narrow, so keep a column for the switch here as well */
   @media (min-width: 901px) and (max-width: 1280px) {
-    .home-robot-stage > :is(img, canvas) { right: 54px; width: auto }
+    .home-robot-stage > :is(img, canvas) { right: 30px; width: auto }
   }
   @media (max-width: 900px) {
     .home-robot { margin: 18px 0 6px }
     .home-robot-stage { width: min(100%, 460px) }
     /* phones: the switch gets its own column so it never covers the robot */
-    .home-robot-stage > :is(img, canvas) { right: 50px; width: auto }
-    .home-robot-looks { --h: 36px; width: 44px }
-    .home-robot-looks button { font-size: 10.5px }
+    .home-robot-stage > :is(img, canvas) { right: 32px; width: auto }
+    .home-robot-looks { --h: 26px; width: 26px }
+    .home-robot-looks button svg { width: 11px; height: 11px }
   }
 </style>
