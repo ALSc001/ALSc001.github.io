@@ -146,10 +146,10 @@
 .gs-record-options select,.gs-record-options button,.gs-record-transport button,.gs-record-distance button {border:1px solid var(--edge);border-radius:4px;padding:4px 10px}
 .gs-record-options button {margin-inline-start:auto}
 .gs-recordings button[aria-pressed=true] {color:var(--blue);border-color:var(--blue)}
-.gs-record-screen {position:relative;overflow:hidden;background:#070908;aspect-ratio:1488/832}
-.gs-recordings[data-recording=water] .gs-record-screen {aspect-ratio:1800/828}
+.gs-record-screen {position:relative;overflow:hidden;background:#070908;aspect-ratio:var(--record-aspect,16/9)}
 .gs-recordings .gs-record-screen video {width:100%;height:100%;max-height:none;aspect-ratio:auto;display:block;cursor:pointer}
 .gs-record-screen.gs-record-zoomed video {transform:scale(3.2);transform-origin:98% 27%}
+.gs-recordings[data-clip=smoke-hd-stats] .gs-record-zoomed video {transform:scale(1.4);transform-origin:0 48%}
 .gs-record-transport {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--paper);padding:7px 0;border-bottom:1px solid var(--edge)}
 .gs-record-transport button {min-width:44px}
 .gs-record-transport input {width:100%;min-width:0;height:44px;margin:0;accent-color:var(--blue)}
@@ -158,8 +158,7 @@
 .gs-record-distance button {border:0;border-bottom:1px solid var(--edge);border-radius:0;color:var(--blue)}
 .gs-recordings .gs-caption {max-width:80ch}
 .gs-record-player:fullscreen {background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.gs-record-player:fullscreen .gs-record-screen {width:min(100%,calc((100dvh - 60px)*1.78))}
-.gs-recordings[data-recording=water] .gs-record-player:fullscreen .gs-record-screen {width:min(100%,calc((100dvh - 60px)*2.17))}
+.gs-record-player:fullscreen .gs-record-screen {width:min(100%,calc((100dvh - 60px)*var(--record-aspect,1.78)))}
 .gs-record-player:fullscreen .gs-record-transport {box-sizing:border-box;width:100%;padding:5px 12px}
 @media (max-width:600px) {
   .gs-record-options {gap:4px 8px}
@@ -235,8 +234,9 @@
 .gs-plates .split-input::-moz-range-thumb {width:1px;height:1px;border:0}
 .gs-plates:has(.split-input:focus-visible) {outline:3px solid var(--blue);outline-offset:2px}
 .gs-lab[data-medium=water] :is(.gs-window,.gs-locator) img:not(.gs-water-native) {width:800%;height:600%;transform:translate(var(--gs-x),var(--gs-y))}
-.gs-window .gs-water-native {position:absolute;inset:0 auto auto 0;width:200%;height:100%;max-width:none;pointer-events:none}
-.gs-plates figure:nth-of-type(2) .gs-water-native {transform:translateX(-50%)}
+.gs-window .gs-water-native {position:absolute;inset:0 auto auto 0;width:300%;height:100%;max-width:none;pointer-events:none}
+.gs-plates figure:nth-of-type(2) .gs-water-native {transform:translateX(-33.333333%)}
+.gs-plates[data-water-pass=png] figure:nth-of-type(2) .gs-water-native {transform:translateX(-66.666667%)}
 .gs-settings {justify-content:space-between;gap:10px 18px;padding:13px 0;border-bottom:1px solid var(--edge)}
 .gs-settings>div,.gs-settings label {gap:9px;font-size:15px}
 .gs-settings label {display:flex;align-items:center}

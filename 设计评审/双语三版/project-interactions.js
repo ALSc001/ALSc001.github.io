@@ -202,13 +202,13 @@ function loadFolioState(){
   inverseProbe.column=bounded('invCol',1,96,31);inverseProbe.row=bounded('invRow',1,48,25);
   const onHome=onCardWall;
   const requestedMedium=query.get('media');
-  const smokeLink=['c00',...gsCameras].includes(query.get('cam'))||query.has('smoke');
+  const smokeLink=['c00',...gsCameras,...gsHdCameras].includes(query.get('cam'))||query.has('smoke');
   const legacySmokeView=['compare','wipe','gsX','gsY'].some(key=>query.has(key))&&!query.has('waterFrame');
   gsState.medium=(onHome?['smoke','water']:['smoke','water','kernel']).includes(requestedMedium)
     ?requestedMedium:(onHome&&!smokeLink&&!legacySmokeView?'water':'smoke');
   // Older study links specified an Unreal comparison layer with an implicit camera 029.
-  gsState.camera=['c00',...gsCameras].includes(query.get('cam'))?query.get('cam'):(!onHome&&query.has('smoke')?'029':'c00');
-  gsState.smoke=onHome?'gradePair':['grade','gradePair','png'].includes(query.get('smoke'))?query.get('smoke'):'raw';
+  gsState.camera=['c00',...gsCameras,...gsHdCameras].includes(query.get('cam'))?query.get('cam'):(!onHome&&query.has('smoke')?'029':'c00');
+  gsState.smoke=onHome?'gradePair':['grade','gradePair','png','vdb'].includes(query.get('smoke'))?query.get('smoke'):'raw';
   gsState.water=!onHome&&query.get('water')==='png'?'png':'gs';
   // A previously shared media=water link without a frame played from 1048.
   gsState.frame=bounded('waterFrame',1048,1095,onHome&&requestedMedium!=='water'?gsCardCoverFrame:1048)-1048;
