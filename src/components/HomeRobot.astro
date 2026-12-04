@@ -58,6 +58,8 @@ const { base } = Astro.props;
   @media(max-width:900px){
     .home-robot{align-self:center;width:min(100%,450px);aspect-ratio:1.03;margin:10px 0 20px}
     .home-robot-stage{inset:0 41px 10px 0}
+    :global(.artist-intro:has(> .home-robot) > .artist-bio){order:1}
+    :global(.artist-intro:has(> .home-robot) > :is(.home-routes,.scroll-cue)){order:2}
   }
 .rail{
   --idx:0; --width:16px; --height:54px; --disc:12px;
