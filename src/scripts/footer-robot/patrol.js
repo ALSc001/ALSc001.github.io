@@ -12,16 +12,34 @@ import { createPatrol } from './anim1160.js';
 
 const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email';
+const HAIR = new THREE.Color(0.21, 0.215, 0.212);   // scarf fleece, linear
+
+// The occlusion baked over the whole body also darkens the key and rim light (three.js applies it to ambient only)
+const AO_DIRECT = 0.75;
+function lookUp(m) {
+  if (m.aoMap) {
+    m.aoMapIntensity = 0.9;
+    m.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' +
+        ' reflectedLight.directDiffuse *= mix(1.0, ambientOcclusion, ' + AO_DIRECT.toFixed(2) + ');\n' +
+        ' reflectedLight.directSpecular *= mix(1.0, ambientOcclusion, ' + AO_DIRECT.toFixed(2) + ');');
+    };
+    m.customProgramCacheKey = () => 'aod' + AO_DIRECT;
+  }
+  for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
+  m.needsUpdate = true;
+}
 
 export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabel } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // Neutral keeps the baked colours close to the source textures (ACES pushed the rust toward orange)
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.3;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
-  const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-3, 5, 6);
-  const rim = new THREE.DirectionalLight(0xdfe8ff, 1.2); rim.position.set(4, 2, -3);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 1.7;
+  const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(-3, 5, 6);
+  const rim = new THREE.DirectionalLight(0xdfe8ff, 0.4); rim.position.set(4, 2, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xe6e2dc, 0.4));
   const cam = new THREE.OrthographicCamera(-1, 1, 0, -1, 0.1, 50); cam.position.set(0, 0, 20);
   let W = 0, H = 0, sH = 0, ppu = 120, halfW = 1, top = 0, left = 0;
@@ -52,9 +70,20 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     if (disposed) return;
     const T1 = performance.now();
     let collar = null; g.scene.traverse(o => { if (o.isMesh && /bozi_weijin/.test(o.name)) collar = o; });
+    g.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) lookUp(m); });
     layout();
     P = createPatrol({ root: g.scene, robot, height: 2.25 });
-    if (collar) addFur(collar, { root: g.scene, layers: small ? 12 : 20, length: 0.38, density: 600, tint: new THREE.Color(0.86, 0.85, 0.83), tintMix: 1, gravity: 0.25 });
+    if (collar) {
+      // the scarf is grey fleece: under the fur it takes the hair colour, matte, without the shared atlas's
+      // emission and metalness for that island (they washed it to white)
+      const m = collar.material.clone(), w = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+      w.needsUpdate = true;
+      Object.assign(m, { map: w, emissiveMap: null, metalnessMap: null, roughnessMap: null, metalness: 0, roughness: 1 });
+      m.color.copy(HAIR).multiplyScalar(0.85); m.emissive.setRGB(0, 0, 0);
+      collar.material = m;   // keeps a map: the fur shader places strands by its UVs
+      addFur(collar, { root: g.scene, layers: small ? 24 : 40, length: 0.2, density: 1400, thickness: 0.9, aaGain: 2.5,
+        curl: 0.8, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.7, lumps: 22, lumpDepth: 0.55, lumpShade: 0.4 });
+    }
     strip._patrol = P;   // for checks in the browser console
     strip.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
     strip.classList.add('is-ready'); onReady?.();
