@@ -35,7 +35,9 @@ function lookUp(m) {
 
 export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabel } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+  // sharp at the screen's own density (phones up to 3x); a 1x desktop screen draws 2x and lets the browser scale it down,
+  // so the fine rust, rifle and scarf detail is averaged over 4 samples and no longer sparkles as the robot moves
+  renderer.setPixelRatio(Math.min(3, Math.max(devicePixelRatio || 1, small ? 1 : 2)));
   // Neutral keeps the baked colours close to the source textures (ACES pushed the rust toward orange)
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.3;
   const scene = new THREE.Scene();
