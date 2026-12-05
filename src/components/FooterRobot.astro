@@ -5,7 +5,7 @@ const { base } = Astro.props;
 <!-- 侦 F1160 patrols a strip just above the footer, standing on the footer's top rule. folio.js re-draws the footer on
      load and on every language switch, so the strip is kept as one element and put back before whichever footer is current. -->
 <div class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="img">
-  <img class="footer-patrol-poster" src={base+'robots/f1160-poster.webp'} width="305" height="571" alt="" decoding="async" loading="lazy" fetchpriority="low" />
+  <img class="footer-patrol-poster" src={base+'robots/f1160-poster.webp'} width="293" height="571" alt="" decoding="async" loading="lazy" fetchpriority="low" />
   <canvas aria-hidden="true"></canvas>
   <p class="footer-patrol-status" aria-hidden="true">
     <EntryText zh="侦 F1160" en="F1160 Scout" /> · <b>
@@ -17,6 +17,8 @@ const { base } = Astro.props;
       <span data-state="port"><EntryText zh="持枪待命" en="At port arms" /></span>
       <span data-state="salute"><EntryText zh="敬礼" en="Salute" /></span>
       <span data-state="lock"><EntryText zh="已锁定" en="Target locked" /></span>
+      <span data-state="jump"><EntryText zh="跳起碰卡片" en="Tapping a card" /></span>
+      <span data-state="sneak"><EntryText zh="潜行" en="Sneaking" /></span>
     </b>
   </p>
 </div>
@@ -72,7 +74,12 @@ const { base } = Astro.props;
   .footer-patrol-status [data-state] { display: none }
   .footer-patrol[data-state="walk"] [data-state="walk"], .footer-patrol[data-state="guard"] [data-state="guard"], .footer-patrol[data-state="scan"] [data-state="scan"],
   .footer-patrol[data-state="kneel"] [data-state="kneel"], .footer-patrol[data-state="check"] [data-state="check"], .footer-patrol[data-state="port"] [data-state="port"],
-  .footer-patrol[data-state="salute"] [data-state="salute"], .footer-patrol[data-state="lock"] [data-state="lock"] { display: inline }
+  .footer-patrol[data-state="salute"] [data-state="salute"], .footer-patrol[data-state="lock"] [data-state="lock"],
+  .footer-patrol[data-state="jump"] [data-state="jump"],
+  .footer-patrol[data-state="sneak"] [data-state="sneak"] { display: inline }
+  /* the card the robot jumps up and touches: its lower edge lights blue for a moment */
+  :global(.archive-tile) { transition: box-shadow .7s ease }
+  :global(.archive-tile.is-robot-touched) { box-shadow: inset 0 -3px 0 var(--blue, #2836df); transition-duration: .12s }
   /* the email reacts when the laser holds on it */
   :global(.home-footer-email.is-locked > span:first-child) { text-decoration-color: #c2321f }
   @media (max-width: 900px) {
