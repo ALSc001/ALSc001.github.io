@@ -113,7 +113,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     if (!P) return;
     layout();
     ray.setFromCamera(new THREE.Vector2((e.clientX - left) / W * 2 - 1, -((e.clientY - top + upPx) / (H + upPx)) * 2 + 1), cam);
-    if (ray.intersectObject(robot, true).length) P.salute(performance.now() / 1000);
+    if (ray.intersectObject(robot, true).length) P.salute();
   };
   strip.addEventListener('pointerdown', onDown);
 
