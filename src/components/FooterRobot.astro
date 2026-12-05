@@ -50,9 +50,10 @@ const { base } = Astro.props;
       if (!host.isConnected) return;
       stage = mountPatrol(host, host.querySelector('canvas')!, { glb: small ? host.dataset.glbSmall! : host.dataset.glb!, small, onLabel: (l: string) => { host.dataset.state = l; } });
     };
-    // the footer is far down the page: load the model only once the reader gets near it
-    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(go as any, { timeout: 1500 } as any); }, { rootMargin: '600px' });
-    near.observe(host);
+    // the patrol plays from the moment the page opens: the model loads once the page itself has loaded and the browser
+    // is idle (so it never holds up the first screen), and the loop is already under way when the reader gets down here
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(go as any, { timeout: 1500 } as any);
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   }
   document.addEventListener('astro:page-load', mount);
   document.addEventListener('astro:before-swap', () => { watch?.disconnect(); watch = null; stage?.dispose(); stage = null; strip = null; });

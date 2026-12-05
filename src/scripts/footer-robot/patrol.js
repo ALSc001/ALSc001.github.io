@@ -2,7 +2,8 @@
 // One transparent canvas starts at the strip and reaches down to the bottom of the footer (pointer-events off), so
 // the laser can reach 「联系我」 and the email below. When cards sit just above the strip, the canvas also reaches up over
 // their lower edge: the robot jumps and touches one, which lights its edge blue. The loop plays by itself; a click on the robot gets a salute, and
-// hovering or focusing the email makes it lock its laser on the address. Rendering pauses off screen and in hidden tabs.
+// hovering or focusing the email makes it lock its laser on the address. Off screen it keeps patrolling without drawing;
+// a hidden tab pauses it.
 // folio.js re-draws the footer on a language switch, so the footer is looked up again each frame, never kept.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -121,8 +122,13 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const up = new THREE.Vector3(0, 1, 0);
   let posed = false, posedLock = false, lockedEl = null;
+  // off screen the patrol keeps going (about 20 steps a second, nothing drawn), so it is mid-loop wherever the reader
+  // scrolls to it; a hidden tab pauses it
+  let lastStep = -1e9;
   renderer.setAnimationLoop(now => {
-    if (!visible || document.hidden) return;
+    if (document.hidden) return;
+    if (!visible && (!P || now - lastStep < 45)) return;
+    lastStep = now;
     layout();
     if (P) {
       if (still.matches && posed && onEmail === posedLock) return;
@@ -154,7 +160,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       beam.scale.set(1, a.muzzle.distanceTo(end), 1); beam.material.opacity = 0.75 * a.laser;
       dot.position.copy(end).setZ(5); dot.scale.setScalar(1 + 0.08 * Math.sin(now / 250)); dot.material.opacity = a.laser;
     }
-    renderer.render(scene, cam);
+    if (visible) renderer.render(scene, cam);
   });
 
   return {
