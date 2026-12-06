@@ -6,16 +6,19 @@ test('approaching the footer starts the 3D download before the strip is visible'
     models.push(new URL(route.request().url()).pathname);
     return route.abort();
   });
-  await page.goto('/en.html?lang=en&robot=3d');
+  await page.goto('/en.html?lang=en');
   const strip = page.locator('.footer-patrol');
   await expect(strip).toHaveAttribute('data-mounted', '1');
-  // Exercise the page-load/idle path while the footer is still well below the viewport.
-  // In forced 3D mode the introductory video can pause as soon as its mesh is ready.
+  // Exercise the normal first screen, including idle callbacks.
   await page.evaluate(() => new Promise(resolve => requestIdleCallback(resolve, { timeout: 1500 })));
   await expect(strip).not.toBeInViewport();
   expect(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /\/patrol\.[\w-]+\.js/.test(entry.name)))).toBe(false);
   expect(models).toEqual([]);
   const webgl = await page.evaluate(() => {
+    // Enable the footer renderer on software-GPU CI only after the normal intro is mounted.
+    const url = new URL(location.href);
+    url.searchParams.set('robot', '3d');
+    history.replaceState(history.state, '', url);
     const ctx = document.createElement('canvas').getContext('webgl2');
     ctx?.getExtension('WEBGL_lose_context')?.loseContext();
     return Boolean(ctx);

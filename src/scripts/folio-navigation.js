@@ -40,6 +40,11 @@ window.addEventListener('pageshow', event => {
 const directAnchors = ['#current-studies', '#contact', '#selected-work', '#directory-tools', '#directory-research', '#directory-film', '#cv-reels', '#cv-player', '#cv-work', '#cv-experience', '#cv-volunteering', '#milk-gallery', '#milk-case', '#milk-field', '#ocean-data', '#p05-flow', '#full-film', '#milk-workflow', '#milk-study', '#ocean-flow', '#ocean-workflow', '#title-animation', '#fx-shot2', '#fx-reel', '#cg-reel', '#motion-reel', '#motion-2d', '#motion-3d', '#pad-shots', '#kia-shots', '#breakdown', '#archive-f1160', '#archive-kia', '#archive-commercial', '#archive-rbd', '#archive-procedural', '#archive-motion', '#archive-apple', '#archive-edge', '#archive-reels', '#oceanscope-card', '#ocean-viewer', '#houdini-card', '#p05-replay', '#reconstruction-card', '#inverse-card', '#gaussian-card', '#reconstruction-demo', '#paper-evidence', '#data-generation', '#capture-outputs', '#capture-setup', '#capture-review', '#model-pipeline', '#model-experiments', '#model-results', '#houdini-solver', '#parameter-comparison', '#native-walkthrough', '#panel-demo', '#hda-comparison', '#hda-process', '#inverse-replay', '#gs-compare'];
 const isDirectAnchor = hash => directAnchors.includes(hash) || document.getElementById(hash.slice(1))?.hasAttribute('data-paper-stop');
 let anchorAfterSwap = isDirectAnchor(location.hash) ? location.hash : '';
+// On a slow reload the return link can be tapped before Astro restores the chapter.
+// Keep that link under the pointer until the browser delivers its click.
+document.addEventListener('pointerdown', event => {
+  if (anchorAfterSwap && event.target instanceof Element && event.target.closest('a.back-wall')) anchorAfterSwap = '';
+}, {capture:true, passive:true});
 document.addEventListener('astro:before-swap', event => {
   // Resizing during a swap may cancel the native animation while the page loads normally.
   event.viewTransition.ready.catch(error => {
