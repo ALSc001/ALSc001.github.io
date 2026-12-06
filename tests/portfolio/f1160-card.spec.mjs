@@ -69,7 +69,12 @@ for (const lang of ['en', 'zh']) {
     await open(page.locator('[data-language]'));
     await expect(frame).toHaveValue('12');
     await expect(pass).toHaveAttribute('aria-pressed', 'true');
+    // Wait for the film's saved chapter to be restored before tapping a different link.
+    await page.addInitScript(() => {
+      window.filmPageReady = new Promise(resolve => document.addEventListener('astro:page-load', () => resolve(true), {once:true}));
+    });
     await page.reload({waitUntil: 'domcontentloaded'});
+    await page.evaluate(() => window.filmPageReady);
     await expect(frame).toHaveValue('12');
     await open(page.locator('.back-wall'));
     await expect(page).toHaveURL(/#archive-f1160$/);
