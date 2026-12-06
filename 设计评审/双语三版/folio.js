@@ -1160,9 +1160,10 @@ function folioWall(){
       section('team-experiment',t('团队实验','Team experiment'),projectCard(research.find(p=>p.id==='gaussian')));
   }
   const small=research.concat(entries.filter(p=>p.group==='fx')).map(projectCard).join('');
-  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
+  const searchLink=siteBuild ? `<a class="folio-find-project" href="${routes('projects')}#directory-query">${t('查找项目','Find a project')} <span aria-hidden="true">↗</span></a>` : '';
+  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div class="folio-work-tools"><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
-    '</div><div class="folio-grid">'+ocean+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
+    '</div>'+searchLink+'</div><div class="folio-grid">'+ocean+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
 }
 
 function wireFolioFilters(initialHash){
