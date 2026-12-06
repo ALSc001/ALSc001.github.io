@@ -306,7 +306,9 @@ body[data-layout=folio][data-page] .folio-mast {
 .folio-directory {margin:0 0 18px;padding-top:clamp(18px,2.2vw,37px)}
 .folio-directory h2 {font-size:clamp(34px,3.25vw,54px)}
 .folio-directory>span {text-align:right;letter-spacing:.05em}
-.folio-filter {border-top:1px solid var(--rule);gap:18px;padding:9px 0 15px}
+.folio-work-tools {display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;border-top:1px solid var(--rule);padding:4px 0 9px}
+.folio-filter {flex-wrap:wrap;gap:0 clamp(8px,2vw,18px)}
+.folio-find-project {display:inline-flex;align-items:center;gap:.35em;min-height:44px;margin-inline-start:auto;color:var(--blue);font-size: .95rem;text-underline-offset:.22em}
 .folio-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.5vw,24px)}
 .folio-grid .folio-small {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(16px,1.65vw,28px)}
 .folio-grid .folio-card[hidden] {display:none}

@@ -30,10 +30,15 @@ for (const lang of ['en','zh']) {
 }
 
 for (const lang of ['en','zh']) {
-  test('find projects in either language and keep the search on return in '+lang, async ({page})=>{
-    await page.goto(lang==='en'?'/en.html?lang=en':'/index.html?lang=zh');
-    await page.getByRole('contentinfo').getByRole('link',{name:lang==='en'?'Project index':'项目目录',exact:true}).click();
+  test('find projects in either language and keep the search on return in '+lang, async ({page,isMobile})=>{
+    await page.goto((lang==='en'?'/en.html?lang=en':'/index.html?lang=zh')+'#work');
+    const searchLink=page.locator('#work').getByRole('link',{name:lang==='en'?'Find a project':'查找项目',exact:true});
+    if(isMobile) await searchLink.tap();
+    else await searchLink.click();
     const directory=page.locator('.project-directory'), field=directory.getByRole('searchbox');
+    await expect(page).toHaveURL(url=>url.searchParams.get('lang')===lang && url.hash==='#directory-query');
+    await expect(field).toBeFocused();
+    await expect(field).toBeInViewport();
     const cards=directory.locator('li:not([hidden]) .directory-card');
     await field.fill(lang==='en'?'绑定':'rigging');
     await expect(cards.first()).toContainText('F1160');
