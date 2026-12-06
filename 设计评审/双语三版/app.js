@@ -254,6 +254,7 @@ function render(toolReadingTop=null,homeHash=location.hash){
     let reading=bounds&&bounds.top<=mastHeight+tocSpace&&bounds.bottom>mastHeight+60
       ?paper.querySelector('.paper-toc [aria-current="location"]')?.hash
       :null;
+    if(page==='cv' && document.getElementById(location.hash.slice(1))?.hasAttribute('data-cv-stop'))reading=location.hash;
     if(page==='home'&&location.hash==='#archive-f1160'){
       const card=root.querySelector('#archive-f1160')?.getBoundingClientRect();
       if(card&&card.bottom>mastHeight&&card.top<innerHeight)reading=location.hash;

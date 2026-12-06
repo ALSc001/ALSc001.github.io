@@ -31,7 +31,7 @@ function cvReels(){
   const link=(title,meta,href,id='')=>`<a data-fixed-view ${id?'data-cv-demo="'+id+'" aria-controls="cv-player"':''} href="${href}"><span>${title}</span><small>${meta}</small></a>`;
   return `<section class="cv-reels" id="cv-reels" aria-label="${t('演示与作品集','Demos and reels')}">
     <div class="cv-reel-row"><h2>${t('工具演示','Tool demos')}</h2><div>${demos.slice(0,2).map(d=>link(d.title,d.duration,cvDemoURL(d.id),d.id)).join('')}</div></div>
-    <div class="cv-reel-row cv-studies"><h2>${t('当前研究','Current research')}</h2><div>
+    <div class="cv-reel-row cv-studies" id="cv-research" data-cv-stop tabindex="-1"><h2>${t('当前研究','Current research')}</h2><div>
       <div class="cv-study-links">${demos.slice(2).map(d=>`<a data-fixed-view data-cv-study="${d.id}" href="${routes('research',edition,d.id)}">${d.title}</a>`).join('')}</div>
       ${link(t('观看研究合集','Watch the research reel'),t('三章 · 0:26','3 chapters · 0:26'),cvDemoURL('reconstruction'),'reconstruction')}
     </div></div>
@@ -198,7 +198,11 @@ function cvPage(){
       <p class="cv-role">${t('VFX 艺术家 · Texas A&amp;M 大学可视化硕士研究生','VFX Artist · MS student in Visualization at Texas A&amp;M')}</p>
       <p class="cv-bio">${t('我从动画和视觉特效制作转向技术美术与图形学研究。在团队的海洋研究中，我生成训练数据，帮助模型从多个机位的画面还原海面、预测接下来的浪；我也开发工具，检查重建准不准，并在 Houdini 里重放模拟，验证 AI 从参考视频推算出的参数。','I came to technical art and graphics research through animation and VFX production. On our team’s ocean research, I generate training data that teaches a model to rebuild the sea surface from several cameras and predict the next waves. I also build tools to check those reconstructions, and replay Houdini simulations to test the parameters AI reads from reference footage.')}</p>
       <p class="cv-contact"><a href="mailto:scoutl@tamu.edu">scoutl@tamu.edu</a> · <a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a> · <a href="${linkedIn}">LinkedIn</a></p>
-
+      <nav class="cv-jumps" aria-label="${t('简历章节','CV sections')}">
+        <a href="#cv-research">${t('研究','Research')}</a><span aria-hidden="true">·</span>
+        <a href="#cv-experience">${t('工作经历','Experience')}</a><span aria-hidden="true">·</span>
+        <a href="#cv-film" data-fixed-view>${t('影视项目','Film projects')}</a>
+      </nav>
     </div><div class="cv-actions" role="group" aria-label="${t('简历 PDF','CV PDFs')}">
       <a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
       <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
@@ -216,13 +220,13 @@ function cvPage(){
       <dl>${volunteering.map(([event,months,role])=>`<div><dt>${event}</dt><dd><span>${months}</span> · ${role}</dd></div>`).join('')}</dl>
     </section>
     </aside>
-    <div class="cv-main"><section class="cv-experience" id="cv-experience" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
+    <div class="cv-main"><section class="cv-experience" id="cv-experience" data-cv-stop tabindex="-1" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
       ${experience.map(([employer,role,context,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role"><mark>${role}</mark> · ${context?context+' · ':''}${dates}</p>${Array.isArray(work)
         ? `<dl class="cv-client-work">${work.map(([sector,credit])=>`<div><dt>${sector}</dt><dd>${credit}</dd></div>`).join(' ')}</dl>`
         : `<p>${work}</p>`}</div>`).join('')}
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
-      ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}"><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,title,kind,role,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${cvExpanded.has(id)?'open':''}>
+      ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}" ${group.id==='film'?'id="cv-film" data-cv-stop tabindex="-1"':''}><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,title,kind,role,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${cvExpanded.has(id)?'open':''}>
         <summary><span class="cv-entry-kind">${kind}</span>${role?`<span class="cv-project-heading"><strong>${title}</strong><span class="cv-project-role">${role}</span></span>`:`<strong>${title}</strong>`}
           ${intro?`<span class="cv-project-intro">${intro}</span>`:''}${credit?`<span class="cv-summary">${credit}</span>`:''}
           ${awards?`<span class="cv-awards">${awards}</span>`:''}</summary>
@@ -242,10 +246,21 @@ function wireCV(sheet){
       if(!row.hidden)count++;
     }
     sheet.querySelectorAll('[data-cv-section]').forEach(section=>{section.hidden=cvFocus!=='all'&&section.dataset.cvSection!==cvFocus});
+    const filmLink=sheet.querySelector('.cv-jumps a[href$="#cv-film"]');
+    if(cvFocus==='research'){
+      const url=new URL(location.href);
+      url.searchParams.delete('cvFocus');
+      url.hash='cv-film';
+      filmLink.href=url.href;
+    }else filmLink.setAttribute('href','#cv-film');
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cvFilter===cvFocus)));
     sheet.querySelector('[data-cv-status]').textContent=t('显示 '+count+' 项','Showing '+count+' projects');
   }
-  buttons.forEach(b=>b.onclick=()=>{cvFocus=b.dataset.cvFilter;filter();updateAddress()});
+  buttons.forEach(b=>b.onclick=()=>{
+    cvFocus=b.dataset.cvFilter;
+    if(cvFocus==='research' && location.hash==='#cv-film')history.replaceState(history.state,'','#cv-work');
+    filter();updateAddress();
+  });
   filter();
   function beforePrint(){
     if(printState)return;

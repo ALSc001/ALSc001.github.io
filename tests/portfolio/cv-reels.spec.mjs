@@ -1,5 +1,39 @@
 import { test, expect } from '@playwright/test';
 
+for (const lang of ['en', 'zh']) {
+  test('CV section links reach the same headings in both languages from '+lang, async ({page,isMobile}) => {
+    const path=lang==='zh'?'/cv-zh.html?lang=zh':'/cv.html?lang=en';
+    await page.goto(path);
+    const nav=page.locator('.cv-jumps');
+    if(isMobile) await expect(nav.getByRole('link')).toHaveText(lang==='zh'
+      ? ['研究','工作经历','影视项目'] : ['Research','Experience','Film projects']);
+    else await expect(nav).toBeHidden();
+    for(const id of ['cv-research','cv-experience','cv-film']){
+      if(isMobile) await nav.locator(`a[href$="#${id}"]`).tap();
+      else await page.goto(path+'#'+id);
+      const heading=page.locator('#'+id).getByRole('heading').first();
+      await expect(page).toHaveURL(url=>url.hash==='#'+id);
+      await expect(heading).toBeInViewport();
+      await page.locator('[data-language]').click();
+      await expect(page.locator('html')).toHaveAttribute('lang',lang==='zh'?'en':'zh-CN');
+      await expect(heading).toBeInViewport();
+      await page.reload();
+      await expect(heading).toBeInViewport();
+      await page.locator('[data-language]').click();
+    }
+    if(isMobile){
+      await page.locator('[data-cv-filter="research"]').tap();
+      await expect(page.locator('#cv-film')).toBeHidden();
+      await nav.locator('a[href$="#cv-film"]').tap();
+      await expect(page.locator('#cv-film h3').first()).toBeInViewport();
+      await page.goBack();
+      await expect(page.locator('[data-cv-filter="research"]')).toHaveAttribute('aria-pressed','true');
+    }
+    await page.emulateMedia({media:'print'});
+    await expect(nav).toBeHidden();
+  });
+}
+
 for (const lang of ['en','zh']) {
   test(`CV demos play and research chapter links reopen in ${lang}`, async ({page,context}) => {
     await page.goto((lang === 'zh' ? '/cv-zh.html?lang=zh' : '/cv.html?lang=en')+'#cv-work');
