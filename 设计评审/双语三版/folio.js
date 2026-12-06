@@ -15,8 +15,7 @@ function wireFolioModes(){
     root.querySelector('[data-folio-mode="'+Number(measured)+'"]').focus({preventScroll:true});
   });
 }
-const githubProfile='https://github.com/ALSc001';
-const oceanRepo=githubProfile+'/oceanscope-demo-v2';
+const oceanRepo='https://github.com/ALSc001/oceanscope-demo-v2';
 const portfolioArchive='https://www.scoutl.com/';
 const studioEmail='scoutalchemist001@gmail.com';
 const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
@@ -60,7 +59,7 @@ function folioFooter(){
       <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}</nav></div>
     </footer>`;
   }
-  return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a>${page==='cv'?'':'<a href="'+githubProfile+'">GitHub ↗</a>'}</nav></footer>`;
+  return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a></nav></footer>`;
 }
 function folioHero(){
   const name='Scout Liao';
