@@ -14,6 +14,12 @@
 .cv-print-links {display:none}
 .cv-contact {margin:8px 0 0;font:15px/1.45 var(--serif);overflow-wrap:anywhere}
 .cv-contact a {color:var(--blue);text-underline-offset:3px}
+.cv-jumps {display:none}
+[data-cv-stop] {scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
+@media screen and (max-width:760px){
+  .cv-jumps {display:flex;flex-wrap:wrap;align-items:center;gap:0 .5em;margin-top:6px;color:var(--muted);font:15px/1.4 var(--serif)}
+  .cv-jumps a {display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:.2em}
+}
 .cv-skills dl+h2,.cv-work {margin-top:28px}
 .cv-position {padding:12px 0;border-top:1px solid var(--edge)}
 .cv-position h3 {font:500 clamp(21px,1.9vw,30px)/1.2 var(--serif);margin:0}
@@ -206,7 +212,6 @@
   .cv-entry .cv-summary,.cv-project-intro,.cv-awards {font-size:8.5pt;line-height:1.19}
 }
 
-.cv-experience {scroll-margin-top:calc(var(--mast-size,60px) + 12px)}
 .cv-client-work {margin:8px 0 0;font:15px/1.5 var(--serif)}
 .cv-client-work > div {display:grid;grid-template-columns:minmax(6em,auto) minmax(0,1fr);gap:12px;padding:5px 0}
 .cv-client-work dt {color:var(--muted)}
