@@ -1,5 +1,33 @@
 import { expect, test } from '@playwright/test';
 
+test('keep the last frame until the both-robots still arrives', async ({page}) => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/fx/f1160-shot2-frame13.webp', async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/en.html?lang=en#archive-f1160', {waitUntil:'domcontentloaded'});
+    const card = page.locator('#archive-f1160');
+    const scrub = card.locator('.archive-time input');
+    const cue = card.locator('[data-archive-cue="13"]');
+    const painted = card.locator('canvas:visible');
+    await expect(card.locator('.archive-plane').first()).toHaveCSS('background-image', /data:image\/webp/);
+    await scrub.fill('51');
+    await expect(painted).toHaveCount(2);
+    await cue.click();
+    await expect(painted).toHaveCount(2);
+    await expect(card.locator('.archive-frame-status')).toContainText('Loading frame 13');
+    release();
+    await expect(painted).toHaveCount(0);
+    await expect(card.locator('.archive-frame-status')).toBeEmpty();
+    expect(await card.locator('.archive-plane img').first().evaluate(img => img.naturalWidth)).toBe(960);
+  } finally {
+    release();
+  }
+});
+
 for (const lang of ['en', 'zh']) {
   test(`SHOT2 frame cues and round trip from the ${lang} portfolio card`, async ({page, isMobile}) => {
     const home = lang === 'zh' ? '/index.html?lang=zh' : '/en.html?lang=en';

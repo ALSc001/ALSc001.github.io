@@ -139,7 +139,7 @@ function archiveAsset(file){return (siteBuild?siteBase:'../../public/')+file}
 function archiveWipe(project,shot){
   const left=project.views[project.wipeLeft],right=project.views[1-project.wipeLeft],cut=archiveCuts[project.id];
   const cues=project.cues||[];
-  const still=cues.find(c=>c.frame===archiveFrames[project.id])?.image;
+  const still=(cues.find(c=>c.frame===archiveFrames[project.id])||cues[0])?.image;
   const plane=view=>`<span class="archive-plane"><img loading="lazy" draggable="false" alt="" src="${archiveAsset(still||view.image)}" data-crop="${view.crop}"><canvas hidden aria-hidden="true" data-crop="${view.crop}"></canvas></span>`;
   const ticks=cues.map(c=>`<i style="left:${100*(c.frame-shot.start)/(shot.count-1)}%"></i>`).join('');
   const slider=`<input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${archiveFrames[project.id]}" step="1" aria-label="${project.title} · ${t('镜头时间轴','Shot timeline')}">`;
@@ -188,8 +188,18 @@ function wireArchiveWipe(tile,project){
   const video=document.createElement('video'),planes=[...stage.querySelectorAll('canvas')];
   const status=stage.querySelector('.archive-frame-status'),posterFrame=shot.entryFrame??homeFxFrame;
   const cues=[...tile.querySelectorAll('[data-archive-cue]')];
+  const images=planes.map(canvas=>canvas.previousElementSibling);
   video.muted=true;video.playsInline=true;video.preload='auto';
   let detach=null,showingStill=false;
+  function presentStill(){
+    if(!showingStill||!images.every(image=>image.complete&&image.naturalWidth))return;
+    for(const canvas of planes)canvas.hidden=true;
+    status.textContent='';
+  }
+  function stillFailed(){
+    if(showingStill)status.textContent=t('点「双机同框」重新载入','Tap Both robots to reload.');
+  }
+  for(const image of images){image.onload=presentStill;image.onerror=stillFailed}
   function updateLinks(){
     const origin=project.id==='f1160'?'&from=archive-f1160&filmCut='+archiveCuts.f1160:'';
     const url=routes(project.id)+project.views[archiveChoice[project.id]||0].query+origin+'&shotFrame='+archiveFrames[project.id]+'#breakdown';
@@ -214,7 +224,7 @@ function wireArchiveWipe(tile,project){
     detach?.();detach=null;
     if(!showingStill)status.textContent=t('未能载入，拖动时间轴重试','Couldn’t load the shot. Scrub to retry.');
   };
-  function frame(){
+  function frame(requested=false){
     const n=archiveFrames[project.id]=Number(timeline.value);
     for(const cue of cues)cue.setAttribute('aria-pressed',String(Number(cue.dataset.archiveCue)===n));
     tile.querySelector('.archive-time output').textContent=n+' / '+shot.count;
@@ -223,12 +233,13 @@ function wireArchiveWipe(tile,project){
     const still=project.cues?.find(c=>c.frame===n)?.image;
     showingStill=Boolean(still);
     if(still){
-      for(const canvas of planes){
-        const image=canvas.previousElementSibling,src=archiveAsset(still);
-        if(image.getAttribute('src')!==src)image.src=src;
-        canvas.hidden=true;
+      const src=archiveAsset(still);
+      status.textContent=t('正在载入第 '+n+' 帧…','Loading frame '+n+'…');
+      for(const image of images){
+        if(requested){image.fetchPriority='high';image.loading='eager'}
+        if(image.getAttribute('src')!==src||(requested&&image.complete&&!image.naturalWidth))image.src=src;
       }
-      status.textContent='';
+      presentStill();
       return;
     }
     if(!cues.length&&!detach&&n===posterFrame)return;
@@ -239,9 +250,9 @@ function wireArchiveWipe(tile,project){
     seek();
   }
   let drag;
-  timeline.oninput=frame;
+  timeline.oninput=()=>frame(true);
   for(const cue of cues)cue.onclick=()=>{
-    timeline.value=cue.dataset.archiveCue;frame();updateAddress();
+    timeline.value=cue.dataset.archiveCue;frame(true);updateAddress();
   };
   const left=project.wipeLeft,right=1-left;
   function reveal(value){
@@ -275,7 +286,7 @@ function wireArchiveWipe(tile,project){
     e.preventDefault();reveal(next[e.key]);
   };
   reveal(archiveCuts[project.id]);frame();
-  return ()=>{video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
+  return ()=>{for(const image of images){image.onload=image.onerror=null}video.onloadedmetadata=video.onseeked=video.onerror=null;detach?.()};
 }
 
 function wireArchiveTiles(){

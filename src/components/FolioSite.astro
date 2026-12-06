@@ -9,6 +9,7 @@ import EntryText from './EntryText.astro';
 import HomeRobot from './HomeRobot.astro';
 import FooterRobot from './FooterRobot.astro';
 import HomeEntryControls from './HomeEntryControls.astro';
+import frame13Preview from '../data/f1160-frame13-preview.webp?inline';
 import ProjectDirectory from './ProjectDirectory.astro';
 import languageResolver from '../scripts/folio-language.js?raw';
 const { page='home', study='', base='./', entryShot='' } = Astro.props;
@@ -53,6 +54,14 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         return;
       }
       document.documentElement.lang = selected === 'zh' ? 'zh-CN' : 'en';
+      if (${page==='home'} && ['#archive-f1160', '#selected-work'].includes(url.hash)) {
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.href = 'fx/f1160-shot2-frame13.webp';
+        preload.fetchPriority = 'high';
+        document.head.append(preload);
+      }
     })();`} />}
     <meta name="description" content={description} />
     <title>{title} · ALSc001</title>
@@ -88,7 +97,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
       import '../scripts/register-ocean-flow';
     </script>
   </head>
-  <body data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
+  <body style={page==='home' ? {'--f1160-cue-preview':`url("${frame13Preview}")`} : undefined} data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
     {page==='home' && ['zh','en'].map(language => <template id={'home-entries-'+language}><HomeEntryControls {base} edition={language} /></template>)}
     {page==='home' && <div hidden><FooterRobot {base} /></div>}
     {page==='kia' && <template id="kia-frame-samples" data-city={kiaFrames.city} data-forest={kiaFrames.forest}></template>}

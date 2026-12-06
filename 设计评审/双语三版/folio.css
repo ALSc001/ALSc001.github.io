@@ -497,6 +497,8 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 [data-archive-project=procedural] .archive-screen img {object-fit:cover;object-position:center}
 .archive-wipe {isolation:isolate;user-select:none}
 .archive-plane {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#archive-f1160 .archive-plane {background:var(--f1160-cue-preview,none) center bottom / 100% 200% no-repeat}
+#archive-f1160 .archive-plane:has(img[data-crop=upper]) {background-position:center top}
 .archive-plane canvas:not([hidden]) {position:absolute;inset:0;width:100%;height:100%;display:block}
 .archive-frame-status:not(:empty) {position:absolute;bottom:6px;left:6px;background:#111c;color:white;padding:2px 6px;pointer-events:none}
 .archive-time {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;border-bottom:1px solid var(--edge);color:var(--muted);font:12px/1.35 var(--folio-meta)}
