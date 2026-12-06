@@ -102,7 +102,6 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     }
     strip._patrol = P;   // for checks in the browser console
     strip.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
-    strip.classList.add('is-ready'); onReady?.();
   }, undefined, err => { strip.classList.add('is-failed'); console.warn('patrol robot', err); });
 
   // the footer is re-drawn on language switches: listen on the document and match the email by selector
@@ -123,17 +122,17 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: '80px' }); io.observe(canvas);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const up = new THREE.Vector3(0, 1, 0);
-  let posed = false, posedLock = false, lockedEl = null;
+  let posed = false, posedLock = false, lockedEl = null, renderedRobot = false;
   // off screen the patrol keeps going (about 20 steps a second, nothing drawn), so it is mid-loop wherever the reader
   // scrolls to it; a hidden tab pauses it
   let lastStep = -1e9;
   renderer.setAnimationLoop(now => {
     if (document.hidden) return;
-    if (!visible && (!P || now - lastStep < 45)) return;
+    if (!visible && (!P || still.matches || now - lastStep < 45)) return;
     lastStep = now;
     layout();
     if (P) {
-      if (still.matches && posed && onEmail === posedLock) return;
+      if (still.matches && posed && onEmail === posedLock && renderedRobot) return;
       posedLock = onEmail;
       robot.position.y = -UNITS;   // the strip's bottom edge is the footer's top rule
       const env = { halfW };
@@ -162,7 +161,14 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       beam.scale.set(1, a.muzzle.distanceTo(end), 1); beam.material.opacity = 0.75 * a.laser;
       dot.position.copy(end).setZ(5); dot.scale.setScalar(1 + 0.08 * Math.sin(now / 250)); dot.material.opacity = a.laser;
     }
-    if (visible) renderer.render(scene, cam);
+    if (visible && P) {
+      renderer.render(scene, cam);
+      if (!renderedRobot) {
+        renderedRobot = true;
+        strip.classList.add('is-ready');
+        onReady?.();
+      }
+    }
   });
 
   return {

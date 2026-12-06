@@ -1,5 +1,32 @@
 import { test, expect } from '@playwright/test';
 
+test('approaching the footer starts the 3D download before the strip is visible', async ({page, isMobile}) => {
+  const models = [];
+  await page.route('**/robots/f1160*.glb', route => {
+    models.push(new URL(route.request().url()).pathname);
+    return route.abort();
+  });
+  await page.goto('/en.html?lang=en&robot=3d');
+  const strip = page.locator('.footer-patrol');
+  await expect(strip).toHaveAttribute('data-mounted', '1');
+  // Exercise the page-load/idle path while the footer is still well below the viewport.
+  // In forced 3D mode the introductory video can pause as soon as its mesh is ready.
+  await page.evaluate(() => new Promise(resolve => requestIdleCallback(resolve, { timeout: 1500 })));
+  await expect(strip).not.toBeInViewport();
+  expect(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /\/patrol\.[\w-]+\.js/.test(entry.name)))).toBe(false);
+  expect(models).toEqual([]);
+  const webgl = await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('webgl2');
+    ctx?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(ctx);
+  });
+  await strip.evaluate(el => window.scrollBy({top: el.getBoundingClientRect().top - innerHeight * 1.6, behavior:'instant'}));
+  await expect(strip).not.toBeInViewport();
+  if (webgl) await expect.poll(() => models).toEqual([isMobile ? '/robots/f1160_m.glb' : '/robots/f1160.glb']);
+  await strip.scrollIntoViewIfNeeded();
+  await expect.poll(() => strip.locator('img').evaluate(img => img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('f1160-patrol-preview.webp'))).toBe(true);
+});
+
 for (const lang of ['en', 'zh']) {
   test(`home contact anchor and footer destinations in ${lang}`, async ({ page, isMobile }) => {
     const entry = lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh';
