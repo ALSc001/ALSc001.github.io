@@ -162,6 +162,8 @@
 .gs-record-player:fullscreen .gs-record-transport {box-sizing:border-box;width:100%;padding:5px 12px}
 @media (max-width:600px) {
   .gs-record-options {gap:4px 8px}
+  .gs-record-options label {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%}
+  .gs-record-options select {width:100%;min-width:0;box-sizing:border-box}
   .gs-record-options button {margin-inline-start:0}
   .gs-record-transport {gap:5px}
   .gs-record-distance {gap:4px 8px}
