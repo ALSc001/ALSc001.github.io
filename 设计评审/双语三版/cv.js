@@ -167,7 +167,7 @@ function cvPage(){
   ];
   const education=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士（论文型） · 预计 2027.05','M.S. in Visualization (Thesis) · expected May 2027')],
-    [t('计算机科学课程（edX）· 2025','Computer Science Coursework (edX) · 2025'),t('Python 编程入门<br>Java 面向对象编程入门<br>数据结构与算法','Introduction to Python Programming<br>Introduction to Object-Oriented Programming with Java<br>Data Structures &amp; Algorithms')],
+    [t('计算机科学课程（edX）· 2025','Computer Science Coursework (edX) · 2025'),`<span class="cv-course-list">${t('Python 编程入门<br>Java 面向对象编程入门<br>数据结构与算法','Introduction to Python Programming<br>Introduction to Object-Oriented Programming with Java<br>Data Structures &amp; Algorithms')}</span>`],
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
     [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
   ];
