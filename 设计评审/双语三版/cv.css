@@ -189,7 +189,8 @@
   @page cvResume {size:A4;margin:8mm 9mm}
   .cv-head {padding-bottom:1.5mm}
   .cv-reel-row h2 {flex:0 0 23mm;min-width:0}
-  .cv-columns {grid-template-columns:1.05fr 1fr;margin-top:2mm;row-gap:2mm}
+  .cv-columns {grid-template-columns:1.2fr 1fr;margin-top:2mm;row-gap:2mm}
+  .cv-position-role .cv-dates {white-space:nowrap}
   .cv-skills dt,.cv-skills dd {display:inline}
   .cv-skills dt {margin-right:1mm}
   .cv-skills dl {line-height:1.18}
@@ -250,5 +251,5 @@
   .cv-volunteering dt {display:inline;font-size:9pt;line-height:1.15}
   .cv-volunteering dd {display:inline;margin:0;font-size:8.5pt;line-height:1.18}
   .cv-volunteering h2 small {font-size:8pt}
-  html:lang(en) .cv-sheet {zoom:.94}
+  html:lang(en) .cv-sheet {zoom:.97}
 }

@@ -167,9 +167,9 @@ function cvPage(){
   ];
   const education=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士（论文型） · 预计 2027.05','M.S. in Visualization (Thesis) · expected May 2027')],
+    [t('佐治亚理工学院 · edX','Georgia Tech · edX'),t('Python 编程、Java 面向对象编程、数据结构与算法课程证书 · 2025','Certificates in Python, Object-Oriented Programming with Java, and Data Structures &amp; Algorithms · 2025')],
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
-    [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')],
-    [t('佐治亚理工学院（edX）','Georgia Tech (edX)'),t('计算机科学课程 · 2025<br>Python 编程入门<br>Java 面向对象编程入门<br>数据结构与算法','Computer science coursework · 2025<br>Introduction to Python Programming<br>Introduction to Object-Oriented Programming with Java<br>Data Structures &amp; Algorithms')]
+    [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
   ];
   const volunteering=[
     [t('上海马拉松','Shanghai International Marathon'),t('11 月','Nov'),t('现场<mark>急救</mark>志愿者','On-site <mark>first aid</mark> volunteer')],
@@ -222,7 +222,7 @@ function cvPage(){
     </section>
     </aside>
     <div class="cv-main"><section class="cv-experience" id="cv-experience" data-cv-stop tabindex="-1" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
-      ${experience.map(([employer,role,context,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role"><mark>${role}</mark> · ${context?context+' · ':''}${dates}</p>${Array.isArray(work)
+      ${experience.map(([employer,role,context,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role"><mark>${role}</mark> · ${context?context+' · ':''}<span class="cv-dates">${dates}</span></p>${Array.isArray(work)
         ? `<dl class="cv-client-work">${work.map(([sector,credit])=>`<div><dt>${sector}</dt><dd>${credit}</dd></div>`).join(' ')}</dl>`
         : `<p>${work}</p>`}</div>`).join('')}
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
