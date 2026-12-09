@@ -28,6 +28,7 @@
 .cv-columns {display:grid;grid-template-columns:minmax(175px,.45fr) minmax(0,1fr);gap:clamp(28px,5vw,78px);margin:clamp(22px,3.5vw,44px) 0}
 .cv-sheet h2 {margin:0 0 16px;font:500 clamp(25px,2.6vw,38px)/1.15 var(--serif);letter-spacing:-.035em}
 .cv-skills dl {margin:0}
+.cv-course-list {display:block}
 .cv-skills dl div {border-top:1px solid var(--edge);padding:12px 0}
 .cv-skills dt {margin:0 0 4px;font:500 16px/1.4 var(--serif)}
 .cv-skills dd,.cv-summary,.cv-detail p {margin:0;color:var(--muted);font:15px/1.55 var(--serif)}
