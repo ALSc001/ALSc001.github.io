@@ -33,7 +33,7 @@ function lookUp(m) {
   m.needsUpdate = true;
 }
 
-export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabel } = {}) {
+export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabel, onError } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
   // sharp at the screen's own density (phones up to 3x); a 1x desktop screen draws 2x and lets the browser scale it down,
   // so the fine rust, rifle and scarf detail is averaged over 4 samples and no longer sparkles as the robot moves
@@ -102,7 +102,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     }
     strip._patrol = P;   // for checks in the browser console
     strip.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
-  }, undefined, err => { strip.classList.add('is-failed'); console.warn('patrol robot', err); });
+  }, undefined, err => { if (!disposed) { console.warn('patrol robot', err); onError?.(); } });
 
   // the footer is re-drawn on language switches: listen on the document and match the email by selector
   const enter = e => { if (e.target.closest?.(EMAIL)) onEmail = true; };
@@ -166,7 +166,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       if (!renderedRobot) {
         renderedRobot = true;
         strip.classList.add('is-ready');
-        onReady?.();
+        onReady?.(label);
       }
     }
   });

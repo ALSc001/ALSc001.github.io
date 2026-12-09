@@ -14,6 +14,10 @@ export function mountHomeRobot(host: HTMLElement) {
   let index = 0, pinned = motion.matches, loading = false, live = false, noGPU = false;
   let feedback = 0;
   let stage: ReturnType<typeof import('./stage.js').mountRobot> | undefined;
+  let movieIndex = -1, onScreen = true, blocked = false;
+  let resumeAt: number | null = null;
+  const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
+  const compact = network?.saveData || ['slow-2g','2g','3g'].includes(network?.effectiveType ?? '');
 
   function updateText() {
     const en = document.documentElement.lang === 'en';
@@ -21,13 +25,14 @@ export function mountHomeRobot(host: HTMLElement) {
     if (surface.textContent !== name) surface.textContent = name;
     tip.textContent = name;
     rail.setAttribute('aria-label', en ? 'Change material. Current material: ' + name : '切换材质，当前为' + name);
-    pause.textContent = pinned ? (en ? 'Play animation' : '播放动画') : (en ? 'Pause animation' : '暂停动画');
+    pause.textContent = pinned || blocked ? (en ? 'Play animation' : '播放动画') : (en ? 'Pause animation' : '暂停动画');
   }
   function select(next: number) {
     index = Math.max(0, Math.min(2, next));
     host.style.setProperty('--strip', (-100 * index / 3) + '%');
     rail.style.setProperty('--idx', String(index));
     stage?.setLook(looks[index]);
+    if (!live && (!pinned || movieIndex >= 0)) syncMovie();
     updateText();
     rail.dataset.feedback = '';
     clearTimeout(feedback);
@@ -63,21 +68,47 @@ export function mountHomeRobot(host: HTMLElement) {
     if (e.key in targets) { e.preventDefault(); select(targets[e.key]); }
   }, { signal });
 
-  // All three passes share one movie clock. The moving first image also covers buffering or blocked autoplay.
-  function playMovie() {
-    if (!pinned && !live) void video.play().catch(() => {});
+  function syncMovie() {
+    if (live || signal.aborted) return;
+    if (!onScreen || document.hidden) { video.pause(); return; }
+    if (movieIndex !== index && (!pinned || movieIndex >= 0)) {
+      resumeAt = resumeAt ?? video.currentTime;
+      movieIndex = index;
+      host.classList.remove('is-playing');
+      video.src = video.dataset.films + looks[index] + (compact ? '-896' : '') + '.mp4';
+    }
+    if (pinned) { video.pause(); return; }
+    void video.play().catch(err => {
+      if (err.name === 'NotAllowedError' && !signal.aborted && !live && !pinned) {
+        blocked = true; host.classList.add('needs-play'); updateText();
+      }
+    });
   }
-  video.addEventListener('playing', () => host.classList.add('is-playing'), { signal });
-  for (const event of ['waiting','stalled','error']) {
-    video.addEventListener(event, () => {
-      if (video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) host.classList.remove('is-playing');
-    }, { signal });
-  }
-  host.addEventListener('robot-redocked', () => { updateText(); playMovie(); }, { signal });
+  video.addEventListener('loadedmetadata', () => {
+    if (video.currentSrc !== video.src || resumeAt === null) return;
+    if (resumeAt > 0) video.currentTime = resumeAt % video.duration;
+    else resumeAt = null;
+  }, { signal });
+  video.addEventListener('seeked', () => {
+    if (video.currentSrc === video.src && !video.seeking) resumeAt = null;
+  }, { signal });
+  video.addEventListener('playing', () => {
+    if (live || video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    blocked = false; host.classList.remove('needs-play'); host.classList.add('is-playing'); updateText();
+  }, { signal });
+  video.addEventListener('error', () => {
+    host.classList.remove('is-playing');
+    blocked = true; host.classList.add('needs-play'); updateText();
+    if (onScreen && !document.hidden) void activate(0,0,false,false);
+  }, { signal });
+  host.addEventListener('robot-redocked', () => { updateText(); syncMovie(); }, { signal });
+  const viewport = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; syncMovie(); }, {rootMargin:'80px'});
+  viewport.observe(host);
+  document.addEventListener('visibilitychange', syncMovie, {signal});
 
   // The movie runs independently of WebGL. A deliberate touch on the character activates its original reactions.
-  async function activate(x: number, y: number, force = false) {
-    if (loading || live || noGPU || motion.matches || pinned) return;
+  async function activate(x: number, y: number, force = false, react = true) {
+    if (loading || stage || live || noGPU || motion.matches || pinned) return;
     loading = true;
     try {
       const probe = document.createElement('canvas').getContext('webgl2');
@@ -93,8 +124,9 @@ export function mountHomeRobot(host: HTMLElement) {
         stage?.setLook(looks[index]);
         live = true;
         video.pause();
-        if (!force) stage?.reactAt(x,y);
-      } });
+        blocked = false; host.classList.remove('needs-play'); updateText();
+        if (!force && react) stage?.reactAt(x,y);
+      }, onError: () => { stopLive(); if (!video.error) syncMovie(); } });
     } catch {
       noGPU = true;
     } finally { loading = false; }
@@ -113,32 +145,26 @@ export function mountHomeRobot(host: HTMLElement) {
     stage?.dispose(); stage = undefined; live = false;
     frame.classList.remove('is-ready');
   }
+  frame.querySelector('canvas')!.addEventListener('webglcontextlost', () => {
+    noGPU = true; stopLive(); syncMovie();
+  }, {signal});
   function setPaused(value: boolean) {
     pinned = value;
-    const poster = frame.querySelector('img')!;
-    const source = frame.querySelector('picture source')!;
     if (pinned) {
       stopLive();
       video.pause();
-      poster.src = source.srcset;
     } else {
-      poster.src = poster.dataset.motion!;
-      if (!video.currentSrc && motion.matches) {
-        const sources = Array.from(video.querySelectorAll('source'));
-        const selected = sources.find(s => !s.dataset.viewport || matchMedia(s.dataset.viewport).matches);
-        if (selected) video.src = selected.src;
-      }
-      playMovie();
+      if (video.error) movieIndex = -1;
+      syncMovie();
     }
-    host.classList.toggle('robot-paused', pinned && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
+    host.classList.toggle('needs-play', pinned || blocked);
     updateText();
   }
-  pause.addEventListener('click', () => setPaused(!pinned), { signal });
+  pause.addEventListener('click', () => setPaused(!(pinned || blocked)), { signal });
   motion.addEventListener('change', () => { if (motion.matches) setPaused(true); else setPaused(false); }, { signal });
   updateText();
   video.muted = true;
-  if (motion.matches) video.pause();
-  else { if (!video.paused && video.readyState>=3) host.classList.add('is-playing'); playMovie(); }
+  setPaused(pinned);
   if (new URLSearchParams(location.search).get('robot') === '3d') void activate(0,0,true);
-  return () => { events.abort(); clearTimeout(feedback); stopLive(); video.pause(); };
+  return () => { events.abort(); viewport.disconnect(); clearTimeout(feedback); stopLive(); video.pause(); };
 }
