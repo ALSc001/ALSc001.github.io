@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { Group, MeshBasicMaterial, Vector3 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { createPatrol } from '../../src/scripts/footer-robot/anim1160.js';
 
 test('approaching the footer starts the 3D download before the strip is visible', async ({page, isMobile}) => {
   const models = [];
@@ -39,6 +44,34 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(strip.locator('img')).toBeVisible();
   await expect.poll(() => movie.evaluate(v=>v.paused)).toBe(true);
+});
+
+test('the scan beam keeps its length while fading out', async ({ isMobile }) => {
+  // Exercise the real rig and geometry. Beam coordinates do not need GPU rendering or textures.
+  const model = isMobile ? 'f1160_m.glb' : 'f1160.glb';
+  const bytes = await readFile(new URL('../../public/robots/' + model, import.meta.url));
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  loader.register(() => ({ name: 'test-material', loadMaterial: async () => new MeshBasicMaterial() }));
+  const { scene } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  const patrol = createPatrol({ root: scene, robot: new Group(), height: 2.25 });
+  const env = { halfW: isMobile ? 2.5 : 8, scanLines: [-4.4, -5.2] };
+  let lastLength, lastTarget, fades = 0;
+  patrol.goto(2, 0); // Start at the scan.
+  for (let i = 0; i < 430; i++) {
+    if (i === 330) env.lockTarget = new Vector3(env.halfW, -5, 1.6);
+    if (i === 400) delete env.lockTarget;
+    const frame = patrol.at(i / 60, 1 / 60, env);
+    const length = frame.muzzle.distanceTo(frame.beamEnd);
+    if (lastTarget && !frame.target) {
+      expect(frame.laser).toBeGreaterThan(0);
+      expect(length).toBeCloseTo(lastLength, 5);
+      fades++;
+    }
+    lastLength = length;
+    lastTarget = Boolean(frame.target);
+  }
+  expect(fades).toBe(2);
+  expect(patrol.laser).toBe(0);
 });
 
 for (const lang of ['en', 'zh']) {
