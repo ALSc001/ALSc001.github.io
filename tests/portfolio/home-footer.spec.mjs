@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { Group, MeshBasicMaterial, Vector3 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { createPatrol } from '../../src/scripts/footer-robot/anim1160.js';
 
 test('approaching the footer starts the 3D download before the strip is visible', async ({page, isMobile}) => {
   const models = [];
@@ -41,46 +46,32 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await expect.poll(() => movie.evaluate(v=>v.paused)).toBe(true);
 });
 
-test('the scan beam keeps its length while fading out', async ({ page }) => {
-  await page.goto('/en.html?lang=en');
-  const strip = page.locator('.footer-patrol');
-  await expect(strip).toHaveAttribute('data-mounted', '1');
-  const webgl = await page.evaluate(() => {
-    const url = new URL(location.href);
-    url.searchParams.set('robot', '3d');
-    history.replaceState(history.state, '', url);
-    const ctx = document.createElement('canvas').getContext('webgl2');
-    ctx?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(ctx);
-  });
-  test.skip(!webgl, 'Live patrol requires WebGL 2');
-  await strip.scrollIntoViewIfNeeded();
-  await expect(strip).toHaveClass(/is-ready/, { timeout: 20000 });
-  const releases = await strip.evaluate(el => {
-    const patrol = el._patrol;
-    const env = { halfW: 8, scanLines: [-4.4, -5.2] };
-    const fades = [];
-    let lastLength, lastTarget;
-    patrol.goto(2, 0); // Start at the scan.
-    for (let i = 0; i < 430; i++) {
-      if (i === 330) env.lockTarget = patrol.muzzle.clone().set(8, -5, 1.6);
-      if (i === 400) delete env.lockTarget;
-      const frame = patrol.at(i / 60, 1 / 60, env);
-      const length = frame.muzzle.distanceTo(frame.beamEnd);
-      if (lastTarget && !frame.target) {
-        fades.push({ lastLength, length, opacity: frame.laser });
-      }
-      lastLength = length;
-      lastTarget = Boolean(frame.target);
+test('the scan beam keeps its length while fading out', async ({ isMobile }) => {
+  // Exercise the real rig and geometry. Beam coordinates do not need GPU rendering or textures.
+  const model = isMobile ? 'f1160_m.glb' : 'f1160.glb';
+  const bytes = await readFile(new URL('../../public/robots/' + model, import.meta.url));
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  loader.register(() => ({ name: 'test-material', loadMaterial: async () => new MeshBasicMaterial() }));
+  const { scene } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  const patrol = createPatrol({ root: scene, robot: new Group(), height: 2.25 });
+  const env = { halfW: isMobile ? 2.5 : 8, scanLines: [-4.4, -5.2] };
+  let lastLength, lastTarget, fades = 0;
+  patrol.goto(2, 0); // Start at the scan.
+  for (let i = 0; i < 430; i++) {
+    if (i === 330) env.lockTarget = new Vector3(env.halfW, -5, 1.6);
+    if (i === 400) delete env.lockTarget;
+    const frame = patrol.at(i / 60, 1 / 60, env);
+    const length = frame.muzzle.distanceTo(frame.beamEnd);
+    if (lastTarget && !frame.target) {
+      expect(frame.laser).toBeGreaterThan(0);
+      expect(length).toBeCloseTo(lastLength, 5);
+      fades++;
     }
-    return { fades, finalOpacity: patrol.laser };
-  });
-  expect(releases.fades).toHaveLength(2);
-  for (const fade of releases.fades) {
-    expect(fade.opacity).toBeGreaterThan(0);
-    expect(fade.length).toBeCloseTo(fade.lastLength, 5);
+    lastLength = length;
+    lastTarget = Boolean(frame.target);
   }
-  expect(releases.finalOpacity).toBe(0);
+  expect(fades).toBe(2);
+  expect(patrol.laser).toBe(0);
 });
 
 for (const lang of ['en', 'zh']) {
