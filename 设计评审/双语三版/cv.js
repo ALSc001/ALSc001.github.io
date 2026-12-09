@@ -124,7 +124,7 @@ function cvPage(){
     ]},
     {id:'film',label:t('影视与商业项目','Film and commercial work'),items:[
       {
-        id:'aim',title:t('潮·跃','Aim High'),kind:'2024 · Xinhua',
+        id:'aim',anchor:'cv-aim-high',title:t('潮·跃','Aim High'),kind:t('2024 · 新华社','2024 · Xinhua'),
         intro:t('纪录片跟随六名年轻运动员，记录他们通往巴黎奥运会的历程。','A documentary following six young athletes on the road to Paris 2024.'),
         role:t('视觉特效指导','Visual Effects Supervisor'),
         awards:t('影片获第七届 AIPS 体育媒体奖视频纪录片第三名、第 43 届米兰国际体育电影电视节「纪录片·个人运动」单元提名奖。','The film placed third in Video Documentary at the 7th AIPS Sport Media Awards and received a nomination in Individual Sport Documentary at the 43rd Milan International FICTS Festival.'),
@@ -226,7 +226,7 @@ function cvPage(){
         : `<p>${work}</p>`}</div>`).join('')}
     </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
-      ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}" ${group.id==='film'?'id="cv-film" data-cv-stop tabindex="-1"':''}><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,title,kind,role,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${cvExpanded.has(id)?'open':''}>
+      ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}" ${group.id==='film'?'id="cv-film" data-cv-stop tabindex="-1"':''}><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,anchor,title,kind,role,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${anchor?`id="${anchor}" data-cv-stop tabindex="-1"`:''} ${cvExpanded.has(id) || (anchor && routeURL.hash==='#'+anchor)?'open':''}>
         <summary><span class="cv-entry-kind">${kind}</span>${role?`<span class="cv-project-heading"><strong>${title}</strong><span class="cv-project-role">${role}</span></span>`:`<strong>${title}</strong>`}
           ${intro?`<span class="cv-project-intro">${intro}</span>`:''}${credit?`<span class="cv-summary">${credit}</span>`:''}
           ${awards?`<span class="cv-awards">${awards}</span>`:''}</summary>
@@ -239,6 +239,7 @@ function wireCV(sheet){
   const releaseReels=wireCVReels(sheet);
   const entries=[...sheet.querySelectorAll('.cv-entry')],buttons=[...sheet.querySelectorAll('[data-cv-filter]')];
   let printState=null;
+  if(routeURL.hash==='#cv-aim-high' && cvFocus==='research')cvFocus='film';
   function filter(){
     let count=0;
     for(const row of entries){
@@ -258,7 +259,7 @@ function wireCV(sheet){
   }
   buttons.forEach(b=>b.onclick=()=>{
     cvFocus=b.dataset.cvFilter;
-    if(cvFocus==='research' && location.hash==='#cv-film')history.replaceState(history.state,'','#cv-work');
+    if(cvFocus==='research' && ['#cv-film','#cv-aim-high'].includes(location.hash))history.replaceState(history.state,'','#cv-work');
     filter();updateAddress();
   });
   filter();

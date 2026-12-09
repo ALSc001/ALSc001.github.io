@@ -4,7 +4,7 @@ import { projects } from '../data/folio-pages';
 import { sharePaths } from '../data/folio-shares';
 
 const { base, edition } = Astro.props;
-type Card = [slug: string, image: string, zh: string, en: string];
+type Card = [slug: string, image: string, zh: string, en: string, anchor?: string];
 const groups: {id: string; zh: string; en: string; cards: Card[]}[] = [
   { id: 'tools', zh: '工具', en: 'Tools', cards: [
     ['oceanscope','reference-1049.webp','我开发了这个浏览器工具，可以沿同一条剖线测量参考水面与重建水面的高度差。','I built a browser tool to measure how far a reconstructed wave sits above or below the reference along a chosen profile.'],
@@ -17,7 +17,9 @@ const groups: {id: string; zh: string; en: string; cards: Card[]}[] = [
     ['gaussian-media','gaussian/first-fit-f1175-c00-fit.webp','我生成烟雾与水体的多视角训练数据，完成首次烟雾拟合，并参与 Unreal 渲染对照。','I generated multiview training data, trained my first smoke fit and helped compare smoke and water renders in Unreal.']
   ]},
   { id: 'film', zh: '影视与商业作品', en: 'Film & commercial work', cards: [
-    ['cg-demo-reel','cg-reel/cover.webp','我把角色、特效和广告镜头剪成了一支 2 分 24 秒的 CG 综合作品集。','My 2:24 reel brings together character work, effects and commercial shots.'],
+    ['cg-demo-reel','cg-reel/cover.webp','我把角色、特效和广告镜头剪成了一支 2 分 24 秒的 CG 综合作品集。','My 2:24 reel brings together character work, effects and commercial shots.','#cg-reel'],
+    // Film still from Xinhua’s entry at https://aipsawards.com/submission-video?id=112241
+    ['aim-high','aim-high.webp','我为这部新华社纪录片担任视觉特效指导。影片跟拍六名备战巴黎奥运会的年轻运动员。','I was the visual effects supervisor on this Xinhua documentary about six young athletes preparing for Paris 2024.','#cv-aim-high'],
     ['f1160','fx/f1160-shot2-thumb.webp','我独立完成的毕业短片，从两台机器人的建模与绑定，到动画和最终镜头。','I made this graduation film independently, from modeling and rigging both robots to animation and final shots.'],
     ['free-guy','fx/free-guy-rbd-cover.webp','我用 Houdini 刚体模拟复现红车破墙的镜头，再把碎墙、玻璃和火花合成进画面。','I recreated the car breaking through the wall with Houdini rigid bodies and composited the debris, glass and sparks.'],
     ['fx-work','fx/explosion-thumb.webp','我把爆炸、刚体破碎与烟水模拟拆成制作层，可逐帧查看。','I break my explosion, destruction, smoke and water work into passes you can inspect frame by frame.'],
@@ -36,6 +38,7 @@ const keywords: Record<string,string> = {
   'inverse-waves':'水面 海面 海浪 牛奶 海洋 ocean water surface milk parameter inference',
   'gaussian-media':'高斯泼溅 烟雾 水体 3DGS Gaussian splatting Unreal Engine',
   'cg-demo-reel':'CG 综合作品集 demo reel 广告 commercial',
+  'aim-high':'潮跃 视效指导 VFX supervisor Olympics',
   'f1160':'角色绑定 动画 Maya rigging robot 机器人 SHOT2 SHOT5',
   'free-guy':'破墙 刚体 破碎 RBD rigid body destruction Free Guy',
   'fx-work':'特效 烟雾 水体 Explosion 爆炸 Houdini Pyro RBD breakdown',
@@ -45,7 +48,9 @@ const keywords: Record<string,string> = {
   'apple-commercial':'苹果 广告复现 摄像头绑定 Maya rigging Unreal Engine',
   'edge-of-time':'独立短片 角色绑定 纸鹤 rigging Unreal Engine'
 };
-const entries = new Map(projects.map(p => [p.slug,p]));
+type DirectoryEntry = {page: string; study?: string; title: string; titleEn?: string};
+const entries = new Map<string, DirectoryEntry>(projects.map(p => [p.slug,p]));
+entries.set('aim-high', {page:'cv', title:'潮·跃', titleEn:'Aim High'});
 ---
 <div class="project-directory">
   <header class="directory-head">
@@ -65,11 +70,10 @@ const entries = new Map(projects.map(p => [p.slug,p]));
   </header>
   {groups.map(g => <section class="directory-group" id={'directory-'+g.id} aria-labelledby={'directory-heading-'+g.id}>
     <h2 id={'directory-heading-'+g.id}><EntryText zh={g.zh} en={g.en} /></h2>
-    <ul class="directory-grid">{g.cards.map(([slug, image, zh, en], i) => {
+    <ul class="directory-grid">{g.cards.map(([slug, image, zh, en, anchor=''], i) => {
       const p = entries.get(slug)!;
       const shared = sharePaths[p.study || p.page];
       const pathname = shared ? shared+(edition==='zh'?'-zh.html':'.html') : 'projects/'+slug+(p.page==='ocean' && edition==='en'?'-en.html':'.html');
-      const anchor = p.page==='cg'?'#cg-reel':'';
       return <li data-search-text={[slug,p.title,p.titleEn,zh,en,keywords[slug]].filter(Boolean).join(' ')}><a class="directory-card" href={base+pathname+'?lang='+edition+anchor} data-directory-page={p.page} data-study={p.study} aria-labelledby={'dir-name-'+slug} aria-describedby={i===0?'dir-pick-'+g.id:undefined}>
         <div class="directory-frame"><img src={base+image} loading={g.id==='tools'?'eager':'lazy'} decoding="async" width="640" height="320" alt="" /></div>
         <div class="directory-caption">
