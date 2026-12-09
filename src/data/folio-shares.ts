@@ -16,8 +16,8 @@ export const sharePages = [
   },
   {
     id: 'commercial', path: 'projects/oneplus-pad', cover: 'oneplus-pad',
-    en: {title: 'OnePlus Pad · Scout Liao', description: 'Two shots from the OnePlus Pad campaign. On The Mill’s motion design team, Scout Liao handled lighting, animation and compositing for the shots shown.', imageAlt: 'The stylus tip and its reflection on the OnePlus Pad screen.'},
-    zh: {title: 'OnePlus Pad 广告镜头 · Scout Liao', description: 'OnePlus Pad 广告中的两段产品镜头。Scout Liao 在 The Mill 动态设计团队负责所示镜头的灯光、动画与合成。', imageAlt: '触控笔尖与它在 OnePlus Pad 屏幕上的倒影。'}
+    en: {title: 'OnePlus Pad · Scout Liao', description: 'Two shots from the OnePlus Pad campaign. On The Mill’s VFX team, Scout Liao handled lighting, animation and compositing for the shots shown.', imageAlt: 'The stylus tip and its reflection on the OnePlus Pad screen.'},
+    zh: {title: 'OnePlus Pad 广告镜头 · Scout Liao', description: 'OnePlus Pad 广告中的两段产品镜头。Scout Liao 在 The Mill VFX 团队负责所示镜头的灯光、动画与合成。', imageAlt: '触控笔尖与它在 OnePlus Pad 屏幕上的倒影。'}
   },
   {
     id: 'kia', path: 'projects/kia', cover: 'kia',
