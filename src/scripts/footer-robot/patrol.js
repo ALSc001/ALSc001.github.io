@@ -77,7 +77,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   let ringT = -9, touched = null, touchTimer = 0;
   scene.add(beam, dot, ring);
   const robot = new THREE.Group(); scene.add(robot);
-  let P = null, disposed = false, visible = true, onEmail = false, label = '';
+  let P = null, disposed = false, visible = true, label = '';
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const T0 = performance.now();
@@ -104,11 +104,6 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     strip.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
   }, undefined, err => { if (!disposed) { console.warn('patrol robot', err); onError?.(); } });
 
-  // the footer is re-drawn on language switches: listen on the document and match the email by selector
-  const enter = e => { if (e.target.closest?.(EMAIL)) onEmail = true; };
-  const leave = e => { if (e.target.closest?.(EMAIL) && !e.relatedTarget?.closest?.(EMAIL)) onEmail = false; };
-  const evs = [['pointerover', enter], ['pointerout', leave], ['focusin', enter], ['focusout', leave]];
-  for (const [n, f] of evs) document.addEventListener(n, f);
   // a click on the robot gets a salute (the canvas lets clicks through, so listen on the strip)
   const ray = new THREE.Raycaster();
   const onDown = e => {
@@ -132,13 +127,14 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     lastStep = now;
     layout();
     if (P) {
+      const em = document.querySelector(FOOTER + ' ' + EMAIL);
+      const onEmail = !!em?.matches(':hover, :focus-within');
       if (still.matches && posed && onEmail === posedLock && renderedRobot) return;
       posedLock = onEmail;
       robot.position.y = -UNITS;   // the strip's bottom edge is the footer's top rule
       const env = { halfW };
       const c = document.querySelector(FOOTER + ' .home-footer-contact');
       if (c) env.scanLines = [...c.querySelectorAll('h2, p')].map(el => { const r = el.getBoundingClientRect(); return -(r.top + r.height / 2 - top) / ppu; });
-      const em = document.querySelector(FOOTER + ' ' + EMAIL);
       env.cards = cards.map(([, r], i) => ({ x0: (r.left - left) / ppu - halfW, x1: (r.right - left) / ppu - halfW, y: -(r.bottom - top) / ppu, i }));
       if (onEmail && em) { const r = em.firstElementChild?.getBoundingClientRect() || em.getBoundingClientRect(); env.lockTarget = toWorld(r.left + r.width / 2, r.top + r.height / 2); }
       // reduced motion: let the springs settle into one guard pose (or the lock) and hold it, with no further frames
@@ -156,10 +152,9 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       ring.scale.setScalar(1 + 4 * Math.min(1, Math.max(0, rk))); ring.material.opacity = rk >= 0 && rk < 1 ? 0.9 * (1 - rk) : 0;
       const lock = a.locked && a.laser > 0.6 ? em : null;
       if (lock !== lockedEl) { lockedEl?.classList.remove('is-locked'); lock?.classList.add('is-locked'); lockedEl = lock; }
-      const end = a.target ? a.target.clone() : a.muzzle.clone().addScaledVector(a.aimDir, 3);
-      beam.position.copy(a.muzzle); beam.quaternion.setFromUnitVectors(up, end.clone().sub(a.muzzle).normalize());
-      beam.scale.set(1, a.muzzle.distanceTo(end), 1); beam.material.opacity = 0.75 * a.laser;
-      dot.position.copy(end).setZ(5); dot.scale.setScalar(1 + 0.08 * Math.sin(now / 250)); dot.material.opacity = a.laser;
+      beam.position.copy(a.muzzle); beam.quaternion.setFromUnitVectors(up, a.aimDir);
+      beam.scale.set(1, a.muzzle.distanceTo(a.beamEnd), 1); beam.material.opacity = 0.75 * a.laser;
+      dot.position.copy(a.beamEnd).setZ(5); dot.scale.setScalar(1 + 0.08 * Math.sin(now / 250)); dot.material.opacity = a.laser;
     }
     if (visible && P) {
       renderer.render(scene, cam);
@@ -174,7 +169,6 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   return {
     dispose() {
       disposed = true; renderer.setAnimationLoop(null); io.disconnect();
-      for (const [n, f] of evs) document.removeEventListener(n, f);
       strip.removeEventListener('pointerdown', onDown);
       lockedEl?.classList.remove('is-locked'); clearTimeout(touchTimer); touched?.classList.remove('is-robot-touched');
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });

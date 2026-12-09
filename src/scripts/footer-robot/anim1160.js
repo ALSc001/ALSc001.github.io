@@ -254,14 +254,15 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
   // ---- state ----
   const S = { yaw: new Spring(1.0, 9), v: new Spring(0, 14), twist: new Spring(0, 30), crouch: new Spring(0.01 * K, 18), lift: new Spring(1, 14), kneel: new Spring(0, 12),
-    shift: new Spring(0, 10), roll: new Spring(0, 24), lhW: new Spring(0, 30), hy: new Spring(0, 40), hp: new Spring(0, 40), laser: new Spring(0, 22),
+    shift: new Spring(0, 10), roll: new Spring(0, 24), lhW: new Spring(0, 30), hy: new Spring(0, 40), hp: new Spring(0, 40),
     squat: new Spring(0, 9), reach: new Spring(0, 16), hitch: new Spring(0, 30), lean: new Spring(0, 20),
     G: new Spring3(POSE.low.G, 20), D: new Spring3(POSE.low.D, 22) };
   let bx = 0, bz = 0, dirSign = 1, phase = 0, walking = false, step = 0, stepT0 = 0, salute = -10, lastT = null;
   let kc = null, lastHipC = null, wasWalking = false;   // kc: the captured kneel playing (stage, start time, where it started)
   let feet = null, cardSel = null, jump = null, cardTurn = 0, lastSettled = true, sneakFor = null, sneakGoal = 0, stanceYaw = null, lastDy = 0, turn = null, lastYaw = null;
   const lastMuzzleL = muzzle0.clone();
-  const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), laser: 0, locked: false, touch: null };
+  let beamLength = 0, beamVelocity = 0, beamFade = 0;
+  const api = { x: 0, halfW: 3, label: 'walk', target: null, muzzle: V(), aimDir: V(), beamEnd: V(), laser: 0, locked: false, touch: null };
 
   const ground = () => V(bx, 0, bz);
   const spot = (sd, yaw, off = stanceOff) => ground().add(rotY(off[sd], yaw));
@@ -392,7 +393,9 @@ export function createPatrol({ root, robot, height = 1.95 }) {
           if (p > 0.08 && p < 0.94) {
             const tx = li ? -dirSign * reach + 2 * dirSign * reach * sx : dirSign * reach - 2 * dirSign * reach * sx;
             pose.rifle = 'aim'; pose.crouch = 0.03;
-            pose.target = V(tx, (env.scanLines || [-1.15, -1.75])[li], 1.6);
+            const [firstY = -1.15, secondY = firstY - 0.6] = env.scanLines || [];
+            const ty = lerp(firstY, secondY, smooth((sp - 0.45) / 0.1));
+            pose.target = V(tx, ty, 1.6);
           }
         } else if (st.kind === 'kneel') {
           // step back, settle, lower onto the knee; rise, then step the feet home
@@ -863,12 +866,21 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     }
 
     // ---- laser: from the real muzzle along the real barrel ----
-    S.laser.to = pose.target ? 1 : 0; S.laser.step(dt);
     const bd = barrelInWrist.clone().applyQuaternion(wq(B.Wrist_R)).applyQuaternion(rq()).normalize();
     api.muzzle.copy(robot.localToWorld(muzzleL.clone()));
     api.aimDir.copy(bd);
-    api.target = pose.target ? api.muzzle.clone().addScaledVector(bd, api.muzzle.distanceTo(pose.target)) : null;
-    api.laser = S.laser.x; api.locked = !!locking;
+    // Ease changes of range while lit. During the fade, retain the last range
+    // while the whole line continues to follow the animated prop.
+    if (pose.target) {
+      const range = api.muzzle.distanceTo(pose.target);
+      if (beamFade === 0) { beamLength = range; beamVelocity = 0; }
+      else [beamLength, beamVelocity] = cdStep(beamLength, beamVelocity, range, 10, dt);
+    } else beamVelocity = 0;
+    api.beamEnd.copy(api.muzzle).addScaledVector(bd, beamLength);
+    api.target = pose.target ? api.beamEnd : null;
+    // Finish fading before the next gesture swings the prop across the page.
+    beamFade = clamp(beamFade + (pose.target ? dt / 0.65 : -dt / 0.18), 0, 1);
+    api.laser = smooth(beamFade); api.locked = !!locking;
     return api;
   }
 

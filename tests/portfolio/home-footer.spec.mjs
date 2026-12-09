@@ -41,6 +41,48 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await expect.poll(() => movie.evaluate(v=>v.paused)).toBe(true);
 });
 
+test('the scan beam keeps its length while fading out', async ({ page }) => {
+  await page.goto('/en.html?lang=en');
+  const strip = page.locator('.footer-patrol');
+  await expect(strip).toHaveAttribute('data-mounted', '1');
+  const webgl = await page.evaluate(() => {
+    const url = new URL(location.href);
+    url.searchParams.set('robot', '3d');
+    history.replaceState(history.state, '', url);
+    const ctx = document.createElement('canvas').getContext('webgl2');
+    ctx?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(ctx);
+  });
+  test.skip(!webgl, 'Live patrol requires WebGL 2');
+  await strip.scrollIntoViewIfNeeded();
+  await expect(strip).toHaveClass(/is-ready/, { timeout: 20000 });
+  const releases = await strip.evaluate(el => {
+    const patrol = el._patrol;
+    const env = { halfW: 8, scanLines: [-4.4, -5.2] };
+    const fades = [];
+    let lastLength, lastTarget;
+    patrol.goto(2, 0); // Start at the scan.
+    for (let i = 0; i < 430; i++) {
+      if (i === 330) env.lockTarget = patrol.muzzle.clone().set(8, -5, 1.6);
+      if (i === 400) delete env.lockTarget;
+      const frame = patrol.at(i / 60, 1 / 60, env);
+      const length = frame.muzzle.distanceTo(frame.beamEnd);
+      if (lastTarget && !frame.target) {
+        fades.push({ lastLength, length, opacity: frame.laser });
+      }
+      lastLength = length;
+      lastTarget = Boolean(frame.target);
+    }
+    return { fades, finalOpacity: patrol.laser };
+  });
+  expect(releases.fades).toHaveLength(2);
+  for (const fade of releases.fades) {
+    expect(fade.opacity).toBeGreaterThan(0);
+    expect(fade.length).toBeCloseTo(fade.lastLength, 5);
+  }
+  expect(releases.finalOpacity).toBe(0);
+});
+
 for (const lang of ['en', 'zh']) {
   test(`home contact anchor and footer destinations in ${lang}`, async ({ page, isMobile }) => {
     const entry = lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh';
