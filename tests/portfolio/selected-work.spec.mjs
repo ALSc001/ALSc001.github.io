@@ -25,11 +25,16 @@ for (const lang of ['en', 'zh']) {
     await expect(first.locator('.archive-screen')).toBeInViewport();
     const tiles = page.locator('.archive-tile');
     await expect(tiles).toHaveCount(8);
+    const cut = lang === 'en' ? 'Watch the current cut · 3:14' : '观看当前剪辑 · 3:14';
+    await expect(first.locator('[data-archive-film]')).toContainText(cut);
+    await expect(page.locator('#fx-shot2 .f1160-project')).toContainText(cut);
     const widths = await tiles.evaluateAll(cards => cards.map(card => card.getBoundingClientRect().width));
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
     await expect(page.locator('.archive-actions a')).toHaveAttribute('href', 'https://www.scoutl.com/');
     await first.locator('h3 a').click();
     await expect(page.locator('#full-film video').first()).toBeAttached();
+    await expect(page.locator('#full-film figcaption strong')).toHaveText(cut);
+    await expect(page.locator('#full-film video')).toHaveAccessibleName(cut);
     await page.goBack();
     await expect(heading).toBeInViewport();
     await locale.click();

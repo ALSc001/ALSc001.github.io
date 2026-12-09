@@ -46,12 +46,17 @@ function folioFooter(){
         <div class="home-footer-notes">
           <section>
             <h3>${t('近况','Now')}</h3>
-            <div><p>${t('我最近在用第二个机位检查模拟牛奶碰到杯沿的位置。','I’m checking where a simulated milk stream hits the rim of a glass, using a second camera angle.')}</p>
+            <div><p>${t('我正在为海洋重建与预测生成训练数据，也在 Houdini 里重放海浪和牛奶倾倒，检验模型从视频推算出的参数。','I’m generating training data for ocean reconstruction and forecasting, and replaying waves and milk pours in Houdini to test the parameters a model reads from video.')}</p>
             <a href="${routes('tools')}">Fluid Parameter Lab <span aria-hidden="true">→</span></a></div>
+          </section>
+          <section>
+            <h3>${t('关于我','About')}</h3>
+            <div><p>${t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University.')}</p>
+            <a href="${routes('cv')}">${t('看履历','View CV')} <span aria-hidden="true">→</span></a></div>
           </section>
         </div>
       </div>
-      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}"><a href="${routes('cv')}">${t('看履历','View CV')}</a>${projectIndex}</nav></div>
+      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}</nav></div>
     </footer>`;
   }
   return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a></nav></footer>`;
@@ -172,7 +177,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='f1160'?t('看当前剪辑','Watch the current cut'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='f1160'?f1160CutLabel():id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -1144,7 +1149,7 @@ function folioWall(){
     const transition=' style="view-transition-name:project-'+p.id+'"';
     return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'">'+
       mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:routes('f1160')+'#full-film'}:p,title,captions[p.id]||p.summary)+miniDemo(p.id,true)+
-      (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看当前剪辑','Watch the current cut')+' · 03:14 →</a>':'')+'</article>';
+      (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+f1160CutLabel()+' →</a>':'')+'</article>';
   };
   const research=entries.filter(p=>p.group==='research');
   if(page==='researchTools'){

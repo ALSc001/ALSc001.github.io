@@ -124,6 +124,9 @@ function projectShots(){
   return shots;
 }
 
+function f1160CutLabel(){
+  return t('观看当前剪辑 · 3:14','Watch the current cut · 3:14');
+}
 function fullFilm(name,file,poster,original,id='full-film'){
   return `<figure class="full-film" id="${id}" data-full-film><figcaption><strong>${name}</strong><a href="${original}" target="_blank" rel="noopener">${t('原项目','Original project')} ↗</a></figcaption>
     <video controls playsinline preload="metadata" src="${archiveAsset(file)}" poster="${archiveAsset(poster)}" aria-label="${name}"></video></figure>`;
@@ -493,14 +496,14 @@ function freeGuyFracture(){
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
-  const copy=film?t('两个机器人在雪地相遇。我为这部毕业短片独立完成了建模、绑定、动画和渲染。','Two robots meet in the snow. I modeled, rigged, animated and rendered them for my graduation film.'):t('我用 Houdini 重做了红车冲出墙面的镜头。全片先看成片，再拆开车辆材质、场景合成、火花、玻璃和墙体破碎。下方可以逐段播放，也可以停在同一帧对照两幅画面。','I recreated the shot of a red car breaking through a wall in Houdini. The reel opens with the finished shot, then breaks down the car materials, compositing, sparks, glass and wall destruction. Explore each clip below or compare the two panels at the same frame.');
+  const copy=film?t('两台机器人在雪地相遇。我独立完成了它们的建模、绑定、动画和渲染。','Two robots meet in the snow. I modeled, rigged, animated and rendered both robots myself.'):t('我用 Houdini 重做了红车冲出墙面的镜头。全片先看成片，再拆开车辆材质、场景合成、火花、玻璃和墙体破碎。下方可以逐段播放，也可以停在同一帧对照两幅画面。','I recreated the shot of a red car breaking through a wall in Houdini. The reel opens with the finished shot, then breaks down the car materials, compositing, sparks, glass and wall destruction. Explore each clip below or compare the two panels at the same frame.');
   const fromTile=film&&query.get('from')==='archive-f1160';
   const back=fromTile?visitURL(routes('home')+'#archive-f1160'):routes('home')+(film?'#selected-work':'#archive-rbd');
   return `<a class="back-wall" href="${back}">← ${fromTile?t('返回首页的 F1160 卡片','Back to the F1160 card'):film?t('返回精选作品','Back to selected work'):t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):t('个人镜头复现 · Houdini RBD','Personal shot recreation · Houdini RBD')}</p><h1>${title}</h1><p>${copy}</p>
     </header>
     <div class="paper-layout film-layout">${paperContents(film?[
-      ['full-film',t('当前剪辑','Current cut')],
+      ['full-film',f1160CutLabel()],
       ['character-design',t('角色设计与材质','Character design and materials')],
       ['maya-rigging',t('Maya 绑定','Maya rigging')],
       ['animation-tests',t('动画测试','Animation tests')],
@@ -510,7 +513,7 @@ function archiveFilmCase(){
       ['full-film',t('完整镜头','Full shot')],['plate-cleanup',t('底片清理','Plate cleanup')],
       ['environment-projection',t('环境与投影','Environment and projection')],['post-breakdown',t('后期制作拆解','Production breakdowns')],['breakdown',t('逐帧拆解','Frame breakdown')]
     ],t('本片目录','Film contents'))}<div class="paper-body">
-    ${film?fullFilm(t('F1160 · 当前剪辑 · 3:14','F1160 · Current cut · 3:14'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):freeGuyFilm()}
+    ${film?fullFilm(f1160CutLabel(),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):freeGuyFilm()}
     ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()+freeGuyFracture()+freeGuyBreakdowns()}
     ${fxDesk(projectShots())}</div></div>`;
 }

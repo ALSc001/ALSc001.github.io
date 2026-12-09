@@ -81,7 +81,11 @@ for (const lang of ['en', 'zh']) {
     const footer = page.getByRole('contentinfo');
     const heading = footer.getByRole('heading', { name: lang === 'en' ? 'Get in touch' : '联系我', exact: true });
     await expect(heading).toBeInViewport();
-    await expect(footer).not.toContainText(await page.locator('.artist-bio p').first().innerText());
+    const notes = footer.locator('.home-footer-notes section');
+    await expect(notes.locator('h3')).toHaveText(lang === 'en' ? ['Now', 'About'] : ['近况', '关于我']);
+    await expect(notes.first()).toContainText(lang === 'en' ? 'generating training data' : '生成训练数据');
+    await expect(notes.nth(1)).toContainText(lang === 'en' ? 'technical art and graphics research' : '技术美术与图形学研究');
+    await expect(notes.nth(1).getByRole('link')).toHaveAccessibleName(lang === 'en' ? 'View CV' : '看履历');
     const email = footer.getByRole('link', { name: 'scoutalchemist001@gmail.com' });
     await expect(email).toHaveAttribute('href', 'mailto:scoutalchemist001@gmail.com');
     if (isMobile) {
