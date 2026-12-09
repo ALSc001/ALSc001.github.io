@@ -493,14 +493,14 @@ function freeGuyFracture(){
 function archiveFilmCase(){
   const film=page==='f1160';
   const title=film?'F1160':t('《失控玩家》镜头复现','Free Guy shot recreation');
-  const copy=film?t('我独立完成了这部 3 分 14 秒的毕业短片。两个机器人在雪地相遇。下面选了抬头和肩甲两个镜头，可以逐帧比较模型轮廓、磨损和金属反光。','I made this 3:14 graduation film independently. Two robots meet in the snow. In the two shots below, compare the model silhouettes with the weathering and reflections in the finished film.'):t('我用 Houdini 重做了红车冲出墙面的镜头。全片先看成片，再拆开车辆材质、场景合成、火花、玻璃和墙体破碎。下方可以逐段播放，也可以停在同一帧对照两幅画面。','I recreated the shot of a red car breaking through a wall in Houdini. The reel opens with the finished shot, then breaks down the car materials, compositing, sparks, glass and wall destruction. Explore each clip below or compare the two panels at the same frame.');
+  const copy=film?t('两个机器人在雪地相遇。我为这部毕业短片独立完成了建模、绑定、动画和渲染。','Two robots meet in the snow. I modeled, rigged, animated and rendered them for my graduation film.'):t('我用 Houdini 重做了红车冲出墙面的镜头。全片先看成片，再拆开车辆材质、场景合成、火花、玻璃和墙体破碎。下方可以逐段播放，也可以停在同一帧对照两幅画面。','I recreated the shot of a red car breaking through a wall in Houdini. The reel opens with the finished shot, then breaks down the car materials, compositing, sparks, glass and wall destruction. Explore each clip below or compare the two panels at the same frame.');
   const fromTile=film&&query.get('from')==='archive-f1160';
   const back=fromTile?visitURL(routes('home')+'#archive-f1160'):routes('home')+(film?'#selected-work':'#archive-rbd');
   return `<a class="back-wall" href="${back}">← ${fromTile?t('返回首页的 F1160 卡片','Back to the F1160 card'):film?t('返回精选作品','Back to selected work'):t('返回首页的《失控玩家》卡片','Back to the Free Guy card')}</a>
     <header class="case-head ocean-head"><p class="artist-role">Scout Liao · ${film?t('个人毕业短片','Solo graduation film'):t('个人镜头复现 · Houdini RBD','Personal shot recreation · Houdini RBD')}</p><h1>${title}</h1><p>${copy}</p>
     </header>
     <div class="paper-layout film-layout">${paperContents(film?[
-      ['full-film',t('完整短片','Full film')],
+      ['full-film',t('当前剪辑','Current cut')],
       ['character-design',t('角色设计与材质','Character design and materials')],
       ['maya-rigging',t('Maya 绑定','Maya rigging')],
       ['animation-tests',t('动画测试','Animation tests')],
@@ -510,7 +510,7 @@ function archiveFilmCase(){
       ['full-film',t('完整镜头','Full shot')],['plate-cleanup',t('底片清理','Plate cleanup')],
       ['environment-projection',t('环境与投影','Environment and projection')],['post-breakdown',t('后期制作拆解','Production breakdowns')],['breakdown',t('逐帧拆解','Frame breakdown')]
     ],t('本片目录','Film contents'))}<div class="paper-body">
-    ${film?fullFilm(t('F1160 · 完整短片','F1160 · Full film'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):freeGuyFilm()}
+    ${film?fullFilm(t('F1160 · 当前剪辑 · 3:14','F1160 · Current cut · 3:14'),'films/f1160.mp4','fx/f1160-cover.webp','https://www.scoutl.com/zynth'):freeGuyFilm()}
     ${film?f1160Characters()+trackedRobotRig()+filmAnimationTests():freeGuyCleanup()+freeGuyEnvironment()+freeGuyFracture()+freeGuyBreakdowns()}
     ${fxDesk(projectShots())}</div></div>`;
 }

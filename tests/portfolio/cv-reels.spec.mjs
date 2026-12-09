@@ -124,7 +124,9 @@ test('CV files stay visible in both languages after entering from a project', as
     if (lang === 'zh') await page.locator('[data-language]').click();
     await expect(page.locator('.folio-mast a, .folio-colophon a').filter({hasText:'GitHub'})).toHaveCount(0);
     await expect(actions.locator('a, button')).toHaveCount(4);
-    await expect(actions.locator('.cv-pdf')).toHaveAttribute('download', 'ALSc001-CV-'+lang+'.pdf');
+    await expect(actions.locator('.cv-pdf')).toHaveAttribute('href', /Xuefan-Liao-one-page\.pdf$/);
+    await expect(actions.locator('a[download]')).toHaveAttribute('download', 'ALSc001-CV-'+lang+'.pdf');
+    await expect(page.locator('.cv-contact').getByRole('link',{name:'alsc001.github.io'})).toHaveAttribute('href','https://alsc001.github.io/');
     await expect(actions.locator('[data-print]')).toBeVisible();
     for (const file of ['one-page','two-pages']) {
       const preview = actions.locator('a[href$="Xuefan-Liao-'+file+'.pdf"]');
@@ -157,17 +159,10 @@ for (const lang of ['en', 'zh']) {
     await expect(page.locator('[data-cv-id="gaussian"] mark')).toHaveCount(0);
     const hero = page.locator('[data-cv-id="hero"]');
     const campaigns = page.locator('[data-cv-id="campaigns"]');
-    for (const [entry, context] of [
-      [hero, /Aniplex.*AnimeJapan 2023.*Crunchyroll/],
-      [campaigns, zh ? /OPPO.*华为.*巴黎欧莱雅/ : /OPPO.*Huawei.*L’Oréal Paris/],
-    ]) {
-      await expect(entry).toHaveJSProperty('open', false);
-      await expect(entry.locator('summary .cv-project-intro')).toBeVisible();
-      await expect(entry.locator('summary .cv-project-intro')).toHaveText(context);
-      await expect(entry.locator('summary .cv-summary')).toBeVisible();
-    }
+    await expect(campaigns.locator('summary .cv-project-intro')).toHaveText(zh ? /OPPO.*华为.*巴黎欧莱雅/ : /OPPO.*Huawei.*L’Oréal Paris/);
+    await expect(hero).toHaveJSProperty('open', false);
+    await expect(hero.locator('summary .cv-summary')).toContainText(zh ? '片名动画' : 'animated title');
     await hero.locator('summary').click();
-    await expect(hero).toContainText('Crunchyroll');
     await expect(hero.locator('a[href*="youtube.com"]')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=DY-0ntGxoPo');
     await hero.locator('a[href$="#title-animation"]').click();
     await expect(page.locator('#title-animation')).toBeVisible();

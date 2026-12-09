@@ -26,7 +26,7 @@ for (const lang of ['en','zh']) {
     await summary.press('Escape');
     await expect(studies.locator('nav')).toBeHidden();
     await expect(summary).toBeFocused();
-    await open(page.locator('.home-routes a').filter({hasText:'Technical Artist'}));
+    await open(page.locator('#houdini-card a[href$="#panel-demo"]'));
     await expect(page).toHaveURL(/#panel-demo$/);
     const box=page.locator('#panel-demo'),video=box.locator('video');
     await expect(video).toBeInViewport();

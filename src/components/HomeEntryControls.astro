@@ -23,10 +23,8 @@ const link = (key: string) => base + sharePaths[key] + (en ? '.html?lang=en' : '
   <a href={link('cv')}>{tr('看履历','View CV')} →</a>
   <a class="selected-work-link" href="#selected-work"><span>{tr('精选作品','Selected work')}</span> <i aria-hidden="true">↓</i></a>
 </div>
-<nav class="application-paths home-routes" aria-label={tr('按岗位浏览','Browse by role')}>
-  <a class="vfx-entry" data-fixed-view href={link('vfx')}><strong>VFX Artist</strong><span>{tr('选择 CG、特效或动态图形作品','Choose CG, FX or motion graphics')} →</span></a>
-  <div class="application-research">
-    <a href={link('tools')+'#panel-demo'}><strong>Technical Artist</strong><span>{tr('看 Houdini 面板实操 · 3:00','Watch the Houdini panel demo · 3:00')} →</span></a>
-    <a class="research-demos" href={link('reconstruction')+'#parameter-comparison'}><strong>{tr('研究','Research')}</strong><span>{tr('对照不同参数下的海浪','Compare waves across settings')} →</span></a>
-  </div>
+<nav class="application-paths home-routes" aria-label={tr('浏览作品与研究','Explore my work')}>
+  <a class="vfx-entry" data-fixed-view href={link('vfx')}><strong>{tr('影视作品','Film & VFX')}</strong><span aria-hidden="true">→</span></a>
+  <a data-fixed-view href={link('projects')+'#directory-tools'}><strong>{tr('技术工具','Technical tools')}</strong><span aria-hidden="true">→</span></a>
+  <a data-fixed-view href={link('researchTools')}><strong>{tr('研究项目','Research projects')}</strong><span aria-hidden="true">→</span></a>
 </nav>

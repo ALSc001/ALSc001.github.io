@@ -46,8 +46,8 @@ export const sharePages = [
   },
   {
     id: 'f1160', path: 'projects/f1160',
-    en: {title: 'F1160 · Scout Liao', description: 'A solo graduation film by Scout Liao. Watch the short and compare the final and clay renders of two robot shots frame by frame.'},
-    zh: {title: 'F1160 · Scout Liao', description: 'Scout Liao 独立完成的毕业短片。观看完整短片，在两个机器人镜头中逐帧比较成片与白模。'}
+    en: {title: 'F1160 · Scout Liao', description: 'Watch the current cut of Scout Liao’s solo graduation film and compare the final and clay renders of two robot shots.'},
+    zh: {title: 'F1160 · Scout Liao', description: '观看 Scout Liao 个人毕业短片的当前剪辑，逐帧比较两个机器人镜头的成片与白模。'}
   },
   {
     id: 'rbd', path: 'projects/free-guy',

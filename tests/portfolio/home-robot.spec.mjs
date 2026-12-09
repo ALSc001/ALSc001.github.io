@@ -16,8 +16,11 @@ for (const [path, names] of [
     expect(movie[2]).toBeGreaterThan(30);
     const figure = await robot.boundingBox();
     const caption = await robot.locator('figcaption').boundingBox();
-    expect(caption.y).toBeGreaterThan(figure.y + figure.height * 0.85);
-    expect(caption.height).toBeLessThan(16);
+    expect(caption.y + caption.height).toBeLessThanOrEqual(figure.y + figure.height + 1);
+    expect(caption.y).toBeGreaterThan(figure.y + figure.height * 0.8);
+    const film = robot.getByRole('link');
+    await expect(film).toHaveCount(1);
+    await expect(film).toHaveAttribute('href', names[0]==='Color' ? /f1160\.html\?lang=en#full-film$/ : /f1160-zh\.html\?lang=zh#full-film$/);
     await video.evaluate(v => {v.currentTime = 7;});
     await expect.poll(() => video.evaluate(v => !v.seeking && v.currentTime)).toBeGreaterThanOrEqual(7);
     const start = 7;
@@ -50,6 +53,9 @@ for (const [path, names] of [
     await rail.focus();
     await page.keyboard.press('Home');
     await expect(robot.locator('.surface')).toHaveText(names[0] === '彩色' ? 'Color' : '彩色');
+    await film.click();
+    await expect(page.locator('#full-film video')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang',names[0]==='彩色'?'en':'zh-CN');
   });
 }
 

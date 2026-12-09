@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 for (const lang of ['en', 'zh']) {
-  test(`the ${lang} Technical Artist route leads to the matching materials and CV`, async ({page,isMobile}) => {
+  test(`the ${lang} technical tools route leads to the matching materials and CV`, async ({page,isMobile}) => {
     const open=locator=>isMobile?locator.tap():locator.click();
     const contents=page.locator('.model-case .paper-toc');
     const jump=async id=>{
@@ -10,7 +10,9 @@ for (const lang of ['en', 'zh']) {
       await expect(page).toHaveURL(url=>url.hash==='#'+id);
     };
     await page.goto(lang==='en'?'/en.html?lang=en':'/index.html?lang=zh');
-    await open(page.locator('.application-research a').first());
+    await open(page.locator('.home-routes a[href$="#directory-tools"]'));
+    await expect(page.locator('#directory-tools .directory-card')).toHaveCount(3);
+    await open(page.locator('#directory-tools [data-directory-page="tools"]'));
     await open(page.locator('a[href*="parameter-lab-ocean"]').first());
     await open(page.locator('a[href*="sci-fi-gun"][href*="hdaFrame=72"]').first());
     await expect(page.locator('.model-transport output')).toHaveText('00:29.00');

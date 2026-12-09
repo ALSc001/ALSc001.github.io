@@ -1,15 +1,15 @@
 import { test, expect } from '@playwright/test';
 
-test('home remembers a language change and opens the research comparison', async ({ page }) => {
+test('home remembers a language change and opens the research overview', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.locator('[data-language]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
-  await page.locator('a.research-demos').click();
-  await expect(page).toHaveURL(/ocean-reconstruction-zh\.html.*#parameter-comparison/);
-  await expect(page.locator('#parameter-comparison')).toBeVisible();
+  await page.locator('.home-routes').getByRole('link', { name: /研究项目/ }).click();
+  await expect(page).toHaveURL(/research-tools-zh\.html\?lang=zh/);
+  await expect(page.locator('#ongoing-studies')).toBeVisible();
 });
 
 for (const lang of ['en', 'zh']) {
