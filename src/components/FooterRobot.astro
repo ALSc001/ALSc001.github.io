@@ -4,12 +4,13 @@ const { base } = Astro.props;
 ---
 <!-- 侦 F1160 patrols a strip just above the footer, standing on the footer's top rule. folio.js re-draws the footer on
      load and on every language switch, so the strip is kept as one element and put back before whichever footer is current. -->
-<div class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="img">
-  <picture>
-    <source media="(prefers-reduced-motion: no-preference)" srcset={base+'robots/f1160-patrol-preview.webp'} />
-    <img class="footer-patrol-poster" src={base+'robots/f1160-poster.webp'} width="293" height="571" alt="" decoding="async" loading="lazy" />
-  </picture>
+<div class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="group">
+  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
+  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4'}>
+    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt'} />
+  </video>
   <canvas aria-hidden="true"></canvas>
+  <button type="button" class="patrol-play" hidden><EntryText zh="播放巡逻动画" en="Play patrol animation" /></button>
   <p class="footer-patrol-status" aria-hidden="true">
     <EntryText zh="侦 F1160" en="F1160 Scout" /> · <b>
       <span data-state="walk"><EntryText zh="巡逻中" en="On patrol" /></span>
@@ -27,37 +28,14 @@ const { base } = Astro.props;
 </div>
 
 <script>
-  let stage: { dispose(): void } | null = null;
-  let strip: HTMLElement | null = null;
-  let watch: MutationObserver | null = null;
-  let approach: IntersectionObserver | null = null;
-  function dock() {
-    const footer = document.querySelector('.home-colophon');
-    if (footer && strip && footer.previousElementSibling !== strip) footer.before(strip);
-  }
+  import {mountFooterRobot} from '../scripts/footer-robot/footer';
+  let cleanup: (() => void) | undefined;
   function mount() {
     const host = document.querySelector<HTMLElement>('.footer-patrol');
-    if (!host || host.dataset.mounted) return;
-    strip = host; dock(); watch?.disconnect(); watch = new MutationObserver(dock); watch.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
-    host.dataset.mounted = '1'; host.dataset.state = 'guard';
-    const small = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-    const observer = new IntersectionObserver(async entries => {
-      if (strip !== host || !entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      const probe = document.createElement('canvas').getContext('webgl2');
-      const info = probe?.getExtension('WEBGL_debug_renderer_info');
-      const gpu = probe ? String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER)) : '';
-      probe?.getExtension('WEBGL_lose_context')?.loseContext();
-      if (!probe || (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu) && new URLSearchParams(location.search).get('robot') !== '3d')) return;
-      const { mountPatrol } = await import('../scripts/footer-robot/patrol.js');
-      if (strip !== host || !host.isConnected) return;
-      stage = mountPatrol(host, host.querySelector('canvas')!, { glb: small ? host.dataset.glbSmall! : host.dataset.glb!, small, onLabel: (l: string) => { host.dataset.state = l; } });
-    }, { rootMargin: Math.round(window.innerHeight * 2) + 'px 0px' });
-    approach = observer;
-    observer.observe(host);
+    if (host && !cleanup) cleanup = mountFooterRobot(host);
   }
   document.addEventListener('astro:page-load', mount);
-  document.addEventListener('astro:before-swap', () => { approach?.disconnect(); approach = null; watch?.disconnect(); watch = null; stage?.dispose(); stage = null; strip = null; });
+  document.addEventListener('astro:before-swap', () => { cleanup?.(); cleanup = undefined; });
 </script>
 
 <style>
@@ -69,8 +47,11 @@ const { base } = Astro.props;
   canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease }
   .footer-patrol:global(.is-ready) canvas { opacity: 1 }
   /* The waiting pose shares the patrol's starting position and floor line. */
-  .footer-patrol-poster { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; height: 67%; width: auto; max-width: 40%; object-fit: contain; object-position: bottom; transition: opacity .6s ease }
-  .footer-patrol:global(.is-ready) .footer-patrol-poster { opacity: 0 }
+  .footer-patrol-poster,video { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none }
+  video,.footer-patrol:global(.has-movie) .footer-patrol-poster,.footer-patrol:global(.is-ready) .footer-patrol-poster { visibility:hidden }
+  .footer-patrol:global(.has-movie) video {visibility:visible}
+  .footer-patrol:global(.is-ready) video {visibility:hidden}
+  .patrol-play {position:absolute;right:0;top:0;z-index:3}
   .footer-patrol-status { position: absolute; left: 0; top: 0; margin: 0; font: 12px/1.4 var(--folio-meta, ui-monospace, monospace); letter-spacing: .02em; color: var(--muted, #6b6b72) }
   .footer-patrol-status b { font-weight: 500; color: #c2321f }
   .footer-patrol-status [data-state] { display: none }

@@ -27,7 +27,18 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await expect(strip).not.toBeInViewport();
   if (webgl) await expect.poll(() => models).toEqual([isMobile ? '/robots/f1160_m.glb' : '/robots/f1160.glb']);
   await strip.scrollIntoViewIfNeeded();
-  await expect.poll(() => strip.locator('img').evaluate(img => img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('f1160-patrol-preview.webp'))).toBe(true);
+  await expect.poll(() => strip.locator('img').evaluate(img => img.complete && img.naturalWidth === 1360)).toBe(true);
+  const movie = strip.locator('video');
+  await expect(strip).toHaveClass(/has-movie/);
+  await expect(movie).toBeVisible();
+  await expect(strip.locator('img')).toBeHidden();
+  expect(await movie.evaluate(v=>[v.videoWidth,v.videoHeight,Math.floor(v.duration)])).toEqual([1360,840,32]);
+  await movie.evaluate(v=>{v.currentTime=12;});
+  await expect(strip).toHaveAttribute('data-state','kneel');
+  await expect.poll(() => movie.evaluate(v=> !v.paused && v.currentTime)).toBeGreaterThan(12);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(strip.locator('img')).toBeVisible();
+  await expect.poll(() => movie.evaluate(v=>v.paused)).toBe(true);
 });
 
 for (const lang of ['en', 'zh']) {

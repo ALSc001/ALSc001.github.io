@@ -1,20 +1,13 @@
 ---
 import EntryText from './EntryText.astro';
 const { base } = Astro.props;
-const narrow = '(max-width: 900px)';
-const autoplay = '(prefers-reduced-motion: no-preference)';
 ---
 <figure class="home-robot" data-glb={base+'robots/tan685.glb'} data-glb-small={base+'robots/tan685_m.glb'}>
   <div class="home-robot-stage">
     <div class="home-robot-frame">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset={base+'robots/tan685-still-hd.webp'} />
-        <img class="robot-strip" src={base+'robots/tan685-arrival-hq.webp'} data-motion={base+'robots/tan685-arrival-hq.webp'} width="1536" height="512" fetchpriority="high" alt="" />
-      </picture>
-      <video class="robot-strip" autoplay muted playsinline loop preload="auto" aria-hidden="true" disablepictureinpicture>
-        <source media={narrow+' and '+autoplay} data-viewport={narrow} src={base+'robots/tan685-looks-896.mp4'} type="video/mp4" />
-        <source media={autoplay} src={base+'robots/tan685-looks-1280.mp4'} type="video/mp4" />
-      </video>
+      <img class="robot-strip" src={base+'robots/tan685-still-hd.webp'} width="3840" height="1280" fetchpriority="high" alt="" />
+      <video muted playsinline loop preload="auto" aria-hidden="true" disablepictureinpicture
+        data-films={base+'robots/tan685-'}></video>
       <canvas aria-label="探685 · F1160" role="img"></canvas>
     </div>
   </div>
@@ -48,13 +41,13 @@ const autoplay = '(prefers-reduced-motion: no-preference)';
   .home-robot-frame {width:min(100%,100cqh);aspect-ratio:1;position:relative;overflow:hidden;background:#fff;touch-action:pan-y}
   .home-robot-stage {container-type:size}
   .robot-strip {position:absolute;inset:0 auto auto 0;width:300%;max-width:none;height:100%;display:block;transform:translateX(var(--strip,0%));pointer-events:none}
+  .home-robot video {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .home-robot video,.home-robot canvas {opacity:0}
   .home-robot:global(.is-playing) video {opacity:1}
-  .home-robot:global(.is-playing) picture {visibility:hidden}
+  .home-robot:global(.is-playing) .robot-strip {visibility:hidden}
   .home-robot canvas {position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
   .home-robot-frame:global(.is-ready) canvas {opacity:1}
-  .home-robot:global(.robot-paused) picture {visibility:hidden}
-  .home-robot:global(.robot-paused) video {opacity:1}
+  .home-robot-frame:global(.is-ready) :is(.robot-strip,video) {visibility:hidden}
   @media(min-width:901px){
     .home-robot{position:absolute;right:0;top:clamp(20px,4svh,60px);bottom:clamp(20px,3svh,48px);width:min(46%,720px)}
   }
@@ -98,7 +91,7 @@ const autoplay = '(prefers-reduced-motion: no-preference)';
 :global(html[lang=en]) .surface{font:italic 8px/1.2 Georgia,serif;letter-spacing:0}
 
 .pause{position:absolute;right:0;top:0;opacity:0;pointer-events:none;font:12px var(--micro)}
-.pause:focus-visible{opacity:1;pointer-events:auto}
+.pause:focus-visible,.home-robot:global(.needs-play) .pause{opacity:1;pointer-events:auto}
 @media(max-width:800px){.rail{right:-6px;--width:14px;--height:50px;--disc:11px}.robot-credit{right:4px;bottom:5px;gap:4px}.model-name{font-size:8.5px}.model-number{font-size:9.5px}}
 @media(prefers-reduced-motion:reduce){.disc,.state-tip{transition:none}}
 

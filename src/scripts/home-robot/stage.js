@@ -11,7 +11,7 @@ import { createAnim } from './anim685.js';
 
 const VIEW_AZ = 28, VIEW_EL = 10, VIEW_K = 1.45;   // the framing confirmed on the review loops
 
-export function mountRobot(host, { glb, small = false, onReady } = {}) {
+export function mountRobot(host, { glb, small = false, onReady, onError } = {}) {
   const canvas = host.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -60,7 +60,7 @@ export function mountRobot(host, { glb, small = false, onReady } = {}) {
     setLook(look);
     host.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
     host.classList.add('is-ready'); onReady?.();
-  }, undefined, err => { host.classList.add('is-failed'); console.warn('robot', err); });
+  }, undefined, err => { if (!disposed) { console.warn('robot', err); onError?.(); } });
 
   // the loop plays on its own (Scout 2026-12-04): the pointer is not followed; a deliberate click on the robot still
   // gets a reaction, after which the loop carries on
