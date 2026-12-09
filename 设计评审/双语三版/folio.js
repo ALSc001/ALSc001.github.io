@@ -30,7 +30,7 @@ function folioHeader(){
     languageButton()+'</div></header>';
 }
 function homeBioLead(){
-  return t('我从动画和视效制作转向技术美术与图形学研究，目前在德州农工大学攻读可视化硕士。','I moved from animation and VFX into technical art and graphics research. I’m pursuing a master’s in Visualization at Texas A&amp;M University.');
+  return t('我以前在 The Mill 做广告视效，现在在德州农工大学读可视化硕士。','I worked on commercials at The Mill. Now I’m studying visualization at Texas A&amp;M University.');
 }
 function folioFooter(){
   const projectIndex = `<a href="${routes('projects')}">${t('项目目录','Project index')}</a>`;
@@ -46,17 +46,12 @@ function folioFooter(){
         <div class="home-footer-notes">
           <section>
             <h3>${t('近况','Now')}</h3>
-            <div><p>${t('我正在为海洋重建与预测生成训练数据，也在 Houdini 里重放海浪和牛奶倾倒，检验模型从视频推算出的参数。','I’m generating training data for ocean reconstruction and forecasting, and replaying waves and milk pours in Houdini to test the parameters a model reads from video.')}</p>
+            <div><p>${t('我最近在用第二个机位检查模拟牛奶碰到杯沿的位置。','I’m checking where a simulated milk stream hits the rim of a glass, using a second camera angle.')}</p>
             <a href="${routes('tools')}">Fluid Parameter Lab <span aria-hidden="true">→</span></a></div>
-          </section>
-          <section>
-            <h3>${t('关于我','About')}</h3>
-            <div><p>${homeBioLead()}</p>
-            <a href="${routes('cv')}">${t('看履历','View CV')} <span aria-hidden="true">→</span></a></div>
           </section>
         </div>
       </div>
-      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}</nav></div>
+      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}"><a href="${routes('cv')}">${t('看履历','View CV')}</a>${projectIndex}</nav></div>
     </footer>`;
   }
   return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a></nav></footer>`;
@@ -67,15 +62,15 @@ function folioHero(){
   const entrance=introSeen?'':' enter';introSeen=true;
   return '<section class="artist-intro'+entrance+'" aria-labelledby="artist-name"><p class="artist-role"><strong class="artist-byline" lang="zh-CN" translate="no">廖雪帆</strong> <span class="artist-identities"><a href="'+routes('vfx')+'">'+t('VFX 艺术家','VFX Artist')+'</a><a href="'+(siteBuild?routes('researchTools'):routes('home').replace(/&filter=[^&]*/,'')+'&filter=research#work')+'">'+t('可视化硕士研究生','Master’s Student in Visualization')+'</a></span></p>'+
     '<h1 id="artist-name" lang="en" aria-label="'+name+'" translate="no"><span aria-hidden="true">'+letters+'</span></h1>'+
-    '<div class="artist-bio"><p>'+homeBioLead()+'</p><p>'+t('我为团队生成多视角海洋训练数据，用来重建和预测海面。我也开发了 OceanScope 来评估重建误差，并用自己的 Houdini 插件回放 AI 从参考视频推算的参数，看看模拟能否还原片中的运动。','I generate multiview training data for our team’s ocean reconstruction and forecasting research. I built OceanScope to measure reconstruction errors and a Houdini plug-in to replay the settings AI infers from reference footage.')+'</p></div>'+
+    '<div class="artist-bio"><p>'+homeBioLead()+'</p><p>'+t('我用 Houdini 为团队生成多机位海浪数据。用我开发的 OceanScope 点一个浪尖，就能看到重建的海面比模拟水面高了多少或低了多少。','I generate multiview wave simulations in Houdini for our research team. In OceanScope, a tool I built, you can pick a crest and see how far the reconstruction sits above or below the simulated surface.')+'</p></div>'+
     (siteBuild?document.getElementById('home-entries-'+lang).innerHTML:
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+
     '<a href="#contact">'+t('联系我','Get in touch')+'</a><a href="'+routes('cv')+'">'+t('看履历','View CV')+' →</a>'+
     '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
-    '<nav class="application-paths" aria-label="'+t('按岗位浏览','Browse by role')+'">'+
-    '<a class="vfx-entry" data-fixed-view href="'+routes('vfx')+'"><strong>VFX Artist</strong><span>'+t('CG、特效与动态图形','CG, FX &amp; motion graphics')+' →</span></a>'+
-    '<div class="application-research"><a href="'+routes('tools')+'"><strong>Technical Artist / Research</strong><span>'+t('Houdini AI 插件演示','Houdini AI plug-in demo')+' →</span></a>'+
-    '<a class="research-demos" href="'+routes('research',edition,'reconstruction')+'#parameter-comparison">'+t('看研究演示','Research demos')+' <i aria-hidden="true">→</i></a></div></nav>')+
+    '<nav class="application-paths home-routes" aria-label="'+t('浏览作品与研究','Explore my work')+'">'+
+    '<a class="vfx-entry" href="'+routes('vfx')+'">'+t('影视作品','Film &amp; VFX')+' →</a>'+
+    '<a href="'+routes('projects')+'#directory-tools">'+t('技术工具','Technical tools')+' →</a>'+
+    '<a href="'+routes('researchTools')+'">'+t('研究项目','Research projects')+' →</a></nav>')+
     '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
 }
 
@@ -85,7 +80,6 @@ function archiveCard(){
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
     <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
-      <p>${t('这里收录了我的 FX Demo Reel、CG Demo Reel 和 Motion Graphics Demo Reel。','Here are my FX Demo Reel, CG Demo Reel and Motion Graphics Demo Reel.')}</p>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
     <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div>
       <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
@@ -178,7 +172,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='f1160'?t('看当前剪辑','Watch the current cut'):id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -1112,14 +1106,15 @@ function folioWall(){
     mast(entries[1].label+' · '+development,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
     intro(plugin,'Fluid Parameter Lab',t('我用这个插件<mark>把推算出的参数放回 Houdini 验证</mark>，看能否重现参考海浪和牛奶的运动。','I built this plug-in to <mark>test inferred settings in Houdini</mark> against reference waves and milk pours.'))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument"><p class="card-try">'+t('选一组候选，沿误差曲线逐帧查看。','Choose a candidate and scrub the error curve.')+'</p>'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
-    footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',open(entries[1].href,t('进入插件','Open the lab')))+'</article>';
+    footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',
+      siteBuild?'<a class="folio-link" data-fixed-view href="'+entries[1].href+'#panel-demo">'+t('面板演示 · 3:00','Panel demo · 3:00')+' →</a>':open(entries[1].href,t('进入插件','Open the lab')))+'</article>';
   const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:t('平缓海况 · Best_1027','Gentle sea · Best_1027'),inverse:'P05'};
-  const captions={reel:t('两台机器人在雪地里展开追逐。《F1160》是我 2022 年在中国传媒大学的毕业短片，建模、绑定、动画和渲染都由我独立完成。正式版还在打磨，尚未发布。这里可以看当前剪辑。','One robot chases another across the snow in F1160, my 2022 graduation film at Communication University of China. I handled the modeling, rigging, animation and rendering myself. The final version is still in production. You can watch the current cut here.')};
+  const captions={reel:t('我为 2022 年中国传媒大学毕业短片《F1160》制作了这场雪地追逐。两台机器人的建模、绑定、动画和渲染都由我完成，正式版还在打磨。','I made this chase across the snow for F1160, my 2022 graduation film at Communication University of China. I modeled, rigged, animated and rendered both robots. The final cut is still in production.')};
   const projectCard=p=>{
     if(p.id==='inverse'){
       const project={...p,href:p.href+'#inverse-replay'};
       const heading=studyIntro(project,compactTitle(p),
-        t('能否从视频里的波浪起伏和牛奶流动，<mark>反推 Houdini 的模拟参数</mark>？','Can we <mark>infer Houdini settings from motion</mark> in a video of waves or pouring milk?'),
+        t('做流体特效时，我常有一段参考视频，却不知道该从<mark>哪个参数</mark>调起。','With a fluid reference shot in front of me, the hardest part is deciding <mark>which Houdini setting to change first</mark>.'),
         t('我开发了回放插件，把模型给出的候选参数放回 Houdini，和参考画面逐帧核对。','I built the replay plug-in to compare each candidate simulation with the reference, frame by frame.'));
       return '<article id="inverse-card" class="folio-card folio-small" data-project-tile="inverse" data-section="research">'+
         mast(p.label,'P05',project)+heading+inverseCard()+
@@ -1141,7 +1136,7 @@ function folioWall(){
         t('我生成训练数据、协助训练模型，并开发了评估重建误差的 OceanScope。','I generated the training data, helped train the models and built OceanScope to measure reconstruction error.'));
       return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research">'+
         mast(p.label,recordsById[p.id],p)+heading+reconstructionEvidence()+
-        '<div class="paper-card-foot">'+reconstructionEvidenceNotes()+footer('',open(p.href,t('看研究','Open study')))+'</div></article>';
+        '<div class="paper-card-foot">'+reconstructionEvidenceNotes()+footer('<a class="folio-link" data-fixed-view href="'+p.href+'#parameter-comparison">'+t('比较五组海浪','Compare five wave settings')+' →</a>',open(p.href,t('看研究','Open study')))+'</div></article>';
     }
     const reel=p.id==='reel';
     if(reel)p={...p,href:visitURL(p.href+'&from=fx-card#breakdown')};
@@ -1149,7 +1144,7 @@ function folioWall(){
     const transition=' style="view-transition-name:project-'+p.id+'"';
     return '<article class="folio-card folio-small" data-project-tile="'+p.id+'"'+(reel?' id="fx-shot2" tabindex="-1"':'')+transition+' data-section="'+p.group+'">'+
       mast(reel?t('VFX · 毕业短片','VFX · Graduation film'):p.label,recordsById[p.id],p)+intro(reel?{href:routes('f1160')+'#full-film'}:p,title,captions[p.id]||p.summary)+miniDemo(p.id,true)+
-      (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看完整短片与镜头拆解','Full film and shot breakdowns')+' · 03:14 →</a>':'')+'</article>';
+      (reel?'<a class="f1160-project" href="'+routes('f1160')+'#full-film">'+t('看当前剪辑','Watch the current cut')+' · 03:14 →</a>':'')+'</article>';
   };
   const research=entries.filter(p=>p.group==='research');
   if(page==='researchTools'){
@@ -1161,7 +1156,7 @@ function folioWall(){
   }
   const small=research.concat(entries.filter(p=>p.group==='fx')).map(projectCard).join('');
   const searchLink=siteBuild ? `<a class="folio-find-project" href="${routes('projects')}#directory-query">${t('查找项目','Find a project')} <span aria-hidden="true">↗</span></a>` : '';
-  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2><span>'+t('每张卡片都能直接播放、拖动和切换','Play, drag and switch inside each card')+'</span></header><div class="folio-work-tools"><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
+  return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2></header><div class="folio-work-tools"><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
     '</div>'+searchLink+'</div><div class="folio-grid">'+ocean+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
 }

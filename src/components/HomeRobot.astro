@@ -1,5 +1,6 @@
 ---
 import EntryText from './EntryText.astro';
+import { sharePaths } from '../data/folio-shares';
 const { base } = Astro.props;
 ---
 <figure class="home-robot" data-glb={base+'robots/tan685.glb'} data-glb-small={base+'robots/tan685_m.glb'}>
@@ -17,8 +18,9 @@ const { base } = Astro.props;
   </button>
   <button type="button" class="pause"><EntryText zh="暂停动画" en="Pause animation" /></button>
   <figcaption class="robot-credit">
-    <span><span class="model-name"><EntryText zh="探" en="Tan" /></span><span class="model-number">685</span></span>
-    <span class="film-id">F1160</span><span class="division" aria-hidden="true">/</span><span class="surface"><EntryText zh="彩色" en="Color" /></span>
+    <a lang="zh-CN" data-fixed-view href={base+sharePaths.f1160+'-zh.html?lang=zh#full-film'}>探 685，我为毕业短片《F1160》制作的角色 <span aria-hidden="true">→</span></a>
+    <a lang="en" data-fixed-view href={base+sharePaths.f1160+'.html?lang=en#full-film'}>I made Tan 685 for my graduation film <i>F1160</i>. <span aria-hidden="true">→</span></a>
+    <span class="surface"><EntryText zh="彩色" en="Color" /></span>
   </figcaption>
 </figure>
 
@@ -37,7 +39,7 @@ const { base } = Astro.props;
 <style>
   :global(.artist-intro) {position:relative}
   .home-robot {margin:0;position:relative;width:100%;min-width:0;isolation:isolate}
-  .home-robot-stage {position:absolute;inset:0 54px 16px 0;display:grid;place-items:center}
+  .home-robot-stage {position:absolute;inset:0 54px 44px 0;display:grid;place-items:center}
   .home-robot-frame {width:min(100%,100cqh);aspect-ratio:1;position:relative;overflow:hidden;background:#fff;touch-action:pan-y}
   .home-robot-stage {container-type:size}
   .robot-strip {position:absolute;inset:0 auto auto 0;width:300%;max-width:none;height:100%;display:block;transform:translateX(var(--strip,0%));pointer-events:none}
@@ -50,11 +52,16 @@ const { base } = Astro.props;
   .home-robot-frame:global(.is-ready) :is(.robot-strip,video) {visibility:hidden}
   @media(min-width:901px){
     .home-robot{position:absolute;right:0;top:clamp(20px,4svh,60px);bottom:clamp(20px,3svh,48px);width:min(46%,720px)}
+    :global(.artist-intro:has(> .home-robot) > .artist-bio){width:52%}
+    :global(.artist-intro:has(> .home-robot) > .artist-actions){max-width:52%}
   }
   @media(max-width:900px){
     .home-robot{align-self:center;width:min(100%,450px);aspect-ratio:1.03;margin:10px 0 20px}
-    .home-robot-stage{inset:0 41px 10px 0}
-    :global(.artist-intro:has(> .home-robot) > .artist-bio){order:1}
+    .home-robot-stage{inset:0 41px 44px 0}
+    :global(.artist-intro:has(> .home-robot) > :is(.artist-role,h1)){order:-2}
+    :global(.artist-intro:has(> .home-robot) > .artist-bio){display:contents}
+    :global(.artist-intro:has(> .home-robot) > .artist-bio p:first-child){order:-1;margin-top:12px}
+    :global(.artist-intro:has(> .home-robot) > .artist-bio p+p){order:1}
     :global(.artist-intro:has(> .home-robot) > :is(.home-routes,.scroll-cue)){order:2}
   }
 .rail{
@@ -80,19 +87,14 @@ const { base } = Astro.props;
  white-space:nowrap;font:11px/1.4 var(--micro);letter-spacing:.02em;color:#3b4b6f;background:#fffffff0;padding:3px 5px;opacity:0;pointer-events:none;transition:opacity .12s}
 @media(hover:hover){.rail:hover .state-tip{opacity:1}}.rail:focus-visible .state-tip,.rail:global([data-feedback]) .state-tip{opacity:1}
 
-.robot-credit{position:absolute;bottom:8px;right:15px;margin:0;display:flex;
- align-items:baseline;gap:4px;white-space:nowrap;color:#32343a;font-size:8px;line-height:1;font-variant-numeric:lining-nums}
-.model-name{font:500 9px/1 "Songti SC",SimSun,Georgia,serif;letter-spacing:.005em}
-.model-number{font:italic 10px/1 Georgia,"Times New Roman",serif;letter-spacing:-.065em;margin-left:1px}
-:global(html[lang=en]) .model-name{font:italic 10px/1 Georgia,serif;letter-spacing:-.045em}
-.film-id{font:7px/1 Consolas,"Courier New",monospace;letter-spacing:.05em;color:#5b5d61}
-.division{font:italic 8px/1 Georgia,serif;color:#949594;margin:0 -1px}
-.surface{font:7.5px/1.2 "Songti SC",SimSun,Georgia,serif;letter-spacing:.075em;color:#4a4d54}
-:global(html[lang=en]) .surface{font:italic 8px/1.2 Georgia,serif;letter-spacing:0}
+.robot-credit{position:absolute;inset:auto 4px 0;margin:0;display:flex;justify-content:center;align-items:center;gap:8px;font:14px/1.3 var(--serif)}
+.robot-credit a{align-content:center;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-wrap:balance}
+:global(html[lang=en]) .robot-credit a[lang=zh-CN],:global(html:not([lang=en])) .robot-credit a[lang=en]{display:none}
+.surface{flex:none;color:#51545a;font:11px/1.3 var(--folio-meta)}
 
 .pause{position:absolute;right:0;top:0;opacity:0;pointer-events:none;font:12px var(--micro)}
 .pause:focus-visible,.home-robot:global(.needs-play) .pause{opacity:1;pointer-events:auto}
-@media(max-width:800px){.rail{right:-6px;--width:14px;--height:50px;--disc:11px}.robot-credit{right:4px;bottom:5px;gap:4px}.model-name{font-size:8.5px}.model-number{font-size:9.5px}}
+@media(max-width:800px){.rail{right:-6px;--width:14px;--height:50px;--disc:11px}}
 @media(prefers-reduced-motion:reduce){.disc,.state-tip{transition:none}}
 
   .rail{z-index:1;margin:0;box-sizing:border-box}

@@ -140,7 +140,6 @@ function cvPage(){
       {
         id:'hero',title:t('凸变英雄X','To Be Hero X'),kind:'2025 · Bilibili',
         role:t('动画制作','Animation'),
-        intro:t('在这部由哔哩哔哩与 Aniplex 联合出品的动画中，公众的信任决定英雄的能力。早期预告在国内引发讨论，项目随后亮相 AnimeJapan 2023。剧集在国内由哔哩哔哩播出，海外观众可在 Crunchyroll 观看。','Bilibili and Aniplex co-produced this series about heroes whose powers depend on public trust. An early trailer drew attention in China before the project appeared at AnimeJapan 2023. The series streams on Bilibili in China and on Crunchyroll internationally.'),
         credit:t('我为作品集所示片段设计了动态图形和片名动画。','I designed the motion graphics and animated title for the excerpt shown in my portfolio.'),
         links:[[t('看我的片名动画','My title animation'),routes('motion')+'#title-animation'],[t('官方预告 · 2022','Official trailer · 2022'),'https://www.youtube.com/watch?v=DY-0ntGxoPo']]
       },
@@ -197,20 +196,20 @@ function cvPage(){
   return `<article class="cv-sheet" data-cv-sheet>
     <header class="cv-head"><div><p class="cv-kicker">${t('个人履历','Curriculum vitae')} / Xuefan Liao</p><h1>Scout Liao${inkDot}</h1>
       <p class="cv-role">${t('VFX 艺术家 · Texas A&amp;M 大学可视化硕士研究生','VFX Artist · MS student in Visualization at Texas A&amp;M')}</p>
-      <p class="cv-bio">${t('我从动画和视觉特效制作转向技术美术与图形学研究。在团队的海洋研究中，我生成训练数据，帮助模型从多个机位的画面还原海面、预测接下来的浪；我也开发工具，检查重建准不准，并在 Houdini 里重放模拟，验证 AI 从参考视频推算出的参数。','I came to technical art and graphics research through animation and VFX production. On our team’s ocean research, I generate training data that teaches a model to rebuild the sea surface from several cameras and predict the next waves. I also build tools to check those reconstructions, and replay Houdini simulations to test the parameters AI reads from reference footage.')}</p>
-      <p class="cv-contact"><a href="mailto:scoutl@tamu.edu">scoutl@tamu.edu</a> · <a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="${portfolioArchive}">scoutl.com</a> · <a href="${linkedIn}">LinkedIn</a></p>
+      <p class="cv-bio">${t('我为团队的海面重建与预测研究生成训练数据，也开发了 OceanScope 来测量重建误差。我在 Houdini 里回放海浪和牛奶倾倒，检验从视频推算的模拟参数。','I generate training data for our team’s ocean reconstruction and forecasting research and built OceanScope to measure reconstruction error. I also replay waves and milk pours in Houdini to test settings inferred from video.')}</p>
+      <p class="cv-contact"><a href="mailto:scoutl@tamu.edu">scoutl@tamu.edu</a> · <a href="mailto:${studioEmail}">${studioEmail}</a> · <a href="https://alsc001.github.io/">alsc001.github.io</a> · <a href="${linkedIn}">LinkedIn</a></p>
       <nav class="cv-jumps" aria-label="${t('简历章节','CV sections')}">
         <a href="#cv-research">${t('研究','Research')}</a><span aria-hidden="true">·</span>
         <a href="#cv-experience">${t('工作经历','Experience')}</a><span aria-hidden="true">·</span>
         <a href="#cv-film" data-fixed-view>${t('影视项目','Film projects')}</a>
       </nav>
     </div><div class="cv-actions" role="group" aria-label="${t('简历 PDF','CV PDFs')}">
-      <a class="cv-pdf" href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文 PDF','Download English PDF')} ↓</a>
-      <button type="button" data-print>${t('打印 / 保存 PDF','Print / Save PDF')}</button>
-      <a href="${archiveAsset('cv/Xuefan-Liao-one-page.pdf')}" target="_blank" rel="noopener">${t('预览英文原版 · 一页','Preview original · 1 page')} ↗</a>
-      <a href="${archiveAsset('cv/Xuefan-Liao-two-pages.pdf')}" target="_blank" rel="noopener">${t('预览英文详版 · 两页','Preview extended CV · 2 pages')} ↗</a>
+      <a class="cv-pdf" href="${archiveAsset('cv/Xuefan-Liao-one-page.pdf')}" target="_blank" rel="noopener">${t('英文申请简历 · 一页','Application CV · 1 page')} ↗</a>
+      <a href="${archiveAsset('cv/Xuefan-Liao-two-pages.pdf')}" target="_blank" rel="noopener">${t('英文详细简历 · 两页','Detailed CV · 2 pages')} ↗</a>
+      <a href="${pdfHref}" download="ALSc001-CV-${lang}.pdf">${t('下载中文网页版 PDF','Download web CV (PDF)')} ↓</a>
+      <button type="button" data-print>${t('打印此页','Print this page')}</button>
     </div>
-      <p class="cv-print-links"><a href="https://alsc001.github.io/${lang==='en'?'en.html':''}?lang=${lang}">alsc001.github.io</a> · <a href="${linkedIn}">LinkedIn</a> · <a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · HDA</a></p>
+      <p class="cv-print-links"><a data-fixed-view href="${routes('procedural')}&amp;hdaFrame=${modelClip.comparison}#hda-comparison">Sci-Fi Gun · HDA</a></p>
     </header>
     ${cvReels()}
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>

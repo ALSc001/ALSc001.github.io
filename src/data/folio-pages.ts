@@ -1,7 +1,7 @@
 export const projects = [
   {slug:'apple-commercial', page:'apple', title:'Apple 广告复现', titleEn:'Recreating an Apple commercial', description:'34 秒的 Unreal 个人广告复现与制作过程。'},
   {slug:'edge-of-time', page:'edge', title:'Edge of Time', description:'Scout Liao 独立完成的 Unreal 短片。观看成片、角色绑定与森林镜头制作过程。'},
-  {slug:'f1160', page:'f1160', title:'F1160', description:'Scout Liao 的个人毕业短片。观看完整短片，逐帧对照 SHOT2 和 SHOT5 的成片与白模。'},
+  {slug:'f1160', page:'f1160', title:'F1160', description:'Scout Liao 的个人毕业短片。观看当前剪辑，逐帧对照 SHOT2 和 SHOT5 的成片与白模。'},
   {slug:'free-guy', page:'rbd', title:'《失控玩家》镜头复现', titleEn:'Free Guy shot recreation', description:'Scout Liao 的个人刚体模拟练习。逐帧比较红车冲出碎墙的 59 帧镜头。'},
   {slug:'cg-demo-reel', page:'cg', title:'CG Generalist Demo Reel', description:'Scout Liao · CG Generalist Demo Reel / CG 综合作品集 · 2022–2025 · 2:24'},
   {slug:'oceanscope', page:'ocean', title:'OceanScope', description:'逐帧检查海面高度，对照参考水面与重建结果。'},
