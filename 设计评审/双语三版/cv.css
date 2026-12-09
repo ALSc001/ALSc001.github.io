@@ -113,7 +113,7 @@
   .cv-columns {grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:4mm 7mm}
   .cv-main {display:contents}
   .cv-skills {grid-area:1 / 1;margin:0}
-  .cv-experience {grid-area:1 / 2}
+  .cv-professional {grid-area:1 / 2}
   .cv-work {grid-area:2 / 1 / 3 / 3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6mm;margin:0}
   #cv-work-title {grid-column:1/-1}
   .cv-project-group > h3 {margin:0 0 1.2mm}
@@ -220,7 +220,12 @@
 .cv-client-work dd {margin:0}
 .cv-client-work a {color:var(--blue);text-underline-offset:.18em}
 .cv-volunteering {scroll-margin-top:calc(var(--mast-size,60px) + 12px);margin-block-start:28px}
-.cv-volunteering h2 small {margin-inline-start:.5em;vertical-align:middle;font:12px var(--folio-meta);letter-spacing:.04em;color:var(--muted)}
+.cv-volunteering h2 small,.cv-scholarships h2 small {margin-inline-start:.5em;vertical-align:middle;font:12px var(--folio-meta);letter-spacing:.04em;color:var(--muted)}
+.cv-scholarships {margin-block:28px}
+.cv-scholarships ul {list-style:none;margin:0;padding:0}
+.cv-scholarships li {border-top:1px solid var(--edge);padding:12px 0;font:500 16px/1.4 var(--serif)}
+.cv-scholarships a {color:var(--blue);text-underline-offset:.18em}
+.cv-scholarship-credit {display:block;width:fit-content;margin-top:4px;font-size:14px}
 .cv-volunteering dl {margin:0}
 .cv-volunteering dl div {padding:12px 0;border-top:1px solid var(--edge)}
 .cv-volunteering dt {font:500 18px/1.3 var(--serif)}
@@ -252,5 +257,10 @@
   .cv-volunteering dt {display:inline;font-size:9pt;line-height:1.15}
   .cv-volunteering dd {display:inline;margin:0;font-size:8.5pt;line-height:1.18}
   .cv-volunteering h2 small {font-size:8pt}
-  html:lang(en) .cv-sheet {zoom:.97}
+  .cv-scholarships {margin:1mm 0 0}
+  .cv-scholarships h2 {font-size:12pt;margin-bottom:.6mm}
+  .cv-scholarships h2 small {font-size:8pt}
+  .cv-scholarships li {padding:.15mm 0;font:9pt/1.18 var(--serif)}
+  .cv-scholarship-credit {margin:0;font-size:8pt}
+  html:lang(en) .cv-sheet {zoom:.95}
 }

@@ -6,9 +6,9 @@ for (const lang of ['en', 'zh']) {
     await page.goto(path);
     const nav=page.locator('.cv-jumps');
     if(isMobile) await expect(nav.getByRole('link')).toHaveText(lang==='zh'
-      ? ['研究','工作经历','影视项目'] : ['Research','Experience','Film projects']);
+      ? ['研究','工作经历','影视项目','奖学金'] : ['Research','Experience','Film projects','Scholarships']);
     else await expect(nav).toBeHidden();
-    for(const id of ['cv-research','cv-experience','cv-film']){
+    for(const id of ['cv-research','cv-experience','cv-film','cv-scholarships']){
       if(isMobile) await nav.locator(`a[href$="#${id}"]`).tap();
       else await page.goto(path+'#'+id);
       const heading=page.locator('#'+id).getByRole('heading').first();
@@ -31,6 +31,10 @@ for (const lang of ['en', 'zh']) {
     }
     await page.emulateMedia({media:'print'});
     await expect(nav).toBeHidden();
+    const awards=page.locator('#cv-scholarships li');
+    await expect(awards).toHaveCount(3);
+    await expect(awards.first()).toContainText('DreamWorks');
+    await expect(awards.first().getByRole('link').first()).toHaveAttribute('href','https://viz-a-gogo.com/website_7e77c08d/winners/');
   });
 }
 
