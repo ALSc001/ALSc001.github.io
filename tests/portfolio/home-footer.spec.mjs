@@ -30,6 +30,8 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await expect.poll(() => strip.locator('img').evaluate(img => img.complete && img.naturalWidth === 1360)).toBe(true);
   const movie = strip.locator('video');
   await expect(strip).toHaveClass(/has-movie/);
+  await expect(movie).toBeVisible();
+  await expect(strip.locator('img')).toBeHidden();
   expect(await movie.evaluate(v=>[v.videoWidth,v.videoHeight,Math.floor(v.duration)])).toEqual([1360,840,32]);
   await movie.evaluate(v=>{v.currentTime=12;});
   await expect(strip).toHaveAttribute('data-state','kneel');
