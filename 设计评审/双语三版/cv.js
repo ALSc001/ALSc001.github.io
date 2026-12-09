@@ -185,7 +185,7 @@ function cvPage(){
   const experience=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),'2025.08–',t('在研究部（Division of Research）的科研传播团队工作。','Research Communications team, Division of Research.')],
     [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('我为腾讯互动娱乐事业群（IEG）的 AI 平台探索设计方案，并制作视觉设计素材。','At Tencent Games (IEG), I explored design directions for an AI platform and created visual assets for it.')],
-    ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('动态设计团队 · 上海','Motion Design Team · Shanghai'),'2022.08–2023.08',millCredits],
+    ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('VFX 团队 · 上海','VFX Team · Shanghai'),'2022.08–2023.08',millCredits],
     [t('新华社','Xinhua News Agency'),t('后期制作实习生','Post-production intern'),t('北京','Beijing'),'2021.07–2021.08',
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《追光：东京之路》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];

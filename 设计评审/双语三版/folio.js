@@ -110,7 +110,7 @@ function archiveProjects(){
       views:[{name:t('最终材质','Final look'),image:'sci-fi-gun/cover.jpg',query:'&hdaFrame=54'},
         {name:t('参数对照','HDA comparison'),image:'archive/hda-29.webp',query:'&hdaFrame=72'}]},
     {id:'commercial',title:'OnePlus Pad',kind:t('产品广告 · The Mill','Product film · The Mill'),
-      note:t('2023 年，我在 The Mill 动态设计团队参与了 OnePlus Pad 广告。我负责机身刻字和笔尖倒影这两个特写的灯光、动画与合成。','I worked on the 2023 OnePlus Pad film with the motion design team at The Mill. I lit, animated and composited two close-ups of the engraved lettering and the stylus reflection.'),
+      note:t('2023 年，我在 The Mill VFX 团队参与了 OnePlus Pad 广告。我负责机身刻字和笔尖倒影这两个特写的灯光、动画与合成。','I worked on the 2023 OnePlus Pad film with the VFX team at The Mill. I lit, animated and composited two close-ups of the engraved lettering and the stylus reflection.'),
       views:[{name:t('机身刻字','Engraving'),image:'oneplus-pad/clip-1.webp',query:'&padClip=1'},
         {name:t('笔尖倒影','Stylus reflection'),image:'oneplus-pad/clip-2.webp',query:'&padClip=2'}]},
     {id:'kia',title:'KIA',kind:t('汽车广告','Automotive campaign'),

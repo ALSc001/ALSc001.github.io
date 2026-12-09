@@ -655,14 +655,14 @@ function padCase(){
     <article class="pad-case" data-pad-case><div class="paper-layout">${contents}<div class="paper-body">
     <header class="case-head pad-intro" id="pad-overview">
     <div><p class="artist-role">${t('产品广告','Product film')} · The Mill · 2023</p><h1>OnePlus Pad</h1></div>
-    <p>${t('这是 The Mill 为 OnePlus 制作的平板广告。我是动态设计团队成员，负责下方两段镜头的灯光、动画与合成。','I worked on The Mill’s motion design team for this OnePlus campaign. I lit, animated and composited the two sequences below.')}</p></header>
+    <p>${t('这是 The Mill 为 OnePlus 制作的平板广告。我是 VFX 团队成员，负责下方两段镜头的灯光、动画与合成。','I worked on The Mill’s VFX team for this OnePlus campaign. I lit, animated and composited the two sequences below.')}</p></header>
     ${padCampaignFilm()}
     <div class="pad-layout">${padBreakdown()}</div>
     <section class="pad-credits" id="pad-credits" aria-labelledby="pad-credits-title">
       <h2 id="pad-credits-title">${t('制作署名','Production credits')}</h2>
       <dl><div><dt>${t('客户','Client')}</dt><dd>OnePlus</dd></div>
         <div><dt>${t('导演、动态设计指导','Director & motion lead')}</dt><dd>Neo Chu</dd></div>
-        <div><dt>${t('动态设计团队 · The Mill','Motion design team · The Mill')}</dt><dd>Scout Liao<small>${t('以上两段镜头的灯光、动画与合成','Lighting, animation and compositing on the two featured sequences')}</small></dd></div></dl>
+        <div><dt>${t('VFX 团队 · The Mill','VFX team · The Mill')}</dt><dd>Scout Liao<small>${t('以上两段镜头的灯光、动画与合成','Lighting, animation and compositing on the two featured sequences')}</small></dd></div></dl>
       <div class="pad-sources"><a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头说明','Original shot notes')} ↗</a>
         <a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('完整团队署名','Full team credits')} ↗</a></div>
       <nav class="case-path-links" aria-label="${t('继续浏览','Continue exploring')}"><a class="case-next" href="${routes('kia')}">${t('接着看 KIA 城市篇与森林篇','Watch KIA City and Forest')} →</a>
