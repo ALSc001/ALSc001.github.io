@@ -131,7 +131,7 @@ function cvPage(){
         links:[[t('影片','Film'),'https://aipsawards.com/submission-video?id=112241'],[t('AIPS 获奖记录','AIPS results'),'https://aipsawards.com/single-news?id=20457'],[t('米兰提名记录','Milan nomination'),'https://sportsfilm.beijing2008.cn/c/2025-10-15/41102.shtml']]
       },
       {
-        id:'tokyo',title:t('追光：东京之路','Chasing the Light: Tokyo 2021'),kind:'2021 · Xinhua',
+        id:'tokyo',anchor:'cv-chasing-the-light',title:t('追光：东京之路','Chasing the Light: Tokyo 2021'),kind:t('2021 · 新华社','2021 · Xinhua'),
         intro:t('影片跟拍七名中国运动员，记录东京奥运会延期后他们如何继续备战。','The film follows seven Chinese athletes as they prepare for the postponed Tokyo Olympics.'),
         role:t('后期制作','Post-production'),
         awards:t('影片获第 32 届中国新闻奖新闻纪录片三等奖。','The film received third prize in News Documentary at the 32nd China News Awards.'),
@@ -239,7 +239,8 @@ function wireCV(sheet){
   const releaseReels=wireCVReels(sheet);
   const entries=[...sheet.querySelectorAll('.cv-entry')],buttons=[...sheet.querySelectorAll('[data-cv-filter]')];
   let printState=null;
-  if(routeURL.hash==='#cv-aim-high' && cvFocus==='research')cvFocus='film';
+  const isFilmCredit=hash=>entries.some(row=>row.id && '#'+row.id===hash && row.dataset.cvGroup==='film');
+  if(isFilmCredit(routeURL.hash) && cvFocus==='research')cvFocus='film';
   function filter(){
     let count=0;
     for(const row of entries){
@@ -259,7 +260,7 @@ function wireCV(sheet){
   }
   buttons.forEach(b=>b.onclick=()=>{
     cvFocus=b.dataset.cvFilter;
-    if(cvFocus==='research' && ['#cv-film','#cv-aim-high'].includes(location.hash))history.replaceState(history.state,'','#cv-work');
+    if(cvFocus==='research' && (location.hash==='#cv-film' || isFilmCredit(location.hash)))history.replaceState(history.state,'','#cv-work');
     filter();updateAddress();
   });
   filter();

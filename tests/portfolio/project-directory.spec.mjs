@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 for (const lang of ['en','zh']) {
-  test(`project directory lists all sixteen projects and opens its featured work in ${lang}`, async ({page}) => {
+  test(`project directory lists all seventeen projects and opens its featured work in ${lang}`, async ({page}) => {
     await page.goto(lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh');
     await page.getByRole('contentinfo').getByRole('link', {name: lang === 'en' ? 'Project index' : '项目目录', exact: true}).click();
     const directory = page.locator('.project-directory');
     const groups = directory.locator('.directory-group');
     await expect(groups).toHaveCount(3);
-    for (const [i, count] of [3,3,10].entries()) {
+    for (const [i, count] of [3,3,11].entries()) {
       await expect(groups.nth(i).locator('.directory-card')).toHaveCount(count);
       await expect(groups.nth(i).locator('mark')).toHaveCount(1);
       await expect(groups.nth(i).locator('mark')).toHaveText(new RegExp(lang === 'en' ? 'Start here' : '推荐起点'));
@@ -29,32 +29,37 @@ for (const lang of ['en','zh']) {
   });
 }
 
+const films=[
+  {id:'cv-aim-high',title:{zh:'潮·跃',en:'Aim High'},role:{zh:'视觉特效指导',en:'Visual Effects Supervisor'}},
+  {id:'cv-chasing-the-light',title:{zh:'追光：东京之路',en:'Chasing the Light: Tokyo 2021'},role:{zh:'后期制作',en:'Post-production'}}
+];
 for (const lang of ['en','zh']) {
-  test('both Aim High titles open the exact CV credit in '+lang, async ({page})=>{
+  for (const film of films) test('both titles for '+film.title.en+' open the exact CV credit in '+lang, async ({page})=>{
     await page.goto((lang==='en'?'/projects.html':'/projects-zh.html')+'?lang='+lang);
     const field=page.getByRole('searchbox');
     const cards=page.locator('.directory-grid li:not([hidden]) .directory-card');
-    for(const term of ['潮·跃','Aim High']){
+    const hash='#'+film.id;
+    const credit=page.locator(hash);
+    const cvPath=lang==='en'?'/cv.html':'/cv-zh.html';
+    for(const term of Object.values(film.title)){
       await field.fill(term);
       await expect(cards).toHaveCount(1);
-      await expect(cards).toHaveAccessibleName(lang==='en'?'Aim High':'潮·跃');
-      await expect(cards).toHaveAttribute('href',new RegExp('cv'+(lang==='zh'?'-zh':'')+'\\.html\\?lang='+lang+'#cv-aim-high$'));
+      await expect(cards).toHaveAccessibleName(film.title[lang]);
       await cards.click();
-      const credit=page.locator('#cv-aim-high');
-      await expect(page).toHaveURL(url=>url.hash==='#cv-aim-high');
+      await expect(page).toHaveURL(url=>url.pathname===cvPath && url.searchParams.get('lang')===lang && url.hash===hash);
       await expect(credit).toHaveJSProperty('open',true);
-      await expect(credit.locator('.cv-project-role')).toHaveText(lang==='en'?'Visual Effects Supervisor':'视觉特效指导');
+      await expect(credit.locator('.cv-project-role')).toHaveText(film.role[lang]);
       await expect(credit.locator('.cv-project-role')).toBeInViewport();
       await page.goBack({waitUntil:'domcontentloaded'});
       await expect(field).toHaveValue(term);
     }
     await cards.click();
     await page.locator('[data-language]').click();
-    const otherRole=lang==='en'?'视觉特效指导':'Visual Effects Supervisor';
-    await expect(page.locator('#cv-aim-high .cv-project-role')).toHaveText(otherRole);
-    await expect(page).toHaveURL(url=>url.hash==='#cv-aim-high');
+    await expect(credit.locator('.cv-project-role')).toHaveText(film.role[lang==='en'?'zh':'en']);
+    await expect(page).toHaveURL(url=>url.hash===hash);
     await page.reload({waitUntil:'domcontentloaded'});
-    await expect(page.locator('#cv-aim-high .cv-project-role')).toBeInViewport();
+    await expect(credit).toHaveJSProperty('open',true);
+    await expect(credit.locator('.cv-project-role')).toBeInViewport();
   });
 
   test('find projects in either language and keep the search on return in '+lang, async ({page,isMobile})=>{
@@ -91,12 +96,12 @@ for (const lang of ['en','zh']) {
     await expect(directory.getByRole('status')).toContainText(lang==='en'?'没有找到项目':'No projects found');
     await directory.locator('[data-directory-clear]').click();
     await expect(field).toBeFocused();
-    await expect(cards).toHaveCount(16);
+    await expect(cards).toHaveCount(17);
     expect(new URL(page.url()).searchParams.has('q')).toBe(false);
     await field.fill('Sci Fi Gun');
     await expect(cards).toHaveCount(1);
     await field.press('Escape');
-    await expect(cards).toHaveCount(16);
+    await expect(cards).toHaveCount(17);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   });
 

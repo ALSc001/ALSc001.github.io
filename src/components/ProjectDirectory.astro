@@ -20,6 +20,8 @@ const groups: {id: string; zh: string; en: string; cards: Card[]}[] = [
     ['cg-demo-reel','cg-reel/cover.webp','我把角色、特效和广告镜头剪成了一支 2 分 24 秒的 CG 综合作品集。','My 2:24 reel brings together character work, effects and commercial shots.','#cg-reel'],
     // Film still from Xinhua’s entry at https://aipsawards.com/submission-video?id=112241
     ['aim-high','aim-high.webp','我为这部新华社纪录片担任视觉特效指导。影片跟拍六名备战巴黎奥运会的年轻运动员。','I was the visual effects supervisor on this Xinhua documentary about six young athletes preparing for Paris 2024.','#cv-aim-high'],
+    // Poster from Xinhua’s film page: https://www.xinhuanet.com/video/2021-08/10/c_1211326004.htm
+    ['chasing-the-light','chasing-the-light.webp','我参与了这部新华社纪录片的后期制作，和团队一起做动画包装和海报。','My post-production work on this Xinhua documentary included motion graphics and poster design.','#cv-chasing-the-light'],
     ['f1160','fx/f1160-shot2-thumb.webp','我独立完成的毕业短片，从两台机器人的建模与绑定，到动画和最终镜头。','I made this graduation film independently, from modeling and rigging both robots to animation and final shots.'],
     ['free-guy','fx/free-guy-rbd-cover.webp','我用 Houdini 刚体模拟复现红车破墙的镜头，再把碎墙、玻璃和火花合成进画面。','I recreated the car breaking through the wall with Houdini rigid bodies and composited the debris, glass and sparks.'],
     ['fx-work','fx/explosion-thumb.webp','我把爆炸、刚体破碎与烟水模拟拆成制作层，可逐帧查看。','I break my explosion, destruction, smoke and water work into passes you can inspect frame by frame.'],
@@ -39,6 +41,7 @@ const keywords: Record<string,string> = {
   'gaussian-media':'高斯泼溅 烟雾 水体 3DGS Gaussian splatting Unreal Engine',
   'cg-demo-reel':'CG 综合作品集 demo reel 广告 commercial',
   'aim-high':'潮跃 视效指导 VFX supervisor Olympics',
+  'chasing-the-light':'追光东京之路 东京奥运会 Road to Tokyo 2020+1 Through Pandemic to Olympics',
   'f1160':'角色绑定 动画 Maya rigging robot 机器人 SHOT2 SHOT5',
   'free-guy':'破墙 刚体 破碎 RBD rigid body destruction Free Guy',
   'fx-work':'特效 烟雾 水体 Explosion 爆炸 Houdini Pyro RBD breakdown',
@@ -51,6 +54,7 @@ const keywords: Record<string,string> = {
 type DirectoryEntry = {page: string; study?: string; title: string; titleEn?: string};
 const entries = new Map<string, DirectoryEntry>(projects.map(p => [p.slug,p]));
 entries.set('aim-high', {page:'cv', title:'潮·跃', titleEn:'Aim High'});
+entries.set('chasing-the-light', {page:'cv', title:'追光：东京之路', titleEn:'Chasing the Light: Tokyo 2021'});
 ---
 <div class="project-directory">
   <header class="directory-head">
@@ -75,7 +79,7 @@ entries.set('aim-high', {page:'cv', title:'潮·跃', titleEn:'Aim High'});
       const shared = sharePaths[p.study || p.page];
       const pathname = shared ? shared+(edition==='zh'?'-zh.html':'.html') : 'projects/'+slug+(p.page==='ocean' && edition==='en'?'-en.html':'.html');
       return <li data-search-text={[slug,p.title,p.titleEn,zh,en,keywords[slug]].filter(Boolean).join(' ')}><a class="directory-card" href={base+pathname+'?lang='+edition+anchor} data-directory-page={p.page} data-study={p.study} aria-labelledby={'dir-name-'+slug} aria-describedby={i===0?'dir-pick-'+g.id:undefined}>
-        <div class="directory-frame"><img src={base+image} loading={g.id==='tools'?'eager':'lazy'} decoding="async" width="640" height="320" alt="" /></div>
+        <div class:list={['directory-frame', {'directory-poster':slug==='chasing-the-light'}]}><img src={base+image} loading={g.id==='tools'?'eager':'lazy'} decoding="async" width="640" height="320" alt="" /></div>
         <div class="directory-caption">
           {i===0 && <mark id={'dir-pick-'+g.id}><EntryText zh="推荐起点" en="Start here" /></mark>}
           <h3 id={'dir-name-'+slug}><EntryText zh={p.title} en={p.titleEn || p.title} /><span class="directory-arrow" aria-hidden="true">→</span></h3>
@@ -107,6 +111,8 @@ entries.set('aim-high', {page:'cv', title:'潮·跃', titleEn:'Aim High'});
   .directory-card {display:flex;flex-direction:column;height:100%;padding:clamp(10px,1vw,16px);border:1px solid var(--edge);border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none}
   .directory-frame {overflow:hidden;border-radius:6px;aspect-ratio:2/1;background:#eef0f4}
   .directory-frame img {display:block;width:100%;height:100%;object-fit:cover}
+  .directory-poster {background:#35120e}
+  .directory-poster img {object-fit:contain}
   .directory-caption {display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:12px 2px 3px}
   .directory-caption mark {order:1;display:inline-block;align-self:flex-start;margin-top:12px;padding:0 3px;background:linear-gradient(transparent 40%,#ffeb90 40%,#ffeb90 90%,transparent 90%);color:var(--ink);font:13px/1.25 var(--serif)}
   .directory-caption h3 {display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;margin:0;font:500 clamp(21px,2.05vw,31px)/1.12 var(--serif);letter-spacing:-.025em}
