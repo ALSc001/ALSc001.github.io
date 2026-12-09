@@ -128,14 +128,14 @@ function cvPage(){
         intro:t('纪录片跟随六名年轻运动员，记录他们通往巴黎奥运会的历程。','A documentary following six young athletes on the road to Paris 2024.'),
         role:t('视觉特效指导','Visual Effects Supervisor'),
         awards:t('影片获第七届 AIPS 体育媒体奖视频纪录片第三名、第 43 届米兰国际体育电影电视节「纪录片·个人运动」单元提名奖。','The film placed third in Video Documentary at the 7th AIPS Sport Media Awards and received a nomination in Individual Sport Documentary at the 43rd Milan International FICTS Festival.'),
-        links:[[t('影片','Film'),'https://aipsawards.com/submission-video?id=112241'],[t('AIPS 获奖记录','AIPS results'),'https://aipsawards.com/single-news?id=20457'],[t('米兰提名记录','Milan nomination'),'https://sportsfilm.beijing2008.cn/c/2025-10-15/41102.shtml']]
+        links:[[t('新华社视效指导署名','VFX supervisor credit at Xinhua'),'https://www.news.cn/sports/20240830/e82beac0dcb64c958a7e87e54ff297ca/c.html#:~:text='+encodeURIComponent('视效指导：廖雪帆')],[t('影片','Film'),'https://aipsawards.com/submission-video?id=112241'],[t('AIPS 获奖记录','AIPS results'),'https://aipsawards.com/single-news?id=20457'],[t('米兰提名记录','Milan nomination'),'https://sportsfilm.beijing2008.cn/c/2025-10-15/41102.shtml']]
       },
       {
         id:'tokyo',anchor:'cv-chasing-the-light',title:t('追光：东京之路','Chasing the Light: Tokyo 2021'),kind:t('2021 · 新华社','2021 · Xinhua'),
         intro:t('影片跟拍七名中国运动员，记录东京奥运会延期后他们如何继续备战。','The film follows seven Chinese athletes as they prepare for the postponed Tokyo Olympics.'),
         role:t('后期制作','Post-production'),
         awards:t('影片获第 32 届中国新闻奖新闻纪录片三等奖。','The film received third prize in News Documentary at the 32nd China News Awards.'),
-        links:[[t('影片','Film'),'https://www.xinhuanet.com/video/2021-08/10/c_1211326004.htm'],[t('获奖记录','Award record'),'https://www.xinhuanet.com/2022-11/08/c_1129112419.htm']]
+        links:[[t('新华社动画包装与海报署名','Motion graphics and poster credits at Xinhua'),'https://www.xinhuanet.com/video/2021-08/10/c_1211326004.htm#:~:text='+encodeURIComponent('动画包装：廖雪帆')+','+encodeURIComponent('海报制作：廖雪帆')],[t('影片','Film'),'https://www.xinhuanet.com/video/2021-08/10/c_1211326004.htm'],[t('获奖记录','Award record'),'https://www.xinhuanet.com/2022-11/08/c_1129112419.htm']]
       },
       {
         id:'hero',title:t('凸变英雄X','To Be Hero X'),kind:'2025 · Bilibili',
