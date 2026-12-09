@@ -168,7 +168,8 @@ function cvPage(){
   const education=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士（论文型） · 预计 2027.05','M.S. in Visualization (Thesis) · expected May 2027')],
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
-    [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
+    [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')],
+    [t('佐治亚理工学院（edX）','Georgia Tech (edX)'),t('计算机科学课程 · 2025<br>Python 编程入门<br>Java 面向对象编程入门<br>数据结构与算法','Computer science coursework · 2025<br>Introduction to Python Programming<br>Introduction to Object-Oriented Programming with Java<br>Data Structures &amp; Algorithms')]
   ];
   const volunteering=[
     [t('上海马拉松','Shanghai International Marathon'),t('11 月','Nov'),t('现场<mark>急救</mark>志愿者','On-site <mark>first aid</mark> volunteer')],
