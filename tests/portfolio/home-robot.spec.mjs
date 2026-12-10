@@ -122,6 +122,10 @@ for (const [path, names] of [
 }
 
 test('the three material buttons select panels of the same decoded frame', async ({page}) => {
+    const models = [];
+    page.on('request', req => {
+      if (/\/robots\/tan685(_m)?\.glb$/.test(new URL(req.url()).pathname)) models.push(req.url());
+    });
     await page.goto('/en.html?lang=en', {waitUntil:'domcontentloaded'});
     const host = page.locator('.artist-intro .home-robot'), video = host.locator('video');
     await expect(host).toHaveClass(/is-playing/);
@@ -136,6 +140,7 @@ test('the three material buttons select panels of the same decoded frame', async
     });
     expect(positions).toEqual([1,2,0]);
     expect(await video.evaluate(v=>[v.currentSrc,v.dataset.original,!!v.dataset.sought])).toEqual([src,'true',false]);
+    expect(models).toEqual([]);
     await expect(host.locator('img')).toBeHidden();
     await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime)).toBeGreaterThan(before);
 });

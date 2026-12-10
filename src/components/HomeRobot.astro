@@ -2,14 +2,17 @@
 import EntryText from './EntryText.astro';
 import { sharePaths } from '../data/folio-shares';
 const { base } = Astro.props;
+// Keep the first frame, both films and the on-demand meshes on the same material revision.
+const revision = '?v=78943aae32';
+const robot = (file: string) => base + 'robots/tan685' + file + revision;
 ---
-<figure class="home-robot" data-glb={base+'robots/tan685.glb'} data-glb-small={base+'robots/tan685_m.glb'}>
+<figure class="home-robot" data-glb={robot('.glb')} data-glb-small={robot('_m.glb')}>
   <div class="home-robot-stage">
     <div class="home-robot-frame">
       <div class="home-robot-media">
-      <img class="robot-strip" src={base+'robots/tan685-still-hd.webp?v=88ac6d52e5'} width="3840" height="1280" fetchpriority="high" alt="" />
+      <img class="robot-strip" src={robot('-still-hd.webp')} width="3840" height="1280" fetchpriority="high" alt="" />
       <video muted playsinline loop preload="auto" aria-hidden="true" disablepictureinpicture
-        data-films={base+'robots/tan685-'}></video>
+        data-hd={robot('-materials.mp4')} data-compact={robot('-materials-896.mp4')}></video>
       </div>
       <canvas aria-label="探685 · F1160" role="img"></canvas>
     </div>

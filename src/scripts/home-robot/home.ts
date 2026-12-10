@@ -107,7 +107,7 @@ export function mountHomeRobot(host: HTMLElement) {
     if (!onScreen || document.hidden) {video.pause();return;}
     if(!video.hasAttribute('src')){
       if(pinned)return;
-      video.src=video.dataset.films+'materials'+(compact?'-896':'')+'.mp4';
+      video.src = (compact ? video.dataset.compact : video.dataset.hd)!;
     }
     if (pinned) video.pause(); else playMovie();
   }
