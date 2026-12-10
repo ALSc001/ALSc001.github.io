@@ -9,6 +9,10 @@ const media = '../oceanscope-guide/';
 const app = 'https://alsc001.github.io/oceanscope-demo-v2/?lang='+lang;
 const study = '../projects/ocean-reconstruction'+(zh?'-zh':'')+'.html?lang='+lang;
 const home = (zh?'../index.html':'../en.html')+'?lang='+lang+'#work';
+// the same masthead as the rest of the site: als. · work · about · say hi
+const top = (zh?'../index.html':'../en.html')+'?lang='+lang;
+const contact = top+'#contact';
+const cv = (zh?'../cv-zh.html':'../cv.html')+'?lang='+lang;
 const description = tr('OceanScope 是用于海洋重建与预测研究的浏览器分析工具。跟随 Gentle 第 1049 帧案例，从模拟参考和重建水面得到可复查的局部误差。','OceanScope is a browser analysis tool for ocean reconstruction and forecasting research. Follow Gentle frame 1049 from a paired surface comparison to a reproducible local error measurement.');
 const title = tr('OceanScope · 海面分析工具','OceanScope · Surface analysis');
 ---
@@ -38,7 +42,7 @@ const title = tr('OceanScope · 海面分析工具','OceanScope · Surface analy
 </style>
 </head>
 <body>
-<header><div class="mast"><a class="signature" href={home}>ALSc001<span>.</span></a><nav><a href={home}>{tr('作品','Work')}</a><a href={study}>{tr('研究','Research')}</a><a data-language href={zh?'./en.html':'./zh.html'} aria-label={tr('切换到英语','Switch to Chinese')}><span lang="en" class:list={[{selected:!zh}]}>EN</span> / <span lang="zh-CN" class:list={[{selected:zh}]}>中</span></a></nav></div></header>
+<header><div class="mast"><a class="signature" href={top} aria-label={tr('ALSc001 首页','ALSc001 home')}>als<span>.</span></a><nav><a href={home}>{tr('作品','work')}</a><a href={cv}>{tr('关于','about')}</a><a href={contact}>{tr('联系','say hi')}</a><a data-language href={zh?'./en.html':'./zh.html'} aria-label={tr('切换到英语','Switch to Chinese')}><span lang="en" class:list={[{selected:!zh}]}>EN</span> / <span lang="zh-CN" class:list={[{selected:zh}]}>中</span></a></nav></div></header>
 <main>
   <section class="hero">
     <div class="overline">{tr('研究工具','Research tool')} <span>/</span> {tr('海洋重建与预测','Ocean reconstruction & forecasting')}</div>
@@ -75,7 +79,7 @@ const title = tr('OceanScope · 海面分析工具','OceanScope · Surface analy
     <div class="atlas"><nav class="module-list" aria-label={tr('工具板块','Workspaces')}>{modules.map((m,i)=><button type="button" data-module={i} aria-pressed={i===0}>{t(m.title)}</button>)}</nav>
     <div>{modules.map((m,i)=><figure data-sheet={i} hidden={i!==0}><a target="_blank" rel="noopener" aria-label={tr('放大工具截图','Enlarge workspace screenshot')} href={media+'ui-'+lang+'-'+m.key+'.webp'}><img width="1376" height="860" loading="lazy" alt={t(m.title)} src={media+'ui-'+lang+'-'+m.key+'.webp'}/></a><figcaption><p>{t(m.description)}</p><a href={app+'#'+m.hash} target="_blank" rel="noopener">{tr('打开这个板块','Open workspace')} ↗</a></figcaption></figure>)}</div></div>
   </section>
-  <footer><a href={home}>← {tr('回作品首页','Back to work')}</a><a href={study}>{tr('海洋重建与预测','Ocean reconstruction & forecasting')} →</a></footer>
+  <footer><a href={home}>← {tr('返回作品','Back to work')}</a><a href={study}>{tr('海洋重建与预测','Ocean reconstruction & forecasting')} →</a></footer>
 </main>
 <script is:inline>
 (()=>{

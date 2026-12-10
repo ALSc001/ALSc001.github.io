@@ -1218,7 +1218,7 @@ function modelCase(){
       <p>${t('Scout Liao · 程序化建模、HDA、材质、灯光与渲染。概念设计来自 Eddie Mendoza。','Scout Liao · Procedural modeling, HDA, materials, lighting and rendering. Concept design by Eddie Mendoza.')}</p>
       <p class="model-dates">${t('2024 年制作 · 2025 年 4 月 12 日投稿 Rookie Awards','Created in 2024 · Entered the Rookie Awards on April 12, 2025')}</p>
       <div class="model-sources"><a href="https://www.therookies.co/entries/36167" target="_blank" rel="noopener">${t('The Rookies 投稿原文','Original entry on The Rookies')} ↗</a><a href="https://www.scoutl.com/raylux" target="_blank" rel="noopener">${t('旧站项目页','Original project page')} ↗</a><a href="https://vimeo.com/951901327#t=26s" target="_blank" rel="noopener">${t('Vimeo 原片','Full film on Vimeo')} ↗</a></div>
-    <nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Ocean Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></section></div></div></article>`;
+    <nav class="case-path-links"><a class="case-next" href="${routes('cv')}">${t('查看个人履历（CV）','View CV')} →</a><a href="${routes('tools')}">Fluid Parameter Lab →</a><a data-fixed-shot href="${cgReelURL()}">CG Generalist Demo Reel →</a><a href="${routes('projects')}">${t('项目目录','Project index')} →</a></nav></section></div></div></article>`;
 }
 function wireModelProcess(article,comparison,seek){
   const section=article.querySelector('#hda-process'),video=section.querySelector('video');
