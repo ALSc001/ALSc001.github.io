@@ -215,27 +215,26 @@ function cvPage(){
     ${cvReels()}
     <div class="cv-columns"><aside class="cv-skills"><h2>${t('教育背景','Education')}</h2>
       <dl>${education.map(([school,degree])=>`<div><dt>${school}</dt><dd>${degree}</dd></div>`).join('')}</dl>
+      <section class="cv-scholarships" id="cv-scholarships" data-cv-stop tabindex="-1" aria-labelledby="cv-scholarships-title">
+        <h2 id="cv-scholarships-title">${t('奖学金','Scholarships')} <small>${t('2026 秋','Fall 2026')}</small></h2>
+        <ul>
+          <li><a href="https://pvfa.tamu.edu/news/2026/05/02/viz-a-gogo-33-celebrates-student-work-with-awards-and-scholarships/#:~:text=DreamWorks%20Alumni%20Award%3A%20Xuefan%20Liao">${t('DreamWorks 校友奖','DreamWorks Aggie Vizzers in the Industry Award')}</a>
+            <a class="cv-scholarship-event" href="https://viz-a-gogo.com/website_7e77c08d/winners/">${t('Viz-a-GoGo 活动获奖名单','Viz-a-GoGo winners list')}</a></li>
+          <li>${t('可视化研究生项目小额资助','Visualization Graduate Program Mini-Grant')}</li>
+          <li>${t('表演、可视化与美术学院研究资助奖学金','PVFA Research Assistance Scholarship')}</li>
+        </ul>
+      </section>
       <h2>${t('专业方向','Practice')}</h2><dl>${skills.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
     <section class="cv-volunteering" id="cv-volunteering" aria-labelledby="cv-volunteering-title">
       <h2 id="cv-volunteering-title">${t('志愿者经历','Volunteering')} <small>2023</small></h2>
       <dl>${volunteering.map(([event,months,role])=>`<div><dt>${event}</dt><dd><span>${months}</span> · ${role}</dd></div>`).join('')}</dl>
     </section>
     </aside>
-    <div class="cv-main"><div class="cv-professional"><section class="cv-experience" id="cv-experience" data-cv-stop tabindex="-1" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
+    <div class="cv-main"><section class="cv-experience" id="cv-experience" data-cv-stop tabindex="-1" aria-labelledby="cv-experience-title"><h2 id="cv-experience-title">${t('工作经历','Experience')}</h2>
       ${experience.map(([employer,role,context,dates,work])=>`<div class="cv-position"><h3>${employer}</h3><p class="cv-position-role"><mark>${role}</mark> · ${context?context+' · ':''}<span class="cv-dates">${dates}</span></p>${Array.isArray(work)
         ? `<dl class="cv-client-work">${work.map(([sector,credit])=>`<div><dt>${sector}</dt><dd>${credit}</dd></div>`).join(' ')}</dl>`
         : `<p>${work}</p>`}</div>`).join('')}
-    </section>
-      <section class="cv-scholarships" id="cv-scholarships" data-cv-stop tabindex="-1" aria-labelledby="cv-scholarships-title">
-        <h2 id="cv-scholarships-title">${t('奖学金','Scholarships')} <small>${t('2026 秋','Fall 2026')}</small></h2>
-        <ul>
-          <li><a href="https://viz-a-gogo.com/website_7e77c08d/winners/">${t('DreamWorks 校友奖','DreamWorks Aggie Vizzers in the Industry Award')}</a>
-            <a class="cv-scholarship-credit" href="https://pvfa.tamu.edu/news/2026/05/02/viz-a-gogo-33-celebrates-student-work-with-awards-and-scholarships/#:~:text=DreamWorks%20Alumni%20Award%3A%20Xuefan%20Liao">${t('学院获奖名单 · 廖雪帆','College announcement · Xuefan Liao')}</a></li>
-          <li>${t('可视化研究生项目小额资助','Visualization Graduate Program Mini-Grant')}</li>
-          <li>${t('表演、可视化与美术学院研究资助奖学金','PVFA Research Assistance Scholarship')}</li>
-        </ul>
-      </section>
-    </div><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
+    </section><section class="cv-work" id="cv-work" aria-labelledby="cv-work-title"><h2 id="cv-work-title">${t('项目经历','Selected work')}</h2>
       <div class="cv-filter" role="group" aria-label="${t('按方向筛选项目','Filter projects by discipline')}">${Object.entries(labels).map(([key,label])=>`<button type="button" data-cv-filter="${key}" aria-pressed="${cvFocus===key}">${label}</button>`).join('')}</div>
       ${groups.map(group=>`<section class="cv-project-group" data-cv-section="${group.id}" ${group.id==='film'?'id="cv-film" data-cv-stop tabindex="-1"':''}><h3>${group.label}</h3><div class="cv-entries">${group.items.map(({id,anchor,title,kind,role,intro,credit,awards,detail,links})=>`<details class="cv-entry" data-cv-id="${id}" data-cv-group="${group.id}" ${anchor?`id="${anchor}" data-cv-stop tabindex="-1"`:''} ${cvExpanded.has(id) || (anchor && routeURL.hash==='#'+anchor)?'open':''}>
         <summary><span class="cv-entry-kind">${kind}</span>${role?`<span class="cv-project-heading"><strong>${title}</strong><span class="cv-project-role">${role}</span></span>`:`<strong>${title}</strong>`}
