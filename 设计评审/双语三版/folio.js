@@ -400,18 +400,36 @@ function wireOceanTransect(section,canvas,redraw,pause){
   function pinColumn(e){hoverColumn=null;oceanProbe.column=columnAt(e);redraw()}
   for(const control of [overlay,probe]){
     const move=control===overlay?pickRow:pinColumn;
+    let tap=null,dragId=null;
+    const withinTap=e=>Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<=8;
     control.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0)return;
+      if(!e.isPrimary){tap=null;return}
+      if(e.button!==0)return;
+      // On the inline surface, wait for a tap to finish so native scrolling can win.
+      if(control===overlay&&e.pointerType==='touch'&&!overlay.closest('.viewer.expanded')){
+        tap=e;return;
+      }
+      dragId=e.pointerId;
       e.preventDefault();control.setPointerCapture(e.pointerId);if(control===probe)probe.focus({preventScroll:true});
       pause();hoverColumn=null;move(e);
     };
     control.onpointermove=e=>{
-      if(control.hasPointerCapture(e.pointerId)){move(e);return}
+      if(tap?.pointerId===e.pointerId&&!withinTap(e))tap=null;
+      if(dragId===e.pointerId){move(e);return}
       if(control===probe&&e.pointerType==='mouse'&&!e.buttons){
         const col=columnAt(e);if(hoverColumn!==col){hoverColumn=col;redraw()}
       }
     };
-    control.onlostpointercapture=()=>updateAddress();
+    control.onpointerup=e=>{
+      if(tap?.pointerId!==e.pointerId)return;
+      if(withinTap(e)){pause();hoverColumn=null;move(e);updateAddress()}
+      tap=null;
+    };
+    control.onpointercancel=e=>{if(tap?.pointerId===e.pointerId)tap=null};
+    control.onlostpointercapture=e=>{
+      if(tap?.pointerId===e.pointerId)tap=null;
+      if(dragId===e.pointerId){dragId=null;updateAddress()}
+    };
   }
   probe.onpointerleave=probe.onblur=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
   probe.onkeydown=()=>{if(hoverColumn!==null){hoverColumn=null;redraw()}};
@@ -419,7 +437,14 @@ function wireOceanTransect(section,canvas,redraw,pause){
   rowControl.oninput=()=>{oceanProbe.row=Number(rowControl.value)-1;hoverColumn=null;pause()};
   const shareArea=card?section.closest('.folio-ocean'):section;
   const share=shareArea.querySelector('[data-share-transect]');
-  return {draw,dispose:share?wireViewCopy(shareArea,share,'oceanscope-card',pause):()=>{}};
+  // Consume the full-screen drag so the next tap can immediately activate a control.
+  function consumeTouch(e){e.preventDefault()}
+  function setExpanded(on){
+    if(on)overlay.addEventListener('touchstart',consumeTouch,{passive:false});
+    else overlay.removeEventListener('touchstart',consumeTouch);
+  }
+  const stopSharing=share&&wireViewCopy(shareArea,share,'oceanscope-card',pause);
+  return {draw,setExpanded,dispose(){setExpanded(false);stopSharing?.()}};
 }
 
 function wireViewCopy(section,share,anchor,pause){
@@ -1104,7 +1129,7 @@ function folioWall(){
   const ocean='<article id="oceanscope-card" class="folio-card folio-large folio-ocean" data-project-tile="ocean" style="view-transition-name:project-ocean" data-section="tools">'+
     mast(t('浏览器工具','Browser tool')+' · '+development,'OceanScope v2')+
     intro(oceanProject,'OceanScope',t('我用它<mark>测量重建海面的高度差</mark>，以模拟水面为参考。','I built this tool to <mark>measure sea-surface height error</mark> against the original simulation.'))+
-    '<div class="ocean-card-modes">'+folioModes()+'</div><p class="card-try">'+t('点一处波峰，再沿剖线移动读数点。','Pick a crest, then slide along its height profile.')+'</p><div class="tool-workbench ocean-workbench">'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+'</div>'+
+    '<div class="ocean-card-modes">'+folioModes()+'</div><p class="card-try">'+t('点一处波峰选剖线，用「剖线行」滑块微调。','Tap a crest to select a transect. Use the Row slider to fine-tune its position.')+'</p><div class="tool-workbench ocean-workbench">'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+'</div>'+
     footer('<span class="ocean-card-source">'+(folioMeasured?t('平缓海况 · Best_1027 重建','Gentle sea · Best_1027 run'):t('公式生成的示意海浪 · 30 秒','Formula-driven waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools">'+

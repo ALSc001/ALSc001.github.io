@@ -437,7 +437,13 @@ function wireViewer(){
     play.onclick=()=>{inspected=null;setPlayback(!state.playing);if(transect)updateAddress()};
     root.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{state.layer=b.dataset.layer;root.querySelectorAll('[data-layer]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));draw();});
     const expand=root.querySelector('#expand');
-    expand.onclick=()=>{const on=wrap.classList.toggle('expanded');expand.setAttribute('aria-pressed',String(on));expand.setAttribute('aria-label',on?t('缩小画面','Collapse viewer'):t('放大画面','Expand viewer'));draw();};
+    expand.onclick=()=>{
+      const on=wrap.classList.toggle('expanded');
+      transect?.setExpanded(on);
+      expand.setAttribute('aria-pressed',String(on));
+      expand.setAttribute('aria-label',on?t('缩小画面','Collapse viewer'):t('放大画面','Expand viewer'));
+      draw();
+    };
   }
   function escape(e){if(e.key==='Escape'&&wrap?.classList.contains('expanded'))root.querySelector('#expand').click();}
   function visibility(){if(document.hidden&&state.playing)setPlayback(false);}
