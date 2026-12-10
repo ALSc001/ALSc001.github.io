@@ -1188,7 +1188,8 @@ function folioWall(){
   }
   // Keep each research question and its companion tool independently reachable.
   const card=id=>projectCard(entries.find(p=>p.id===id));
-  const small=card('gaussian')+entries.filter(p=>p.group==='fx').map(projectCard).join('');
+  const flight=siteBuild ? `<camera-flock data-section="all" data-assets="${archiveAsset('apple-commercial/rig/')}" aria-hidden="true"><canvas></canvas></camera-flock>` : '';
+  const small=card('gaussian')+flight+entries.filter(p=>p.group==='fx').map(projectCard).join('');
   const searchLink=siteBuild ? `<a class="folio-find-project" href="${routes('projects')}#directory-query">${t('查找项目','Find a project')} <span aria-hidden="true">↗</span></a>` : '';
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2></header><div class="folio-work-tools"><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+

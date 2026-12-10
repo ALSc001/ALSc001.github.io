@@ -13,7 +13,7 @@ function hinge(object, worldAxis) {
   const q = new THREE.Quaternion();
   return degrees => object.quaternion.copy(rest).multiply(q.setFromAxisAngle(local,rad(degrees)));
 }
-function releaseModel(model) {
+export function releaseModel(model) {
   const mats=new Set(), textures=new Set();
   model.traverse(o => {
     if (o.geometry) o.geometry.dispose();
