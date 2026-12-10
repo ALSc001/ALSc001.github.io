@@ -55,11 +55,11 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   // shadow. A coarse map blurred wide keeps the shadow soft, like light from an overcast window.
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
   const caster = new THREE.DirectionalLight(0xffffff, 0); caster.castShadow = true;
-  caster.shadow.mapSize.set(512, 512); caster.shadow.radius = 22; caster.shadow.blurSamples = 25; caster.shadow.bias = -0.001;
+  caster.shadow.mapSize.set(256, 256); caster.shadow.radius = 36; caster.shadow.blurSamples = 32; caster.shadow.bias = -0.001;
   Object.assign(caster.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 20 });
   scene.add(caster, caster.target);
   const catcher = opacity => { const m = new THREE.Mesh(undefined, new THREE.ShadowMaterial({ color: 0x1a1a24, opacity, depthWrite: false })); m.receiveShadow = true; scene.add(m); return m; };
-  const ground = catcher(0.16), wall = catcher(0.08);
+  const ground = catcher(0.14), wall = catcher(0.07);
   const depth = FLOOR_FRONT - WALL_Z, rise = -WALL_Z * Math.sin(FLOOR_TILT);   // the floor's back edge sits this far above the rule
   ground.geometry = new THREE.PlaneGeometry(1, depth).translate(0, depth / 2 - FLOOR_FRONT, 0);
   ground.rotation.x = -Math.PI / 2 + FLOOR_TILT;
