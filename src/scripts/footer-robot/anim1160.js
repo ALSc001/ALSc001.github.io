@@ -10,6 +10,9 @@ import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, smooth = x => (x = clamp(x, 0, 1), x * x * (3 - 2 * x));
 const Y = V(0, 1, 0);
+const Z = V(0, 0, 1);
+const beat = (t, in0, in1, out0, out1) => smooth((t - in0) / (in1 - in0)) - smooth((t - out0) / (out1 - out0));
+const GREETING_SECONDS = 2.2;
 const rotY = (v, a) => v.clone().applyAxisAngle(Y, a);
 const arc0 = (a, b) => new THREE.Quaternion().setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
 const dirOf = (theta, pitch) => V(Math.sin(theta) * Math.cos(pitch), Math.sin(pitch), Math.cos(theta) * Math.cos(pitch));
@@ -286,12 +289,13 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
   // ---- state ----
   const S = { yaw: new Spring(1.0, 9), v: new Spring(0, 14), twist: new Spring(0, 30), crouch: new Spring(0.01 * K, 18), lift: new Spring(1, 14), kneel: new Spring(0, 12),
-    shift: new Spring(0, 10), roll: new Spring(0, 24), lhW: new Spring(0, 30), hy: new Spring(0, 40), hp: new Spring(0, 40),
+    shift: new Spring(0, 10), roll: new Spring(0, 24), lhW: new Spring(0, 30), hy: new Spring(0, 40), hp: new Spring(0, 40), hr: new Spring(0, 110),
     squat: new Spring(0, 9), reach: new Spring(0, 16), hitch: new Spring(0, 30), lean: new Spring(0, 20),
     G: new Spring3(POSE.low.G, 20), D: new Spring3(POSE.low.D, 22) };
   let bx = 0, bz = 0, dirSign = 1, phase = 0, walking = false, step = 0, stepT0 = 0, salute = -10, lastT = null;
   let kc = null, lastHipC = null, wasWalking = false;   // kc: the captured kneel playing (stage, start time, where it started)
   let firstStep = null, supportShift = 0;
+  let greetingAfterLanding = false;
   let feet = null, cardSel = null, jump = null, cardTurn = 0, lastSettled = true, sneakFor = null, sneakGoal = 0, stanceYaw = null, lastDy = 0, turn = null, lastYaw = null;
   const lastMuzzleL = muzzle0.clone();
   let beamLength = 0, beamVelocity = 0, beamFade = 0;
@@ -369,8 +373,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     if (!feet) placeFeet();
 
     // ---- what to do now ----
-    const saluting = t - salute < 2.2, locking = !saluting && env.lockTarget;
-    const pose = { kneelClip: null, rifle: 'low', rw: 1, target: null, facing: null, yawBand: null, crouch: 0.01, kneel: false, squat: false, shift: 0, roll: 0, lh: null, headY: null, headP: null,
+    const jumping = jump?.ts != null;
+    if (greetingAfterLanding && !jumping) { greetingAfterLanding = false; salute = t; }
+    const saluting = t - salute < GREETING_SECONDS, locking = !jumping && !saluting && env.lockTarget;
+    const pose = { kneelClip: null, rifle: 'low', rw: 1, target: null, facing: null, yawBand: null, crouch: 0.01, kneel: false, squat: false, shift: 0, roll: 0, lh: null, headY: null, headP: null, headR: 0,
       walk: false, sneak: false, feet: null, reach: null, hitch: 0, lean: 0 };
     const POSE0 = { ...pose };
     const cards = env.cards || [];
@@ -378,8 +384,12 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     api.touch = null;
     let label, J = null;
     if (saluting) {
-      label = 'salute'; const q = (t - salute) / 2.2;
-      pose.rifle = q < 0.8 ? 'present' : 'low'; pose.facing = 0.2 * dirSign; pose.headY = 0; pose.headP = q > 0.25 && q < 0.6 ? 0.22 : 0;
+      label = 'salute'; const elapsed = t - salute;
+      pose.rifle = elapsed < 0.8 * GREETING_SECONDS ? 'present' : 'low'; pose.facing = 0.2 * dirSign;
+      // Notice the visitor, briefly meet their eyes, then give them one deliberate nod.
+      const notice = beat(elapsed, 0, 0.13, 0.49, 0.67);
+      pose.headR = 0.15 * dirSign * notice;
+      pose.headP = -0.17 * notice + 0.39 * beat(elapsed, 0.52, 0.77, 0.97, 1.29);
     } else if (locking) {
       label = 'lock'; pose.rifle = 'aim'; pose.target = env.lockTarget.clone(); pose.crouch = 0.03;
     } else for (let pass = 0; pass < LOOP.length; pass++) {
@@ -413,11 +423,17 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       } else {
         const p = clamp((t - stepT0) / st.dur, 0, 1), io = smooth(clamp(Math.min(p / 0.15, (1 - p) / 0.15), 0, 1));
         if (st.kind === 'guard') {
-          // weight shifts from foot to foot, a look around, and once a hitch of the rifle back into the hands
+          // The feet and shoulders are already carrying on when something makes the scout look twice.
           const lookIn = smooth((p - 0.12) / 0.13) - smooth((p - 0.52) / 0.13);
           const lookBack = smooth((p - 0.64) / 0.12) - smooth((p - 0.90) / 0.10);
+          const age = t - stepT0;
+          const firstLook = beat(age, 0.12, 0.46, 1.10, 1.49);
+          const turnAway = beat(age, 1.12, 1.49, 1.81, 2.12);
+          const secondLook = beat(age, 1.82, 2.09, 2.68, 3.21);
           pose.facing = 0.75 * dirSign;
-          pose.headY = dirSign * (-0.46 * lookIn + 0.24 * lookBack); pose.headP = 0.05;
+          pose.headY = dirSign * (-0.47 * firstLook + 0.29 * turnAway - 0.54 * secondLook);
+          pose.headP = 0.05 - 0.16 * secondLook;
+          pose.headR = 0.25 * dirSign * beat(age, 2.05, 2.36, 2.79, 3.29);
           pose.shift = dirSign * (-0.65 * lookIn + 0.35 * lookBack);
           pose.hitch = p > 0.62 && p < 0.7 ? 1 : 0;
         } else if (st.kind === 'scan') {
@@ -923,15 +939,20 @@ export function createPatrol({ root, robot, height = 1.95 }) {
 
     // ---- head: looks at the target, else where the action says (head leads: fast spring) ----
     let hy = pose.headY ?? 0, hp = pose.headP ?? 0;
+    // Aim the face toward the camera as the body catches up with the greeting.
+    if (saluting) hy = -(yaw + S.twist.x) * (1 - smooth((t - salute - 1.58) / 0.55));
     if (pose.walk) hy += 0.75 * (pose.facing - yaw);
     if (pose.target) {
       const hd = robot.worldToLocal(pose.target.clone()).sub(toRobot(B.Head_M));
       hy = Math.atan2(hd.x, hd.z) - S.twist.x; hp = Math.atan2(-hd.y, Math.hypot(hd.x, hd.z)) * 0.7;
     }
-    S.hy.to = clamp(hy, -0.55, 0.55); S.hp.to = clamp(hp, -0.4, 0.5); S.hy.step(dt); S.hp.step(dt);
+    S.hy.to = clamp(hy, -0.55, 0.55); S.hp.to = clamp(hp, -0.4, 0.5); S.hr.to = pose.headR;
+    S.hy.step(dt); S.hp.step(dt); S.hr.step(dt);
     // the head is held level whatever the body does (stabilised, like a camera): heading = chest twist + look
     const headQ = new THREE.Quaternion().setFromAxisAngle(Y, S.twist.x + S.hy.x)
-      .multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), S.hp.x)).multiply(headLevelQ);
+      .multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), S.hp.x));
+    if (Math.abs(S.hr.x) > 0.00001) headQ.multiply(_q.setFromAxisAngle(Z, S.hr.x));
+    headQ.multiply(headLevelQ);
     const cur = wq(B.Head_M), need = headQ.clone().multiply(cur.clone().invert());
     rotW(B.Neck_M, new THREE.Quaternion().slerp(need, 0.45));
     setW(B.Head_M, headQ);
@@ -975,9 +996,14 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     return frame(simT, dt, env);
   };
   api.at = (t, dt, env) => { curT = t; return frame(t, dt, env); };
-  api.salute = () => { salute = curT; };   // starts now, on the loop's clock
-  api.goto = (i, t, at = 0) => { turn = null; lastYaw = null; firstStep = null; supportShift = 0; wasWalking = false; step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; kc = null; };
-  api.reset = () => { turn = null; lastYaw = null; firstStep = null; supportShift = 0; wasWalking = false; bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; kc = null; };
+  api.salute = () => {
+    if (curT - salute < GREETING_SECONDS) return;
+    // Finish the crouch, flight and landing as one movement. One greeting is enough for a burst of taps.
+    if (jump?.ts != null) greetingAfterLanding = true;
+    else salute = curT;
+  };
+  api.goto = (i, t, at = 0) => { greetingAfterLanding = false; turn = null; lastYaw = null; firstStep = null; supportShift = 0; wasWalking = false; step = i; stepT0 = t; bx = at; bz = 0; feet = null; jump = null; cardSel = null; kc = null; };
+  api.reset = () => { greetingAfterLanding = false; turn = null; lastYaw = null; firstStep = null; supportShift = 0; wasWalking = false; bx = 0; bz = 0; step = 0; stepT0 = 0; phase = 0; feet = null; jump = null; cardSel = null; kc = null; };
   // reach check for the carry poses: hand distance / arm length, right and left (over 1 = the hand cannot reach)
   api.reach = () => Object.fromEntries(Object.entries(POSE).map(([k, p]) => {
     const T = Y.clone().lerp(V(0, 0, 1), smooth(clamp((Math.abs(p.D.y) - 0.6) / 0.35, 0, 1))); T.addScaledVector(p.D, -T.dot(p.D)).normalize();

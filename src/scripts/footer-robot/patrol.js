@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { addFur } from '../home-robot/fur.js';
 import { createPatrol } from './anim1160.js';
+import { onPatrolTap } from './tap.js';
 
 const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
@@ -56,7 +57,7 @@ function lookUp(m) {
   m.needsUpdate = true;
 }
 
-export function mountPatrol(strip, canvas, { glb, small = false, capture = false, onReady, onLabel, onError } = {}) {
+export function mountPatrol(strip, canvas, { glb, small = false, capture = false, onModelReady, onReady, onLabel, onError } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
   // The mostly transparent canvas extends over the contact section. Bound its framebuffer, independently
   // of the high-resolution movie capture; MSAA still covers moving edges.
@@ -182,6 +183,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
         curl: 1.0, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.5, lumps: 22, lumpDepth: 0.55, lumpShade: 0.55 });
     }
     strip._patrol = P;   // for checks in the browser console
+    onModelReady?.();
     strip.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
   }, undefined, err => { if (!disposed) { console.warn('patrol robot', err); onError?.(); } });
 
@@ -197,8 +199,8 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
     ]),
     ['Wrist_R', null, .075],
   ];
-  const onDown = e => {
-    if (!P || !enabled) return;
+  const stopTap = onPatrolTap(strip, e => {
+    if (!P || !enabled || !renderedRobot) return;
     invalidate(); layout();
     ray.setFromCamera(new THREE.Vector2((e.clientX - left) / W * 2 - 1, -((e.clientY - top + upPx) / (H + upPx)) * 2 + 1), cam);
     for (const [a, b, radius] of pickSegments) {
@@ -207,8 +209,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
       if (b) P.bones[b].getWorldPosition(pickB); else pickB.copy(P.muzzle);
       if (ray.ray.distanceSqToSegment(pickA, pickB) <= radius * radius) { P.salute(); break; }
     }
-  };
-  strip.addEventListener('pointerdown', onDown);
+  });
 
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; invalidate(); syncLoop(); }, { rootMargin: '80px' }); io.observe(canvas);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -319,7 +320,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
       window.removeEventListener('scroll', invalidate, true); window.removeEventListener('resize', invalidate);
       document.fonts?.removeEventListener('loadingdone', invalidate);
       document.removeEventListener('visibilitychange', syncLoop);
-      strip.removeEventListener('pointerdown', onDown);
+      stopTap();
       lockedEl?.classList.remove('is-locked'); clearTimeout(touchTimer); touched?.classList.remove('is-robot-touched');
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
       blob.dispose(); environmentMap.dispose(); pmrem.dispose(); renderer.dispose();
