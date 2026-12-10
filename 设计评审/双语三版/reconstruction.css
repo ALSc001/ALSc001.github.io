@@ -453,3 +453,6 @@
 .v06-more{margin:12px 0;border-block:1px solid var(--edge)}.v06-more summary{cursor:pointer;min-height:44px;padding:10px 0}.v06-more .solver-wave{margin-bottom:12px}
 .v06-doc{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:760px){.v06-lab{grid-template-columns:minmax(0,1fr);gap:4px}.v06-read{padding:8px 0;border-left:0;border-top:1px solid var(--edge)}.v06-read dl{display:grid;grid-template-columns:1fr 1fr;gap:12px}.v06-process{grid-template-columns:1fr;gap:8px;margin:14px 0}.v06-process strong{display:inline;margin-right:.6em}}
+/* IDs and internal names live here so the prose above can stay in plain language */
+.paper-tech{margin:22px 0 0;border-block:1px solid var(--edge)}.paper-tech summary{cursor:pointer;min-height:44px;padding:11px 0;color:var(--blue)}
+.paper-tech ul{margin:0 0 16px;padding-left:1.1em;line-height:1.6;color:var(--muted)}.paper-tech li+li{margin-top:6px}
