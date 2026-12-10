@@ -1,39 +1,52 @@
 import { test, expect } from '@playwright/test';
 
 for (const lang of ['en','zh']) {
-  test(`the tracked robot opens its gripper rig in place in ${lang}`, async ({page,isMobile})=>{
+  test(`the portrait opens three rig chapters in place in ${lang}`, async ({page,isMobile})=>{
     await page.goto((lang==='zh'?'/index.html':'/en.html')+'?lang='+lang+'#fx-shot2');
     await page.locator('#fx-shot2 .f1160-project').click();
-    const study=page.locator('.character-study'), pin=study.locator('.gripper-pin');
-    const toggle=study.locator('.gripper-toggle'), player=study.locator('#gripper-player'), video=player.locator('video');
-    const trigger=isMobile?toggle:pin;
-    await trigger.scrollIntoViewIfNeeded();
-    const frame=study.locator('.character-frame'),height=(await frame.boundingBox()).height;
-    await expect(player).toBeHidden();
+    const study=page.locator('.character-study'),frame=study.locator('.character-frame');
+    const player=study.locator('.character-rig-player'),video=player.locator('video'),back=player.locator('[data-rig-back]');
+    const pins=study.locator('.rig-pin'),chapters=study.locator('.rig-chapter');
+    await expect(pins).toHaveCount(3);
+    await frame.scrollIntoViewIfNeeded();
+    const height=(await frame.boundingBox()).height;
     expect(await video.getAttribute('src')).toBeNull();
-    if(isMobile)await trigger.tap();else await trigger.press('Enter');
-    await expect(player).toBeInViewport();
-    await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime>130&&v.currentTime<140)).toBe(true);
-    await video.evaluate(v=>v.pause());
-    await video.focus();await page.keyboard.press('ArrowRight');
-    await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(134);
-    const time=await video.evaluate(v=>v.currentTime);
-    await page.locator('[data-language]').click();
-    await expect(player.getByRole('heading')).toHaveText(lang==='en'?'机械臂与夹爪':'Arm and gripper');
-    await expect.poll(()=>video.evaluate(v=>v.readyState>=2&&v.paused&&v.currentTime)).toBeCloseTo(time,1);
-    expect(Math.abs((await frame.boundingBox()).height-height)).toBeLessThan(2);
-    if(isMobile)await toggle.tap();else await toggle.press('Escape');
-    await expect(player).toBeHidden();
-    await expect(trigger).toBeFocused();
-    await expect(pin).toBeInViewport();
-    await expect(study.locator('.character-portrait')).toBeVisible();
-    // Reopening starts at the chapter, even after a seek and language change.
-    await toggle.click();
-    await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime>=130&&v.currentTime<134)).toBe(true);
-    await page.locator('[data-language]').click();
-    await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime>130)).toBe(true);
-    await toggle.click();
-    expect(await video.evaluate(v=>v.paused)).toBe(true);
+    for(const [i,time] of [130,325,365].entries()){
+      const trigger=(isMobile?chapters:pins).nth(i);
+      if(isMobile)await trigger.tap();else await trigger.press('Enter');
+      await expect(player).toBeInViewport();
+      await expect.poll(()=>video.evaluate((v,t)=>!v.paused&&v.currentTime>=t&&v.currentTime<t+8,time)).toBe(true);
+      await expect(chapters.nth(i)).toHaveAttribute('aria-expanded','true');
+      if(i===1){
+        await video.evaluate(v=>v.pause());
+        await video.focus();await page.keyboard.press('ArrowRight');
+        await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(329);
+        const position=await video.evaluate(v=>v.currentTime);
+        await page.locator('[data-language]').click();
+        await expect(player.getByRole('heading')).toHaveText(lang==='en'?'前舱盖':'Front hatch');
+        await expect.poll(()=>video.evaluate(v=>v.readyState>=2&&v.paused&&v.currentTime)).toBeCloseTo(position,1);
+      }
+      if(i===2){
+        await page.locator('[data-language]').click();
+        await expect(player.getByRole('heading')).toHaveText(lang==='en'?'Head movement':'头部转动');
+        await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime>=365)).toBe(true);
+      }
+      expect(Math.abs((await frame.boundingBox()).height-height)).toBeLessThan(2);
+      if(isMobile&&i===0){
+        // A visitor can close the study with only its top edge in view.
+        await back.evaluate(b=>window.scrollBy({top:b.getBoundingClientRect().bottom-innerHeight+12,behavior:'instant'}));
+      }
+      if(isMobile)await back.tap();else await back.press('Escape');
+      await expect(player).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await expect(pins.nth(i)).toBeInViewport();
+      expect(await video.evaluate(v=>v.paused)).toBe(true);
+    }
+    await pins.nth(2).click();
+    await chapters.first().click();
+    await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime>=130&&v.currentTime<138)).toBe(true);
+    await back.click();
+    await expect(chapters.first()).toBeFocused();
   });
 }
 
