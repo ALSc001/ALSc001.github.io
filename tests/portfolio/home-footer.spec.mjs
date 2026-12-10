@@ -7,7 +7,7 @@ import { createPatrol } from '../../src/scripts/footer-robot/anim1160.js';
 
 test('approaching the footer starts the 3D download before the strip is visible', async ({page, isMobile}) => {
   const models = [];
-  await page.route('**/robots/f1160*.glb', route => {
+  await page.route(/\/robots\/f1160-live(?:-mobile)?\.glb(?:\?.*)?$/, route => {
     models.push(new URL(route.request().url()).pathname);
     return route.abort();
   });
@@ -61,6 +61,10 @@ async function loadPatrol(isMobile) {
   const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
   const triangles = doc.meshes.flatMap(m => m.primitives).reduce((sum, p) => sum + doc.accessors[p.indices].count / 3, 0);
   expect(triangles).toBeLessThan(isMobile ? 350000 : 400000);
+  // Keep the improved leg contours and baked shading within the original live model budget (+5%).
+  expect(bytes.length).toBeLessThan((isMobile ? 5_679_756 : 8_232_168) * 1.05);
+  expect(doc.materials.length).toBeLessThanOrEqual(8);
+  expect(doc.images.length).toBeLessThanOrEqual(34);
   expect(doc.scenes[doc.scene ?? 0].extras.patrolBounds).toHaveLength(6);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register(() => ({ name: 'test-material', loadMaterial: async () => new MeshBasicMaterial() }));

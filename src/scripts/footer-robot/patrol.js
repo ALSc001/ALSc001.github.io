@@ -143,7 +143,8 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
   const dot = new THREE.Mesh(new THREE.CircleGeometry(0.06, 24), new THREE.MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0, depthTest: false }));
   // a touched card: a ring spreads from the fingertips and the card's lower edge lights up
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.075, 40), new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, opacity: 0, depthTest: false }));
-  let ringT = -9, touched = null, touchTimer = 0;
+  // The first frame can arrive at t=0. Only a real card touch should start the 700 ms ripple.
+  let ringT = -Infinity, touched = null, touchTimer = 0;
   scene.add(beam, dot, ring);
   const robot = new THREE.Group(); scene.add(robot);
   let P = null, disposed = false, visible = true, enabled = true, label = '';
