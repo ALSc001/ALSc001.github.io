@@ -55,7 +55,7 @@ for (const lang of ['en', 'zh']) {
     await expect(roles).toHaveText(lang === 'en'
       ? ['VFX Artist', 'Master’s Student in Visualization']
       : ['VFX 艺术家', '可视化硕士研究生']);
-    const homeControls = page.locator('.artist-identities a, .artist-actions > a, .artist-actions summary, .home-routes a, .scroll-cue');
+    const homeControls = page.locator('.artist-identities a, .artist-actions > a, .artist-actions summary, .home-routes a');
     for (const control of await homeControls.all()) {
       expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }

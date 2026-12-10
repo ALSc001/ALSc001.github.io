@@ -6,7 +6,7 @@ const clips=[
 ];
 
 for(const lang of ['en','zh']){
-  test(`KIA frame studies and the original cut match in ${lang}`,async({page,context,isMobile})=>{
+  test(`Kia frame studies and the original cut match in ${lang}`,async({page,context,isMobile})=>{
     test.setTimeout(60000);
     const press=button=>isMobile?button.tap():button.click();
     await page.goto('/projects/kia.html?lang='+lang+'&cut=city#kia-shots',{waitUntil:'domcontentloaded'});

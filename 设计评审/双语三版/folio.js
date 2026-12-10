@@ -56,7 +56,7 @@ function folioFooter(){
           </section>
         </div>
       </div>
-      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}</nav></div>
+      <div class="home-footer-end"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} <span aria-hidden="true">↗</span></a></nav></div>
     </footer>`;
   }
   return `<footer class="folio-colophon"><span>ALSc001</span><nav aria-label="${footerLabel}">${projectIndex}<a href="${routes('cv')}">CV</a></nav></footer>`;
@@ -71,9 +71,9 @@ function folioHero(){
     (siteBuild?document.getElementById('home-entries-'+lang).innerHTML:
     '<div class="artist-actions"><span class="artist-status"><i aria-hidden="true"></i>'+t('两项研究进行中','Two studies in progress')+'</span>'+
     '<a href="'+routes('cv')+'">'+t('看履历','View CV')+' →</a>'+
-    '<a class="selected-work-link" href="#selected-work"><span>'+t('精选作品','Selected work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
+    '<a class="selected-work-link" href="#selected-work"><span>'+t('影视与商业作品','VFX & commercial work')+'</span> <i aria-hidden="true">↓</i></a></div>'+
     '')+
-    '<a class="scroll-cue" href="#work">'+t('向下浏览','Scroll')+' <span aria-hidden="true">↓</span></a></section>';
+    '</section>';
 }
 
 function archiveCard(){
@@ -81,18 +81,16 @@ function archiveCard(){
   return `<section id="archive" class="archive-card" data-section="fx" tabindex="-1" aria-labelledby="archive-heading">
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
-    <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
-      <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav>
-    <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
-    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div></div></div>
-    <div id="archive-view" hidden></div>
-    <h2 id="selected-work" tabindex="-1">${t('精选作品','Selected work')}</h2>
+    <h2 id="archive-heading">${t('演示片','Demo reels')}${inkDot}</h2>
+      <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支演示片','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav>
+    </div></div>
+    <h2 id="selected-work" tabindex="-1">${t('影视与商业作品','VFX & commercial work')}</h2>
     <div class="archive-grid">${archiveProjects().map(archiveTile).join('')}<a class="archive-more" href="${routes('projects')}"><span class="artist-role">${t('更多作品','More work')}</span><b>${t('项目目录','Project index')} <span aria-hidden="true">→</span></b><span class="archive-more-note">${t('包括《潮·跃》《追光：东京之路》在内的全部项目，可以按技能查找。','Every project, including Aim High and Chasing the Light, searchable by skill.')}</span></a></div></section>`;
 }
 
 function archiveProjects(){
   return [
-    {id:'f1160',title:'F1160',shot:'f1160-shot2',wipeLeft:0,kind:t('毕业短片 · SHOT2','Graduation film · SHOT2'),
+    {id:'f1160',title:'F1160',shot:'f1160-shot2',wipeLeft:0,kind:t('毕业短片 · 镜头 2','Graduation film · Shot 2'),
       cues:[{frame:13,label:t('双机同框','Both robots'),image:'fx/f1160-shot2-frame13.webp'}],
       note:t('这是我 2022 年毕业短片里的雪地追逐镜头。两台机器人同框时，可以看到我画在金属外壳上的磨损和划痕。','This shot comes from the chase in my 2022 graduation film. When the two robots share the frame, you can see the wear and scratches I painted on their metal shells.'),
       views:[{name:t('成片','Final'),image:'fx/f1160-shot2-frame51.webp',crop:'upper',query:'&shot=f1160-shot2&pass=final'},
@@ -109,13 +107,13 @@ function archiveProjects(){
       note:t('2023 年，我在 The Mill VFX 团队参与了 OnePlus Pad 广告。我负责机身刻字和笔尖倒影这两个特写的灯光、动画与合成。','I worked on the 2023 OnePlus Pad film with the VFX team at The Mill. I lit, animated and composited two close-ups of the engraved lettering and the stylus reflection.'),
       views:[{name:t('机身刻字','Engraving'),image:'oneplus-pad/clip-1.webp',query:'&padClip=1'},
         {name:t('笔尖倒影','Stylus reflection'),image:'oneplus-pad/clip-2.webp',query:'&padClip=2'}]},
-    {id:'kia',title:'KIA',kind:t('汽车广告','Automotive campaign'),
+    {id:'kia',title:'Kia',kind:t('汽车广告','Automotive campaign'),
       note:t('2022 至 2023 年在 The Mill 工作期间，我参与了起亚汽车广告的城市篇和森林篇。这两段镜头的贴图、灯光、动画和特效合成由我负责。','During my time at The Mill in 2022–2023, I worked on the city and forest films for Kia. I handled texturing, lighting, animation and FX compositing for the two shots featured here.'),
       views:[{name:t('城市篇','City'),image:'kia/city.webp',query:'&cut=city'},
         {name:t('森林篇','Forest'),image:'kia/forest.webp',query:'&cut=forest'}]},
-    {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('个人作品集 · 2022–2025','Showreel · 2022–2025'),
-      note:t('这支作品集收录了我为动画剧集和产品广告做的动态图形，包括《凸变英雄X》的片名动画，以及我在 The Mill 参与的 OnePlus 广告镜头。','This reel brings together my motion design for animation and advertising, including title animation for To Be Hero X and product shots I worked on at The Mill for OnePlus.'),
-      views:[{name:'Motion Showreel',image:'motion-graphics/showreel.webp'}]},
+    {id:'motion',title:t('动态图形','Motion Graphics'),kind:t('演示片 · 2022–2025','Demo reel · 2022–2025'),
+      note:t('这支演示片收录了我为动画剧集和产品广告做的动态图形，包括《凸变英雄X》的片名动画，以及我在 The Mill 参与的 OnePlus 广告镜头。','This reel brings together my motion design for animation and advertising, including title animation for To Be Hero X and product shots I worked on at The Mill for OnePlus.'),
+      views:[{name:'Motion Graphics Demo Reel',image:'motion-graphics/showreel.webp'}]},
     {id:'apple',title:t('Apple 广告复现','Recreating an Apple commercial'),kind:t('Unreal · 广告复现','Unreal · commercial recreation'),breakdown:'#apple-process',
       note:t('2025 年，我在 Unreal 里复现了一支 Apple 广告。我重建了街景，还为镜头里的监控摄像头建模，在 Maya 里做了能让摄像头转动的绑定。','I recreated an Apple commercial in Unreal in 2025. I rebuilt the street scene, modeled the surveillance cameras and rigged them in Maya so they could turn.'),
       views:[{name:t('成片','Film'),image:'apple-commercial/poster.webp',anchor:'#full-film'},
@@ -166,7 +164,7 @@ function archiveTile(project){
   if(project.wipeLeft!==undefined){
     preview=archiveWipe(project,fxShots().find(s=>s.id===project.shot));
   }else if(id==='motion'){
-    preview=`<div class="archive-screen"><a data-fixed-view href="${href}" aria-label="${t('观看动态图形作品集，1 分 20 秒','Watch the Motion Showreel, 1 minute 20 seconds')}"><img loading="lazy" src="${archiveAsset(image.image)}" alt=""><span class="archive-reel-duration" aria-hidden="true">▶  1:20</span></a></div>`;
+    preview=`<div class="archive-screen"><a data-fixed-view href="${href}" aria-label="${t('观看动态图形演示片，1 分 20 秒','Watch the Motion Graphics Demo Reel, 1 minute 20 seconds')}"><img loading="lazy" src="${archiveAsset(image.image)}" alt=""><span class="archive-reel-duration" aria-hidden="true">▶  1:20</span></a></div>`;
   }else{
     preview=`<div class="archive-screen"${id==='apple'&&selected===1?' hidden':''}><a data-fixed-view ${entry} tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>${id==='apple'?appleRigDemo(selected!==1):''}
       <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}"><span>${v.name}</span></button>`).join('')}</div>`;
@@ -174,7 +172,7 @@ function archiveTile(project){
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
     <header><p class="artist-role">${kind}</p><h3><a ${id==='procedural'?`data-fixed-shot href="${routes(id)}"`:`data-fixed-view ${entry}`}>${title}</a></h3></header>
     <div class="archive-body">${preview}<p class="archive-note" id="archive-note-${id}">${note}</p>
-    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看作品集','Watch showreel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='f1160'?f1160CutLabel():id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):t('看全片','Full film')} →</a></div></div></article>`;
+    <div class="archive-links"><a class="archive-open" data-fixed-view href="${project.breakdown?routes(id)+project.breakdown:href}">${id==='motion'?t('观看演示片','Watch demo reel'):t('看拆解','Breakdown')} <span aria-hidden="true">→</span></a><a class="archive-film-link" data-archive-film href="${filmHref}">${id==='motion'?t('浏览作品','Browse clips'):id==='f1160'?f1160CutLabel():id==='rbd'?t('成片与制作拆解 · 1:02','Full shot & breakdown · 1:02'):id==='procedural'?t('看成片','Final render'):t('看全片','Full film')} <span aria-hidden="true">→</span></a></div></div></article>`;
 }
 
 function wireArchiveWipe(tile,project){
@@ -628,7 +626,7 @@ function oceanCase(){
     '<h1 translate="no">OceanScope</h1><p>'+lead+'</p><p>'+t('OceanScope 是我为海洋重建与预测研究开发的浏览器分析工具。我们从同步的多视角图像研究动态海面，并尝试用较早时刻的观测预测后续变化。Houdini 模拟给出参考几何。我把参考水面和模型输出对齐到同一帧、同一坐标，在工具中量出波峰的高度差，再保存测点，让其他人也能复查。','I built OceanScope to evaluate model outputs in our ocean reconstruction and forecasting research. We investigate how to recover a moving sea surface from synchronized camera views and predict its later shape. A Houdini simulation supplies reference geometry. OceanScope compares the reference and model output at the same frame and coordinates, measures how far a crest is off, and saves the probe so another reviewer can reproduce the comparison.')+'</p><div class="case-path-links"><a class="case-next" href="'+actualDemo()+'">'+t('启动 OceanScope','Launch OceanScope')+' ↗</a><a href="'+routes('research',edition,'reconstruction')+'">'+t('关联研究','Related study')+' →</a><a href="'+oceanRepo+'/issues">'+t('提交反馈','Send feedback')+' ↗</a></div></header>'+
     (typeof oceanResearchFigures==='undefined'?'':'<section id="ocean-observations" class="ocean-research-figures"><h2>'+t('从观测到误差','From observation to error')+'</h2><div>'+oceanResearchFigures.map(f=>'<figure><img src="'+archiveAsset('oceanscope-guide/'+f.img+'.webp')+'" alt="'+t(...f.title)+'"><figcaption><h3>'+t(...f.title)+'</h3><p>'+t(...f.text)+'</p></figcaption></figure>').join('')+'</div></section>')+
     chapterPlayer('ocean-workflow',t('OceanScope 工具演示 · 1:34','OceanScope tool demo · 1:34'),oceanFilmPath(),
-      typeof oceanCaseSteps==='undefined'?[[0,'Gentle · F1049',lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
+      typeof oceanCaseSteps==='undefined'?[[0,t('平缓海况 · 第 1049 帧','Gentle sea · frame 1049'),lead]]:oceanCaseSteps.map((s,i)=>[i===0?0:s.time,t(...s.name),t(...s.finding)]),'oceanscope-guide/start.webp')+
     (siteBuild?'<section id="ocean-flow" class="ocean-steps-entry"><h2>'+t('波峰测量流程','Crest measurement workflow')+'</h2><ocean-case-flow lang="'+lang+'" data-media="'+archiveAsset('oceanscope-guide/')+'"><a href="'+siteAsset('oceanscope-review/'+lang+'.html')+'#step-0">'+t('打开逐步图解','Open the illustrated walkthrough')+' →</a></ocean-case-flow></section>':'');
   if(!siteBuild)return content;
   return toolLayout([
@@ -687,7 +685,7 @@ function wireP05Card(card){
     positionP05Maps(images,i,p05Pair.difference);
     slider.value=i;slider.setAttribute('aria-valuetext',t('第 '+number+' 帧','Frame '+number));
     trace.style.setProperty('--cursor',100*i/95+'%');
-    find('output').textContent=t('帧 ','F ')+number;
+    find('output').textContent=t('帧 ','Frame ')+number;
     find('[data-replay-score]').textContent=(inverseSpectrum[state.candidate][i]/100).toFixed(2)+'%';
   }
   function show(){
@@ -956,14 +954,14 @@ function vfxArtistRoutes(){
     <header class="case-head"><h1>VFX Artist${inkDot}</h1></header>
     <nav class="vfx-routes" aria-label="${t('VFX 作品路线','VFX portfolio paths')}">
       ${route(cgReelURL(),'data-fixed-view','CG Generalist',
-        cover('fx/f1160-shot2-frame13.webp','F1160 · SHOT2','F1160 · SHOT2',true)+cover('kia/city.webp','KIA · 城市篇','KIA · City'),
-        t('先看 2 分 24 秒的 CG Demo Reel，再看 OnePlus Pad 和 KIA 的广告镜头。','Start with the 2:24 CG Demo Reel, then see my shots for OnePlus Pad and KIA.'))}
+        cover('fx/f1160-shot2-frame13.webp','F1160 · 镜头 2','F1160 · Shot 2',true)+cover('kia/city.webp','起亚 · 城市篇','Kia · City'),
+        t('先看 2 分 24 秒的 CG 综合演示片，再看 OnePlus Pad 和起亚的广告镜头。','Start with the 2:24 CG Generalist Demo Reel, then see my shots for OnePlus Pad and Kia.'))}
       ${route(shot2BreakdownURL(),'data-fixed-shot','FX Artist',
         cover('fx/explosion-passes.webp','Explosion · 爆炸','Explosion · Pyro')+cover('fx/free-guy-rbd-cover.webp','失控玩家 · 破墙','Free Guy · RBD'),
-        t('从 F1160 的 SHOT2 拆解进入，可在镜头列表中选择爆炸或破墙。','Start with the F1160 SHOT2 breakdown, then choose Explosion or Free Guy from the shot list.'))}
+        t('从 F1160 的镜头 2 拆解进入，可在镜头列表中选择爆炸或破墙。','Start with the F1160 Shot 2 breakdown, then choose Explosion or Free Guy from the shot list.'))}
       ${route(routes('motion')+'#motion-reel','class="vfx-motion-entry" data-fixed-view','Motion Graphics',
         cover('motion-graphics/oneplus-buds2.webp','OnePlus Buds2','OnePlus Buds2')+cover('motion-graphics/to-be-hero-x-title.webp','凸变英雄X · 片名','To Be Hero X · Titles'),
-        t('先看 1 分 20 秒的 Motion Showreel，再往下看二维片名和三维产品动效。','Start with the 1:20 Motion Showreel, then explore 2D titles and 3D product motion.'))}
+        t('先看 1 分 20 秒的动态图形演示片，再往下看二维片名和三维产品动效。','Start with the 1:20 Motion Graphics Demo Reel, then explore 2D titles and 3D product motion.'))}
     </nav>`;
 }
 
@@ -1057,8 +1055,8 @@ function motionGraphics(){
     <header class="case-head"><h1>${t('动态图形','Motion Graphics')}${inkDot}</h1>
       <p>${t('从《凸变英雄X》的动态字标，到手机与耳机广告的产品镜头，这是我在二维动画与三维动态设计中的作品。','From animated lettering for To Be Hero X to product shots for phones and earbuds, these are selections from my work in 2D and 3D motion design.')}</p></header>
     <figure class="full-film" id="motion-reel">
-      <figcaption><strong>${t('动态图形作品集','Motion Showreel')} · 1:20</strong><a href="https://vimeo.com/1137571589" target="_blank" rel="noopener">Vimeo ↗</a></figcaption>
-      <iframe title="${t('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} · 2022–2025" src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+      <figcaption><strong>${t('动态图形演示片','Motion Graphics Demo Reel')} · 1:20</strong><a href="https://vimeo.com/1137571589" target="_blank" rel="noopener">Vimeo ↗</a></figcaption>
+      <iframe title="${t('Scout Liao 的动态图形演示片','Motion Graphics Demo Reel by Scout Liao')} · 2022–2025" src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
     </figure>
     <nav class="motion-index" aria-label="${t('本页作品','On this page')}">
       <a href="#motion-2d"><img alt="" src="${archiveAsset('motion-graphics/type-a.webp')}"><span><strong>${t('2D 动态设计','2D Motion Graphics')}</strong><small>${t('片名、字体与背景','Titles, type and backgrounds')}</small></span><b aria-hidden="true">↓</b></a>
@@ -1095,8 +1093,8 @@ function folioDetail(){
   }
   if(page==='projects'){
     all.push({label:t('商业动态图形','Commercial motion design'),title:'OnePlus Pad',href:routes('commercial'),summary:t('两段产品广告镜头的灯光、动画与合成。','Lighting, animation and compositing on two product shots.')});
-    all.push({label:t('动态图形','Motion design'),title:'Motion Graphics',href:routes('motion'),summary:t('个人 Showreel 与《凸变英雄X》片名动画。','The motion graphics showreel and title animation for To Be Hero X.')});
-    all.push({label:t('商业广告','Commercial'),title:'KIA',href:routes('kia'),summary:t('城市与森林两段汽车广告镜头的贴图、灯光、动画与特效合成。','Texturing, lighting, animation and FX compositing for the City and Forest excerpts.')});
+    all.push({label:t('动态图形','Motion design'),title:'Motion Graphics',href:routes('motion'),summary:t('动态图形演示片与《凸变英雄X》片名动画。','The Motion Graphics Demo Reel and title animation for To Be Hero X.')});
+    all.push({label:t('商业广告','Commercial'),title:'Kia',href:routes('kia'),summary:t('城市与森林两段汽车广告镜头的贴图、灯光、动画与特效合成。','Texturing, lighting, animation and FX compositing for the City and Forest excerpts.')});
     all.push({label:t('程序化建模','Procedural modeling'),title:'Sci-Fi Gun',href:routes('procedural'),summary:t('逐帧对照 Houdini HDA 参数与模型外观。','Scrub the Houdini HDA demonstration to compare its controls and the resulting model.')});
     return back+'<header class="case-head"><h1>'+names().projects+inkDot+'</h1></header><div class="folio-index">'+all.map(p=>
       '<article><p class="folio-kind">'+p.label+'</p><h2><a href="'+p.href+'">'+p.title+'</a></h2><p>'+p.summary+'</p></article>').join('')+'</div>';
@@ -1137,12 +1135,12 @@ function folioWall(){
     footer('<span class="ocean-card-source">'+(folioMeasured?t('平缓海况 · 重建结果','Gentle sea · reconstruction'):t('公式生成的示意海浪 · 30 秒','Formula-driven waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
   const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools">'+
-    mast(entries[1].label+' · '+development,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
+    mast(entries[1].label+' · '+development,siteBuild?t('插件页','Plug-in page'):t('候选回放','Candidate replays'))+
     intro(plugin,'Fluid Parameter Lab',t('我用这个插件<mark>把推算出的参数放回 Houdini 验证</mark>，看能否重现参考海浪和牛奶的运动。','I built this plug-in to <mark>test inferred settings in Houdini</mark> against reference waves and milk pours.'))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument"><p class="card-try">'+t('选一组候选，沿误差曲线逐帧查看。','Choose a candidate and scrub the error curve.')+'</p>'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',
       siteBuild?'<a class="folio-link" data-fixed-view href="'+entries[1].href+'#panel-demo">'+t('面板演示 · 3:00','Panel demo · 3:00')+' →</a>':open(entries[1].href,t('进入插件','Open the lab')))+'</article>';
-  const recordsById={reel:t('SHOT2 镜头拆解','SHOT2 breakdown'),reconstruction:t('平缓海况样例','Gentle sea sample'),inverse:t('五组候选','Five candidates')};
+  const recordsById={reel:t('镜头 2 拆解','Shot 2 breakdown'),reconstruction:t('平缓海况样例','Gentle sea sample'),inverse:t('五组候选','Five candidates')};
   const captions={reel:t('我为 2022 年中国传媒大学毕业短片《F1160》制作了这场雪地追逐。两台机器人的建模、绑定、动画和渲染都由我完成，正式版还在打磨。','I made this chase across the snow for F1160, my 2022 graduation film at Communication University of China. I modeled, rigged, animated and rendered both robots. The final cut is still in production.')};
   const projectCard=p=>{
     if(p.id==='inverse'){
@@ -1167,7 +1165,7 @@ function folioWall(){
     if(p.id==='reconstruction'){
       const heading=studyIntro(p,p.title,
         t('读研期间，我和导师、团队一起研究如何从多个视角<mark>重建海面并预测波形</mark>。','In my graduate research, my advisor, our team and I use multiple views to <mark>reconstruct the sea surface and forecast its motion</mark>.'),
-        t('我生成训练数据、协助训练模型，并开发了评估重建误差的 OceanScope。','I generated the training data, helped train the models and built OceanScope to measure reconstruction error.'));
+        t('我生成训练数据、协助训练模型，并开发了评估重建误差的 OceanScope。','I generate the training data, help train the models and built OceanScope to measure reconstruction error.'));
       return '<article id="reconstruction-card" class="folio-card folio-small" data-project-tile="reconstruction" data-section="research">'+
         mast(p.label,recordsById[p.id],p)+heading+reconstructionEvidence()+
         '<div class="paper-card-foot">'+reconstructionEvidenceNotes()+footer((page==='home'?'<a class="folio-link" href="'+entries[0].href+'">'+t('OceanScope 工具','OceanScope tool')+' →</a>':'')+'<a class="folio-link" data-fixed-view href="'+p.href+'#parameter-comparison">'+t('比较五组海浪','Compare five wave settings')+' →</a>',open(p.href,t('看研究','Open study')))+'</div></article>';
@@ -1186,7 +1184,7 @@ function folioWall(){
     return '<header class="research-tools-intro"><a class="back-wall" href="'+routes('home')+'">← '+t('返回首页','Back to home')+'</a><h1>'+names().researchTools+inkDot+'</h1></header>'+
       section('ongoing-studies',t('在研论文','Studies in progress'),research.filter(p=>p.id!=='gaussian').map(projectCard).join(''))+
       section('research-instruments',t('研究工具','Research tools'),ocean+tool)+
-      section('team-experiment',t('团队实验','Team experiment'),projectCard(research.find(p=>p.id==='gaussian')));
+      section('team-experiment',t('合作项目','Collaboration'),projectCard(research.find(p=>p.id==='gaussian')));
   }
   // Keep each research question and its companion tool independently reachable.
   const card=id=>projectCard(entries.find(p=>p.id===id));

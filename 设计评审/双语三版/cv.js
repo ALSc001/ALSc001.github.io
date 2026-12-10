@@ -25,17 +25,17 @@ function cvDemoURL(id){
 function cvReels(){
   const demos=cvDemoLibrary(), artists=[
     ['FX Demo Reel','1:52',routes('fx')+'#fx-reel'],
-    ['CG Demo Reel','2:24',cgReelURL()],
-    ['Motion Showreel','1:20',routes('motion')+'#motion-reel']
+    ['CG Generalist Demo Reel','2:24',cgReelURL()],
+    ['Motion Graphics Demo Reel','1:20',routes('motion')+'#motion-reel']
   ];
   const link=(title,meta,href,id='')=>`<a data-fixed-view ${id?'data-cv-demo="'+id+'" aria-controls="cv-player"':''} href="${href}"><span>${title}</span><small>${meta}</small></a>`;
-  return `<section class="cv-reels" id="cv-reels" aria-label="${t('演示与作品集','Demos and reels')}">
+  return `<section class="cv-reels" id="cv-reels" aria-label="${t('工具演示与演示片','Demos and reels')}">
     <div class="cv-reel-row"><h2>${t('工具演示','Tool demos')}</h2><div>${demos.slice(0,2).map(d=>link(d.title,d.duration,cvDemoURL(d.id),d.id)).join('')}</div></div>
     <div class="cv-reel-row cv-studies" id="cv-research" data-cv-stop tabindex="-1"><h2>${t('当前研究','Current research')}</h2><div>
       <div class="cv-study-links">${demos.slice(2).map(d=>`<a data-fixed-view data-cv-study="${d.id}" href="${routes('research',edition,d.id)}">${d.title}</a>`).join('')}</div>
       ${link(t('观看研究合集','Watch the research reel'),t('三章 · 0:26','3 chapters · 0:26'),cvDemoURL('reconstruction'),'reconstruction')}
     </div></div>
-    <div class="cv-reel-row"><h2>${t('艺术家作品集','Artist reels')}</h2><div>${artists.map(([name,duration,url])=>link(name,duration,url)).join('')}</div></div>
+    <div class="cv-reel-row"><h2>${t('艺术演示片','Artist reels')}</h2><div>${artists.map(([name,duration,url])=>link(name,duration,url)).join('')}</div></div>
     <section id="cv-player" class="cv-player" aria-labelledby="cv-now-playing" tabindex="-1" hidden>
       <header><h3 id="cv-now-playing"></h3><button type="button" data-cv-close>${t('收起播放器','Close player')} ×</button></header>
       <video controls playsinline preload="metadata" aria-labelledby="cv-now-playing"></video>
@@ -105,7 +105,7 @@ function cvPage(){
     {id:'research',label:t('图形学研究','Graphics research'),items:[
       {
         id:'reconstruction',title:t('海洋重建与预测','Ocean reconstruction and forecasting'),kind:'Texas A&amp;M',
-        credit:t('我为团队生成多视角海洋训练数据，协助训练模型，并<mark>开发 OceanScope</mark>，检查重建出的水面和模拟真值差多少。','I generate multiview ocean training data, help train the model and <mark>built OceanScope</mark> to check how far reconstructed surfaces are from the simulated reference.'),
+        credit:t('我为团队生成多视角海洋训练数据，协助训练模型，并<mark>开发 OceanScope</mark>，检查重建出的水面和模拟真值差多少。','I generate multiview ocean training data, help train the models and <mark>built OceanScope</mark> to check how far reconstructed surfaces are from the simulated reference.'),
         detail:t('在同一帧对照模拟水面检查波峰位置，再比较提前半秒和一秒的预测。','Inspect crest positions against the simulated surface, then compare forecasts made half a second and one second ahead.'),
         links:[[t('研究页面','Study'),routes('research',edition,'reconstruction')],['OceanScope',routes('ocean')],[t('研究片段','Reel chapter'),cvDemoURL('reconstruction')]]
       },
@@ -152,15 +152,15 @@ function cvPage(){
       },
       {
         id:'campaigns',title:t('电子产品、汽车与游戏广告','Electronics, automotive and game campaigns'),kind:'The Mill',
-        role:t('动态图形设计师','Motion Designer'),
+        role:t('动态图形设计师','Motion Graphic Designer'),
         intro:t('在 The Mill，我参与的客户项目还包括 OPPO、华为和巴黎欧莱雅。','My client work at The Mill also included projects for OPPO, Huawei and L’Oréal Paris.'),
-        credit:t('OnePlus Pad 两段镜头的灯光、动画与合成。KIA 镜头的贴图、灯光、动画与特效合成。《原神》预告片镜头的灯光与渲染。','Lighting, animation and compositing on two OnePlus Pad shots. Texturing, lighting, animation and FX compositing on KIA shots. Lighting and rendering on a Genshin Impact trailer.'),
-        links:[['OnePlus Pad',routes('commercial')],['KIA',routes('kia')]]
+        credit:t('OnePlus Pad 两段镜头的灯光、动画与合成。Kia 镜头的贴图、灯光、动画与特效合成。《原神》预告片镜头的灯光与渲染。','Lighting, animation and compositing on two OnePlus Pad shots. Texturing, lighting, animation and FX compositing on Kia shots. Lighting and rendering on a Genshin Impact trailer.'),
+        links:[['OnePlus Pad',routes('commercial')],['Kia',routes('kia')]]
       }
     ]}
   ];
   const skills=[
-    [t('特效制作','FX production'),t('Houdini / VEX、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini / VEX, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
+    [t('特效制作','FX production'),t('Houdini、刚体破碎、爆炸、程序化建模与 Unreal Engine。','Houdini, rigid-body destruction, explosions, procedural modeling and Unreal Engine.')],
     [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')],
     [t('编程','Programming'),t('Python、PyTorch、Houdini VEX','Python, PyTorch, Houdini VEX')]
   ];
@@ -183,15 +183,15 @@ function cvPage(){
   ];
   const millCredits=[
     [t('电子产品','Electronics'),`<a data-fixed-view data-astro-reload href="${routes('commercial')}#pad-shots">OnePlus Pad</a>${t(' 的两段镜头由我负责灯光、动画与合成。我也为 OnePlus Buds2 广告制作模拟、动画、灯光与渲染。',' — lighting, animation and compositing on two shots. Simulation, animation, lighting and rendering for OnePlus Buds2.')}`],
-    [t('汽车','Automotive'),`<a data-fixed-view data-astro-reload href="${routes('kia')}#kia-shots">KIA</a>${t(' 城市篇与森林篇中，我负责部分镜头的贴图、灯光、动画与特效合成。',' — texturing, lighting, animation and FX compositing on selected City and Forest shots.')}`],
+    [t('汽车','Automotive'),`<a data-fixed-view data-astro-reload href="${routes('kia')}#kia-shots">Kia</a>${t(' 城市篇与森林篇中，我负责部分镜头的贴图、灯光、动画与特效合成。',' — texturing, lighting, animation and FX compositing on selected City and Forest shots.')}`],
     [t('游戏','Games'),t('为《原神》预告片中的镜头制作灯光与渲染。','Lit and rendered shots for a Genshin Impact trailer.')],
     [t('美妆','Beauty'),t('为巴黎欧莱雅广告制作模拟、动画、灯光与渲染。','Created simulations, animation, lighting and renders for L’Oréal Paris.')]
   ];
   const experience=[
-    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),'2025.08–',t('在研究部（Division of Research）的科研传播团队工作。','Research Communications team, Division of Research.')],
+    [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('科研传播研究生助理','Graduate Assistant'),t('','Research Communications'),t('2025.08–至今','Aug 2025–present'),t('在研究部（Division of Research）的科研传播团队工作。','Research Communications team, Division of Research.')],
     [t('腾讯','Tencent'),t('多媒体设计实习生','Multimedia Design Intern'),'',t('2026 夏','Summer 2026'),t('我为腾讯互动娱乐事业群（IEG）的 AI 平台探索设计方案，并制作视觉设计素材。','At Tencent Games (IEG), I explored design directions for an AI platform and created visual assets for it.')],
-    ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('VFX 团队 · 上海','VFX Team · Shanghai'),'2022.08–2023.08',millCredits],
-    [t('新华社','Xinhua News Agency'),t('后期制作实习生','Post-production intern'),t('北京','Beijing'),'2021.07–2021.08',
+    ['The Mill',t('动态图形设计师','Motion Graphic Designer'),t('VFX 团队 · 上海','VFX Team · Shanghai'),t('2022.08–2023.08','Aug 2022–Aug 2023'),millCredits],
+    [t('新华社','Xinhua News Agency'),t('后期制作实习生','Post-production intern'),t('北京','Beijing'),t('2021.07–2021.08','Jul–Aug 2021'),
       t('在体育部制作动画、海报及后期内容，参与东京奥运纪录片《追光：东京之路》。','Created animation, posters and post-production materials for the sports desk and contributed to the documentary Chasing the Light: Tokyo 2021.')]
   ];
   const labels={all:t('全部','All'),research:t('研究','Research'),film:t('影视与商业','Film &amp; commercial')};
@@ -224,7 +224,7 @@ function cvPage(){
         <h2 id="cv-scholarships-title">${t('奖学金','Scholarships')} <small>${t('2026 秋','Fall 2026')}</small></h2>
         <ul>
           <li><a href="https://pvfa.tamu.edu/news/2026/05/02/viz-a-gogo-33-celebrates-student-work-with-awards-and-scholarships/#:~:text=DreamWorks%20Alumni%20Award%3A%20Xuefan%20Liao">${t('DreamWorks 校友奖','DreamWorks Aggie Vizzers in the Industry Award')}</a>
-            <a class="cv-scholarship-event" href="https://viz-a-gogo.com/website_7e77c08d/winners/">${t('Viz-a-GoGo 活动获奖名单','Viz-a-GoGo winners list')}</a></li>
+            <a class="cv-scholarship-event" href="https://viz-a-gogo.com/website_7e77c08d/winners/">Viz-a-GoGo 33 ↗</a></li>
           <li>${t('可视化研究生项目小额资助','Visualization Graduate Program Mini-Grant')}</li>
           <li>${t('表演、可视化与美术学院研究资助奖学金','PVFA Research Assistance Scholarship')}</li>
         </ul>

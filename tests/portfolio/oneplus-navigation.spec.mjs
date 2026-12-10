@@ -42,7 +42,7 @@ for(const lang of ['en','zh']){
     await jump('pad-credits');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await open(credits.locator('.case-next'));
-    await expect(page.locator('.kia-case h1')).toHaveText('KIA');
+    await expect(page.locator('.kia-case h1')).toHaveText('Kia');
     await page.goBack();
     await expect(credits).toBeInViewport();
     await open(credits.locator('a[href*="cv"]'));

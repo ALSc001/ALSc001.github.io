@@ -25,7 +25,7 @@ test('Fluid card switches experiments in place and restores a shared replay', as
   await sweep.locator('[data-sweep-param="1"]').click();
   await sweep.locator('[data-sweep-run="2"]').click();
   await sweep.locator('[data-sweep-view="pair"]').click();
-  await expect(sweep.locator('[data-sweep-readout]')).toContainText('U 6');
+  await expect(sweep.locator('[data-sweep-readout]')).toContainText(/(风速|Wind speed) 6/);
 
   await card.locator('[data-fluid-mode="replay"]').click();
   await expect(sweep).toBeHidden();
@@ -48,7 +48,7 @@ test('Fluid card switches experiments in place and restores a shared replay', as
   await expect(card.locator('[data-fluid-mode="replay"]')).toHaveText('Compare replays');
   await card.locator('[data-fluid-mode="sweep"]').click();
   await expect(sweep.locator('[data-sweep-view="pair"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(sweep.locator('[data-sweep-readout]')).toContainText('U 6');
+  await expect(sweep.locator('[data-sweep-readout]')).toContainText(/(风速|Wind speed) 6/);
   await sweep.locator('[data-sweep-all]').click();
   await expect(page).toHaveURL(/parameter-lab-ocean\.html.*#ocean-data/);
   await expect(page.locator('[data-sweep-level]')).toHaveValue('3');

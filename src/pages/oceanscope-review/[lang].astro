@@ -60,7 +60,7 @@ const title = tr('OceanScope · 海面分析工具','OceanScope · Surface analy
     <video controls playsinline preload="metadata" poster={media+'start.webp'} width="1920" height="1080" aria-label={tr('OceanScope 工具演示','OceanScope tool demonstration')} src={media+tr('tool-demo-zh.mp4','tool-demo.mp4')}></video>
   </section>
   <section id="walkthrough" aria-labelledby="case-title">
-    <div class="section-heading"><h2 id="case-title">{tr('跟做一次波峰测量','Measure a crest')}</h2><span class="mono">Gentle · F1049</span></div>
+    <div class="section-heading"><h2 id="case-title">{tr('跟做一次波峰测量','Measure a crest')}</h2><span class="mono">{tr('平缓海况 · 第 1049 帧','Gentle sea · frame 1049')}</span></div>
     <p class="section-copy">{tr('从第 0 步开始，或直接点选一个节点。每一步都有原始案例画面，可以定位到对应录屏，也可以进入实际工具操作。','Start at step 0 or choose a node. Each step includes the recorded case, its moment in the demo and a link into the tool.')}</p>
     <div class="guide">
       <nav class="nodes" aria-label={tr('案例节点','Case steps')}>{steps.map((s,i)=><button type="button" data-step={i} aria-current={i===0?'step':undefined}><b>{String(i).padStart(2,'0')}</b><span>{t(s.name)}</span></button>)}</nav>

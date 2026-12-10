@@ -106,7 +106,7 @@ for (const lang of ['en','zh']) {
     await expect(aim.locator('.cv-awards')).toContainText(lang==='zh'?'米兰':'Milan');
     await expect(page.locator('[data-cv-section="film"] summary .cv-project-role')).toHaveText(lang==='zh'
       ? ['视觉特效指导','后期制作','动画制作','开屏动画制作','动态图形设计师']
-      : ['Visual Effects Supervisor','Post-production','Animation','Opening Animation','Motion Designer']);
+      : ['Visual Effects Supervisor','Post-production','Animation','Opening Animation','Motion Graphic Designer']);
     await page.locator('[data-cv-filter="research"]').click();
     await expect(aim).toBeHidden();
     await expect(sections.first().locator('details')).toHaveCount(3);

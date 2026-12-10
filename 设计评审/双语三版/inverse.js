@@ -10,7 +10,7 @@ function inverseCard(){
   return `<section class="wave-card-lab" data-tile-interactive aria-label="${t('海浪反演实验','Wave inversion experiment')}">
     <div class="wave-runs" role="group" aria-label="${t('选择候选参数 · 频谱误差越低越接近参考','Choose a candidate · lower spectral error is closer to the reference')}">
       <p class="card-try">${t('选一组候选看回放。下方是 96 帧平均频谱误差，越低越接近参考。','Pick a candidate to replay. A lower 96-frame mean spectral error is closer to the reference.')}</p>
-      ${records.map((r,n)=>`<button type="button" data-wave-run="${n}"><strong>C${n+1}</strong><span>${r[3].toFixed(2)}%</span></button>`).join('')}
+      ${records.map((r,n)=>`<button type="button" data-wave-run="${n}"><strong>${t('候选 ','Run ')}${n+1}</strong><span>${r[3].toFixed(2)}%</span></button>`).join('')}
     </div>
     <div class="wave-maps">${map(0,t('参考水面','Reference surface'))}${map(1,'')}</div>
     <div class="wave-layer"><span data-wave-scale></span><button type="button" data-wave-delta>${t('显示高度差','Show height difference')}</button></div>
@@ -30,7 +30,7 @@ function wireInverseCard(card){
   const ceiling=Math.max(...inverseSpectrum.flat());
   let timer=null;
   function frame(){
-    const i=inverseCardState.index,number=1097+2*i,stamp=t('帧 ','F ')+number;
+    const i=inverseCardState.index,number=1097+2*i,stamp=t('帧 ','Frame ')+number;
     positionP05Maps(images,i,inverseCardState.difference);
     slider.value=i;slider.setAttribute('aria-valuetext',t('第 '+number+' 帧','Frame '+number));
     trace.style.setProperty('--cursor',(100*i/95)+'%');
@@ -41,7 +41,7 @@ function wireInverseCard(card){
     const n=miniState.inverse,diff=inverseCardState.difference;
     runs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
     loadP05Plane(images[0],'reference');loadP05Plane(images[1],'candidate-'+(n+1));
-    find('[data-wave-label="1"]').textContent='C'+(n+1)+' · '+(diff?t('候选 − 参考','candidate − reference'):t('候选水面','candidate surface'));
+    find('[data-wave-label="1"]').textContent=t('候选 ','Run ')+(n+1)+' · '+(diff?t('候选 − 参考','candidate − reference'):t('候选水面','candidate surface'));
     find('[data-wave-scale]').textContent=diff?t('参考 ±0.30 / 高度差 ±0.10','Reference ±0.30 / difference ±0.10'):t('水面高度 ±0.30','Surface height ±0.30');
     delta.setAttribute('aria-pressed',String(diff));
     const points=inverseSpectrum[n].map((v,i)=>(100*i/95).toFixed(2)+','+(30-28*v/ceiling).toFixed(2)).join(' ');

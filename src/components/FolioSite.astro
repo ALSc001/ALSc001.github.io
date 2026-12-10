@@ -26,7 +26,7 @@ const suffix=en?'.html':'-zh.html';
 const cvPath=base+sharePaths.cv+suffix;
 const homeSelection = ['f1160','rbd','procedural','commercial','kia','motion','apple','edge'];
 const project = projects.find(p => p.page===page && (!study || p.study===study));
-const title = localizedCopy?.title ?? (entryShot?tr('F1160 · SHOT2 镜头拆解','F1160 · SHOT2 breakdown'):project?.title || (page==='projects' ? '项目目录' : tr('Scout Liao · 作品与研究','Scout Liao · FX & graphics research')));
+const title = localizedCopy?.title ?? (entryShot?tr('F1160 · 镜头 2 拆解','F1160 · Shot 2 breakdown'):project?.title || (page==='projects' ? '项目目录' : tr('Scout Liao · 作品与研究','Scout Liao · FX & graphics research')));
 const description = localizedCopy?.description ?? (entryShot?tr('Scout Liao 独立完成的毕业短片。逐帧切换成片和白模，观察机器人抬头时的轮廓与金属反光。','A solo graduation film by Scout Liao. Scrub the robot shot and compare final and clay passes on the same frame.'):en&&page==='ocean'?'Explore sampled ocean surfaces with Scout Liao. Compare reference and reconstruction along the same transect.':project?.description || tr('Scout Liao（ALSc001）的 FX 作品、动态图形、Houdini 工具与图形学研究。','Interactive FX breakdowns, Houdini tools and ocean graphics research by Scout Liao.'));
 const card=share?.cover ?? (cgReel?'cg-reel':entryShot?'shot2':page==='home'?'home':page==='ocean'?'ocean':'');
 const imageAlt=localizedCopy?.imageAlt ?? title;
@@ -108,8 +108,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
           <p><EntryText zh="我以前在 The Mill 做广告视效，现在在德州农工大学读可视化硕士。" en="I worked on commercials at The Mill. Now I’m studying visualization at Texas A&M University." /></p>
           <p><EntryText zh="我用 Houdini 为团队生成多机位海浪数据。用我开发的 OceanScope 点一个浪尖，就能看到重建的海面比模拟水面高了多少或低了多少。" en="I generate multiview wave simulations in Houdini for our research team. In OceanScope, a tool I built, you can pick a crest and see how far the reconstruction sits above or below the simulated surface." /></p>
         </div>
-        <HomeEntryControls {base} {edition} contact="mailto:scoutalchemist001@gmail.com" />
-        <a class="scroll-cue" href="#work"><EntryText zh="向下浏览 ↓" en="Scroll ↓" /></a></section> : page==='projects' ? <ProjectDirectory base={base} edition={edition} /> : <><h1>{page==='vfx'?'VFX Artist':title}</h1><p>{description}</p></>}
+        <HomeEntryControls {base} {edition} contact="mailto:scoutalchemist001@gmail.com" /></section> : page==='projects' ? <ProjectDirectory base={base} edition={edition} /> : <><h1>{page==='vfx'?'VFX Artist':title}</h1><p>{description}</p></>}
         {page==='tools' && <nav aria-label={tr('选择实验','Choose a lab')}>
           <a href={base+sharePaths.labOcean+suffix}>{tr('海洋','Ocean')} →</a>
           <a href={base+sharePaths.labMilk+suffix}>{tr('牛奶','Milk')} →</a>
@@ -122,14 +121,14 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
           </video>
         </section>}
         {page==='vfx' && <nav class="application-paths" aria-label={tr('VFX 作品路线','VFX portfolio paths')}>
-          <a href={base+'projects/cg-demo-reel.html?lang='+edition+'#cg-reel'}><strong>CG Generalist</strong><span>CG Demo Reel →</span></a>
-          <a href={base+'projects/shot2-'+edition+'.html?lang='+edition+'&shot=f1160-shot2&pass=final&shotFrame=51#breakdown'}><strong>FX Artist</strong><span>F1160 · SHOT2 →</span></a>
-          <a href={base+sharePaths.motion+suffix+'#motion-reel'}><strong>Motion Graphics</strong><span>{tr('观看作品集','Watch showreel')} · 1:20 →</span></a>
+          <a href={base+'projects/cg-demo-reel.html?lang='+edition+'#cg-reel'}><strong>CG Generalist</strong><span>CG Generalist Demo Reel →</span></a>
+          <a href={base+'projects/shot2-'+edition+'.html?lang='+edition+'&shot=f1160-shot2&pass=final&shotFrame=51#breakdown'}><strong>FX Artist</strong><span>F1160 · {tr('镜头 2','Shot 2')} →</span></a>
+          <a href={base+sharePaths.motion+suffix+'#motion-reel'}><strong>Motion Graphics</strong><span>{tr('观看演示片','Watch demo reel')} · 1:20 →</span></a>
         </nav>}
         {page==='motion' && <section class="reel-case">
           <noscript><figure class="full-film" id="motion-reel">
-            <figcaption><strong>{tr('动态图形作品集','Motion Showreel')} · 1:20</strong><a href="https://vimeo.com/1137571589">Vimeo ↗</a></figcaption>
-            <iframe title={tr('Scout Liao 的动态图形作品集','Motion Showreel by Scout Liao')} src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+            <figcaption><strong>{tr('动态图形演示片','Motion Graphics Demo Reel')} · 1:20</strong><a href="https://vimeo.com/1137571589">Vimeo ↗</a></figcaption>
+            <iframe title={tr('Scout Liao 的动态图形演示片','Motion Graphics Demo Reel by Scout Liao')} src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
           </figure></noscript>
           <nav aria-label={tr('本页作品','On this page')}><a href="#motion-2d">{tr('2D 动态设计','2D Motion Graphics')}</a> · <a href="#motion-3d">{tr('3D 动态设计','3D Motion Graphics')}</a></nav>
           <noscript>{(['flat','product'] as const).map(group=><section id={group==='flat'?'motion-2d':'motion-3d'}>
@@ -172,7 +171,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
           {page!=='researchTools' && <a href={cvPath}>CV</a>}
         </nav>}
         {page==='home' && <section aria-labelledby="selected-work">
-          <h2 id="selected-work" tabindex="-1"><EntryText zh="精选作品" en="Selected work" /></h2>
+          <h2 id="selected-work" tabindex="-1"><EntryText zh="影视与商业作品" en="VFX &amp; commercial work" /></h2>
           <nav class="case-list" aria-labelledby="selected-work">
             {homeSelection.map(id => {
               const entry = projects.find(p => p.page===id)!;
