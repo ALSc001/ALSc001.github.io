@@ -8,6 +8,9 @@ for (const lang of ['en', 'zh']) {
     const filter=page.locator('[data-folio-filter="research"]');
     await open(filter);
     await expect(page.locator('.wall-filter-note')).toHaveText(lang==='en'?'2 studies in progress':'2 项在研');
+    // the wave study's own card lives on Research & tools; the home page carries it through the plug-in card
+    await expect(page.locator('#houdini-card')).toBeVisible();
+    await page.goto(lang==='en'?'/research-tools.html?lang=en':'/research-tools-zh.html?lang=zh');
     const card=page.locator('#inverse-card'), title=card.locator('h2 a');
     await open(card.locator('[data-wave-run="3"]'));
     await open(card.locator('[data-wave-delta]'));
@@ -15,15 +18,11 @@ for (const lang of ['en', 'zh']) {
     await open(card.locator('.folio-foot a').last());
     await expect(page.locator('body')).toHaveAttribute('data-study','inverse');
     await page.goBack({waitUntil:'domcontentloaded'});
-    await expect(title).toHaveClass(/wall-return-mark/);
-    await expect(title).toBeInViewport({ratio:1});
-    await expect(filter).toHaveAttribute('aria-pressed','true');
     await expect(card.locator('[data-wave-run="3"]')).toHaveAttribute('aria-pressed','true');
     await expect(card.locator('[data-wave-delta]')).toHaveAttribute('aria-pressed','true');
     await expect(card.locator('#wave-card-frame')).toHaveValue('21');
     await page.reload({waitUntil:'domcontentloaded'});
     await expect(card.locator('#wave-card-frame')).toHaveValue('21');
-    await expect(title).not.toHaveClass(/wall-return-mark/);
   });
 }
 

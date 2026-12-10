@@ -401,7 +401,7 @@ function reconstructionEvidence(){
     </div>
     <p class="card-try">${t('选一帧，在对照视图中把分隔线拖过波峰，比较同一处的起伏。','Pick a frame and drag the divider across a crest in either wipe view to compare its shape.')}</p>
     <figure class="paper-plate">
-      <figcaption><span>${t('平缓海况 · Best_1027 重建','Gentle sea · Best_1027 run')}</span><strong data-frame-label></strong></figcaption>
+      <figcaption><span>${t('平缓海况 · 重建结果','Gentle sea · reconstruction')}</span><strong data-frame-label></strong></figcaption>
       <div class="paper-map" style="view-transition-name:project-reconstruction" role="group" aria-label="${t('水面高度对照','Matched surface heights')}">
         <canvas data-main-map aria-hidden="true"></canvas><canvas data-reference-map aria-hidden="true"></canvas>
         <span class="paper-cross" aria-hidden="true"></span><i class="paper-point" aria-hidden="true"></i>

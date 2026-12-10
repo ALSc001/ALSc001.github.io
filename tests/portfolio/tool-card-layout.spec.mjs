@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 for (const lang of ['en', 'zh']) {
   test(`tool cards keep their footprint as visitors compare views in ${lang}`, async ({page, isMobile}) => {
-    await page.goto((lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh') + '#oceanscope-card');
+    await page.goto((lang === 'en' ? '/research-tools.html?lang=en' : '/research-tools-zh.html?lang=zh') + '#oceanscope-card');
     const ocean = page.locator('#oceanscope-card');
     const lab = page.locator('#houdini-card');
     await expect(ocean.locator('[data-layer="heightA"]')).toBeVisible();
