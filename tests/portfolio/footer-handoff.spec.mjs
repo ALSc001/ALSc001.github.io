@@ -6,15 +6,16 @@ test('a late footer model waits for interaction without interrupting the visible
   await page.route('**/_astro/patrol.*.js', route => route.fulfill({
     contentType: 'text/javascript',
     body: `export function mountPatrol(host, canvas, hooks) {
-      const probe = window.footerLoadProbe = { enabled: true, loaded: false, draws: 0 };
+      const probe = window.footerLoadProbe = { enabled: true, loaded: false, draws: 0, greetings: 0 };
       function present() {
         if (!probe.enabled || !probe.loaded || probe.draws) return;
         probe.draws++;
         host.classList.add('is-ready');
         hooks.onReady('guard');
       }
-      probe.finish = () => { probe.loaded = true; present(); };
-      return { setEnabled(value) { probe.enabled = value; present(); }, salute() {}, dispose() {} };
+      probe.finish = () => { probe.loaded = true; hooks.onModelReady(); present(); };
+      return { setEnabled(value) { probe.enabled = value; present(); },
+        salute() { probe.greetings++; hooks.onLabel('salute'); }, dispose() {} };
     }`,
   }));
   const entry = isMobile ? '/index.html?lang=zh' : '/en.html?lang=en';
@@ -31,11 +32,14 @@ test('a late footer model waits for interaction without interrupting the visible
   await host.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.footerLoadProbe?.enabled)).toBe(false);
   await expect(video).toBeVisible();
+  const greet = host.getByRole('button', { name: isMobile ? '和 F1160 打个招呼' : 'Say hi to F1160', includeHidden: true });
+  await expect(host.locator('.patrol-greet')).toBeHidden();
   const at = await video.evaluate(v => v.currentTime);
   await page.evaluate(() => window.footerLoadProbe.finish());
   await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(at + 0.25);
   expect(await page.evaluate(() => window.footerLoadProbe.draws)).toBe(0);
   await expect(host).not.toHaveClass(/is-ready/);
+  await expect(greet).toBeVisible();
 
   if (isMobile) {
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -48,4 +52,12 @@ test('a late footer model waits for interaction without interrupting the visible
   await expect(video).toBeHidden();
   await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
   expect(await page.evaluate(() => window.footerLoadProbe.draws)).toBe(1);
+  await greet.focus();
+  await greet.press(isMobile ? 'Space' : 'Enter');
+  await expect(host).toHaveAttribute('data-state', 'salute');
+  expect(await page.evaluate(() => window.footerLoadProbe.greetings)).toBe(1);
+  await expect(host.getByRole('status')).toHaveText(isMobile ? '点头回礼' : 'Nodding back');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(host.locator('.patrol-greet')).toBeHidden();
+  await expect(host.getByRole('status')).toHaveText('');
 });

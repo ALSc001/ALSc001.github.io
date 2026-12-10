@@ -1,8 +1,12 @@
+import {onPatrolTap} from './tap.js';
+
 export function mountFooterRobot(host: HTMLElement) {
   const video = host.querySelector('video')!;
   const track = video.querySelector('track')!;
   const canvas = host.querySelector('canvas')!;
-  const play = host.querySelector('button')!;
+  const play = host.querySelector<HTMLButtonElement>('.patrol-play')!;
+  const greet = host.querySelector<HTMLButtonElement>('.patrol-greet')!;
+  const reply = host.querySelector<HTMLElement>('.patrol-reply')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new AbortController();
   const {signal} = listeners;
@@ -67,6 +71,7 @@ export function mountFooterRobot(host: HTMLElement) {
     loadingLive = holdMovie = wantsInteraction = pendingSalute = false;
     stage?.dispose(); stage = undefined;
     host.classList.remove('is-ready');
+    greet.hidden = true; reply.textContent = '';
   }
   function fallback() { stopLive(); useMovie = true; updateLabel(); syncMovie(); }
   async function startLive() {
@@ -85,7 +90,14 @@ export function mountFooterRobot(host: HTMLElement) {
       const small = matchMedia('(max-width:900px), (pointer:coarse)').matches;
       stage = mountPatrol(host, canvas, {
         glb: small ? host.dataset.glbSmall : host.dataset.glb, small,
-        onLabel: (label: string) => { if (host.classList.contains('is-ready')) host.dataset.state = label; },
+        onModelReady: () => { if (request === generation) greet.hidden = false; },
+        onLabel: (label: string) => {
+          if (!host.classList.contains('is-ready')) return;
+          host.dataset.state = label;
+          // Only a reply to the visitor is announced. The patrol can change poses quietly.
+          if (label === 'salute') reply.textContent = host.querySelector<HTMLElement>('[data-state="salute"]')?.innerText.trim() || '';
+          else if (reply.textContent) reply.textContent = '';
+        },
         onReady: (label: string) => {
           loadingLive = false; host.dataset.state = label; syncMovie();
           if (pendingSalute) { pendingSalute = false; stage?.salute(); }
@@ -102,6 +114,11 @@ export function mountFooterRobot(host: HTMLElement) {
     // Give the ready model the next visible frame before resuming a paused video.
     useMovie = false; stage?.setEnabled(true);
   }
+  greet.addEventListener('click', () => {
+    if (greet.hidden || !stage || motion.matches) return;
+    if (host.classList.contains('is-ready')) stage.salute();
+    else { pendingSalute = true; releaseMovie(true); }
+  }, {signal});
   const viewport = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible && holdMovie) releaseMovie();
@@ -111,7 +128,7 @@ export function mountFooterRobot(host: HTMLElement) {
   // In the recorded frame, a tap on white space should keep playing the video as usual.
   // Sample only the patch under the finger, using the same contain/bottom fit as the video.
   let hitContext: CanvasRenderingContext2D | null | undefined;
-  host.addEventListener('pointerdown', event => {
+  const stopMovieTap = onPatrolTap(host, (event: PointerEvent) => {
     if (!holdMovie || event.button !== 0 || video.readyState < 2 || !video.videoWidth) return;
     const r = video.getBoundingClientRect();
     const scale = Math.min(r.width / video.videoWidth, r.height / video.videoHeight);
@@ -131,7 +148,7 @@ export function mountFooterRobot(host: HTMLElement) {
     for (let i = 0; i < pixels.length; i += 4) if (Math.max(pixels[i], pixels[i+1], pixels[i+2]) < 210) dark++;
     if (dark < 4) return;
     pendingSalute = true; releaseMovie(true);
-  }, {signal});
+  });
   function requestEmailInteraction(event: Event) {
     if (!loadingLive || !(event.target instanceof Element) || !event.target.closest('.home-footer-email')) return;
     wantsInteraction = true;
@@ -147,7 +164,7 @@ export function mountFooterRobot(host: HTMLElement) {
     syncMovie();
   }, {signal});
   return () => {
-    listeners.abort(); viewport.disconnect(); approach.disconnect(); watch.disconnect(); window.clearTimeout(movieTimer);
+    listeners.abort(); stopMovieTap(); viewport.disconnect(); approach.disconnect(); watch.disconnect(); window.clearTimeout(movieTimer);
     stopLive(); video.pause(); video.removeAttribute('src'); video.load();
   };
 }
