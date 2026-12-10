@@ -62,7 +62,7 @@ for (const [path, names] of [
 test('a slow pass switch keeps the previous pass moving until the new frame is ready', async ({page}) => {
   let release;
   const gate = new Promise(resolve => {release = resolve});
-  await page.route('**/robots/tan685-clay.mp4', async route => {await gate; await route.continue()});
+  await page.route(url => url.pathname.endsWith('/robots/tan685-clay.mp4'), async route => {await gate; await route.continue()});
   try {
     await page.goto('/en.html?lang=en', {waitUntil:'domcontentloaded'});
     const host = page.locator('.artist-intro .home-robot'), video = host.locator('video');
@@ -82,7 +82,7 @@ test('a slow pass switch keeps the previous pass moving until the new frame is r
 test('a slow first request keeps the HD still until playback, and buffering retains the decoded frame', async ({page}) => {
   let release;
   const gate = new Promise(resolve => {release = resolve});
-  await page.route('**/robots/tan685-color.mp4', async route => { await gate; await route.continue(); });
+  await page.route(url => url.pathname.endsWith('/robots/tan685-color.mp4'), async route => { await gate; await route.continue(); });
   try {
     await page.goto('/en.html?lang=en', {waitUntil:'domcontentloaded'});
     const host = page.locator('.artist-intro .home-robot');

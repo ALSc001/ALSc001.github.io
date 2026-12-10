@@ -232,6 +232,11 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     footFix[sd] = new THREE.Quaternion().setFromAxisAngle(Y, -Math.atan2(e.x - a.x, e.z - a.z) + sg * 0.1);   // rest foot -> straight ahead, toes a little out
     ankleQ0[sd] = wq(B['Ankle_' + sd]);
   }
+  // The rear toe plate lies flat in a kneel while the heel rotates about the ball of the foot.
+  const ankleToBall = restW.Toes_R
+    ? restW.Toes_R.clone().sub(restW.Ankle_R).applyQuaternion(footFix.R)
+    : V(0, -ankleH, LTOE);
+  const ballToSole = (restW.Toes_R && restW.ToesEnd_R ? restW.Toes_R.y - restW.ToesEnd_R.y : 0) + 0.009 * K;
   // take a knee: the right foot steps back and rolls up over its toes so the knee lands under the hip; the left foot
   // steps forward so its shin stands upright. The spots are solved from the leg lengths, so nothing slides.
   const TUCK = 1.25;
@@ -552,14 +557,15 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     }
     const want = sd => spot(sd, stepYaw, pose.feet || stanceOff).add(restAhead);
     // a big standing turn (over ~0.45 rad), as in the captured rifle turns: two steps. The foot on the turning side
-    // opens first, straight to the new facing, then the other foot comes round to it. Steps are long and low (0.4-0.75 s, 2-7 cm), the second lifting as the first settles; the body
+    // opens first, straight to the new facing, then the other foot comes round to it. Steps are long and low (0.4-0.75 s, 2-7 cm), with a brief double support between them; the body
     // turns on one smooth curve through both. Small re-planting steps hold off while one is due.
     const fmNow = ((feet.R.sw ? feet.R.sw.toYaw : feet.R.yaw) + (feet.L.sw ? feet.L.sw.toYaw : feet.L.yaw)) / 2;
     const bigTurn = !walking && !J && !kc && Math.abs(stanceGoal - fmNow) > 0.45;
     if (!turn && bigTurn && S.v.x < 0.05 * K && !feet.R.sw && !feet.L.sw && S.kneel.x < 0.03 && S.squat.x < 0.03) {
       const fm = (feet.R.yaw + feet.L.yaw) / 2, goal = stanceGoal, Dt = goal - fm, A = Math.abs(Dt);
       let first = Dt > 0 ? 'L' : 'R';
-      const dA = 0.42 + 0.12 * A, dB = 0.45 + 0.15 * A, tA = 0.03, tB = tA + 0.8 * dA, Tf = tB + dB, T = Math.max(0.5, Tf - 0.08);
+      const dA = 0.42 + 0.12 * A, dB = 0.45 + 0.15 * A;
+      const tA = 0.13, tB = tA + dA + 0.09, Tf = tB + dB, T = Tf - 0.08;
       const D = goal - S.yaw.x; let v0 = S.yaw.v;
       if (v0 * D < 0) v0 = 0; if (Math.abs(v0) > 1.5 * Math.abs(D) / T) v0 = 1.5 * D / T;
       turn = { t0: t, T, y0: S.yaw.x, v0, y1: goal, k: 0, n: 2, c0: ground(), c1: ground() };
@@ -738,6 +744,11 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       // on the toes, never pinned there, since asin leaves its end at infinite speed when the ankle comes down again)
       const z = ankR.y / Rr, z0 = 0.85, a0 = Math.asin(z0), s0 = 1 / Math.sqrt(1 - z0 * z0), kz = (Math.PI / 2 - a0) / s0;
       const pR = softLim((z < z0 ? Math.asin(Math.max(-1, z)) : a0 + s0 * kz * Math.tanh((z - z0) / kz)) - ph0, 0, 1.4, 0.15);
+      // Retarget the planted phase to the robot's rigid boot. The human capture keeps its heel
+      // higher; following that ankle height would suspend the entire back foot above the floor.
+      const contact = smooth((0.86 - r[1]) / 0.30);
+      const plantedAnkleY = ballToSole - ankleToBall.y * Math.cos(pR) + ankleToBall.z * Math.sin(pR);
+      ankR.y = lerp(ankR.y, plantedAnkleY, contact);
       const kneeR = at(r[8], 0, r[10]).setY(r[9] * legL), kneeL = at(r[11], 0, r[13]).setY(r[12] * legL);
       // the capture leans well over the rifle; the robot's chest plates and the long rifle need it more upright
       KC = { w, hip, ankR, pR, kneeR, kneeL, pe: [0.45 * r[14], r[15], r[16]], ce: [0.3 * r[17], 0.6 * r[18], 0.6 * r[19]] };
@@ -760,7 +771,18 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const sway = bt('sway') * legL;
     // a standing step: the weight moves over the other foot first
     let stepShift = 0;
-    for (const [sd, sg] of SIDES) if (feet[sd].sw && !feet[sd].sw.walk) stepShift += -sg * 0.035 * K * Math.sin(Math.PI * clamp(feet[sd].sw.u * 1.15, 0, 1));
+    if (turn) {
+      // Load the planted leg before pivoting. Transfer the weight across both soles between
+      // the two steps and let it settle back to centre as the trailing foot comes down.
+      const [first, second] = turn.steps, elapsed = t - turn.t0;
+      const plant = first.at + first.dur;
+      const transfer = smooth((elapsed - plant + 0.08) / (second.at - plant + 0.16));
+      const settle = smooth((elapsed - second.at - second.dur + 0.18) / 0.18);
+      stepShift = (first.sd === 'R' ? 1 : -1) * 0.05 * K
+        * smooth(elapsed / first.at) * (1 - 2 * transfer) * (1 - settle);
+    } else {
+      for (const [sd, sg] of SIDES) if (feet[sd].sw && !feet[sd].sw.walk) stepShift += -sg * 0.035 * K * Math.sin(Math.PI * clamp(feet[sd].sw.u * 1.15, 0, 1));
+    }
     const shiftX = (S.shift.x * 0.045 + supportShift * 0.035) * K + stepShift;
     const off = V(sway + shiftX, 0, -kneel * 0.04 * K - sq * 0.13 * K);
     const walkLift = ankleH + tab(Bd.hy, phase, true) * legL - hipY0;

@@ -105,6 +105,29 @@ test('the scan beam keeps its length while fading out', async ({ isMobile }) => 
   expect(patrol.laser).toBe(0);
 });
 
+test('the pivot keeps a foot planted and the back toe settles in the kneel', async ({ isMobile }) => {
+  const patrol = await loadPatrol(isMobile);
+  const fps = isMobile ? 24 : 60;
+  const env = { halfW: isMobile ? 2.5 : 8 };
+  const rearToe = patrol.bones.ToesEnd_R;
+  const point = new Vector3(), toeHeights = [];
+  let turnSteps = 0, overlaps = 0;
+  for (let i = 0; i < 35 * fps; i++) {
+    patrol.at(i / fps, 1 / fps, env);
+    const pose = patrol.dbg();
+    if (pose.turn && (pose.L || pose.R)) {
+      turnSteps++;
+      if (pose.L && pose.R) overlaps++;
+    }
+    if (pose.kc === 'idle') toeHeights.push(rearToe.getWorldPosition(point).y);
+  }
+  expect(turnSteps).toBeGreaterThan(fps / 2);
+  expect(overlaps).toBe(0);
+  expect(toeHeights.length).toBeGreaterThan(fps / 2);
+  expect(Math.min(...toeHeights)).toBeGreaterThan(0);
+  expect(Math.max(...toeHeights)).toBeLessThan(0.02);
+});
+
 for (const lang of ['en', 'zh']) {
   test(`home contact anchor and footer destinations in ${lang}`, async ({ page, isMobile }) => {
     const entry = lang === 'en' ? '/en.html?lang=en' : '/index.html?lang=zh';

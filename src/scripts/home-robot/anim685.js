@@ -15,6 +15,8 @@ const HEAD_UP = 0.16;    // constant head lift (radians) on top of every pose
 let ABD = 0.85;         // how far a raised arm swings out sideways (radians at full raise), to clear the scarf    // time scale against the prototype: durations, gaps and wiggles / SPEED, springs k * SPEED^2
 const PROTO_H = 2.3;   // prototype robot height; distances below are scaled by realHeight / PROTO_H
 const clamp = THREE.MathUtils.clamp;
+const smoothstep = THREE.MathUtils.smoothstep;
+const hold = (p, a, b, c, d) => smoothstep(p, a, b) - smoothstep(p, c, d);
 const env = (p, a = 0.15, b = 0.2) => clamp(Math.min(p / a, (1 - p) / b), 0, 1);
 const easeOut = x => 1 - Math.pow(1 - x, 3);
 
@@ -266,8 +268,16 @@ export function createAnim(V, opts = {}) {
     // tilt alternates sides; every other one is a smile
     tilt: { dur: 1.9, start() { tiltSide = -tiltSide; }, run(p, T) { const e = env(p, 0.15, 0.25); look(T, e, 0.4); T.roll = 0.34 * tiltSide * e; T.ear = 0.15; T.pitch -= 0.12 * e; T.expr = tiltSide > 0 ? 'curious' : 'happy'; } },
     // head turns first, then the whole body swings round on its tracks to follow
-    lookAround: { dur: 3.4, run(p, T) { const sd = p < 0.38 ? -1 : p < 0.76 ? 1 : 0; T.yaw = 0.4 * sd; T.turn = 0.45 * sd; T.eyeX = sd; T.pitch = p < 0.38 ? -0.3 : p < 0.76 ? -0.15 : -0.1; T.neckUp = 0.05 * Math.abs(sd);
-      if (p >= 0.76) { look(T, 1, 0.5); T.expr = p < 0.82 ? 'wide' : 'happy'; T.ear = 0.1; T.neckUp = 0.06; } } },   // ...and there you are
+    lookAround: { dur: 3.4, run(p, T) {
+      // Notice each side with the eyes, then bring the head and tracks around to it.
+      T.eyeX = -hold(p, 0, 0.04, 0.32, 0.39) + hold(p, 0.34, 0.40, 0.72, 0.80);
+      const left = hold(p, 0.035, 0.14, 0.36, 0.51), right = hold(p, 0.38, 0.53, 0.76, 0.90);
+      T.yaw = 0.4 * (right - left);
+      T.turn = 0.42 * (hold(p, 0.45, 0.63, 0.78, 0.96) - hold(p, 0.10, 0.27, 0.42, 0.57));
+      T.pitch = -0.10 - 0.20 * left - 0.05 * right; T.neckUp = 0.05 * (left + right);
+      const notice = smoothstep(p, 0.76, 0.9);
+      if (notice > 0) { look(T, notice, 0.5); T.expr = p < 0.86 ? 'wide' : 'happy'; T.ear += 0.45 * notice; T.neckUp += 0.06 * notice; }
+    } },
     // curious peer: lean in, stretch the neck up and forward, tilt one way then the other
     curious: { dur: 2.6, start() { S.ear.v += 10 * SPEED; }, run(p, T) { const e = env(p, 0.2, 0.2);
       T.lean = 0.1 * e; T.neckUp = 0.12 * e; T.neckFwd = 0.08 * e; T.roll = (p < 0.5 ? 0.3 : -0.25) * e; T.pitch = -0.08;
@@ -303,16 +313,26 @@ export function createAnim(V, opts = {}) {
     scoot: { dur: 2.6, run(p, T) { T.drive = p < 0.5 ? 0.4 : 0; T.expr = p < 0.5 ? 'squint' : null; const w = Math.sin(p * Math.PI * 5) * env(p, 0.1, 0.2); T.armP = -0.05 - 0.18 * Math.max(0, w); T.armP2 = -0.05 - 0.18 * Math.max(0, -w); } },
     lookUp: { dur: 2.2, run(p, T) { const e = env(p, 0.25, 0.25); T.neckUp = 0.13 * e; T.armP = -0.05 - 0.55 * e; T.armP2 = -0.05 - 0.55 * e; T.grip = 0.25 + 0.25 * e; T.grip2 = 0.25 + 0.25 * e; T.lean = -0.04 * e; T.pitch = -0.1 - 0.5 * e; T.yaw = 0.15 * e; T.eyeY = -0.6 * e; T.ear = -0.35 + 0.3 * e; T.expr = p > 0.3 && p < 0.75 ? 'wide' : 'normal'; } },
     // greet: roll up toward the visitor, head tilted, smiling, waving
-    greet: { dur: 2.8, start() { S.ear.v += 14 * SPEED; S.hop.v += 1.0 * SPEED; }, run(p, T, t) { const e = env(p, 0.15, 0.2); look(T, env(p, 0.12, 0.15), 0.7);
-      T.drive = p < 0.7 ? 0.3 : 0; T.armP = -0.05 - 1.25 * e; T.ext = 0.35 * e; T.armR = 0.35 * Math.sin(t * 11 * SPEED) * e;
-      T.grip = 0.25 + 0.3 * Math.sin(t * 22 * SPEED) * e; T.roll = 0.28 * e; T.pitch -= 0.1 * e; T.neckUp = 0.06 * e; T.armP2 = -0.05 - 0.6 * e; T.grip2 = 0.25 + 0.25 * Math.sin(t * 16 * SPEED) * e; T.expr = p < 0.62 ? 'happy' : 'wink'; } },
+    greet: { dur: 2.8, run(p, T) {
+      const attention = hold(p, 0, 0.10, 0.78, 0.98), raised = hold(p, 0.10, 0.31, 0.68, 0.94);
+      look(T, attention, 0.7); T.ear += 0.43 * attention; T.neckUp = 0.06 * attention;
+      T.drive = 0.30 * hold(p, 0.055, 0.34, 0.67, 0.95);
+      // The shoulder raises the claw, which sweeps out and back once, then settles before lowering.
+      T.armP = -0.05 - 1.20 * raised; T.ext = 0.30 * raised;
+      T.armR = 0.42 * hold(p, 0.23, 0.35, 0.39, 0.51) - 0.27 * hold(p, 0.39, 0.51, 0.56, 0.69);
+      T.grip = 0.25 + 0.18 * raised; T.armP2 -= 0.22 * hold(p, 0.14, 0.34, 0.63, 0.86);
+      T.roll = 0.22 * raised; T.pitch -= 0.09 * attention; T.expr = p > 0.62 && p < 0.80 ? 'wink' : 'happy';
+    } },
     // happy wiggle: swivel left-right on the tracks, head counter-tilting
     wiggle: { dur: 2.2, start() { S.ear.v += 12 * SPEED; }, run(p, T, t) { const e = env(p, 0.15, 0.2), w = Math.sin(t * 7 * SPEED) * e;
       T.turn = 0.28 * w; T.roll = -0.22 * w; T.rock = 0.04 * w; T.pitch = -0.15 * e; T.ear = -0.35 + 0.3 * w; T.armP = -0.05 - 0.3 * Math.max(0, w) - 0.1 * e; T.armP2 = -0.05 - 0.3 * Math.max(0, -w) - 0.1 * e; T.grip = 0.25 + 0.2 * w; T.grip2 = 0.25 - 0.2 * w; T.expr = 'happy'; } },
     // roam: drive out on a curve looking where it goes, swing back, return
     roam: { dur: 3.6, run(p, T) {
-      if (p < 0.4) { T.drive = 0.5; T.turn = 0.35; T.yaw = 0.25; T.eyeX = 1; }
-      else if (p < 0.75) { T.drive = 0.2; T.turn = -0.25; T.yaw = -0.3; T.eyeX = -1; T.roll = 0.12; }
+      const out = hold(p, 0.045, 0.28, 0.39, 0.60), back = hold(p, 0.39, 0.60, 0.72, 0.97);
+      T.drive = 0.5 * out + 0.2 * back;
+      T.turn = 0.35 * out - 0.25 * back;
+      T.yaw = 0.25 * hold(p, 0.02, 0.15, 0.33, 0.44) - 0.3 * hold(p, 0.34, 0.48, 0.71, 0.87);
+      T.eyeX = hold(p, 0, 0.05, 0.30, 0.37) - hold(p, 0.31, 0.39, 0.66, 0.75); T.roll = 0.1 * back;
       T.pitch = -0.12; const w = Math.sin(p * Math.PI * 6) * env(p, 0.1, 0.2); T.armP = -0.05 - 0.18 * Math.max(0, w); T.armP2 = -0.05 - 0.18 * Math.max(0, -w); } },
     // love: turn to the visitor, roll up close, lean in with heart eyes and a little clap, back off happy
     love: { dur: 3.6, start() { S.ear.v += 14 * SPEED; }, run(p, T, t) { const e = env(p, 0.15, 0.2), near = env(p, 0.22, 0.3);
@@ -343,7 +363,7 @@ export function createAnim(V, opts = {}) {
   // ---------- pointer ----------
   const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3();
   const pickable = parts.filter(m => m.name !== 'Screen');
-  let clock = 0;
+  let clock = 0, hasPosed = false;
   const toNdc = e => { const r = canvasEl.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
   function pickPart(x, y) { ray.setFromCamera(new THREE.Vector2(x, y), camera); return ray.intersectObjects(pickable, false)[0]?.object; }
   function pointerAt(x, y, t) {
@@ -378,11 +398,10 @@ export function createAnim(V, opts = {}) {
   }
 
   // ---------- frame ----------
-  let crawl = 0, prevDrive = 0;
   const baseTarget = controls.target.clone(), baseZoom = camera.zoom;
   const rootP0 = root.position.clone(), rootC = bbox.getCenter(new THREE.Vector3()).applyMatrix4(rootInv), _yA = new THREE.Vector3(0, 1, 0), _qTurn = new THREE.Quaternion(), groundY = bbox.min.y - root.position.y;
   function frame(t, dt) {
-    clock = t;
+    clock = t; hasPosed = true;
     updateCam();
     const T = { yaw: cyc(0.45, t) * 0.25 + camYaw * 0.3, pitch: -0.1 + cyc(0.33, t) * 0.07, roll: 0, ear: -0.35, eyeX: null, eyeY: 0,
       armP: -0.05, armR: 0, grip: 0.25 + cyc(1.6, t) * 0.12, armP2: -0.05 + cyc(0.7, t) * 0.04, armR2: 0, armY2: 0, grip2: 0.25 - cyc(1.6, t) * 0.12, neckUp: 0.015 * cyc(0.9, t), neckFwd: 0, turn: 0, rock: 0, lean: 0, drive: 0, expr: 'normal', ext: 0, armY: 0, door: 0, item: 0 };
@@ -421,10 +440,10 @@ export function createAnim(V, opts = {}) {
     S.armP2.to = T.armP2; S.armR2.to = T.armR2; S.armY2.to = T.armY2; S.grip2.to = T.grip2;
     S.drive.to = T.drive; S.armP.to = T.armP; S.armR.to = T.armR; S.grip.to = T.grip; S.hop.to = 0;
     S.ext.to = T.ext; S.armY.to = T.armY; S.door.to = T.door; S.item.to = T.item;
-    for (const s of Object.values(S)) s.step(dt);
-    const vel = (S.drive.x - prevDrive) / Math.max(dt, 1e-3); prevDrive = S.drive.x;
-    S.lean.to = clamp(-vel * 0.12, -0.12, 0.12) + T.lean;
+    const acceleration = S.drive.k * (T.drive - S.drive.x) - S.drive.d * S.drive.v;
+    S.lean.to = T.lean - clamp(acceleration * 0.025, -0.085, 0.085);
     S.neckUp.to = T.neckUp; S.neckFwd.to = T.neckFwd; S.turn.to = T.turn; S.rock.to = T.rock;
+    for (const s of Object.values(S)) s.step(dt);
 
     // ---- apply to the rig ----
     resetBones();
@@ -463,8 +482,8 @@ export function createAnim(V, opts = {}) {
     root.quaternion.copy(_qTurn.setFromAxisAngle(_yA, S.turn.x)).multiply(E(S.lean.x * 0.6, 0, S.rock.x * 0.6));
     const pivot = _v.set(rootC.x, groundY, rootC.z), moved = pivot.clone().applyQuaternion(root.quaternion);
     root.position.copy(rootP0).add(pivot.sub(moved)).add(new THREE.Vector3(0, 0, S.drive.x * K).applyAxisAngle(_yA, S.turn.x));
-    crawl += vel * K * dt + dt * (loopOn ? Math.max(1, Math.round(0.04 * K * PERIOD / (chains[0]?.pitch || 1))) * (chains[0]?.pitch || 1) / PERIOD : 0.04 * K);
-    crawlTracks(crawl, S.turn.x); spinWheels(crawl, S.turn.x);
+    const trackTravel = S.drive.x * K;
+    crawlTracks(trackTravel, S.turn.x); spinWheels(trackTravel, S.turn.x);
     drawFace(t, Math.round(S.eyeX.x * 3.2), Math.round(S.eyeY.x * 2.2));
 
     // ---- explode / assemble ----
@@ -494,10 +513,17 @@ export function createAnim(V, opts = {}) {
   let last = null, manual = false;
   return {
     period: PERIOD,
-    tick(now) { if (manual) return; const t = now / 1000; const dt = last === null ? 1 / 60 : Math.min(t - last, 0.05); last = t; frame(t, dt); },
-    manual(on) { manual = on; },
-    renderAt(t, dt = 1 / 24) { frame(t, dt); },
-    startLoop(t) { loopOn = true; loopIdx = 0; loopNext = cycleStart = t; crawl = 0; },
+    tick(now) {
+      if (manual) return;
+      const elapsed = last === null ? 0 : clamp((now - last) / 1000, 0, 0.10);
+      last = now;
+      if (hasPosed && elapsed === 0) return;
+      frame(hasPosed ? clock + elapsed : Math.min(now / 1000, loopNext), Math.min(elapsed, 0.05));
+    },
+    pauseClock() { last = null; },
+    manual(on) { manual = on; last = null; },
+    renderAt(t, dt = 1 / 24) { last = null; frame(t, dt); },
+    startLoop(t) { loopOn = true; loopIdx = 0; loopNext = cycleStart = t; },
     setLoop(on) { loopOn = on; },
     toggle(t) { toggle(t ?? clock); },
     play(name, t) { play(name, t ?? clock); nextAction = (t ?? clock) + ACTIONS[name].dur + 1.5; },
