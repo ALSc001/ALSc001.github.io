@@ -40,7 +40,7 @@ for (const lang of ['en', 'zh']) {
     const shown = page.locator('.folio-grid [data-project-tile]:visible');
     await expect(page.locator('#archive')).toBeHidden();
     await expect(shown).toHaveCount(2);
-    expect(await shown.evaluateAll(cards => cards.map(card => card.dataset.projectTile).sort())).toEqual(['inverse', 'reconstruction']);
+    expect(await shown.evaluateAll(cards => cards.map(card => card.dataset.projectTile).sort())).toEqual(['houdini', 'reconstruction']);
     await press(page.locator('[data-folio-filter="fx"]'));
     await expect(shown).toHaveCount(1);
     await expect(shown).toHaveAttribute('data-project-tile', 'reel');

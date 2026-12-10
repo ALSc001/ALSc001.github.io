@@ -15,6 +15,11 @@ import { createPatrol } from './anim1160.js';
 const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
 const BLUE = 0x2836df;   // the site's interaction blue
+const V3 = () => new THREE.Vector3();
+// The strip is a room seen from a little above: a floor from the feet back to a wall WALL_Z behind them, tilted by
+// FLOOR_TILT so it shows as a thin band, and the wall above it. A high, soft light from the front left lays the
+// robot's shadow mostly on the floor; only the top of it reaches the wall.
+const WALL_Z = -1.0, FLOOR_TILT = 0.16, FLOOR_FRONT = 0.25, LIGHT_DIR = new THREE.Vector3(-0.35, 1, 0.55).normalize();
 const HAIR = new THREE.Color(0.21, 0.215, 0.212);   // scarf fleece, linear
 
 // The occlusion baked over the whole body also darkens the key and rim light (three.js applies it to ambient only)
@@ -46,6 +51,19 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(-3, 5, 6);
   const rim = new THREE.DirectionalLight(0xdfe8ff, 0.4); rim.position.set(4, 2, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xe6e2dc, 0.4));
+  // The light only casts: at intensity 0 it leaves the robot's shading alone, and floor and wall draw nothing but the
+  // shadow. A coarse map blurred wide keeps the shadow soft, like light from an overcast window.
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  const caster = new THREE.DirectionalLight(0xffffff, 0); caster.castShadow = true;
+  caster.shadow.mapSize.set(256, 256); caster.shadow.radius = 36; caster.shadow.blurSamples = 32; caster.shadow.bias = -0.001;
+  Object.assign(caster.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 20 });
+  scene.add(caster, caster.target);
+  const catcher = opacity => { const m = new THREE.Mesh(undefined, new THREE.ShadowMaterial({ color: 0x1a1a24, opacity, depthWrite: false })); m.receiveShadow = true; scene.add(m); return m; };
+  const ground = catcher(0.14), wall = catcher(0.07);
+  const depth = FLOOR_FRONT - WALL_Z, rise = -WALL_Z * Math.sin(FLOOR_TILT);   // the floor's back edge sits this far above the rule
+  ground.geometry = new THREE.PlaneGeometry(1, depth).translate(0, depth / 2 - FLOOR_FRONT, 0);
+  ground.rotation.x = -Math.PI / 2 + FLOOR_TILT;
+  wall.geometry = new THREE.PlaneGeometry(1, 1);
   const cam = new THREE.OrthographicCamera(-1, 1, 0, -1, 0.1, 50); cam.position.set(0, 0, 20);
   let W = 0, H = 0, sH = 0, upPx = 0, ppu = 120, halfW = 1, top = 0, left = 0, cards = [];
   // the canvas runs from just above the cards' lower edge (if any are near) to the footer's bottom; world y = 0 at the
@@ -78,6 +96,18 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   scene.add(beam, dot, ring);
   const robot = new THREE.Group(); scene.add(robot);
   let P = null, disposed = false, visible = true, label = '';
+  // contact shadows on the footer rule: a soft one under the body and a tighter one under each foot, fading as a foot
+  // lifts (the camera looks along the floor, so they are flat soft smudges straddling the rule, drawn behind the robot)
+  const blob = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.45, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const shade = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blob, color: 0x1a1a22, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); scene.add(m); return m; };
+  const shadows = { body: shade(), R: shade(), L: shade() };
+  let shadowBones = null;
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const T0 = performance.now();
@@ -85,9 +115,11 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     if (disposed) return;
     const T1 = performance.now();
     let collar = null; g.scene.traverse(o => { if (o.isMesh && /bozi_weijin/.test(o.name)) collar = o; });
-    g.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) lookUp(m); });
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; for (const m of [].concat(o.material)) lookUp(m); } });
     layout();
     P = createPatrol({ root: g.scene, robot, height: 2.25 });
+    { const B = {}; g.scene.traverse(o => { if (o.isBone) B[o.name] = o; });
+      shadowBones = { root: B.Root_M, R: [B.Ankle_R, B.ToesEnd_R || B.Toes_R], L: [B.Ankle_L, B.ToesEnd_L || B.Toes_L] }; }
     if (collar) {
       // the scarf is grey fleece: under the fur it takes the hair colour, matte, without the shared atlas's
       // emission and metalness for that island (they washed it to white)
@@ -157,6 +189,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       dot.position.copy(a.beamEnd).setZ(5); dot.scale.setScalar(1 + 0.08 * Math.sin(now / 250)); dot.material.opacity = a.laser;
     }
     if (visible && P) {
+      placeShadows();
       renderer.render(scene, cam);
       if (!renderedRobot) {
         renderedRobot = true;
@@ -166,13 +199,44 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     }
   });
 
+  const wa = V3(), wb = V3();
+  let ankle0 = -1;
+  function placeShadows() {
+    if (!shadowBones) return;
+    robot.updateMatrixWorld(true);
+    const floor = -UNITS, Z = -0.9;   // floor contact shadows: behind the feet, in front of the wall
+    // floor and wall span the strip; the casting light follows the robot so its shadow map stays tight
+    ground.scale.x = 2 * halfW + 2; ground.position.set(0, floor, 0);
+    wall.scale.set(2 * halfW + 2, UNITS - rise, 1); wall.position.set(0, (floor + rise) / 2, WALL_Z);   // the strip only, never over the cards
+    const rx = shadowBones.root.getWorldPosition(wa).x;
+    caster.target.position.set(rx, floor + 1.15, 0); caster.position.copy(caster.target.position).addScaledVector(LIGHT_DIR, 8);
+    let lo = 1e9, sum = 0;
+    for (const sd of ['R', 'L']) {
+      const [an, toe] = shadowBones[sd];
+      an.getWorldPosition(wa); if (toe) toe.getWorldPosition(wb); else wb.copy(wa);
+      if (ankle0 < 0) ankle0 = Math.max(0.02, wa.y - floor);
+      const h = Math.max(0, Math.min(wa.y - ankle0, wb.y) - floor);   // the foot's height off the rule
+      const k = Math.max(0, 1 - h / 0.25);
+      const m = shadows[sd], span = Math.abs(wb.x - wa.x);
+      m.position.set((wa.x + wb.x) / 2, floor, Z);
+      m.scale.set(Math.max(0.22, span + 0.18) * (1 + 0.4 * (1 - k)), 0.07, 1);
+      m.material.opacity = 0.5 * k * k;
+      lo = Math.min(lo, h); sum += m.position.x;
+    }
+    const hip = shadowBones.root.getWorldPosition(wa);
+    const k = Math.max(0, 1 - lo / 0.6), b = shadows.body;
+    b.position.set((hip.x + sum / 2) / 2, floor, Z - 0.1);
+    b.scale.set(1.25 * (0.75 + 0.25 * k), 0.13, 1);
+    b.material.opacity = 0.24 * k;
+  }
+
   return {
     dispose() {
       disposed = true; renderer.setAnimationLoop(null); io.disconnect();
       strip.removeEventListener('pointerdown', onDown);
       lockedEl?.classList.remove('is-locked'); clearTimeout(touchTimer); touched?.classList.remove('is-robot-touched');
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
-      pmrem.dispose(); renderer.dispose();
+      blob.dispose(); pmrem.dispose(); renderer.dispose();
     },
   };
 }

@@ -7,7 +7,7 @@ test('home remembers a language change and opens the research overview', async (
   await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
-  await page.locator('.home-routes').getByRole('link', { name: /研究项目/ }).click();
+  await page.locator('.artist-identities a').last().click();
   await expect(page).toHaveURL(/research-tools-zh\.html\?lang=zh/);
   await expect(page.locator('#ongoing-studies')).toBeVisible();
 });
@@ -15,7 +15,7 @@ test('home remembers a language change and opens the research overview', async (
 for (const lang of ['en', 'zh']) {
   test(`the ${lang} artist route and CV download work`, async ({ page, request }) => {
     await page.goto(lang === 'en' ? '/en.html' : '/index.html?lang=zh');
-    await page.locator('.vfx-entry').click();
+    await page.locator('.artist-identities a').first().click();
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang));
     const reel = page.locator('a[href*="cg-demo-reel.html"]').first();
     await expect(reel).toBeVisible();

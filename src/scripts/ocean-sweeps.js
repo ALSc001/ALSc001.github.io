@@ -35,7 +35,7 @@ function compactSweep(){
     <div class="sweep-bench">
       <div class="sweep-player"><div class="sweep-screen"><div class="sweep-viewport"><video muted playsinline loop preload="none" poster="${labAsset('sweeps/'+p.key+'.webp')}" aria-label="${t('海浪模拟回放','Wave simulation replay')}"></video><span class="sweep-overlay" data-sweep-readout></span></div></div>
         ${sweepTransport()}</div>
-      <div class="sweep-run-picker"><div class="sweep-strip-label"><span>${t('选择模拟组','Select a run')}</span><small>${t('白模预览','Clay previews')} · F1193</small></div>
+      <div class="sweep-run-picker"><div class="sweep-strip-label"><span>${t('选择模拟组','Select a run')}</span><small>${t('白模预览 · 第 1193 帧','Clay previews · frame 1193')}</small></div>
         <div class="sweep-strip" role="group" aria-label="${t('模拟组','Simulation level')}">${[0,1,2].map(i=>`<button type="button" data-sweep-run="${i}"><span class="sweep-still" aria-hidden="true"></span><span data-run-label></span></button>`).join('')}</div></div>
     </div>
     <div class="sweep-settings">
@@ -106,7 +106,7 @@ function wireOceanSweep(section){
   }
   function controls(){
     slider.value=sweepState.frame;
-    const frame='F'+(1097+2*sweepState.frame);
+    const frame=t('第 '+(1097+2*sweepState.frame)+' 帧','Frame '+(1097+2*sweepState.frame));
     slider.setAttribute('aria-valuetext',frame);find('[data-sweep-clock]').textContent=frame;
     play.textContent=wanted?'Ⅱ':'▶';play.setAttribute('aria-label',wanted?t('暂停模拟','Pause simulations'):t('播放模拟','Play simulations'));
   }
@@ -133,7 +133,8 @@ function wireOceanSweep(section){
     if(allRuns)linkAllRuns();
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sweepState.parameter)));
     find('[data-sweep-note]').textContent=t(...p.note);
-    find('[data-sweep-fixed]').textContent=t('固定 ','Held at ')+sweepParameters.filter(v=>v!==p).map(v=>v.symbol+' = '+v.values[1]).join(' · ');
+    // the other two settings in words, not symbols: "Others held: wind speed 5 · wind direction 0°"
+    find('[data-sweep-fixed]').textContent=t('其余固定：','Others held: ')+sweepParameters.filter(v=>v!==p).map(v=>t(v.name[0],v.name[1].toLowerCase())+' '+v.values[1]).join(' · ');
     if(runs.length)section.style.setProperty('--sweep-sheet','url("'+labAsset('sweeps/'+p.key+'.webp')+'")');
     if(levels)levels.innerHTML=labels.map((l,i)=>`<option value="${i}">${l}${i<3?' · '+p.symbol+' '+p.values[i]:''}</option>`).join('');
     const originals=find('[data-sweep-originals]');

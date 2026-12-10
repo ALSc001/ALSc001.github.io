@@ -52,7 +52,8 @@ const { base } = Astro.props;
   .footer-patrol:global(.has-movie) video {visibility:visible}
   .footer-patrol:global(.is-ready) video {visibility:hidden}
   .patrol-play {position:absolute;right:0;top:0;z-index:3}
-  .footer-patrol-status { position: absolute; left: 0; top: 0; margin: 0; font: 12px/1.4 var(--folio-meta, ui-monospace, monospace); letter-spacing: .02em; color: var(--muted, #6b6b72) }
+  /* above the canvas: the robot jumps up past the label, which stays readable on a soft white halo */
+  .footer-patrol-status { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px #fff; margin: 0; font: 12px/1.4 var(--folio-meta, ui-monospace, monospace); letter-spacing: .02em; color: var(--muted, #6b6b72) }
   .footer-patrol-status b { font-weight: 500; color: #c2321f }
   .footer-patrol-status [data-state] { display: none }
   .footer-patrol[data-state="walk"] [data-state="walk"], .footer-patrol[data-state="guard"] [data-state="guard"], .footer-patrol[data-state="scan"] [data-state="scan"],

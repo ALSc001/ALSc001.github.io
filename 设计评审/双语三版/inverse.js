@@ -235,7 +235,7 @@ function inverseCase(){
     <table class="inv-scores"><thead><tr><th scope="col">${t('候选','Candidate')}</th><th scope="col">${t('当前帧','Current frame')}</th><th scope="col">${t('96 帧均值','96-frame mean')}</th></tr></thead><tbody>
       ${['a','b'].map(key=>'<tr><th scope="row" data-score-candidate="'+key+'"></th><td data-key-'+key+'></td><td data-mean-'+key+'></td></tr>').join('')}</tbody></table>
     <div class="view-share"><button type="button" data-share-inverse>${t('复制对照链接','Copy comparison link')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('对照链接','Comparison link')}"></div>
-    <div class="inv-head inv-settings"><h3>${t('候选参数','Candidate parameters')}</h3><small>P05 · ${t('96 帧均值','96-frame means')}</small></div>
+    <div class="inv-head inv-settings"><h3>${t('候选参数','Candidate parameters')}</h3><small>${t('96 帧均值','96-frame means')}</small></div>
     <div class="inv-pick">${miniDemo('inverse',true)}</div>
     <div class="inv-compare-head"><h3>${t('两组参数的差别','Parameter comparison')}</h3><label>${t('对照候选','Compare with')} <select data-inv-compare>${options}</select></label></div>
     <table class="inv-table"><thead><tr><th scope="col">${t('参数','Setting')}</th><th scope="col" data-col-a></th><th scope="col" data-col-b></th></tr></thead><tbody>${names.map((name,i)=>'<tr><th scope="row">'+name+'</th><td data-va="'+i+'"></td><td data-vb="'+i+'"></td></tr>').join('')}</tbody></table>

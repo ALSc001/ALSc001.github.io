@@ -9,8 +9,7 @@ for (const lang of ['en', 'zh']) {
       await open(contents.locator(`a[href="#${id}"]`));
       await expect(page).toHaveURL(url=>url.hash==='#'+id);
     };
-    await page.goto(lang==='en'?'/en.html?lang=en':'/index.html?lang=zh');
-    await open(page.locator('.home-routes a[href$="#directory-tools"]'));
+    await page.goto(lang==='en'?'/projects.html?lang=en#directory-tools':'/projects-zh.html?lang=zh#directory-tools');
     await expect(page.locator('#directory-tools .directory-card')).toHaveCount(3);
     await open(page.locator('#directory-tools [data-directory-page="tools"]'));
     await open(page.locator('a[href*="parameter-lab-ocean"]').first());

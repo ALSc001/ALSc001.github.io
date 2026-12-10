@@ -20,6 +20,32 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-2, 3, 3); scene.add(key);
   const rim = new THREE.DirectionalLight(0xdfe8ff, 1.2); rim.position.set(2.5, 2, -3); scene.add(rim);
+  // soft shadow on the floor, lit as the footer robot is (a high, diffuse light from the front left): a blurred cast
+  // shadow from a light that only casts (intensity 0, so the shading is unchanged) and a darker contact patch under
+  // the tracks. The floor draws nothing but the shadow, so the page stays white.
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  const caster = new THREE.DirectionalLight(0xffffff, 0); caster.castShadow = true;
+  caster.shadow.mapSize.set(256, 256); caster.shadow.radius = 16; caster.shadow.blurSamples = 32; caster.shadow.bias = -0.001;
+  scene.add(caster, caster.target);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x1a1a24, opacity: 0.16, depthWrite: false }));
+  floor.receiveShadow = true; floor.visible = false; scene.add(floor);
+  const patchTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.5, 'rgba(0,0,0,.5)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+  })();
+  const patch = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: patchTex, color: 0x1a1a24, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+  patch.visible = false; scene.add(patch);
+  let ground = null;
+  const LIGHT_DIR = new THREE.Vector3(-0.35, 1, 0.55).normalize(), _c = new THREE.Vector3();
+  function placeShadow() {
+    if (!ground) return;
+    ground.root.updateMatrixWorld(true);
+    const c = ground.box.setFromObject(ground.root, false).getCenter(_c);
+    patch.position.set(c.x, ground.y + 0.001 * ground.r, c.z);
+    caster.target.position.set(c.x, ground.y, c.z); caster.position.copy(caster.target.position).addScaledVector(LIGHT_DIR, 3 * ground.r);
+  }
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
   const controls = { target: new THREE.Vector3(), update() { camera.lookAt(this.target); } };   // what the behaviour code expects
   let anim = null, size = null, centre = null, look = 'color', looks = null, disposed = false, visible = true;
@@ -49,6 +75,16 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     size = box.getSize(new THREE.Vector3()); centre = box.getCenter(new THREE.Vector3());
     controls.target.copy(centre); camera.near = size.length() / 100; camera.far = size.length() * 20;
     frameCamera();
+    {
+      const r = size.length(), y = box.min.y;
+      root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      floor.scale.setScalar(6 * r); floor.position.set(centre.x, y, centre.z); floor.visible = true;
+      patch.scale.set(0.62 * size.x, 1, 0.62 * size.z); patch.visible = true;
+      Object.assign(caster.shadow.camera, { left: -0.45 * r, right: 0.45 * r, top: 0.45 * r, bottom: -0.45 * r, near: 0.2 * r, far: 6 * r });
+      caster.shadow.camera.updateProjectionMatrix();
+      ground = { root, y, r, box: new THREE.Box3() };
+      host._shadow = { floor, patch, caster, ground, size };   // for checks in the browser console
+    }
     root.traverse(o => { if (o.name === 'Screen' && o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.25, emissive: 0xffffff, emissiveIntensity: 1.4 }); });
     let scarf = null; root.traverse(o => { if (o.isMesh && o.name === 'shen_weijing001') scarf = o; });
     const fur = scarf ? addFur(scarf, { root, layers: small ? 14 : 24, length: 0.11, density: 1100 }) : null;
@@ -56,7 +92,7 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     const bones = {}; root.traverse(o => { if (o.isBone || o.type === 'Bone') bones[o.name] = o; });
     anim = createAnim({ root, bones, camera, controls }, { canvas, pointer: false, cloth, fur });
     host._anim = anim;   // for checks in the browser console
-    looks = makeLooks(root, fur, renderer, scene, camera);
+    looks = makeLooks(root, fur, renderer, scene, camera, [floor, patch]);
     setLook(look);
     host.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
     host.classList.add('is-ready'); onReady?.();
@@ -76,6 +112,7 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     if (!visible || document.hidden) return;
     if (anim && !still.matches) anim.tick(now);
     else if (anim && !anim._posed) { anim.renderAt(1, 1 / 30); anim._posed = true; }
+    placeShadow();
     looks ? looks.render() : renderer.render(scene, camera);
   });
 
@@ -91,13 +128,13 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
       disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect();
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
-      looks?.dispose(); pmrem.dispose(); renderer.dispose();
+      looks?.dispose(); patchTex.dispose(); pmrem.dispose(); renderer.dispose();
     },
   };
 }
 
 // colour = authored materials; clay = matte grey with the normal and AO maps kept; wire = clay with its edges on top
-function makeLooks(root, fur, renderer, scene, camera) {
+function makeLooks(root, fur, renderer, scene, camera, shadows = []) {
   const meshes = []; root.traverse(o => { if (o.isMesh) meshes.push(o); });
   const shells = fur ? fur.shells : [];
   const orig = new Map(meshes.map(m => [m, m.material]));
@@ -126,10 +163,10 @@ function makeLooks(root, fur, renderer, scene, camera) {
       if (mode !== 'wire') { renderer.render(scene, camera); return; }
       renderer.autoClear = true; renderer.render(scene, camera);
       for (const [m, w] of wire) m.material = w;
-      for (const s of shells) s.visible = false;
+      for (const s of [...shells, ...shadows]) s.visible = false;   // the edge pass draws the shadow only once
       renderer.autoClear = false; renderer.render(scene, camera);
       renderer.autoClear = true;
-      for (const s of shells) s.visible = true;
+      for (const s of [...shells, ...shadows]) s.visible = true;
       for (const [m] of wire) m.material = clay.get(m);
     },
     dispose() { white.dispose(); for (const m of [...clay.values(), ...wire.values()]) m.dispose(); },

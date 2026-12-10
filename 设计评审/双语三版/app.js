@@ -66,6 +66,14 @@ if(siteBuild && page==='research' && study==='reconstruction' && routeURL.hash==
   target.hash='paper-evidence';
   location.replace(target.href);
 }
+// OceanScope and the inference study now live on Research & tools only; shared views keep their settings
+if(siteBuild && page==='home' && ['#oceanscope-card','#inverse-card'].includes(routeURL.hash)){
+  const target=new URL(routes('researchTools'));
+  for(const [key,value] of new URLSearchParams(routeURL.search))if(key!=='filter')target.searchParams.set(key,value);
+  target.searchParams.set('lang',lang);
+  target.hash=routeURL.hash.slice(1);
+  location.replace(target.href);
+}
 function routes(p, otherEdition=edition, paper=study) {
   const params=new URLSearchParams({lang});
   if(query.get('paper')==='ivory')params.set('paper','ivory');

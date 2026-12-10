@@ -19,12 +19,7 @@ const link = (key: string) => base + sharePaths[key] + (en ? '.html?lang=en' : '
       </a>
     </nav>
   </details>
-  <a href={contact}>{tr('联系我','Get in touch')}</a>
   <a href={link('cv')}>{tr('看履历','View CV')} →</a>
   <a class="selected-work-link" href="#selected-work"><span>{tr('精选作品','Selected work')}</span> <i aria-hidden="true">↓</i></a>
 </div>
-<nav class="application-paths home-routes" aria-label={tr('浏览作品与研究','Explore my work')}>
-  <a class="vfx-entry" data-fixed-view href={link('vfx')}><strong>{tr('影视作品','Film & VFX')}</strong><span aria-hidden="true">→</span></a>
-  <a data-fixed-view href={link('projects')+'#directory-tools'}><strong>{tr('技术工具','Technical tools')}</strong><span aria-hidden="true">→</span></a>
-  <a data-fixed-view href={link('researchTools')}><strong>{tr('研究项目','Research projects')}</strong><span aria-hidden="true">→</span></a>
-</nav>
+<!-- three ways in: the studies, the selected films and the CV. The role line above already links to VFX Artist and to Research & tools, and the masthead carries contact -->

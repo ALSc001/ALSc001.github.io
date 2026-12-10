@@ -108,7 +108,7 @@ for (const lang of ['en','zh']) {
   test('the '+lang+' VFX route covers name six projects and lead to the three first stops', async ({page,isMobile})=>{
     await page.goto(lang==='en'?'/en.html?lang=en':'/index.html?lang=zh');
     const open=link=>isMobile?link.tap():link.click();
-    await open(page.locator('.vfx-entry'));
+    await open(page.locator('.artist-identities a').first());
     const routes=page.locator('.vfx-routes > a');
     const stage=['#cg-reel','#breakdown','#motion-reel'];
     const names=[['F1160','KIA'],['Explosion',lang==='en'?'Free Guy':'失控玩家'],['OnePlus Buds2',lang==='en'?'To Be Hero X':'凸变英雄X']];
