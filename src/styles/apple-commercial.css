@@ -13,7 +13,25 @@ camera-flock[hidden] {display:none}
 camera-flock canvas {display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
 camera-flock canvas + canvas {transition:opacity .14s ease-out}
 camera-flock canvas.over-copy {opacity:.12;transition-duration:.32s}
-camera-flock > span {position:absolute;top:0;left:0;height:12px;background:radial-gradient(ellipse closest-side,#17171980,transparent)}
+/* A tight contact at the foot, then a softer cast away from the upper-left key. */
+camera-flock > span {
+  position:absolute;
+  top:0;
+  left:0;
+  width:.86em;
+  height:.23em;
+  background:
+    radial-gradient(ellipse 31% 17%, #111218b3, #11121870 44%, transparent),
+    radial-gradient(ellipse 49% 44% at 52% 53%, #1c1d2557, #1c1d2521 48%, transparent);
+}
+camera-flock > span::before {
+  content:"";
+  position:absolute;
+  inset:0 -42% 0 10%;
+  transform:rotate(-7deg);
+  transform-origin:30% 50%;
+  background:radial-gradient(ellipse closest-side, #20232b33, #20232b17 53%, transparent);
+}
 #work:has(camera-flock:not([hidden])) #fx-shot2 .plate-mast {
   column-gap:clamp(36px,7vw,72px);
   text-wrap:balance;

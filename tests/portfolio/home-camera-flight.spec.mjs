@@ -37,11 +37,13 @@ test('the camera never grows past landing size and both flights share the VFX pe
   for (let t = 0; t < duration; t += .05) {
     expect(flyToVFX(view, t).size).toBeLessThanOrEqual(view.ledgeSize);
   }
-  const ledge = { x: view.vfxX, y: view.vfxY, size: view.ledgeSize, open: 0 };
+  const ledge = { x: view.vfxX, y: view.vfxY, size: view.ledgeSize, open: 0, shadow: 1 };
+  expect(flyToVFX(view, duration / 2).shadow).toBe(0);
   expect(flyToVFX(view, duration)).toMatchObject(ledge);
   const range = view.adY - view.vfxY;
   expect(flyToApple(view, 0, 0, range, 0)).toMatchObject(ledge);
+  expect(flyToApple(view, -range / 2, range / 2, range, 2).shadow).toBe(0);
   expect(flyToApple(view, -range, range, range, 4)).toMatchObject({
-    x: view.adX, y: view.adY, size: view.adSize, open: 0
+    x: view.adX, y: view.adY, size: view.adSize, open: 0, shadow: 1
   });
 });

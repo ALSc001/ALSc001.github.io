@@ -45,6 +45,7 @@ class CameraFlock extends HTMLElement {
 function mountFlight(host, work, mast, apple) {
   const wire = host.querySelector('canvas');
   const shadow = document.createElement('span');
+  shadow.hidden = true;
   host.append(shadow);
   const still = new Image();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -186,7 +187,13 @@ function mountFlight(host, work, mast, apple) {
     );
     stage.canvas.classList.toggle('over-copy', overText);
     shadow.hidden = !hero.shadow;
-    shadow.style.cssText = `width:${hero.size*.58}px;opacity:${hero.shadow*.76};transform:translate(${hero.x-hero.size*.29}px,${hero.y-6}px)`;
+    if (hero.shadow) {
+      // Keep the shadow on the actual surface as the foot lifts or approaches it.
+      const ledge = distance > range / 2 ? adY : vfxY;
+      shadow.style.fontSize = hero.size + 'px';
+      shadow.style.opacity = hero.shadow;
+      shadow.style.transform = `translate(${hero.x}px,${ledge}px) translate(-50%,-50%) scale(${1 + .32 * (1 - hero.shadow)})`;
+    }
     const pose = elapsed < duration ? 'wire' : flying ? 'flight' : distance ? 'apple' : 'vfx';
     if (host.dataset.pose !== pose) host.dataset.pose = pose;
     if ((elapsed < duration && divider < h*.92) || (flying && !hovering) || pointer) schedule();
