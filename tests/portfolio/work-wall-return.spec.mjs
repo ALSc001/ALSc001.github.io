@@ -8,9 +8,7 @@ for (const lang of ['en', 'zh']) {
     const filter=page.locator('[data-folio-filter="research"]');
     await open(filter);
     await expect(page.locator('.wall-filter-note')).toHaveText(lang==='en'?'2 studies in progress':'2 项在研');
-    // the wave study's own card lives on Research & tools; the home page carries it through the plug-in card
-    await expect(page.locator('#houdini-card')).toBeVisible();
-    await page.goto(lang==='en'?'/research-tools.html?lang=en':'/research-tools-zh.html?lang=zh');
+    await expect(page.locator('#inverse-card')).toBeVisible();
     const card=page.locator('#inverse-card'), title=card.locator('h2 a');
     await open(card.locator('[data-wave-run="3"]'));
     await open(card.locator('[data-wave-delta]'));

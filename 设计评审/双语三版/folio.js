@@ -119,7 +119,7 @@ function archiveProjects(){
     {id:'apple',title:t('Apple 广告复现','Recreating an Apple commercial'),kind:t('Unreal · 广告复现','Unreal · commercial recreation'),breakdown:'#apple-process',
       note:t('2025 年，我在 Unreal 里复现了一支 Apple 广告。我重建了街景，还为镜头里的监控摄像头建模，在 Maya 里做了能让摄像头转动的绑定。','I recreated an Apple commercial in Unreal in 2025. I rebuilt the street scene, modeled the surveillance cameras and rigged them in Maya so they could turn.'),
       views:[{name:t('成片','Film'),image:'apple-commercial/poster.webp',anchor:'#full-film'},
-        {name:t('摄像头绑定','Camera rig'),image:'apple-commercial/plate-9.webp',anchor:'#apple-scene'}]},
+        {name:t('摄像头绑定','Camera rig'),image:'apple-commercial/plate-9.webp',anchor:'#apple-camera-rig'}]},
     {id:'edge',title:'Edge of Time',kind:t('Unreal · 独立短片','Unreal · independent short'),breakdown:'#edge-rig',
       note:t('2020 年，我独立制作了这部 Unreal 短片。我在 Maya 里为角色做绑定，用 Quixel 素材搭建森林，也完成了片中两个人物的动画。','I made this independent short in Unreal in 2020. I rigged the characters in Maya, built the forest with Quixel assets and animated the two figures.'),
       views:[{name:t('林中人物','Forest'),image:'edge-of-time/forest.webp',query:'&filmTime=195',anchor:'#full-film'},
@@ -168,7 +168,7 @@ function archiveTile(project){
   }else if(id==='motion'){
     preview=`<div class="archive-screen"><a data-fixed-view href="${href}" aria-label="${t('观看动态图形作品集，1 分 20 秒','Watch the Motion Showreel, 1 minute 20 seconds')}"><img loading="lazy" src="${archiveAsset(image.image)}" alt=""><span class="archive-reel-duration" aria-hidden="true">▶  1:20</span></a></div>`;
   }else{
-    preview=`<div class="archive-screen"><a data-fixed-view ${entry} tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>
+    preview=`<div class="archive-screen"${id==='apple'&&selected===1?' hidden':''}><a data-fixed-view ${entry} tabindex="-1"><img loading="lazy" src="${archiveAsset(image.image)}" alt="${title} · ${image.name}"></a></div>${id==='apple'?appleRigDemo(selected!==1):''}
       <div class="archive-choices" role="group" aria-label="${title} · ${t('选择预览','Select preview')}">${views.map((v,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===selected}"><span>${v.name}</span></button>`).join('')}</div>`;
   }
   return `<article class="archive-tile" id="archive-${id}" data-archive-project="${id}">
@@ -291,7 +291,12 @@ function wireArchiveTiles(){
     if(project.id==='motion')continue;
     if(project.wipeLeft!==undefined){dispose.push(wireArchiveWipe(tile,project));continue}
     const buttons=tile.querySelectorAll('[data-choice]'),img=tile.querySelector('.archive-screen img');
+    const rig=tile.querySelector('apple-camera-rig'),screen=tile.querySelector('.archive-screen');
     function show(index){
+      if(rig){
+        const active=archiveChoice[project.id]===1 && index===1;
+        rig.hidden=!active;screen.hidden=active;
+      }
       const view=project.views[index];
       img.src=archiveAsset(view.image);img.alt=project.title+' · '+view.name;img.dataset.crop=view.crop||'full';
     }
@@ -1131,9 +1136,8 @@ function folioWall(){
     '<div class="ocean-card-modes">'+folioModes()+'</div><p class="card-try">'+t('点一处波峰选剖线，用「剖线行」滑块微调。','Tap a crest to select a transect. Use the Row slider to fine-tune its position.')+'</p><div class="tool-workbench ocean-workbench">'+viewer(folioMeasured)+oceanCardProfile()+(folioMeasured?oceanErrorChart():'')+'</div>'+
     footer('<span class="ocean-card-source">'+(folioMeasured?t('平缓海况 · 重建结果','Gentle sea · reconstruction'):t('公式生成的示意海浪 · 30 秒','Formula-driven waves · 30 s'))+'</span>'+shareProbe,open(entries[0].href+'#ocean-flow',t('流程演示','Walkthrough')))+'</article>';
   const plugin={...entries[1],href:siteBuild?entries[1].href:entries[1].href+'#p05-replay'};
-  const inverseStudy=entries.find(p=>p.id==='inverse');
-  const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="'+(page==='home'?'tools research':'tools')+'">'+
-    (page==='home'&&inverseStudy?mast(entries[1].label+' · '+development,t('参数反演研究','The inference study'),inverseStudy):mast(entries[1].label+' · '+development,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays')))+
+  const tool='<article id="houdini-card" class="folio-card folio-large folio-tool" data-project-tile="houdini" style="view-transition-name:project-houdini" data-section="tools">'+
+    mast(entries[1].label+' · '+development,siteBuild?t('海洋实验','Ocean lab'):t('候选回放','Candidate replays'))+
     intro(plugin,'Fluid Parameter Lab',t('我用这个插件<mark>把推算出的参数放回 Houdini 验证</mark>，看能否重现参考海浪和牛奶的运动。','I built this plug-in to <mark>test inferred settings in Houdini</mark> against reference waves and milk pours.'))+
     (siteBuild?fluidCardDemo():('<div class="folio-instrument"><p class="card-try">'+t('选一组候选，沿误差曲线逐帧查看。','Choose a candidate and scrub the error curve.')+'</p>'+candidateSelector()+'<div id="values">'+readings()+'</div></div>'+p05CardPreview()))+
     footer(siteBuild?'<a class="folio-link" href="'+routes('labOcean')+'#p05-flow">'+t('海洋流程','Ocean workflow')+' →</a><a class="folio-link" href="'+routes('labMilk')+'#milk-case">'+t('牛奶流程','Milk workflow')+' →</a>':'<div id="result" aria-live="polite">'+resultNote()+'</div>',
@@ -1184,13 +1188,13 @@ function folioWall(){
       section('research-instruments',t('研究工具','Research tools'),ocean+tool)+
       section('team-experiment',t('团队实验','Team experiment'),projectCard(research.find(p=>p.id==='gaussian')));
   }
-  // home order: the paper (full width, with OceanScope inside), then the plug-in beside the team study, then F1160
+  // Keep each research question and its companion tool independently reachable.
   const card=id=>projectCard(entries.find(p=>p.id===id));
   const small=card('gaussian')+entries.filter(p=>p.group==='fx').map(projectCard).join('');
   const searchLink=siteBuild ? `<a class="folio-find-project" href="${routes('projects')}#directory-query">${t('查找项目','Find a project')} <span aria-hidden="true">↗</span></a>` : '';
   return folioHero()+'<section id="work" tabindex="-1" aria-labelledby="work-title"><header class="folio-directory"><h2 id="work-title">'+t('作品','Work')+inkDot+'<small class="wall-filter-note" aria-hidden="true"></small></h2></header><div class="folio-work-tools"><div role="group" class="folio-filter" aria-label="'+t('筛选项目','Filter projects')+'">'+
     Object.entries(filterLabels()).map(([key,label])=>'<button type="button" data-folio-filter="'+key+'" aria-pressed="'+(category===key)+'"><span>'+label+'</span></button>').join('')+
-    '</div>'+searchLink+'</div><div class="folio-grid">'+card('reconstruction')+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
+    '</div>'+searchLink+'</div><div class="folio-grid">'+card('reconstruction')+card('inverse')+ocean+tool+small+'</div>'+archiveCard()+'<p class="visually-hidden" role="status" id="folio-status"></p></section>';
 }
 
 function wireFolioFilters(initialHash){
