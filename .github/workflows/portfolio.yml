@@ -67,6 +67,9 @@ jobs:
       - id: deployment
         if: steps.revision.outputs.current == 'true'
         uses: actions/deploy-pages@v4
+        with:
+          # The full media archive can still be syncing at the default ten-minute cutoff.
+          timeout: 1800000
 
   release:
     name: Verify live revision and save version
