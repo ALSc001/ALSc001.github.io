@@ -1,14 +1,18 @@
 export function mountHomeRobot(host: HTMLElement) {
-  const materials = host.querySelector<HTMLElement>('.robot-looks')!;
-  const choices = Array.from(materials.querySelectorAll<HTMLButtonElement>('button[data-look]'));
+  const rail = host.querySelector<HTMLButtonElement>('.rail')!;
+  const well = rail.querySelector<HTMLElement>('.glass')!;
+  const tip = rail.querySelector<HTMLElement>('.state-tip')!;
   const frame = host.querySelector<HTMLElement>('.home-robot-frame')!;
   let video = frame.querySelector('video')!;
   const pause = host.querySelector<HTMLButtonElement>('.pause')!;
+  const surface = host.querySelector<HTMLElement>('.surface')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   const { signal } = events;
   const looks = ['color', 'clay', 'wire'] as const;
+  const zhNames = ['彩色', '白模', '线框'], enNames = ['Color', 'Clay', 'Wireframe'];
   let index = 0, pinned = motion.matches, loading = false, live = false, noGPU = false;
+  let feedback = 0;
   let stage: ReturnType<typeof import('./stage.js').mountRobot> | undefined;
   let movieIndex = -1, onScreen = true, blocked = false;
   let pending: HTMLVideoElement | null = null;
@@ -17,27 +21,52 @@ export function mountHomeRobot(host: HTMLElement) {
 
   function updateText() {
     const en = document.documentElement.lang === 'en';
-    materials.setAttribute('aria-label', en ? 'Robot material' : '机器人材质');
-    choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    const name = (en ? enNames : zhNames)[index];
+    if (surface.textContent !== name) surface.textContent = name;
+    tip.textContent = name;
+    rail.setAttribute('aria-label', en ? 'Change material. Current material: ' + name : '切换材质，当前为' + name);
     pause.textContent = pinned || blocked ? (en ? 'Play animation' : '播放动画') : (en ? 'Pause animation' : '暂停动画');
   }
   function select(next: number) {
     index = Math.max(0, Math.min(2, next));
     host.style.setProperty('--strip', (-100 * index / 3) + '%');
+    rail.style.setProperty('--idx', String(index));
     stage?.setLook(looks[index]);
     if (!live && (!pinned || movieIndex >= 0)) syncMovie();
     updateText();
+    rail.dataset.feedback = '';
+    clearTimeout(feedback);
+    feedback = window.setTimeout(() => delete rail.dataset.feedback, 750);
   }
-  choices.forEach((button, i) => {
-    button.addEventListener('click', () => select(i), { signal });
-    button.addEventListener('keydown', e => {
-      const targets: Record<string, number> = { ArrowRight:i+1, ArrowLeft:i-1, Home:0, End:choices.length-1 };
-      if (!(e.key in targets)) return;
-      e.preventDefault();
-      select(targets[e.key]);
-      choices[index].focus();
-    }, { signal });
-  });
+
+  let drag: { id: number; y: number; index: number; moved: boolean } | undefined;
+  rail.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag = { id: e.pointerId, y: e.clientY, index, moved: false };
+    rail.setPointerCapture(e.pointerId);
+  }, { signal });
+  rail.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dy = e.clientY - drag.y;
+    if (Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) select(drag.index + Math.round(dy / (well.offsetHeight / 3)));
+  }, { signal });
+  rail.addEventListener('pointerup', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved) {
+      const box = well.getBoundingClientRect();
+      const inside = e.clientX >= box.left-3 && e.clientX <= box.right+3 && e.clientY >= box.top && e.clientY < box.bottom;
+      const target = Math.floor((e.clientY-box.top)*3/box.height);
+      select(inside && target !== index ? target : (index+1)%3);
+    }
+    drag = undefined;
+  }, { signal });
+  rail.addEventListener('lostpointercapture', () => { drag = undefined; }, { signal });
+  rail.addEventListener('click', e => { if (!e.detail) select((index+1)%3); }, { signal });
+  rail.addEventListener('keydown', e => {
+    const targets: Record<string, number> = { ArrowDown:index+1, ArrowRight:index+1, ArrowUp:index-1, ArrowLeft:index-1, Home:0, End:2 };
+    if (e.key in targets) { e.preventDefault(); select(targets[e.key]); }
+  }, { signal });
 
   function playMovie() {
     void video.play().catch(err => {
@@ -181,5 +210,5 @@ export function mountHomeRobot(host: HTMLElement) {
   video.muted = true;
   setPaused(pinned);
   if (new URLSearchParams(location.search).get('robot') === '3d') void activate(0,0,true);
-  return () => { events.abort(); viewport.disconnect(); cancelPending(); stopLive(); unload(video); };
+  return () => { events.abort(); clearTimeout(feedback); viewport.disconnect(); cancelPending(); stopLive(); unload(video); };
 }
