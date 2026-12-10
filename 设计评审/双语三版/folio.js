@@ -15,7 +15,7 @@ function wireFolioModes(){
     root.querySelector('[data-folio-mode="'+Number(measured)+'"]').focus({preventScroll:true});
   });
 }
-const oceanRepo='https://github.com/ALSc001/oceanscope-demo-v2';
+const oceanRepo='https://github.com/ALSc001/oceanscope-workbench';
 const portfolioArchive='https://www.scoutl.com/';
 const studioEmail='scoutalchemist001@gmail.com';
 const homeAnchor=id=>(page==='home'?'':routes('home'))+'#'+id;
