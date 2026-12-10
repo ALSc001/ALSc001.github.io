@@ -5,6 +5,10 @@ const en = edition === 'en';
 const tr = (zh: string, english: string) => en ? english : zh;
 const link = (key: string) => base + sharePaths[key] + (en ? '.html?lang=en' : '-zh.html?lang=zh');
 ---
+<nav class="home-research-links" aria-label={tr('工具与研究','Tool and research links')}>
+  <a href={base+'projects/oceanscope'+(en?'-en.html?lang=en':'.html?lang=zh')}>{tr('OceanScope 工具','OceanScope tool')} <span aria-hidden="true">→</span></a>
+  <a href={link('inverse')}>{tr('参数反演研究','Parameter inference study')} <span aria-hidden="true">→</span></a>
+</nav>
 <div class="artist-actions">
   <details class="home-studies">
     <summary class="artist-status"><i aria-hidden="true"></i>{tr('两项研究进行中','Two studies in progress')}</summary>

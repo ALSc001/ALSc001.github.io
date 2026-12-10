@@ -275,6 +275,11 @@ body[data-layout=folio][data-page] .folio-mast {
 .artist-identities a:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
 #current-studies {scroll-margin-top:calc(var(--mast-size,60px) + 14px)}
 .artist-bio p {margin:0}
+.home-research-links {position:relative;display:flex;align-items:center;flex-wrap:wrap;column-gap:1.5em;margin-top:6px;font:500 clamp(15px,1.1vw,17px)/1.35 var(--serif)}
+.home-research-links a {display:inline-flex;align-items:center;gap:.35em;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:.21em}
+.home-research-links + .artist-actions {margin-top:6px}
+@media(min-width:901px){.artist-intro>.home-research-links{max-width:52%}}
+@media(max-width:900px){.artist-intro>:is(.home-research-links,.artist-actions){order:-1}}
 .artist-bio p+p {margin-top:.6em}
 .artist-bio {margin:clamp(18px,1.6vw,28px) 0 0;font:400 clamp(16px,1.18vw,19px)/1.52 var(--serif);max-width:63ch;color:#49484a;text-wrap:pretty}
 :lang(zh-CN) .artist-bio {max-width:34em}

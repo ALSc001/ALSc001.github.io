@@ -12,6 +12,18 @@ function unrealGalleryDialog() {
 
 const appleFilmSource='https://www.scoutl.com/raylux-1-2-2';
 
+function appleRigDemo(hidden=false) {
+  const targets=[t('左侧','Left'),t('正前方','Front'),t('右侧','Right')];
+  return `<apple-camera-rig ${hidden?'hidden':''} data-assets="${archiveAsset('apple-commercial/rig/')}" role="group" aria-label="${t('操纵摄像头','Aim the camera')}">
+    <div class="ar-stage">
+      <img class="ar-still" alt="${t('片中监控摄像头','The surveillance camera from the film')}" draggable="false">
+      <canvas aria-hidden="true"></canvas>
+      <div class="ar-targets" role="group" aria-label="${t('转向目标','Aim points')}">${targets.map((label,i)=>`<button type="button" data-aim="${i}" aria-pressed="${i===1}" aria-label="${t('转向','Aim ')}${label}"><span aria-hidden="true">${'ABC'[i]}</span></button>`).join('')}</div>
+    </div>
+    <div class="ar-caption"><span>${t('点选目标','Choose a target')}</span><output aria-live="off">B</output></div>
+  </apple-camera-rig>`;
+}
+
 function appleProject() {
   const title=t('Apple 广告复现','Recreating an Apple commercial');
   const steps=[
@@ -22,7 +34,7 @@ function appleProject() {
   ];
   const image=(n,zh,en)=>unrealPlate('apple-commercial/plate-'+n+'.webp',n,t(zh,en));
   const at=(seconds,label)=>`<button class="apple-cue" type="button" data-apple-time="${seconds}"><time>00:${String(seconds).padStart(2,'0')}</time> ${label} <i aria-hidden="true">↗</i></button>`;
-  return `<a class="back-wall" href="${routes('home')}#archive-apple">← ${t('返回首页 Apple 广告卡片','Back to the Apple commercial card')}</a>
+  return `<a class="back-wall" data-astro-reload href="${routes('home')}#archive-apple">← ${t('返回首页 Apple 广告卡片','Back to the Apple commercial card')}</a>
     <header class="case-head ocean-head apple-heading"><p class="artist-role" lang="en">Scout Liao · Unreal Engine 5</p>
     <h1>${title}</h1><p>${t('我在 Unreal 中独立复现了一支关于 iPhone 隐私的广告。从街头转动的监控摄像头，到人物低头看手机的表演，再到最后的锁形标志，下面可以逐段看我怎样制作这些镜头。','I recreated an iPhone privacy commercial in Unreal. Follow the street cameras as they turn, watch the characters react to their phones, then see how I built the closing lock animation.')}</p></header>
     <div class="paper-layout film-layout apple-project">${paperContents([['full-film',t('完整成片','Full film')],['apple-process',t('制作流程','Production workflow')],...steps],t('本片目录','Film contents'))}
@@ -40,6 +52,7 @@ function appleProject() {
         <div class="apple-performance"><div id="apple-face" data-paper-stop><h3>${t('面部表演','Facial performance')}</h3><p>${t('我录下面部表演，用 Live Link Face 处理捕捉数据，再把表情动画应用到角色脸上。','I recorded the facial performance, processed the capture with Live Link Face and applied the animation to the character.')}</p>${at(9,t('看紫衣角色的表情','See the character in purple'))}</div>
         <div id="apple-motion" data-paper-stop><h3>${t('身体动作','Body motion')}</h3><p>${t('我用 QuickMagic 从视频提取身体动作，在 Cascadeur 中清理动作数据，再导入 Unreal，重定向到片中的角色。','I extracted body motion from video with QuickMagic, refined it in Cascadeur and retargeted the animation to the characters in Unreal.')}</p>${at(3,t('看街头人物动作','Watch the street performance'))}</div></div></section>
       <section id="apple-scene" data-paper-stop><h2>${steps[2][1]}</h2><p>${t('片中大部分模型由我在 Blender 制作。我用 Maya 绑定，在 Unreal 中重建环境，并完成了片中的动画。顺着监控摄像头的建模、控制器和镜头布局，可以看到同一道具怎样进入最终画面。','I modeled most of the assets in Blender, rigged in Maya, animated the shots and rebuilt the environment in Unreal. Follow the surveillance camera from its modeled housing through its rig and shot layout, then look at the lighting in the phone shot.')}</p>
+        <div id="apple-camera-rig" data-paper-stop><h3>${t('试转摄像头','Aim the camera')}</h3>${appleRigDemo()}</div>
         <div class="apple-plates">${image(7,'Blender · 监控摄像头模型','Blender · surveillance camera model')}${image(9,'Maya · 摄像头绑定控制器','Maya · camera rig controls')}${image(10,'Maya · 摄像头镜头布局','Maya · surveillance camera layout')}${image(11,'Unreal · 室内手机镜头','Unreal · lighting the interior phone shot')}</div></section>
       <section id="apple-finish" data-paper-stop><h2>${steps[3][1]}</h2><p>${t('我在 Houdini 里制作爆炸与刚体破碎模拟，并为广告末尾的标志制作动态图形。最后几秒，画面从城市切到锁形标志。','I simulated the explosion and rigid-body destruction in Houdini and animated the closing logo. In the last few seconds the edit moves from the city to the lock motif.')}</p>
         <div class="apple-plates">${image(6,'Houdini · 破碎模拟与节点','Houdini · fractured pieces and simulation nodes')}${image(4,'Blender · 片尾图形准备','Blender · end-title geometry')}${image(5,'After Effects · 锁形标志合成','After Effects · compositing the lock mark')}</div>
