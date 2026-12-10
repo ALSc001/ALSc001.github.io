@@ -11,16 +11,19 @@ class AppleCameraRig extends HTMLElement {
     const buttons = [...el.querySelectorAll('[data-aim]')], value = el.querySelector('output');
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const listeners = new AbortController(), signal = listeners.signal;
-    let choice = Number(el.dataset.aim || 1), stage, pending, visible = false, timer, failed = false;
+    let choice = Number(el.dataset.aim || 1), start = choice, engaged = false, stage, pending, visible = false, timer, failed = false;
     function display() {
       el.dataset.aim = String(choice);
       for (const [i,b] of buttons.entries()) b.setAttribute('aria-pressed', String(i === choice));
       value.textContent = 'ABC'[choice];
-      const src = el.dataset.assets + ['left','front','right'][choice] + '.webp';
+      const pose = engaged && !stage && !media.matches && !failed ? start : choice;
+      const src = el.dataset.assets + ['left','front','right'][pose] + '.webp';
       if (still.getAttribute('src') !== src) still.src = src;
     }
     function choose(i, focus) {
-      choice = i; display(); stage?.aim(i);
+      if (!engaged) { start = choice; engaged = true; }
+      choice = i; display();
+      if (stage) stage.aim(i); else sync();
       if (focus) buttons[i].focus({preventScroll:true});
     }
     for (const [i,button] of buttons.entries()) {
@@ -31,25 +34,27 @@ class AppleCameraRig extends HTMLElement {
       }, {signal});
     }
     const active = () => visible && !el.hidden && !document.hidden && !signal.aborted;
-    function drop() { stage?.dispose(); stage = null; delete el.dataset.live; }
+    function drop() { if (stage) { start = choice; stage.dispose(); } stage = null; delete el.dataset.live; }
     async function sync() {
       clearTimeout(timer);
       if (!active()) { stage?.pause(); timer = setTimeout(drop, 8000); return; }
       display();
       if (media.matches) { drop(); return; }
       if (stage) { stage.resume(choice); return; }
-      if (pending || failed) return;
+      // A visitor can follow the film or return link immediately. Load 3D
+      // only when they operate the camera, including on a direct project visit.
+      if (!engaged || pending || failed) return;
       pending = true;
       try {
         const {buildRig} = await import('./stage.js');
         if (!active() || media.matches) return;
         const next = await buildRig(canvas, el.dataset.assets);
         if (!active() || media.matches || failed) { next.dispose(); return; }
-        stage = next; stage.resume(choice); el.dataset.live = '';
-      } catch { failed = true; drop(); }
+        stage = next; stage.resume(start); stage.aim(choice); el.dataset.live = ''; display();
+      } catch { if (!signal.aborted) { failed = true; drop(); display(); } }
       finally { pending = false; }
     }
-    canvas.addEventListener('webglcontextlost', () => { failed = true; drop(); }, {signal});
+    canvas.addEventListener('webglcontextlost', () => { failed = true; drop(); display(); }, {signal});
     document.addEventListener('visibilitychange', sync, {signal}); media.addEventListener('change', sync, {signal});
     const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     io.observe(el);

@@ -160,7 +160,7 @@ function archiveTile(project){
   const selected=archiveChoice[id]||0;
   const href=archiveBreakdown(project,selected);
   const filmHref=archiveFilmURL(project,selected);
-  const entry=id==='kia'?`data-archive-film href="${filmHref}"`:`href="${href}"`;
+  const entry=id==='kia'?`data-archive-film href="${filmHref}"`:`${id==='apple'?'data-astro-reload ':''}href="${href}"`;
   const image=views[selected];
   let preview;
   if(project.wipeLeft!==undefined){
