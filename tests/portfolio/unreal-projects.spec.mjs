@@ -8,10 +8,15 @@ for (const lang of ['en', 'zh']) {
     await page.goto(home+'?lang='+lang+'#selected-work');
     const apple = page.locator('#archive-apple');
     const edge = page.locator('#archive-edge');
+    let rigLoads=0;
+    page.on('request', r=>{if(r.url().includes('/apple-commercial/rig/camera.glb'))rigLoads++});
     await press(apple.locator('[data-choice="1"]'));
-    await expect(apple.locator('img')).toHaveAttribute('src',/plate-9\.webp$/);
+    await expect(apple.locator('apple-camera-rig')).toBeVisible();
+    await expect(apple.locator('button[data-aim="1"]')).toHaveAttribute('aria-pressed','true');
     await press(apple.locator('h3 a'));
-    await expect(page.locator('#apple-scene')).toBeInViewport();
+    await expect(page.locator('#apple-camera-rig')).toBeInViewport();
+    await expect(page.locator('#apple-scene [data-apple-plate="9"] img')).toHaveAttribute('src',/plate-9\.webp$/);
+    expect(rigLoads).toBe(0);
     await press(page.locator('.back-wall'));
     await expect(apple.locator('h3')).toBeInViewport();
 

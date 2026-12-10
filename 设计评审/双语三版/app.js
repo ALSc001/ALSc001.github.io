@@ -49,7 +49,7 @@ const names = () => ({
 const variantName = () => ({
   a:t('原图复刻','Reference layout'),b:t('研究图版','Research plates'),c:t('FX 放映页','FX screening room')
 })[edition];
-const actualDemo = () => 'https://alsc001.github.io/oceanscope-demo-v2/?lang='+lang;
+const actualDemo = () => 'https://alsc001.github.io/oceanscope-workbench/?lang='+lang;
 let category = ['tools','research','fx'].includes(query.get('filter')) ? query.get('filter') : 'all';
 let directoryQuery = page==='projects' ? (query.get('q')||'').slice(0,120) : '';
 const studyIds = ['reconstruction','inverse','gaussian'];
@@ -64,14 +64,6 @@ if(siteBuild && page==='research' && study==='reconstruction' && routeURL.hash==
     target.searchParams.delete('column');
   }
   target.hash='paper-evidence';
-  location.replace(target.href);
-}
-// OceanScope and the inference study now live on Research & tools only; shared views keep their settings
-if(siteBuild && page==='home' && ['#oceanscope-card','#inverse-card'].includes(routeURL.hash)){
-  const target=new URL(routes('researchTools'));
-  for(const [key,value] of new URLSearchParams(routeURL.search))if(key!=='filter')target.searchParams.set(key,value);
-  target.searchParams.set('lang',lang);
-  target.hash=routeURL.hash.slice(1);
   location.replace(target.href);
 }
 function routes(p, otherEdition=edition, paper=study) {

@@ -4,27 +4,29 @@ const { base } = Astro.props;
 ---
 <!-- 侦 F1160 patrols a strip just above the footer, standing on the footer's top rule. folio.js re-draws the footer on
      load and on every language switch, so the strip is kept as one element and put back before whichever footer is current. -->
-<div class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="group">
-  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
-  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4?v=95cabca6'}>
-    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt'} />
+<div id="footer-robot" class="footer-patrol" data-glb={base+'robots/f1160-live.glb'} data-glb-small={base+'robots/f1160-live-mobile.glb'} aria-label="F1160" role="group">
+  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp?v=2cecd5ac'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
+  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4?v=db161f75'}>
+    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt?v=723d1997'} />
   </video>
   <canvas aria-hidden="true"></canvas>
   <button type="button" class="patrol-play" hidden><EntryText zh="播放巡逻动画" en="Play patrol animation" /></button>
-  <p class="footer-patrol-status" aria-hidden="true">
-    <EntryText zh="侦 F1160" en="F1160 Scout" /> · <b>
+  <p class="footer-patrol-status">
+    <button class="patrol-greet" type="button" hidden><EntryText zh="和 F1160 打个招呼" en="Say hi to F1160" /></button>
+    <span class="patrol-name"><EntryText zh="侦 F1160" en="F1160 Scout" /></span> · <b>
       <span data-state="walk"><EntryText zh="巡逻中" en="On patrol" /></span>
-      <span data-state="guard"><EntryText zh="原地警戒" en="Standing guard" /></span>
+      <span data-state="guard"><EntryText zh="留意四周" en="Keeping watch" /></span>
       <span data-state="scan"><EntryText zh="扫描页面" en="Scanning the page" /></span>
       <span data-state="kneel"><EntryText zh="半跪观察" en="Kneeling watch" /></span>
       <span data-state="check"><EntryText zh="检查武器" en="Checking weapon" /></span>
       <span data-state="port"><EntryText zh="持枪待命" en="At port arms" /></span>
-      <span data-state="salute"><EntryText zh="敬礼" en="Salute" /></span>
-      <span data-state="lock"><EntryText zh="已锁定" en="Target locked" /></span>
+      <span data-state="salute"><EntryText zh="点头回礼" en="Nodding back" /></span>
+      <span data-state="lock"><EntryText zh="指向邮箱" en="Pointing to the email address" /></span>
       <span data-state="jump"><EntryText zh="跳起碰卡片" en="Tapping a card" /></span>
       <span data-state="sneak"><EntryText zh="潜行" en="Sneaking" /></span>
     </b>
   </p>
+  <span class="patrol-reply" role="status"></span>
 </div>
 
 <script>
@@ -44,7 +46,7 @@ const { base } = Astro.props;
   :global(.footer-patrol + .home-colophon) { margin-top: 0 }
   /* the canvas reaches from the strip's top to the footer's bottom (height set by the stage), so the laser can
      cross the contact text; clicks and selection pass through to the footer */
-  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease }
+  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0 }
   .footer-patrol:global(.is-ready) canvas { opacity: 1 }
   /* The waiting pose shares the patrol's starting position and floor line. */
   .footer-patrol-poster,video { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none }
@@ -55,6 +57,11 @@ const { base } = Astro.props;
   /* above the canvas: the robot jumps up past the label, which stays readable on a soft white halo */
   .footer-patrol-status { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px #fff; margin: 0; font: 12px/1.4 var(--folio-meta, ui-monospace, monospace); letter-spacing: .02em; color: var(--muted, #6b6b72) }
   .footer-patrol-status b { font-weight: 500; color: #c2321f }
+  .patrol-greet { pointer-events:auto; font:inherit; letter-spacing:inherit; color:var(--blue,#2836df); border:0; background:none; padding:0; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; position:relative }
+  .patrol-greet[hidden], .patrol-greet:not([hidden]) + .patrol-name { display:none }
+  .patrol-greet::before { content:""; position:absolute; inset:-13px -3px }
+  .patrol-greet:focus-visible { outline:2px solid currentColor; outline-offset:4px }
+  .patrol-reply { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
   .footer-patrol-status [data-state] { display: none }
   .footer-patrol[data-state="walk"] [data-state="walk"], .footer-patrol[data-state="guard"] [data-state="guard"], .footer-patrol[data-state="scan"] [data-state="scan"],
   .footer-patrol[data-state="kneel"] [data-state="kneel"], .footer-patrol[data-state="check"] [data-state="check"], .footer-patrol[data-state="port"] [data-state="port"],

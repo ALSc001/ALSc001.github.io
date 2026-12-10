@@ -95,6 +95,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
     <script src={base+'assets/portfolio.js?v='+scriptVersion} data-astro-transition-persist={'folio-script-'+scriptVersion} defer is:inline></script>
     <script>
       import '../scripts/register-ocean-flow';
+      import '../scripts/apple-camera/register';
     </script>
   </head>
   <body style={page==='home' ? {'--f1160-cue-preview':`url("${frame13Preview}")`} : undefined} data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
@@ -151,7 +152,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
           <h2>FX Demo Reel · 1:52</h2>
           <a href="https://vimeo.com/1137568030">Scout Liao · Vimeo ↗</a>
         </section></noscript>}
-        {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-demo-v2/">打开完整 OceanScope Demo</a>}
+        {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-workbench/">打开完整 OceanScope Demo</a>}
         {page==='cv' && <noscript>
           <section id="cv-aim-high" data-cv-stop>
             <h2>{tr('潮·跃','Aim High')}</h2>

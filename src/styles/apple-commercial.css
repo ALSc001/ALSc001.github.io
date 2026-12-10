@@ -1,4 +1,20 @@
 .apple-project {--film-radius:12px}
+apple-camera-rig {position:relative;display:block;width:100%;overflow:hidden;background:#f1f2f3;color:#272c33;isolation:isolate;touch-action:pan-y}
+apple-camera-rig[hidden],[data-archive-project=apple] .archive-screen[hidden] {display:none}
+.ar-stage {position:relative;aspect-ratio:2.35}
+.ar-stage canvas,.ar-stage .ar-still {position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.ar-stage .ar-still:not([src]),apple-camera-rig:not([data-live]) canvas,apple-camera-rig[data-live] .ar-still {visibility:hidden}
+.ar-caption {position:absolute;bottom:5%;left:4%;right:4%;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:.6em;font:500 clamp(10px,1.4vw,13px)/1.3 var(--sans,system-ui);color:#3b424a}
+.ar-caption output {font:600 11px/1.3 ui-monospace,monospace;color:#3445a3}
+.ar-targets button {position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border:0;background:transparent;color:#535d68;display:grid;place-items:center;cursor:pointer;touch-action:pan-y}
+.ar-targets button[data-aim="0"] {left:13%;top:39%}
+.ar-targets button[data-aim="1"] {left:55%;top:74%}
+.ar-targets button[data-aim="2"] {left:86%;top:31%}
+.ar-targets button span {display:grid;place-items:center;width:23px;height:23px;border-radius:100%;border:1px solid #8b939d;background:rgba(252,252,249,.9);font:500 11px/1 ui-monospace,monospace}
+.ar-targets button[aria-pressed="true"] span {background:#2836af;color:#fff;border-color:#2836af;box-shadow:0 0 0 3px #f5f6f8,0 0 0 4px #9ba5d9}
+.ar-targets button:focus-visible {outline:2px solid var(--blue);outline-offset:-4px;border-radius:50%}
+#apple-camera-rig {scroll-margin-top:90px;max-width:740px;margin:24px 0}
+#apple-camera-rig apple-camera-rig {border:1px solid var(--edge);border-radius:var(--film-radius)}
 .apple-heading {margin-bottom:clamp(20px,3vw,42px)}
 .apple-project .full-film {margin-top:0}
 .apple-project .full-film video {display:block;width:100%;max-height:none;aspect-ratio:16/9;border-radius:var(--film-radius)}
