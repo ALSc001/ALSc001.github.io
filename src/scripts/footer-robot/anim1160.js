@@ -89,7 +89,11 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   for (const n of need) if (!B[n]) throw new Error('F1160 rig: missing bone ' + n);
   // fit: feet on y = 0, height -> page units
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root), size = box.getSize(V());
+  const bounds = root.userData.patrolBounds;
+  const box = Array.isArray(bounds) && bounds.length === 6 && bounds.every(Number.isFinite)
+    && bounds[3] > bounds[0] && bounds[4] > bounds[1] && bounds[5] > bounds[2]
+    ? new THREE.Box3(V().fromArray(bounds), V().fromArray(bounds, 3)) : new THREE.Box3().setFromObject(root);
+  const size = box.getSize(V());
   const s = height / size.y; root.scale.multiplyScalar(s); root.position.set(-(box.min.x + box.max.x) / 2 * s, -box.min.y * s, -(box.min.z + box.max.z) / 2 * s);
   robot.position.set(0, robot.position.y, 0); robot.rotation.set(0, 0, 0);
   robot.add(root); robot.updateMatrixWorld(true);
@@ -119,24 +123,47 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   const headLevelQ = arc0(headUp0, V(0, 1, 0.12).normalize()).multiply(wq(B.Head_M));
 
   // ---- rifle geometry at rest: barrel axis (principal axis of the rifle's vertices) and the muzzle at its far end ----
-  const pts = [];
-  B.Wrist_R.traverse(o => {
-    if (!o.isMesh) return;
-    const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 4000)), v = V();
-    for (let i = 0; i < pa.count; i += st) pts.push(robot.worldToLocal(o.localToWorld(v.fromBufferAttribute(pa, i))));
-  });
-  const cen = pts.reduce((a, p) => a.add(p), V()).divideScalar(pts.length || 1);
-  let axis = V(1, 0, 0);
-  if (pts.length) {
-    const C = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-    for (const p of pts) { const d = [p.x - cen.x, p.y - cen.y, p.z - cen.z]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] += d[i] * d[j]; }
-    for (let it = 0; it < 30; it++) { const a = axis; axis = V(C[0] * a.x + C[1] * a.y + C[2] * a.z, C[3] * a.x + C[4] * a.y + C[5] * a.z, C[6] * a.x + C[7] * a.y + C[8] * a.z).normalize(); }
-  }
   const handR0 = restW.Wrist_R.clone(), handL0 = restW.Wrist_L.clone();
-  if (axis.dot(cen.clone().sub(handR0)) < 0) axis.negate();   // point from the grip toward the muzzle
-  let pmax = -1e9; for (const p of pts) pmax = Math.max(pmax, p.clone().sub(cen).dot(axis));
-  const tip = pts.filter(p => p.clone().sub(cen).dot(axis) > pmax - 0.012 * height);
-  const muzzle0 = tip.length ? tip.reduce((a, p) => a.add(p), V()).divideScalar(tip.length) : cen.clone().addScaledVector(axis, 0.4 * K);
+  // Runtime LODs carry the full source model's measurements at reference height 2.25.
+  // Both LODs, the original rig, and the recorded movie therefore use the same poses.
+  function measureProp() {
+    const pts = [];
+    B.Wrist_R.traverse(o => {
+      if (!o.isMesh) return;
+      const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 4000)), v = V();
+      for (let i = 0; i < pa.count; i += st) pts.push(robot.worldToLocal(o.localToWorld(v.fromBufferAttribute(pa, i))).clone());
+    });
+    const cen = pts.reduce((a, p) => a.add(p), V()).divideScalar(pts.length || 1);
+    let axis = V(1, 0, 0);
+    if (pts.length) {
+      const C = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      for (const p of pts) { const d = [p.x - cen.x, p.y - cen.y, p.z - cen.z]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] += d[i] * d[j]; }
+      for (let it = 0; it < 30; it++) { const a = axis; axis = V(C[0] * a.x + C[1] * a.y + C[2] * a.z, C[3] * a.x + C[4] * a.y + C[5] * a.z, C[6] * a.x + C[7] * a.y + C[8] * a.z).normalize(); }
+    }
+    if (axis.dot(cen.clone().sub(handR0)) < 0) axis.negate();   // point from the grip toward the muzzle
+    let pmax = -1e9; for (const p of pts) pmax = Math.max(pmax, p.clone().sub(cen).dot(axis));
+    const tip = pts.filter(p => p.clone().sub(cen).dot(axis) > pmax - 0.012 * height);
+    const muzzle0 = tip.length ? tip.reduce((a, p) => a.add(p), V()).divideScalar(tip.length) : cen.clone().addScaledVector(axis, 0.4 * K);
+    // A small support set describes the rigid prop's outside corners relative to its wrist.
+    // Build it once; checking thousands of vertices on animated frames would stall the footer.
+    const silhouette = new Set();
+    for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+      if (!x && !y && !z || !pts.length) continue;
+      const dir = V(x, y, z);
+      silhouette.add(pts.reduce((a, b) => a.dot(dir) >= b.dot(dir) ? a : b));
+    }
+    const norm = p => p.clone().divideScalar(K).toArray();
+    return { center: norm(cen), axis: axis.toArray(), tip: norm(muzzle0), extent: pmax / K,
+      support: Array.from(silhouette, p => norm(p.clone().sub(handR0))) };
+  }
+  const vec3 = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
+  const stored = root.userData.patrolPropRest;
+  const propRest = stored && vec3(stored.center) && vec3(stored.axis) && vec3(stored.tip)
+    && Number.isFinite(stored.extent) && Array.isArray(stored.support) && stored.support.length && stored.support.every(vec3)
+    ? stored : measureProp();
+  const scaled = a => V().fromArray(a).multiplyScalar(K);
+  const cen = scaled(propRest.center), axis = V().fromArray(propRest.axis), muzzle0 = scaled(propRest.tip);
+  const pmax = propRest.extent * K, propOffsets = propRest.support.map(scaled);
   const b0 = axis.clone();                                          // barrel direction at rest
   const t0 = Y.clone().addScaledVector(b0, -b0.y).normalize();      // the rifle's "up" at rest
   const frameQ = (D, T) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(D, T, D.clone().cross(T)));
@@ -167,7 +194,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // raised against the chest, muzzle down to the floor in front, rolled so the receiver faces the eyes (reads as
     // handling the rifle, not aiming, from the front camera)
     check: { G: handR0.clone().add(V(0.05, 0.10, 0.02).multiplyScalar(K)), D: dirOf(0.5, -0.9), roll: 1.2 },
-    present: { G: V(restW.Root_M.x, 1.38 * K, restW.Root_M.z + 0.55 * K), D: V(0.05, 1, 0.14).normalize() },
+    present: { G: V(restW.Shoulder_R.x + 0.15 * K, 1.42 * K, restW.Root_M.z + 0.55 * K), D: V(0.05, 1, 0.14).normalize() },
   };
   const armR = restW.Shoulder_R.distanceTo(restW.Elbow_R) + restW.Elbow_R.distanceTo(restW.Wrist_R);
   const armL = restW.Shoulder_L.distanceTo(restW.Elbow_L) + restW.Elbow_L.distanceTo(restW.Wrist_L);
@@ -473,7 +500,10 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     const preparingFor = firstStep ? t - firstStep.t0 : 0;
     walking = walkReady && (wasWalking || (firstStep !== null && preparingFor >= prepareTime));
     // Both soles stay down while the pelvis shifts over the supporting foot. The captured gait takes over on lift-off.
-    const support = firstStep ? (firstStep.lead === 'R' ? 1 : -1) * (1 - smooth((preparingFor - prepareTime) / 0.30)) : 0;
+    // Start loading the supporting leg from rest. An immediate weight target sent the
+    // entire torso sideways on the very first frame after the still inspection pose.
+    const support = firstStep ? (firstStep.lead === 'R' ? 1 : -1)
+      * smooth(preparingFor / 0.11) * (1 - smooth((preparingFor - prepareTime) / 0.30)) : 0;
     supportShift = lerp(supportShift, support, 1 - Math.exp(-18 * dt));
     // the gait table changes only between walks (both feet down), so a step never jumps between two tables
     const gWant = pose.sneak ? GAIT.sneak : GAIT.walk;
@@ -816,6 +846,9 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // ---- rifle ----
     const chestQ = wq(B.Chest_M), chestP = toRobot(B.Chest_M);
     const dQc = chestQ.clone().multiply(restChestQ.clone().invert());
+    // Open the right clavicle from the source shot's folded shoulder before solving the arm.
+    // The padded upper arm can then sweep past the front edge of the breastplate.
+    if (B.Scapula_R) rotW(B.Scapula_R, new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1).applyQuaternion(dQc), 0.31));
     const carry = p => p.clone().sub(restW.Chest_M).applyQuaternion(dQc).add(chestP);
     // a carry pose blends in from the low carry by the action's weight (a switch would kick the hands, even through springs)
     const P1 = POSE[pose.rifle] || POSE.low, rw = clamp(pose.rw ?? 1, 0, 1);
@@ -840,6 +873,13 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     T.addScaledVector(D, -T.dot(D)).normalize();
     T.applyAxisAngle(D, S.roll.x);
     const Rq = frameQ(D, T).multiply(rifleQ0inv);                  // rifle rotation since rest, robot space
+    // Keep the entire carried object in front of the chest plate through turns and pose blends.
+    // A wrist target alone cannot account for its rear edge sweeping in an arc during rotation.
+    const front = V(0, 0, 1).applyQuaternion(dQc), propFront = front.clone().applyQuaternion(Rq.clone().invert());
+    let back = 0;
+    for (const v of propOffsets) back = Math.min(back, v.dot(propFront));
+    const depth = G.clone().sub(chestP).dot(front) + back, gap = 0.31 * K - depth;
+    if (gap > 0) G.addScaledVector(front, gap < 0.04 * K ? gap * gap / (0.08 * K) : gap - 0.02 * K);
     const gripL = G.clone().add(offL.clone().applyQuaternion(Rq));
     const handle = G.clone().add(offL.clone().multiplyScalar(0.3).add(V(0, 0.07 * K, 0.02 * K * Math.max(0, Math.sin(t * 8)))).applyQuaternion(Rq));
     S.lhW.to = pose.lh ? 1 : 0; S.lhW.step(dt);
@@ -847,6 +887,11 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     // the free hand: to the floor in a squat, up to the card in a jump
     const reachW = J ? J.reachW : clamp(S.reach.x, 0, 1);
     const reachT = J ? J.hand : V(stanceOff.L.x * 0.4, 0.08 * K, restW.Root_M.z + 0.44 * K);   // inside the arm's reach (a straight arm leaves the elbow undecided)
+    if (J && reachW > 0 && B.Scapula_L) {
+      // Let the sliding shoulder bracket lead the overhead reach. Otherwise the upper plate
+      // swings inside the chest as the elbow rises, even though the wrist clears it.
+      moveW(B.Scapula_L, V(0.040, 0.030, 0.035).multiplyScalar(K * smooth(reachW)).applyQuaternion(dQc));
+    }
     // the rifle comes in toward the body where a hand could not reach it (the free hand stops counting as it lets go)
     for (const [sh, len, isL] of [[B.Shoulder_L, armL, true], [B.Shoulder_R, armR, false]]) {
       // the pull eases in over the first 3% of overreach (starting at full rate it kinked the rifle's path, and the elbows flicked)
@@ -854,7 +899,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
       if (e > 0) { const ex = e < wq0 ? e * e / (2 * wq0) : e - wq0 / 2;
         const pull = sp.sub(h).normalize().multiplyScalar(ex * (isL ? 1 - smooth(reachW) : 1)); G.add(pull); handL = handL.clone().add(pull); }
     }
-    ik2(B.Shoulder_R, B.Elbow_R, B.Wrist_R, G, V(-0.6, -0.8, -0.2));
+    ik2(B.Shoulder_R, B.Elbow_R, B.Wrist_R, G, V(-0.95, -0.65, 0.03).applyQuaternion(dQc));
     setW(B.Wrist_R, Rq.clone().multiply(wristRQ0));
     // the hand travels out to the side and around, never through the head
     // the hand swings out round the knee on the way down and back; the swing eases in with the reach (driven straight
@@ -866,7 +911,7 @@ export function createPatrol({ root, robot, height = 1.95 }) {
     { const sp = toRobot(B.Shoulder_L), d = handL.distanceTo(sp), m0 = 0.88 * armL, m1 = 0.97 * armL;
       if (d > m0) handL = sp.clone().add(handL.clone().sub(sp).multiplyScalar((m0 + (m1 - m0) * Math.tanh((d - m0) / (m1 - m0))) / d)); }
     // the elbow swings from under the rifle to out and back as the hand reaches (no switch of bend plane)
-    ik2(B.Shoulder_L, B.Elbow_L, B.Wrist_L, handL, V(0.4, -0.9, 0).lerp(V(0.6, -0.3, -0.5), smooth(reachW)));
+    ik2(B.Shoulder_L, B.Elbow_L, B.Wrist_L, handL, V(0.65, -0.80, 0.14).lerp(V(0.08, -0.2, 1.0), smooth(reachW)).applyQuaternion(dQc));
     const followL = wq(B.Wrist_L);
     setW(B.Wrist_L, Rq.clone().multiply(wristLQ0).slerp(followL, smooth(reachW)));
     if (J && J.touchNow) {
@@ -943,6 +988,6 @@ export function createPatrol({ root, robot, height = 1.95 }) {
   }));
   api.rifle = { b0, muzzle0, th0 };
   api.dbg = () => ({ R: feet?.R.sw ? (feet.R.sw.walk ? 2 : 1) : 0, L: feet?.L.sw ? (feet.L.sw.walk ? 2 : 1) : 0, yaw: S.yaw.x, v: S.v.x, kc: kc ? kc.stage : null, sq: S.squat.x, re: S.reach.x, ptR: feet?.R.pt, ptL: feet?.L.pt, ph: phase, uR: feet?.R.sw?.u, uL: feet?.L.sw?.u, bx, ft: feet && [feet.R.p.x, feet.R.p.z, feet.R.yaw, feet.L.p.x, feet.L.p.z, feet.L.yaw], turn: !!turn });
-  api.bones = B; api.rest = rest;
+  api.bones = B; api.rest = rest; api.propRest = propRest;
   return api;
 }

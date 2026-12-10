@@ -4,10 +4,10 @@ const { base } = Astro.props;
 ---
 <!-- 侦 F1160 patrols a strip just above the footer, standing on the footer's top rule. folio.js re-draws the footer on
      load and on every language switch, so the strip is kept as one element and put back before whichever footer is current. -->
-<div id="footer-robot" class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="group">
-  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp?v=1e87fb0e'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
-  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4?v=476f4f90'}>
-    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt?v=0de7cb20'} />
+<div id="footer-robot" class="footer-patrol" data-glb={base+'robots/f1160-live.glb'} data-glb-small={base+'robots/f1160-live-mobile.glb'} aria-label="侦 F1160" role="group">
+  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp?v=3fb3e33c'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
+  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4?v=79247560'}>
+    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt?v=723d1997'} />
   </video>
   <canvas aria-hidden="true"></canvas>
   <button type="button" class="patrol-play" hidden><EntryText zh="播放巡逻动画" en="Play patrol animation" /></button>
@@ -44,7 +44,7 @@ const { base } = Astro.props;
   :global(.footer-patrol + .home-colophon) { margin-top: 0 }
   /* the canvas reaches from the strip's top to the footer's bottom (height set by the stage), so the laser can
      cross the contact text; clicks and selection pass through to the footer */
-  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease }
+  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0 }
   .footer-patrol:global(.is-ready) canvas { opacity: 1 }
   /* The waiting pose shares the patrol's starting position and floor line. */
   .footer-patrol-poster,video { position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none }
