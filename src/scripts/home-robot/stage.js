@@ -8,10 +8,12 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { addFur } from './fur.js';
 import { createCloth } from './cloth685.js';
 import { createAnim } from './anim685.js';
+import movie from './movie-poses.json';
+import edgeMaskURL from '../../styles/tan685-edge.png?url';
 
 const VIEW_AZ = 28, VIEW_EL = 10, VIEW_K = 1.45;   // the framing confirmed on the review loops
 
-export function mountRobot(host, { glb, small = false, onReady, onError } = {}) {
+export function mountRobot(host, { glb, small = false, movieTime, onReady, onError, initialLook='color' } = {}) {
   const canvas = host.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -40,14 +42,15 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
   // The interactive poses can reach beyond the movie's silhouette. Fade only
   // the two floor materials, in screen space, so a reaching hand stays solid.
   const viewport = { value:new THREE.Vector2(1,1) };
+  const edgeMask = new THREE.TextureLoader().load(edgeMaskURL);
   for (const material of [floor.material, patch.material]) {
     material.onBeforeCompile = shader => {
       shader.uniforms.uShadowViewport = viewport;
-      shader.fragmentShader = 'uniform vec2 uShadowViewport;\n' + shader.fragmentShader.replace(
+      shader.uniforms.uFloorEdge = {value:edgeMask};
+      shader.fragmentShader = 'uniform vec2 uShadowViewport; uniform sampler2D uFloorEdge;\n' + shader.fragmentShader.replace(
         '#include <tonemapping_fragment>',
         `vec2 uvFloor = gl_FragCoord.xy / uShadowViewport;
-         gl_FragColor.a *= smoothstep(0., .06, uvFloor.x) * smoothstep(0., .14, 1. - uvFloor.x)
-                         * smoothstep(0., .105, uvFloor.y) * smoothstep(0., .04, 1. - uvFloor.y);
+         gl_FragColor.a *= texture2D(uFloorEdge, uvFloor).a;
          #include <tonemapping_fragment>`
       );
     };
@@ -63,7 +66,8 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
   }
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
   const controls = { target: new THREE.Vector3(), update() { camera.lookAt(this.target); } };   // what the behaviour code expects
-  let anim = null, size = null, centre = null, look = 'color', looks = null, disposed = false, visible = true;
+  let anim = null, size = null, centre = null, look = initialLook, looks = null, disposed = false, visible = true;
+  let warmLooks=null, waitingForPose=false, paused=false, simulated=null, prepareSince=0;
 
   function frameCamera() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;   // the canvas may leave room beside it for the look switch
@@ -71,6 +75,7 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     const ratio = Math.min(devicePixelRatio || 1, (small ? 896 : 1280) / Math.max(w, h));
     renderer.setDrawingBufferSize(w, h, ratio); camera.aspect = w / h;
     renderer.getDrawingBufferSize(viewport.value);
+    looks?.setWireScale(Math.min(1,viewport.value.x/1280));
     if (size) {
       // same view as the review loops; narrow stages back the camera off so the arms and the roaming stay in frame
       const k = VIEW_K / Math.min(1, camera.aspect), a = VIEW_AZ * Math.PI / 180, e = VIEW_EL * Math.PI / 180, r = size.length() * k;
@@ -109,16 +114,20 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     anim = createAnim({ root, bones, camera, controls }, { canvas, pointer: false, cloth, fur });
     host._anim = anim;   // for checks in the browser console
     looks = makeLooks(root, fur, renderer, scene, camera, [floor, patch]);
+    looks.setWireScale(Math.min(1,viewport.value.x/1280));
     setLook(look);
     host.dataset.timing = `download+parse ${Math.round(T1 - T0)} ms, setup ${Math.round(performance.now() - T1)} ms`;
-    host.classList.add('is-ready'); onReady?.();
+    if(movieTime){
+      // Upload geometry and compile the chosen material behind the playing film.
+      warmLooks=['color','clay','wire'];waitingForPose=true;
+    }else{host.classList.add('is-ready');onReady?.();}
   }, undefined, err => { if (!disposed) { console.warn('robot', err); onError?.(); } });
 
   // the loop plays on its own (Scout 2026-12-04): the pointer is not followed; a deliberate click on the robot still
   // gets a reaction, after which the loop carries on
   const ndc = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
   let down = null;
-  const onDown = e => (down = [e.clientX, e.clientY]);
+  const onDown = e => (down = host.classList.contains('is-ready') ? [e.clientX, e.clientY] : null);
   const onUp = e => { if (!anim || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; anim.click(...ndc(e), anim.state.t); };
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointerup', onUp);
 
@@ -131,15 +140,42 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   renderer.setAnimationLoop(now => {
     if (!visible || document.hidden) return;
-    if (anim && !still.matches) anim.tick(now);
+    if(waitingForPose){
+      if(warmLooks.length){
+        looks.set(warmLooks.shift());placeShadow();looks.render();return;
+      }
+      const frame=(movie.first+Math.floor(Math.max(0,movieTime())*movie.fps+1e-5))%movie.frames;
+      // Settle the scarf along the actual preceding motion while the film stays
+      // visible. Keep the work per browser frame bounded on small devices.
+      if(simulated===null || frame<simulated || frame-simulated>60){
+        const first=Math.floor((frame-24)/movie.stride)*movie.stride;
+        const row=first<0?movie.leadPoses[(first+24)/movie.stride]:movie.poses[first/movie.stride];
+        anim.resumeMoviePose(row,0,movie.dt);simulated=first;prepareSince=now;
+      }
+      if(now-prepareSince>450 && frame-simulated>5){
+        const k=Math.floor(frame/movie.stride);
+        anim.resumeMoviePose(movie.poses[k],frame%movie.stride,movie.dt);simulated=frame;
+      }
+      const end=performance.now()+7;
+      while(simulated<frame){
+        ++simulated;anim.renderAt(1+anim.period+simulated*movie.dt,movie.dt);
+        if(performance.now()>end && simulated<frame)return;
+      }
+      looks.set(look);
+      anim.tick(now);placeShadow();looks.render();
+      waitingForPose=false;warmLooks=null;host.classList.add('is-ready');onReady?.();return;
+    }
+    if(paused || !anim)return;
+    if (!still.matches) anim.tick(now);
     else if (anim && !anim._posed) { anim.renderAt(1, 1 / 30); anim._posed = true; }
     placeShadow();
     looks ? looks.render() : renderer.render(scene, camera);
   });
 
-  function setLook(name) { look = name; looks?.set(name); }
+  function setLook(name) { look = name; looks?.set(name); if(paused && looks)looks.render(); }
   return {
     setLook,
+    setPaused(value){paused=value;pauseClock();},
     reactAt(x, y) {
       if (!anim) return;
       anim.tick(performance.now());
@@ -150,7 +186,7 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
       document.removeEventListener('visibilitychange', pauseClock);
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
-      looks?.dispose(); patchTex.dispose(); pmrem.dispose(); renderer.dispose();
+      looks?.dispose(); edgeMask.dispose(); patchTex.dispose(); pmrem.dispose(); renderer.dispose();
     },
   };
 }
@@ -175,6 +211,7 @@ function makeLooks(root, fur, renderer, scene, camera, shadows = []) {
   }
   let mode = 'color';
   return {
+    setWireScale(scale){for(const w of wire.values())w.opacity=.35*scale;},
     set(name) {
       mode = name;
       if (fur) fur.params.tint.copy(name === 'color' ? furTint : clayTint);

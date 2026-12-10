@@ -3,7 +3,7 @@ export function mountHomeRobot(host: HTMLElement) {
   const well = rail.querySelector<HTMLElement>('.glass')!;
   const tip = rail.querySelector<HTMLElement>('.state-tip')!;
   const frame = host.querySelector<HTMLElement>('.home-robot-frame')!;
-  let video = frame.querySelector('video')!;
+  const video = frame.querySelector('video')!;
   const pause = host.querySelector<HTMLButtonElement>('.pause')!;
   const surface = host.querySelector<HTMLElement>('.surface')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,10 +14,19 @@ export function mountHomeRobot(host: HTMLElement) {
   let index = 0, pinned = motion.matches, loading = false, live = false, noGPU = false;
   let feedback = 0;
   let stage: ReturnType<typeof import('./stage.js').mountRobot> | undefined;
-  let movieIndex = -1, onScreen = true, blocked = false;
-  let pending: HTMLVideoElement | null = null;
+  let onScreen = true, blocked = false, settle = 0, lastFrame = 0, presented = false, frameCallback = 0;
   const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
-  const compact = network?.saveData || ['slow-2g','2g','3g'].includes(network?.effectiveType ?? '');
+  const physicalWidth=frame.getBoundingClientRect().width * devicePixelRatio;
+  let compact = !!network?.saveData || ['slow-2g','2g','3g'].includes(network?.effectiveType ?? '') ||
+    (physicalWidth > 0 && physicalWidth <= 896);
+  function trackFrame(_: number, meta: VideoFrameCallbackMetadata) {
+    lastFrame=meta.mediaTime;presented=true;
+    if(!signal.aborted && !live)frameCallback=video.requestVideoFrameCallback(trackFrame);
+  }
+  function movieTime() {
+    if(!host.classList.contains('is-playing'))return 0;
+    return presented ? lastFrame : video.currentTime;
+  }
 
   function updateText() {
     const en = document.documentElement.lang === 'en';
@@ -32,7 +41,6 @@ export function mountHomeRobot(host: HTMLElement) {
     host.style.setProperty('--strip', (-100 * index / 3) + '%');
     rail.style.setProperty('--idx', String(index));
     stage?.setLook(looks[index]);
-    if (!live && (!pinned || movieIndex >= 0)) syncMovie();
     updateText();
     rail.dataset.feedback = '';
     clearTimeout(feedback);
@@ -49,7 +57,10 @@ export function mountHomeRobot(host: HTMLElement) {
     if (!drag || drag.id !== e.pointerId) return;
     const dy = e.clientY - drag.y;
     if (Math.abs(dy) > 3) drag.moved = true;
-    if (drag.moved) select(drag.index + Math.round(dy / (well.offsetHeight / 3)));
+    if (drag.moved) {
+      const next=Math.max(0,Math.min(2,drag.index+Math.round(dy/(well.offsetHeight/3))));
+      if(next!==index)select(next);
+    }
   }, { signal });
   rail.addEventListener('pointerup', e => {
     if (!drag || drag.id !== e.pointerId) return;
@@ -80,6 +91,7 @@ export function mountHomeRobot(host: HTMLElement) {
     blocked = false; host.classList.remove('needs-play'); host.classList.add('is-playing'); updateText();
   }
   function failedMovie() {
+    if(!compact){compact=true;video.removeAttribute('src');presented=false;syncMovie();return;}
     host.classList.remove('is-playing');
     blocked = true; host.classList.add('needs-play'); updateText();
     if (onScreen && !document.hidden) void activate(0,0,false,false);
@@ -90,55 +102,12 @@ export function mountHomeRobot(host: HTMLElement) {
     movie.removeAttribute('src');
     movie.load();
   }
-  function cancelPending() {
-    if (pending) unload(pending);
-    pending = null;
-  }
   function syncMovie() {
     if (live || signal.aborted) return;
-    if (!onScreen || document.hidden) { cancelPending(); video.pause(); return; }
-    const src = video.dataset.films + looks[index] + (compact ? '-896' : '') + '.mp4?v=f71f48dd00';
-    if (movieIndex === index) {
-      cancelPending();
-    } else if (movieIndex === -1 || !host.classList.contains('is-playing')) {
-      cancelPending();
-      if (pinned && movieIndex === -1) return;
-      movieIndex = index;
-      video.src = src;
-    } else if (pending?.getAttribute('src') !== src) {
-      cancelPending();
-      // Keep the current pass moving while the next pass loads and seeks.
-      const next = video.cloneNode(false) as HTMLVideoElement;
-      const nextIndex = index;
-      pending = next;
-      next.muted = true;
-      next.preload = 'auto';
-      next.onloadedmetadata = () => { next.currentTime = video.currentTime % next.duration; };
-      let aligned = false;
-      next.oncanplay = () => {
-        if (pending !== next || next.seeking) return;
-        if (!aligned && Math.abs(next.currentTime - video.currentTime) > .12) {
-          aligned = true;
-          next.currentTime = video.currentTime % next.duration;
-          return;
-        }
-        next.onloadedmetadata = next.oncanplay = null;
-        const previous = video;
-        video = next;
-        previous.replaceWith(next);
-        pending = null;
-        movieIndex = nextIndex;
-        next.onerror = failedMovie;
-        next.onplaying = showMovie;
-        unload(previous);
-        if (!pinned) playMovie();
-      };
-      next.onerror = () => {
-        if (pending !== next) return;
-        cancelPending();
-        select(movieIndex);
-      };
-      next.src = src;
+    if (!onScreen || document.hidden) {video.pause();return;}
+    if(!video.hasAttribute('src')){
+      if(pinned)return;
+      video.src=video.dataset.films+'materials'+(compact?'-896':'')+'.mp4';
     }
     if (pinned) video.pause(); else playMovie();
   }
@@ -162,14 +131,15 @@ export function mountHomeRobot(host: HTMLElement) {
       const { mountRobot } = await import('./stage.js');
       if (signal.aborted || pinned) return;
       const small = matchMedia('(max-width:900px), (pointer:coarse)').matches;
-      stage = mountRobot(frame, { glb: small ? host.dataset.glbSmall : host.dataset.glb, small, onReady: () => {
+      stage = mountRobot(frame, { glb: small ? host.dataset.glbSmall : host.dataset.glb, small,
+        initialLook:looks[index], movieTime, onReady: () => {
         if (signal.aborted) return;
-        stage?.setLook(looks[index]);
         live = true;
-        cancelPending();
-        video.pause();
+        settle=window.setTimeout(()=>{
+          video.pause();
+          if(!force && react && !pinned)stage?.reactAt(x,y);
+        },150);
         blocked = false; host.classList.remove('needs-play'); updateText();
-        if (!force && react) stage?.reactAt(x,y);
       }, onError: () => { stopLive(); if (!video.error) syncMovie(); } });
     } catch {
       noGPU = true;
@@ -186,6 +156,7 @@ export function mountHomeRobot(host: HTMLElement) {
   }, { signal });
 
   function stopLive() {
+    clearTimeout(settle);
     stage?.dispose(); stage = undefined; live = false;
     frame.classList.remove('is-ready');
   }
@@ -195,10 +166,11 @@ export function mountHomeRobot(host: HTMLElement) {
   function setPaused(value: boolean) {
     pinned = value;
     if (pinned) {
-      stopLive();
+      if(live)stage?.setPaused(true);else stopLive();
       video.pause();
     } else {
-      if (video.error) movieIndex = -1;
+      stage?.setPaused(false);
+      if (video.error)video.removeAttribute('src');
       syncMovie();
     }
     host.classList.toggle('needs-play', pinned || blocked);
@@ -208,7 +180,8 @@ export function mountHomeRobot(host: HTMLElement) {
   motion.addEventListener('change', () => { if (motion.matches) setPaused(true); else setPaused(false); }, { signal });
   updateText();
   video.muted = true;
+  if(video.requestVideoFrameCallback)frameCallback=video.requestVideoFrameCallback(trackFrame);
   setPaused(pinned);
   if (new URLSearchParams(location.search).get('robot') === '3d') void activate(0,0,true);
-  return () => { events.abort(); clearTimeout(feedback); viewport.disconnect(); cancelPending(); stopLive(); unload(video); };
+  return () => { events.abort(); clearTimeout(feedback); viewport.disconnect();video.cancelVideoFrameCallback?.(frameCallback);stopLive();unload(video); };
 }
