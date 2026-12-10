@@ -29,12 +29,17 @@ for (const lang of ['en', 'zh']) {
       await page.goBack();
       await expect(page.locator('[data-cv-filter="research"]')).toHaveAttribute('aria-pressed','true');
     }
-    await page.emulateMedia({media:'print'});
-    await expect(nav).toBeHidden();
-    const awards=page.locator('#cv-scholarships li');
+    const awards=page.locator('.cv-skills #cv-scholarships li');
     await expect(awards).toHaveCount(3);
     await expect(awards.first()).toContainText('DreamWorks');
-    await expect(awards.first().getByRole('link').first()).toHaveAttribute('href','https://viz-a-gogo.com/website_7e77c08d/winners/');
+    const award=awards.first().getByRole('link',{name:/DreamWorks/});
+    const event=awards.first().getByRole('link',{name:/Viz-a-GoGo/});
+    await expect(award).toHaveAttribute('href',/pvfa\.tamu\.edu\/news\/.*#:~:text=DreamWorks%20Alumni%20Award%3A%20Xuefan%20Liao$/);
+    await expect(event).toHaveAttribute('href','https://viz-a-gogo.com/website_7e77c08d/winners/');
+    await page.emulateMedia({media:'print'});
+    await expect(nav).toBeHidden();
+    await expect(award).toBeVisible();
+    await expect(event).toBeHidden();
   });
 }
 
@@ -147,7 +152,7 @@ for (const lang of ['en', 'zh']) {
     await page.goto(zh ? '/cv-zh.html?lang=zh' : '/cv.html?lang=en');
     const sidebar = page.locator('.cv-skills');
     await expect(sidebar.locator('h2')).toHaveText(zh
-      ? ['教育背景', '专业方向', /志愿者经历/] : ['Education', 'Practice', /Volunteering/]);
+      ? ['教育背景', /奖学金/, '专业方向', /志愿者经历/] : ['Education', /Scholarships/, 'Practice', /Volunteering/]);
     await expect(sidebar.locator('#cv-volunteering dt')).toHaveCount(4);
     await expect(sidebar).toContainText(zh ? '可视化理学硕士（论文型）' : 'M.S. in Visualization (Thesis)');
     await expect(sidebar).toContainText(zh ? 'Python、PyTorch、Houdini VEX' : 'Python, PyTorch, Houdini VEX');
