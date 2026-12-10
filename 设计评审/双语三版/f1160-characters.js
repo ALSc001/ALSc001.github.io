@@ -11,7 +11,7 @@ const f1160Plates=[
   ['人形机器人 · 三向结构图','Humanoid · structure from three angles',588]
 ];
 let f1160StripPosition=0;
-let gripperPlayback=null;
+let characterRigPlayback=null;
 
 function characterPlate(index,thumb=false){
   const number=String(index+1).padStart(2,'0');
@@ -20,6 +20,10 @@ function characterPlate(index,thumb=false){
 
 function f1160Characters(){
   const galleryTitle=t('角色图集','Character gallery');
+  const parts=f1160RigCues().filter(cue=>cue[3]);
+  function partButtons(pin){
+    return parts.map(([time,title,,part,short=title])=>`<button type="button" class="${pin?'rig-pin':'rig-chapter'}" data-part="${part}" aria-expanded="false" aria-controls="character-rig-player" aria-label="${t('看绑定演示','Watch the rig')} · ${title} · ${guideClock(time)}"><span>${short}</span>${pin?'':`<small>${guideClock(time)}</small>`}</button>`).join('');
+  }
   const arrow=(attr,direction,label)=>`<button type="button" class="character-arrow" ${attr}="${direction}" aria-label="${label}"><span aria-hidden="true">${direction<0?'←':'→'}</span></button>`;
   return `<section id="character-design" class="film-characters" data-paper-stop aria-labelledby="character-title">
     <h2 id="character-title">${t('角色设计与材质','Character design and materials')}</h2>
@@ -34,17 +38,14 @@ function f1160Characters(){
       <figure class="character-study">
         <div class="character-frame">
           <img class="character-portrait" src="${fxMedia('f1160-characters/hero.webp')}" width="1200" height="2007" alt="${t('黄色履带机器人，方形显示屏和带磨痕的金属外壳','Yellow tracked robot with a square display and worn metal housing')}" loading="lazy">
-          <button type="button" class="gripper-pin" aria-controls="gripper-player" aria-label="${t('看夹爪绑定','Watch the gripper rig')}"><span>${t('夹爪','Gripper')}</span></button>
-          <div id="gripper-player" class="gripper-player" hidden>
-            <h3 id="gripper-title">${t('机械臂与夹爪','Arm and gripper')}</h3>
-            <video data-gripper-video controls playsinline preload="none" width="832" height="624" aria-labelledby="gripper-title"></video>
-            <p>${t('夹爪下降时，留意前臂和肘部的角度。','Watch the forearm and elbow change angle as the gripper lowers.')}</p>
+          ${partButtons(true)}
+          <div id="character-rig-player" class="character-rig-player" hidden>
+            <header><h3 id="character-rig-title"></h3><button type="button" data-rig-back>← ${t('返回角色图','Back to character')}</button></header>
+            <video controls playsinline preload="none" width="832" height="624" aria-labelledby="character-rig-title"></video>
+            <p></p>
           </div>
         </div>
-        <figcaption><button type="button" class="gripper-toggle" aria-expanded="false" aria-controls="gripper-player">
-          <span data-gripper-open><i aria-hidden="true">▶</i> ${t('看夹爪绑定','Watch the gripper rig')}</span>
-          <span data-gripper-close hidden><i aria-hidden="true">←</i> ${t('返回角色图','Back to character')}</span>
-        </button><small>Maya · ${guideClock(f1160GripperCue)}</small></figcaption>
+        <figcaption><span>${t('Maya 绑定','Maya rig')}</span><div role="group" aria-label="${t('选择绑定部件','Choose a rig part')}">${partButtons(false)}</div></figcaption>
       </figure>
     </div>
     <div class="character-gallery">
@@ -64,21 +65,28 @@ function f1160Characters(){
   </section>`;
 }
 
-function wireGripperStudy(figure){
-  const pin=figure.querySelector('.gripper-pin'),toggle=figure.querySelector('.gripper-toggle');
-  const player=figure.querySelector('.gripper-player'),video=player.querySelector('video');
+function wireCharacterRig(figure){
+  const buttons=[...figure.querySelectorAll('button[data-part]')];
+  const player=figure.querySelector('.character-rig-player'),video=player.querySelector('video');
   const portrait=figure.querySelector('.character-portrait');
-  let returnToPin=false;
-  function display(open){
-    player.hidden=!open;
-    pin.hidden=open;
-    portrait.style.visibility=open?'hidden':'';
-    toggle.setAttribute('aria-expanded',String(open));
-    toggle.querySelector('[data-gripper-open]').hidden=open;
-    toggle.querySelector('[data-gripper-close]').hidden=!open;
+  const cues=f1160RigCues();
+  let launcher=null;
+  function display(part){
+    player.hidden=!part;
+    portrait.style.visibility=part?'hidden':'';
+    for(const button of buttons){
+      if(button.classList.contains('rig-pin'))button.hidden=!!part;
+      button.setAttribute('aria-expanded',String(button.dataset.part===part));
+    }
   }
-  function open(time,playing){
-    display(true);
+  function open(button,savedTime,playing=true){
+    launcher=button;
+    const part=button.dataset.part;
+    const [cue,title,note]=cues.find(row=>row[3]===part);
+    const time=savedTime??cue;
+    player.querySelector('h3').textContent=title;
+    player.querySelector('p').textContent=note;
+    display(part);
     if(!video.hasAttribute('src'))video.src=fxMedia('f1160-maya-rig.mp4');
     video.preload='metadata';
     if(!video.readyState)video.onloadedmetadata=()=>{
@@ -86,43 +94,40 @@ function wireGripperStudy(figure){
       if(Math.abs(video.currentTime-time)>0.5)video.currentTime=time;
     };
     video.currentTime=time;
-    if(playing)video.play().catch(()=>{});
+    if(playing)video.play().catch(()=>{});else video.pause();
   }
   function close(){
     video.onloadedmetadata=null;
     video.pause();
-    gripperPlayback=null;
-    display(false);
-    (returnToPin?pin:toggle).focus({preventScroll:true});
+    characterRigPlayback=null;
+    display(null);
+    launcher.focus({preventScroll:true});
+    launcher=null;
   }
-  pin.onclick=()=>{
-    returnToPin=true;
-    open(f1160GripperCue,true);
-    video.focus({preventScroll:true});
+  for(const button of buttons)button.onclick=()=>{
+    open(button);
+    if(button.classList.contains('rig-pin'))video.focus({preventScroll:true});
   };
-  toggle.onclick=()=>{
-    if(!player.hidden){close();return}
-    returnToPin=false;
-    open(f1160GripperCue,true);
-  };
+  player.querySelector('[data-rig-back]').onclick=close;
   figure.onkeydown=event=>{
     if(event.key==='Escape'&&!event.defaultPrevented&&!player.hidden&&!document.fullscreenElement){
       event.preventDefault();close();
     }
   };
-  if(gripperPlayback){
-    returnToPin=gripperPlayback.returnToPin;
-    open(gripperPlayback.time,gripperPlayback.playing);
+  if(characterRigPlayback){
+    const {part,fromPin,time,playing}=characterRigPlayback;
+    const button=buttons.find(b=>b.dataset.part===part&&b.classList.contains('rig-pin')===fromPin);
+    open(button,time,playing);
   }
   return ()=>{
-    if(!player.hidden)gripperPlayback={time:video.currentTime,playing:!video.paused&&!video.ended,returnToPin};
+    if(launcher)characterRigPlayback={part:launcher.dataset.part,fromPin:launcher.classList.contains('rig-pin'),time:video.currentTime,playing:!video.paused&&!video.ended};
     video.onloadedmetadata=null;
     video.pause();
   };
 }
 
 function wireF1160Characters(section){
-  const stopGripper=wireGripperStudy(section.querySelector('.character-study'));
+  const stopRig=wireCharacterRig(section.querySelector('.character-study'));
   const strip=section.querySelector('.character-strip'),thumbs=[...strip.children];
   const [back,forward]=section.querySelectorAll('[data-strip-step]');
   const dialog=section.querySelector('dialog'),stage=dialog.querySelector('.character-stage');
@@ -184,7 +189,7 @@ function wireF1160Characters(section){
     current.focus({preventScroll:true});
   };
   return ()=>{
-    stopGripper();
+    stopRig();
     f1160StripPosition=strip.scrollLeft;
     resize.disconnect();
     dialog.onclose=null;

@@ -24,40 +24,50 @@ for (const [path, names] of [
     await video.evaluate(v => {v.currentTime = 7;});
     await expect.poll(() => video.evaluate(v => !v.seeking && v.currentTime)).toBeGreaterThanOrEqual(7);
     const start = 7;
-    const rail = robot.locator('.rail');
-    const well = await robot.locator('.glass').boundingBox();
-    const x = well.x + well.width / 2;
-    const center = well.y + well.height / 2;
-    if (isMobile) await page.touchscreen.tap(x, center);
-    else await page.mouse.click(x, center);
-    await expect(robot.locator('.surface')).toHaveText(names[1]);
-
-    if (isMobile) {
-      const session = await page.context().newCDPSession(page);
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y:center }] });
-      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y:center + well.height/3 }] });
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await session.detach();
-    } else {
-      await page.mouse.move(x, center);
-      await page.mouse.down();
-      await page.mouse.move(x, center + well.height/3, { steps: 4 });
-      await page.mouse.up();
+    const choices = robot.locator('.robot-looks button');
+    await expect(choices).toHaveCount(3);
+    for (const [i, name] of names.entries()) {
+      await expect(choices.nth(i)).toHaveAccessibleName(name);
+      expect((await choices.nth(i).boundingBox()).height).toBeGreaterThanOrEqual(44);
     }
-    await expect(robot.locator('.surface')).toHaveText(names[2]);
-    await expect.poll(() => video.evaluate(v => v.currentSrc)).toContain('tan685-wire.mp4');
-    await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime)).toBeGreaterThan(start);
+    for (const [i, pass] of [[1,'clay'], [2,'wire']]) {
+      if (isMobile) await choices.nth(i).tap(); else await choices.nth(i).click();
+      await expect(choices.nth(i)).toHaveAttribute('aria-pressed','true');
+      await expect.poll(() => video.evaluate(v => v.currentSrc)).toContain('tan685-'+pass+'.mp4');
+      await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime)).toBeGreaterThan(start);
+    }
     await page.locator('[data-language]').click();
-    await expect(robot.locator('.surface')).toHaveText(names[2] === '线框' ? 'Wireframe' : '线框');
+    await expect(choices.nth(2)).toHaveAccessibleName(names[2] === '线框' ? 'Wireframe' : '线框');
+    await expect(choices.nth(2)).toHaveAttribute('aria-pressed','true');
     await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime)).toBeGreaterThan(start);
-    await rail.focus();
-    await page.keyboard.press('Home');
-    await expect(robot.locator('.surface')).toHaveText(names[0] === '彩色' ? 'Color' : '彩色');
+    await choices.nth(2).press('Home');
+    await expect(choices.first()).toBeFocused();
+    await expect(choices.first()).toHaveAttribute('aria-pressed','true');
     await film.click();
     await expect(page.locator('#full-film video')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang',names[0]==='彩色'?'en':'zh-CN');
   });
 }
+
+test('a slow pass switch keeps the previous pass moving until the new frame is ready', async ({page}) => {
+  let release;
+  const gate = new Promise(resolve => {release = resolve});
+  await page.route('**/robots/tan685-clay.mp4', async route => {await gate; await route.continue()});
+  try {
+    await page.goto('/en.html?lang=en', {waitUntil:'domcontentloaded'});
+    const host = page.locator('.artist-intro .home-robot'), video = host.locator('video');
+    await expect(host).toHaveClass(/is-playing/);
+    await video.evaluate(v => {v.currentTime = 7});
+    await host.getByRole('button',{name:'Clay',exact:true}).click();
+    await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime)).toBeGreaterThan(7.4);
+    expect(await video.evaluate(v => v.currentSrc)).toContain('tan685-color.mp4');
+    await expect(host.locator('img')).toBeHidden();
+    const before = await video.evaluate(v => v.currentTime);
+    release();
+    await expect.poll(() => video.evaluate(v => v.currentSrc)).toContain('tan685-clay.mp4');
+    expect(await video.evaluate(v => v.currentTime)).toBeGreaterThanOrEqual(before - .15);
+  } finally {release()}
+});
 
 test('a slow first request keeps the HD still until playback, and buffering retains the decoded frame', async ({page}) => {
   let release;
