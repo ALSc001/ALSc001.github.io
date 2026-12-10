@@ -476,7 +476,8 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-copy>p:not(.artist-role) {font:clamp(16px,1.45vw,21px)/1.5 var(--serif);max-width:48ch}
 .archive-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:20px}
 .archive-actions button,.archive-actions a {font:16px/1.4 var(--serif)}
-.archive-actions button {padding:7px 13px;background:var(--blue);border:1px solid var(--blue);border-radius:3px;color:white;cursor:pointer}
+.archive-actions button {padding:7px 13px;background:white;border:1px solid var(--rule,#c9cbd1);border-radius:3px;color:var(--blue);cursor:pointer}
+.archive-actions button:hover {border-color:var(--blue)}
 .archive-actions a {color:var(--blue);text-underline-offset:3px}
 #selected-work {scroll-margin-top:calc(var(--mast-size) + 12px);margin:0;padding:16px clamp(18px,1.8vw,32px);border-top:1px solid var(--edge);font:500 clamp(25px,2.5vw,40px)/1.12 var(--serif);letter-spacing:-.035em}
 .archive-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:1px 0 0;background:var(--edge)}
@@ -484,7 +485,9 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-tile > header {container-type:inline-size}
 .archive-body {display:flex;flex-direction:column;min-width:0}
 @media(min-width:651px) {
-  .archive-grid:has(> .archive-tile:last-child:nth-child(3n+2))::after {content:"";grid-row:span 2;background:var(--paper)}
+  .archive-more {grid-row:span 2}
+  /* the index link only fills a gap left in the last row of three */
+  .archive-more:not(:nth-child(3n)) {display:none}
   .archive-tile {display:grid;grid-row:span 2;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0}
 }
 .archive-tile .artist-role {margin:0;color:var(--muted)}
@@ -522,10 +525,16 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-handle span {display:grid;place-items:center;width:32px;height:32px;border:1px solid #fff;border-radius:50%;background:white;color:var(--blue);box-shadow:0 1px 5px #10182780;font:20px/1 var(--serif);pointer-events:none}
 .archive-handle:focus-visible {outline:none}
 .archive-handle:focus-visible span {outline:3px solid var(--blue);outline-offset:2px}
-.archive-tile:is([data-archive-project=apple],[data-archive-project=edge]) .archive-screen {aspect-ratio:2.35;border-radius:12px;background:var(--paper)}
+.archive-tile:is([data-archive-project=apple],[data-archive-project=edge]) .archive-screen {aspect-ratio:2.35;background:var(--paper)}
 [data-archive-project=edge] .archive-screen img,[data-archive-project=apple] .archive-screen img[src$="poster.webp"] {object-fit:cover}
-.archive-tile:is([data-archive-project=apple],[data-archive-project=edge]) .archive-links {display:flex;align-items:center;gap:20px;margin-top:auto}
-.archive-tile:is([data-archive-project=apple],[data-archive-project=edge]) .archive-links a {margin:0;min-height:44px;align-items:center}
+/* every card ends the same way: Breakdown, then the film, on one line */
+.archive-tile .archive-links {display:flex;align-items:center;gap:20px;margin-top:auto}
+.archive-tile .archive-links a {margin:0;min-height:44px;align-items:center}
+.archive-more {display:flex;flex-direction:column;gap:10px;justify-content:center;background:var(--paper);padding:clamp(18px,1.8vw,32px);color:var(--ink);text-decoration:none}
+.archive-more b {font:500 clamp(24px,2.2vw,32px)/1.1 var(--serif);letter-spacing:-.03em;color:var(--blue)}
+.archive-more .artist-role {color:var(--muted)}
+.archive-more-note {max-width:30ch;font:16px/1.5 var(--serif);color:var(--muted)}
+.archive-more:hover b,.archive-more:focus-visible b {text-decoration:underline;text-underline-offset:4px}
 .archive-screen img:is([data-crop=upper],[data-crop=lower]) {position:absolute;left:0;height:200%;max-height:none}
 .archive-screen img[data-crop=upper] {top:0}
 .archive-screen img[data-crop=lower] {bottom:0}
@@ -538,7 +547,7 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-choices button:hover {color:var(--blue)}
 .archive-tile .archive-note {margin:12px 0 8px;max-width:56ch;font:16px/1.5 var(--serif)}
 .archive-open {display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-top:auto;min-height:44px;color:var(--blue);text-underline-offset:4px}
-.archive-reels a {min-height:44px;align-content:center}
+.archive-reels a {min-height:44px;display:inline-flex;align-items:center;gap:.35em}
 .archive-reels small {font:12px var(--folio-meta);white-space:nowrap}
 #archive-reels,#motion-reel {scroll-margin-top:85px}
 .archive-film-link {display:flex;align-items:center;gap:16px;max-width:max-content;color:var(--blue);margin:0 0 30px;text-decoration:none;font:20px/1.3 var(--serif)}

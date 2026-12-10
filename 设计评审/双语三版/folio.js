@@ -85,12 +85,12 @@ function archiveCard(){
     <div class="archive-lead"><figure><img src="${cover}" width="760" height="681" loading="lazy" alt="${t('《F1160》中两个机器人在雪地相遇。','Two robots meet in the snow in F1160.')}"><figcaption>F1160 · ${t('毕业作品','Graduation film')}</figcaption></figure>
     <div class="archive-copy">
     <h2 id="archive-heading">${t('作品集短片','Demo reels')}${inkDot}</h2>
+      <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav>
     <div class="archive-actions"><button type="button" data-archive-toggle aria-expanded="false" aria-controls="archive-view">${t('预览旧站','Preview previous site')} ↓</button>
-    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div>
-      <nav id="archive-reels" class="case-path-links archive-reels" aria-label="${t('三支作品集','Demo reels')}"><a data-fixed-view href="${routes('fx')}#fx-reel">FX Demo Reel <small>1:52</small> →</a><a data-fixed-view href="${cgReelURL()}">CG Generalist Demo Reel <small>2:24</small> →</a><a data-fixed-view href="${routes('motion')}#motion-reel">Motion Graphics Demo Reel <small>1:20</small> →</a></nav></div></div>
+    <a href="${portfolioArchive}" target="_blank" rel="noopener">${t('旧站','Previous site')} ↗</a></div></div></div>
     <div id="archive-view" hidden></div>
     <h2 id="selected-work" tabindex="-1">${t('精选作品','Selected work')}</h2>
-    <div class="archive-grid">${archiveProjects().map(archiveTile).join('')}</div></section>`;
+    <div class="archive-grid">${archiveProjects().map(archiveTile).join('')}<a class="archive-more" href="${routes('projects')}"><span class="artist-role">${t('更多作品','More work')}</span><b>${t('项目目录','Project index')} <span aria-hidden="true">→</span></b><span class="archive-more-note">${t('包括《潮·跃》《追光：东京之路》在内的全部项目，可以按技能查找。','Every project, including Aim High and Chasing the Light, searchable by skill.')}</span></a></div></section>`;
 }
 
 function archiveProjects(){
@@ -1079,7 +1079,9 @@ function folioDetail(){
   if(page==='motion')return motionGraphics();
   const all=wallProjects();
   const fromFxCard=page==='fx'&&query.get('from')==='fx-card';
-  const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):t('返回作品墙','Back to all projects'))+'</a>';
+  // the index and the CV sit beside the home page, so they go back to its top; a project goes back to the work it was picked from
+  const toTop=page==='projects'||page==='cv';
+  const back='<a class="back-wall" href="'+visitURL(routes('home')+(fromFxCard?'#fx-shot2':toTop?'':'#work'))+'">← '+(fromFxCard?t('返回首页 FX 卡','Back to FX card'):toTop?t('返回首页','Back to home'):t('返回作品','Back to work'))+'</a>';
   if(siteBuild && page==='tools')return back+parameterLabHub();
   if(siteBuild && (page==='labOcean'||page==='labMilk'))return parameterBranch(page==='labOcean'?'ocean':'milk');
   if(siteBuild && page==='projects'){
@@ -1104,7 +1106,7 @@ function folioDetail(){
   if(page==='procedural')return '<a class="back-wall" href="'+visitURL(routes('home')+'#archive-procedural')+'">← '+t('返回首页 Sci-Fi Gun 卡片','Back to the Sci-Fi Gun card')+'</a>'+modelCase();
   const id=page==='research'?study:({ocean:'ocean',tools:'houdini',fx:'reel'})[page];
   const current=all.find(p=>p.id===id);
-  document.title=current.title+' · ALSc001';
+  document.title=current.title+' · Scout Liao';
   const relatedIds=({ocean:['reconstruction','houdini','inverse','gaussian','reel'],houdini:['inverse','ocean','reconstruction','gaussian','reel'],reel:['ocean','gaussian'],reconstruction:['inverse','gaussian','ocean'],inverse:['reconstruction','gaussian','houdini'],gaussian:['reconstruction','inverse','reel']})[id];
   const related=relatedIds.map(k=>all.find(p=>p.id===k));
   const cases={ocean:oceanCase,houdini:houdiniCase,reel:fxCase,reconstruction:reconstructionCase,inverse:inverseCase,gaussian:gaussianCase};
@@ -1179,7 +1181,7 @@ function folioWall(){
   const research=entries.filter(p=>p.group==='research');
   if(page==='researchTools'){
     const section=(id,label,cards)=>'<section aria-labelledby="'+id+'"><header class="folio-directory"><h2 id="'+id+'">'+label+'</h2></header><div class="folio-grid">'+cards+'</div></section>';
-    return '<header class="research-tools-intro"><a class="back-wall" href="'+routes('home')+'">← '+names().home+'</a><h1>'+names().researchTools+inkDot+'</h1></header>'+
+    return '<header class="research-tools-intro"><a class="back-wall" href="'+routes('home')+'">← '+t('返回首页','Back to home')+'</a><h1>'+names().researchTools+inkDot+'</h1></header>'+
       section('ongoing-studies',t('在研论文','Studies in progress'),research.filter(p=>p.id!=='gaussian').map(projectCard).join(''))+
       section('research-instruments',t('研究工具','Research tools'),ocean+tool)+
       section('team-experiment',t('团队实验','Team experiment'),projectCard(research.find(p=>p.id==='gaussian')));

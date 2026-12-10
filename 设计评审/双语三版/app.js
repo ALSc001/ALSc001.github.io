@@ -210,7 +210,7 @@ function render(toolReadingTop=null,homeHash=location.hash){
   document.body.dataset.edition=layout==='folio'?'a':edition;
   document.body.dataset.page=page;
   document.body.dataset.layout=layout;
-  document.title='ALSc001 · '+(page==='home'?t('作品与研究','Work & Research'):names()[page]);
+  document.title='Scout Liao · '+(page==='home'?t('作品与研究','Work & Research'):names()[page]);
   const homeView = ()=>layout==='folio'?folioWall():layout?alternateWall():projectWall();
   const mast=siteBuild?root.querySelector('.folio-mast:has([data-language])'):null;
   const focused=mast?.contains(document.activeElement)?document.activeElement:null;

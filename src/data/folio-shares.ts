@@ -76,18 +76,18 @@ export const sharePages = [
   },
   {
     id: 'tools', path: 'projects/ocean-parameter-lab',
-    en: {title: 'Fluid Parameter Lab · Houdini', description: 'Choose Ocean or Milk to explore how video observations become editable Houdini settings.'},
-    zh: {title: 'Fluid Parameter Lab · Houdini', description: '选择海洋或牛奶实验，查看如何把参考视频变成可以回放和检验的 Houdini 参数。'}
+    en: {title: 'Fluid Parameter Lab · Scout Liao', description: 'Choose Ocean or Milk to explore how video observations become editable Houdini settings.'},
+    zh: {title: 'Fluid Parameter Lab · Scout Liao', description: '选择海洋或牛奶实验，查看如何把参考视频变成可以回放和检验的 Houdini 参数。'}
   },
   {
     id: 'labOcean', path: 'projects/parameter-lab-ocean',
-    en: {title: 'Ocean · Fluid Parameter Lab', description: 'Replay inferred wave settings in Houdini and compare them with the reference surface, frame by frame.'},
-    zh: {title: '海洋 · Fluid Parameter Lab', description: '在 Houdini 里回放模型推荐的海浪参数，逐帧对照参考水面，检查振幅、风速和风向。'}
+    en: {title: 'Ocean · Fluid Parameter Lab · Scout Liao', description: 'Replay inferred wave settings in Houdini and compare them with the reference surface, frame by frame.'},
+    zh: {title: '海洋 · Fluid Parameter Lab · Scout Liao', description: '在 Houdini 里回放模型推荐的海浪参数，逐帧对照参考水面，检查振幅、风速和风向。'}
   },
   {
     id: 'labMilk', path: 'projects/parameter-lab-milk',
-    en: {title: 'Milk · Fluid Parameter Lab', description: 'Explore the planned camera rig, estimate a nozzle position from camera A, and check a Houdini replay against camera D.'},
-    zh: {title: '牛奶 · Fluid Parameter Lab', description: '看懂装置与拍摄机位，从 A 机估计喷口位置，把参数写回 Houdini，再用 D 机检查模拟落点。'}
+    en: {title: 'Milk · Fluid Parameter Lab · Scout Liao', description: 'Explore the planned camera rig, estimate a nozzle position from camera A, and check a Houdini replay against camera D.'},
+    zh: {title: '牛奶 · Fluid Parameter Lab · Scout Liao', description: '看懂装置与拍摄机位，从 A 机估计喷口位置，把参数写回 Houdini，再用 D 机检查模拟落点。'}
   }
 ];
 

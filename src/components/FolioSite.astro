@@ -64,7 +64,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
       }
     })();`} />}
     <meta name="description" content={description} />
-    <title>{title} · ALSc001</title>
+    <title>{title.includes('Scout Liao')?title:title+' · Scout Liao'}</title>
     {share && (['en','zh'] as const).map(l=><link rel="alternate" hreflang={l} href={new URL(share.path+(l==='en'?'.html':'-zh.html'),Astro.site).href} data-share-title={share[l].title} data-share-description={share[l].description} data-share-image-alt={share[l].imageAlt}/>)}
     {(share || card) && <><meta property="og:type" content="website"/><meta property="og:site_name" content="Scout Liao · ALSc001"/>
       <meta property="og:locale" content={en?'en_US':'zh_CN'}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/>
