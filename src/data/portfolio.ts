@@ -1,5 +1,5 @@
-export const oceanDemo = 'https://alsc001.github.io/oceanscope-demo-v2/?lang=zh';
-export const oceanRepository = 'https://github.com/ALSc001/oceanscope-demo-v2';
+export const oceanDemo = 'https://alsc001.github.io/oceanscope-workbench/?lang=zh';
+export const oceanRepository = 'https://github.com/ALSc001/oceanscope-workbench';
 
 export interface Project {
   id: string;
