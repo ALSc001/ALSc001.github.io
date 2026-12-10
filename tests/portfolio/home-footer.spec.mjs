@@ -30,7 +30,7 @@ test('approaching the footer starts the 3D download before the strip is visible'
   });
   await strip.evaluate(el => window.scrollBy({top: el.getBoundingClientRect().top - innerHeight * 1.6, behavior:'instant'}));
   await expect(strip).not.toBeInViewport();
-  if (webgl) await expect.poll(() => models).toEqual([isMobile ? '/robots/f1160_m.glb' : '/robots/f1160.glb']);
+  if (webgl) await expect.poll(() => models).toEqual([isMobile ? '/robots/f1160-live-mobile.glb' : '/robots/f1160-live.glb']);
   await strip.scrollIntoViewIfNeeded();
   await expect.poll(() => strip.locator('img').evaluate(img => img.complete && img.naturalWidth === 1360)).toBe(true);
   const movie = strip.locator('video');
@@ -44,7 +44,8 @@ test('approaching the footer starts the 3D download before the strip is visible'
   const cues = await movie.evaluate(v => Array.from(v.textTracks[0].cues, cue => ({
     state: cue.text, start: cue.startTime, end: cue.endTime,
   })));
-  expect(cues.map(cue => cue.state)).toEqual(['guard','scan','sneak','kneel','check','walk','port','scan','walk']);
+  // The cut is inside a planted guard pose on both sides of the loop.
+  expect(cues.map(cue => cue.state)).toEqual(['guard','scan','sneak','kneel','check','walk','port','scan','walk','guard']);
   expect(cues.at(-1).end).toBeCloseTo(duration, 2);
   await movie.evaluate(v=>{v.currentTime=12;});
   await expect(strip).toHaveAttribute('data-state','kneel');
@@ -55,8 +56,12 @@ test('approaching the footer starts the 3D download before the strip is visible'
 });
 
 async function loadPatrol(isMobile) {
-  const model = isMobile ? 'f1160_m.glb' : 'f1160.glb';
+  const model = isMobile ? 'f1160-live-mobile.glb' : 'f1160-live.glb';
   const bytes = await readFile(new URL('../../public/robots/' + model, import.meta.url));
+  const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+  const triangles = doc.meshes.flatMap(m => m.primitives).reduce((sum, p) => sum + doc.accessors[p.indices].count / 3, 0);
+  expect(triangles).toBeLessThan(isMobile ? 350000 : 400000);
+  expect(doc.scenes[doc.scene ?? 0].extras.patrolBounds).toHaveLength(6);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register(() => ({ name: 'test-material', loadMaterial: async () => new MeshBasicMaterial() }));
   const { scene } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');

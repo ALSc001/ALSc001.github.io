@@ -2,9 +2,7 @@
 // One transparent canvas starts at the strip and reaches down to the bottom of the footer (pointer-events off), so
 // the laser can reach 「联系我」 and the email below. When cards sit just above the strip, the canvas also reaches up over
 // their lower edge: the robot jumps and touches one, which lights its edge blue. The loop plays by itself; a click on the robot gets a salute, and
-// hovering or focusing the email makes it lock its laser on the address. Off screen it keeps patrolling without drawing;
-// a hidden tab pauses it.
-// folio.js re-draws the footer on a language switch, so the footer is looked up again each frame, never kept.
+// hovering or focusing the email makes it lock its laser on the address. The patrol pauses off screen and in hidden tabs.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -58,16 +56,21 @@ function lookUp(m) {
   m.needsUpdate = true;
 }
 
-export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabel, onError } = {}) {
+export function mountPatrol(strip, canvas, { glb, small = false, capture = false, onReady, onLabel, onError } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: small ? 'low-power' : 'high-performance' });
-  // sharp at the screen's own density (phones up to 3x); a 1x desktop screen draws 2x and lets the browser scale it down,
-  // so the fine rust, rifle and scarf detail is averaged over 4 samples and no longer sparkles as the robot moves
-  renderer.setPixelRatio(Math.min(3, Math.max(devicePixelRatio || 1, small ? 1 : 2)));
+  // The mostly transparent canvas extends over the contact section. Bound its framebuffer, independently
+  // of the high-resolution movie capture; MSAA still covers moving edges.
+  const native = devicePixelRatio || 1;
+  const captureRatio = Math.min(3, Math.max(native, small ? 1 : 2));
+  const maxRatio = Math.min(small ? 2 : 1.5, Math.max(small ? 1 : 1.25, native));
+  let budget = small ? 900000 : 1800000;
   // Neutral keeps the baked colours close to the source textures (ACES pushed the rust toward orange)
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.3;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 1.7;
+  const room = new RoomEnvironment(), environmentMap = pmrem.fromScene(room, 0.04);
+  room.dispose();
+  scene.environment = environmentMap.texture; scene.environmentIntensity = 1.7;
   const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(-3, 5, 6);
   const rim = new THREE.DirectionalLight(0xdfe8ff, 0.4); rim.position.set(4, 2, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xe6e2dc, 0.4));
@@ -83,10 +86,30 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   scene.add(backdrop);
   const cam = new THREE.OrthographicCamera(-1, 1, 0, -1, 0.1, 50); cam.position.set(0, 0, 20);
   let W = 0, H = 0, sH = 0, upPx = 0, ppu = 120, halfW = 1, top = 0, left = 0, cards = [];
+  let dirty = true, observedFooter = null, email = null, emailTarget = null, scanLines = [], cardBounds = [];
+  const invalidate = () => { dirty = true; };
+  const resize = new ResizeObserver(invalidate);
+  resize.observe(strip); resize.observe(document.documentElement);
+  const parentChanges = new MutationObserver(invalidate);
+  if (strip.parentElement) parentChanges.observe(strip.parentElement, {childList: true});
+  window.addEventListener('scroll', invalidate, { passive: true, capture: true });
+  window.addEventListener('resize', invalidate);
+  document.fonts?.addEventListener('loadingdone', invalidate);
+  function sizeBuffer() {
+    const ratio = capture ? captureRatio : Math.min(maxRatio, Math.sqrt(budget / (W * (H + upPx))));
+    renderer.setDrawingBufferSize(W, H + upPx, ratio);
+  }
   // the canvas runs from just above the cards' lower edge (if any are near) to the footer's bottom; world y = 0 at the
   // strip's top edge
   function layout() {
-    const s = strip.getBoundingClientRect(), f = document.querySelector(FOOTER)?.getBoundingClientRect();
+    if (!dirty) return;
+    dirty = false;
+    const footer = document.querySelector(FOOTER);
+    if (footer !== observedFooter) {
+      if (observedFooter) resize.unobserve(observedFooter);
+      observedFooter = footer; if (footer) resize.observe(footer);
+    }
+    const s = strip.getBoundingClientRect(), f = footer?.getBoundingClientRect();
     top = s.top; left = s.left;
     const unit = (s.height || 1) / UNITS;
     // only a card whose lower edge is on screen, clear of the sticky header, so the touch is seen
@@ -95,12 +118,20 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       .filter(([, r]) => r.width > 0 && r.bottom <= s.top + 1 && r.bottom > s.top - 2.4 * unit && r.bottom > mast + 0.5 * unit && r.right > s.left + 40 && r.left < s.right - 40);
     const u = cards.length ? Math.round(s.top - Math.min(...cards.map(([, r]) => r.bottom)) + 0.5 * unit) : 0;
     const w = Math.round(s.width) || 1, h = Math.round(Math.max(s.height, f ? f.bottom - s.top : s.height)) || 1;
-    if (w === W && h === H && s.height === sH && u === upPx) return;
-    W = w; H = h; sH = s.height; upPx = u;
-    canvas.style.top = -upPx + 'px'; canvas.style.height = (H + upPx) + 'px'; renderer.setSize(W, H + upPx, false);
-    ppu = (sH || 1) / UNITS; halfW = W / 2 / ppu;
-    backdrop.scale.x = 2 * halfW + 2;
-    cam.left = -halfW; cam.right = halfW; cam.top = upPx / ppu; cam.bottom = -H / ppu; cam.updateProjectionMatrix();
+    if (w !== W || h !== H || s.height !== sH || u !== upPx) {
+      W = w; H = h; sH = s.height; upPx = u;
+      canvas.style.top = -upPx + 'px'; canvas.style.height = (H + upPx) + 'px'; sizeBuffer();
+      ppu = (sH || 1) / UNITS; halfW = W / 2 / ppu;
+      backdrop.scale.x = 2 * halfW + 2;
+      cam.left = -halfW; cam.right = halfW; cam.top = upPx / ppu; cam.bottom = -H / ppu; cam.updateProjectionMatrix();
+    }
+    email = footer?.querySelector(EMAIL);
+    const er = (email?.firstElementChild || email)?.getBoundingClientRect();
+    emailTarget = er ? toWorld(er.left + er.width / 2, er.top + er.height / 2) : null;
+    scanLines = [...footer?.querySelectorAll('.home-footer-contact h2, .home-footer-contact p') || []].map(el => {
+      const r = el.getBoundingClientRect(); return -(r.top + r.height / 2 - top) / ppu;
+    });
+    cardBounds = cards.map(([, r], i) => ({ x0: (r.left - left) / ppu - halfW, x1: (r.right - left) / ppu - halfW, y: -(r.bottom - top) / ppu, i }));
   }
   // page pixels (viewport) -> world, in front of the robot
   const toWorld = (x, y) => new THREE.Vector3((x - left) / ppu - halfW, -(y - top) / ppu, 1.6);
@@ -113,7 +144,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   let ringT = -9, touched = null, touchTimer = 0;
   scene.add(beam, dot, ring);
   const robot = new THREE.Group(); scene.add(robot);
-  let P = null, disposed = false, visible = true, label = '';
+  let P = null, disposed = false, visible = true, enabled = true, label = '';
   // contact shadows on the footer rule: a soft one under the body and a tighter one under each foot, fading as a foot
   // lifts (the camera looks along the floor, so they are flat soft smudges straddling the rule, drawn behind the robot)
   const blob = (() => {
@@ -147,7 +178,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       m.color.copy(HAIR).multiplyScalar(0.75); m.emissive.setRGB(0, 0, 0);
       collar.material = m;   // keeps a map: the fur shader places strands by its UVs
       // coarse, shaggy fleece: few thick curly strands in clumps
-      addFur(collar, { root: g.scene, layers: small ? 28 : 48, length: 0.24, density: 900, thickness: 0.8, aaGain: 2,
+      addFur(collar, { root: g.scene, layers: capture ? (small ? 28 : 48) : (small ? 12 : 20), length: 0.24, density: 900, thickness: 0.8, aaGain: 2,
         curl: 1.0, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.5, lumps: 22, lumpDepth: 0.55, lumpShade: 0.55 });
     }
     strip._patrol = P;   // for checks in the browser console
@@ -155,42 +186,74 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   }, undefined, err => { if (!disposed) { console.warn('patrol robot', err); onError?.(); } });
 
   // a click on the robot gets a salute (the canvas lets clicks through, so listen on the strip)
-  const ray = new THREE.Raycaster();
+  const ray = new THREE.Raycaster(), pickA = V3(), pickB = V3();
+  // Picking the skinned render mesh solves every vertex again on the main thread. Test the
+  // visible head, torso and limbs using the same animated joints instead.
+  const pickSegments = [
+    ['Neck_M', 'Head_M', .19], ['Root_M', 'Chest_M', .22],
+    ...['R', 'L'].flatMap(s => [
+      ['Shoulder_'+s, 'Elbow_'+s, .10], ['Elbow_'+s, 'Wrist_'+s, .10], ['Wrist_'+s, 'Cup_'+s, .10],
+      ['Hip_'+s, 'Knee_'+s, .14], ['Knee_'+s, 'Ankle_'+s, .13], ['Ankle_'+s, 'ToesEnd_'+s, .105],
+    ]),
+    ['Wrist_R', null, .075],
+  ];
   const onDown = e => {
-    if (!P) return;
-    layout();
+    if (!P || !enabled) return;
+    invalidate(); layout();
     ray.setFromCamera(new THREE.Vector2((e.clientX - left) / W * 2 - 1, -((e.clientY - top + upPx) / (H + upPx)) * 2 + 1), cam);
-    if (ray.intersectObject(robot, true).length) P.salute();
+    for (const [a, b, radius] of pickSegments) {
+      if (!P.bones[a] || (b && !P.bones[b])) continue;
+      P.bones[a].getWorldPosition(pickA);
+      if (b) P.bones[b].getWorldPosition(pickB); else pickB.copy(P.muzzle);
+      if (ray.ray.distanceSqToSegment(pickA, pickB) <= radius * radius) { P.salute(); break; }
+    }
   };
   strip.addEventListener('pointerdown', onDown);
 
-  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: '80px' }); io.observe(canvas);
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; invalidate(); syncLoop(); }, { rootMargin: '80px' }); io.observe(canvas);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const up = new THREE.Vector3(0, 1, 0);
   let posed = false, posedLock = false, lockedEl = null, renderedRobot = false;
-  // off screen the patrol keeps going (about 20 steps a second, nothing drawn), so it is mid-loop wherever the reader
-  // scrolls to it; a hidden tab pauses it
-  let lastStep = -1e9;
-  renderer.setAnimationLoop(now => {
-    if (document.hidden) return;
-    if (!visible && (!P || still.matches || now - lastStep < 45)) return;
-    lastStep = now;
+  let running = false, lastFrame = null, activeMs = 0, windowMs = 0, windowFrames = 0, slowWindows = 0, trimmed = false;
+  function syncLoop() {
+    const active = !disposed && !document.hidden && enabled && (visible || capture);
+    if (active === running) return;
+    lastFrame = null; windowMs = windowFrames = slowWindows = 0;
+    running = active; renderer.setAnimationLoop(active ? renderFrame : null);
+  }
+  document.addEventListener('visibilitychange', syncLoop);
+  function renderFrame(now) {
+    if (!P || (!capture && (!visible || document.hidden))) return;
+    const gap = lastFrame === null ? 0 : Math.max(0, now - lastFrame);
+    lastFrame = now; activeMs += gap;
+    // Two consistently slow windows exclude individual hitches and shader warm-up.
+    // Lower the resolution once before considering a switch to hardware-decoded video.
+    if (!capture && renderedRobot && gap > 0) {
+      windowMs += gap; windowFrames++;
+      if (windowMs >= 1200 && windowFrames >= 4) {
+        const mean = windowMs / windowFrames;
+        slowWindows = mean > (trimmed ? 70 : 38) ? slowWindows + 1 : 0;
+        windowMs = windowFrames = 0;
+        if (slowWindows >= 2) {
+          slowWindows = 0;
+          if (!trimmed) { trimmed = true; budget *= 0.5; sizeBuffer(); }
+          else if (onError) { queueMicrotask(() => { if (!disposed) onError(); }); return; }
+        }
+      }
+    }
     layout();
     if (P) {
-      const em = document.querySelector(FOOTER + ' ' + EMAIL);
+      const em = email;
       const onEmail = !!em?.matches(':hover, :focus-within');
       if (still.matches && posed && onEmail === posedLock && renderedRobot) return;
       posedLock = onEmail;
       robot.position.y = -UNITS;   // the strip's bottom edge is the footer's top rule
-      const env = { halfW };
-      const c = document.querySelector(FOOTER + ' .home-footer-contact');
-      if (c) env.scanLines = [...c.querySelectorAll('h2, p')].map(el => { const r = el.getBoundingClientRect(); return -(r.top + r.height / 2 - top) / ppu; });
-      env.cards = cards.map(([, r], i) => ({ x0: (r.left - left) / ppu - halfW, x1: (r.right - left) / ppu - halfW, y: -(r.bottom - top) / ppu, i }));
-      if (onEmail && em) { const r = em.firstElementChild?.getBoundingClientRect() || em.getBoundingClientRect(); env.lockTarget = toWorld(r.left + r.width / 2, r.top + r.height / 2); }
+      const env = { halfW, scanLines, cards: cardBounds };
+      if (onEmail && emailTarget) env.lockTarget = emailTarget;
       // reduced motion: let the springs settle into one guard pose (or the lock) and hold it, with no further frames
       let a;
       if (still.matches) { P.goto(1, 0, 0.45 * Math.max(0, halfW - 1)); for (let i = 0; i < 40; i++) a = P.at(i / 30, 1 / 30, env); }
-      else a = P.tick(now, env);
+      else a = P.tick(activeMs, env);
       posed = still.matches;
       if (a.label !== label) { label = a.label; onLabel?.(label); }
       if (a.touch && cards[a.touch.i]) {
@@ -206,7 +269,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
       beam.scale.set(1, a.muzzle.distanceTo(a.beamEnd), 1); beam.material.opacity = 0.75 * a.laser;
       dot.position.copy(a.beamEnd).setZ(5); dot.scale.setScalar(1 + 0.08 * Math.sin(now / 250)); dot.material.opacity = a.laser;
     }
-    if (visible && P) {
+    if (visible || capture) {
       placeShadows();
       renderer.render(scene, cam);
       if (!renderedRobot) {
@@ -215,7 +278,8 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
         onReady?.(label);
       }
     }
-  });
+  }
+  syncLoop();
 
   const wa = V3(), wb = V3();
   let ankle0 = -1;
@@ -246,12 +310,19 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   }
 
   return {
+    setEnabled(value) { enabled = value; syncLoop(); },
+    salute() { P?.salute(); },
     dispose() {
       disposed = true; renderer.setAnimationLoop(null); io.disconnect();
+      if (strip._patrol === P) delete strip._patrol;
+      resize.disconnect(); parentChanges.disconnect();
+      window.removeEventListener('scroll', invalidate, true); window.removeEventListener('resize', invalidate);
+      document.fonts?.removeEventListener('loadingdone', invalidate);
+      document.removeEventListener('visibilitychange', syncLoop);
       strip.removeEventListener('pointerdown', onDown);
       lockedEl?.classList.remove('is-locked'); clearTimeout(touchTimer); touched?.classList.remove('is-robot-touched');
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
-      blob.dispose(); pmrem.dispose(); renderer.dispose();
+      blob.dispose(); environmentMap.dispose(); pmrem.dispose(); renderer.dispose();
     },
   };
 }
