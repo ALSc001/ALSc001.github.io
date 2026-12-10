@@ -51,7 +51,7 @@ body:is([data-page=home],[data-page=researchTools])[data-layout=folio] .folio-la
 .ocean-card-profile .ocean-row-control input {width:clamp(50px,15cqw,110px);height:28px;margin:0}
 .ocean-card-profile .paper-profile {flex:1;min-height:68px;margin:7px 0 4px;background:#f6f8fd}
 .ocean-card-profile .paper-profile canvas {position:absolute;inset:0}
-.folio-ocean .ocean-transect-overlay,.ocean-card-profile .paper-profile input {touch-action:pan-y}
+.ocean-card-profile .paper-profile input {touch-action:pan-y}
 .ocean-trace-caption,.ocean-card-source {color:var(--muted);font:11px/1.4 var(--folio-meta)}
 .ocean-card-reads {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .ocean-card-reads div+div {border-left:1px solid var(--edge);padding-left:clamp(8px,2.5cqw,18px)}
@@ -587,7 +587,8 @@ body[data-layout=folio][data-page=tools] main {max-width:976px;padding-top:clamp
 .ocean-hint li::marker {color:var(--blue);font:12px var(--folio-meta)}
 .ocean-demo {padding:clamp(10px,1.6vw,22px)}
 #ocean-viewer {scroll-margin-top:76px}
-.ocean-frame .ocean-transect-overlay {position:absolute;inset:0;cursor:ns-resize;touch-action:none}
+.ocean-frame .ocean-transect-overlay {position:absolute;inset:0;cursor:ns-resize;touch-action:pan-y pinch-zoom}
+.viewer.expanded .ocean-transect-overlay {touch-action:none}
 .ocean-frame:has(.ocean-transect-overlay) .plot-title {pointer-events:none}
 .ocean-profile .paper-profile input {touch-action:none}
 .ocean-row-control,.view-share {display:flex;align-items:center;gap:9px;color:var(--muted);font:12px/1.5 var(--folio-meta)}
