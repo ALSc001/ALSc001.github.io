@@ -97,7 +97,7 @@ export function mountHomeRobot(host: HTMLElement) {
   function syncMovie() {
     if (live || signal.aborted) return;
     if (!onScreen || document.hidden) { cancelPending(); video.pause(); return; }
-    const src = video.dataset.films + looks[index] + (compact ? '-896' : '') + '.mp4';
+    const src = video.dataset.films + looks[index] + (compact ? '-896' : '') + '.mp4?v=f71f48dd00';
     if (movieIndex === index) {
       cancelPending();
     } else if (movieIndex === -1 || !host.classList.contains('is-playing')) {

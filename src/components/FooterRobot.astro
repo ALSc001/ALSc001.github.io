@@ -5,9 +5,9 @@ const { base } = Astro.props;
 <!-- 侦 F1160 patrols a strip just above the footer, standing on the footer's top rule. folio.js re-draws the footer on
      load and on every language switch, so the strip is kept as one element and put back before whichever footer is current. -->
 <div id="footer-robot" class="footer-patrol" data-glb={base+'robots/f1160.glb'} data-glb-small={base+'robots/f1160_m.glb'} aria-label="侦 F1160" role="group">
-  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp?v=53fdafe6'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
-  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4?v=bbcd1daa'}>
-    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt?v=7667708c'} />
+  <img class="footer-patrol-poster" src={base+'robots/f1160-patrol-still.webp?v=1e87fb0e'} width="1360" height="840" alt="" decoding="async" loading="lazy" />
+  <video muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture data-src={base+'robots/f1160-patrol.mp4?v=476f4f90'}>
+    <track kind="metadata" data-src={base+'robots/f1160-patrol.vtt?v=0de7cb20'} />
   </video>
   <canvas aria-hidden="true"></canvas>
   <button type="button" class="patrol-play" hidden><EntryText zh="播放巡逻动画" en="Play patrol animation" /></button>

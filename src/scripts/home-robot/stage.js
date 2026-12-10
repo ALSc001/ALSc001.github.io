@@ -106,7 +106,12 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
   const onUp = e => { if (!anim || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; anim.click(...ndc(e), anim.state.t); };
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointerup', onUp);
 
-  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: '80px' }); io.observe(host);
+  const pauseClock = () => anim?.pauseClock();
+  const io = new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (!visible) pauseClock();
+  }, { rootMargin: '80px' }); io.observe(host);
+  document.addEventListener('visibilitychange', pauseClock);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   renderer.setAnimationLoop(now => {
     if (!visible || document.hidden) return;
@@ -126,6 +131,7 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     },
     dispose() {
       disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect();
+      document.removeEventListener('visibilitychange', pauseClock);
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
       scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } });
       looks?.dispose(); patchTex.dispose(); pmrem.dispose(); renderer.dispose();
