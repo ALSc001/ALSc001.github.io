@@ -52,6 +52,7 @@ function mountFlight(host, work, mast, apple) {
   const { signal } = events;
   let view, stage, loading = false, failed = false, frame = 0;
   let elapsed = 0, clock = 0, last = 0, departure, pointer;
+  let previousDistance = 0, movedAt = 0;
   let dirty = true, lastWireTime = -1;
 
   function schedule() {
@@ -154,7 +155,12 @@ function mountFlight(host, work, mast, apple) {
     const range = Math.max(1, adY - vfxY + start - h * .56);
     const distance = elapsed < duration ? 0 : clamp(start - divider - 1, 0, range);
     const flying = distance > 0 && distance < range;
-    if (flying) clock += dt;
+    if (distance !== previousDistance) {
+      previousDistance = distance;
+      movedAt = now;
+    }
+    const hovering = flying && now - movedAt >= 1000;
+    if (flying && !hovering) clock += dt;
     const hero = distance > 0 ? flyToApple(view, top, distance, range, clock) : flyToVFX(view, elapsed);
     if (pointer && now - pointer.time > 1400) pointer = null;
     if (pointer && !flying && elapsed === duration) {
@@ -171,11 +177,19 @@ function mountFlight(host, work, mast, apple) {
     const left = Math.round(clamp(hero.x - stageWidth/2, 0, width-stageWidth));
     const y = Math.round(clamp(-top, 0, Math.max(0,adY-stageHeight*.75)));
     stage.paint(poses, left, y);
+    // When the reader pauses between cards, leave text and controls legible
+    // and let the GPU rest. Both actual perches remain fully opaque.
+    const overText = hovering && [.25, .75].some(dy =>
+      [-.4, 0, .4].some(dx => document.elementFromPoint(
+        strip.left + hero.x + dx * hero.size, top + hero.y - dy * hero.size
+      )?.closest('a, button, input, select, label, p, h2, h3, h4, [role="button"]'))
+    );
+    stage.canvas.classList.toggle('over-copy', overText);
     shadow.hidden = !hero.shadow;
     shadow.style.cssText = `width:${hero.size*.58}px;opacity:${hero.shadow*.76};transform:translate(${hero.x-hero.size*.29}px,${hero.y-6}px)`;
     const pose = elapsed < duration ? 'wire' : flying ? 'flight' : distance ? 'apple' : 'vfx';
     if (host.dataset.pose !== pose) host.dataset.pose = pose;
-    if ((elapsed < duration && divider < h*.92) || flying || pointer) schedule();
+    if ((elapsed < duration && divider < h*.92) || (flying && !hovering) || pointer) schedule();
   }
 
   function follow(event) {

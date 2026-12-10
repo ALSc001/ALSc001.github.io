@@ -176,7 +176,8 @@ export function flyToApple(view,top,distance,range,flightTime){
   const phase=flightTime/.74;
   const wave=Math.sin(phase*Math.PI*2);
   const arc=Math.sin(Math.PI*p);
-  const across=smooth(p,.025,.94);
+  // On a desktop the demo reel image is on the left, with links on the right.
+  const across=smooth(p, .025, mobile ? .94 : .61);
   const x=mix(vfxX,adX,across)+width*(mobile?-.045:.025)*Math.sin(2*Math.PI*p)*arc;
   const size=mix(ledgeSize,adSize,smooth(p,.12,.96));
   const cruiseY=-top+h*(.54+.048*Math.sin(2*Math.PI*p)) + size*.027*wave;
