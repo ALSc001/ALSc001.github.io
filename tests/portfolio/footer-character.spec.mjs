@@ -92,3 +92,41 @@ test('a tap at the top of a jump is answered once after the landing', async ({ i
   expect((firstGreeting - touch) * dt).toBeGreaterThan(.85);
   expect((lastGreeting - firstGreeting + 1) * dt).toBeCloseTo(2.2, 1);
 });
+
+test('greeting during patrol leaves the ongoing grip, kneel and footfall intact', async ({ isMobile }) => {
+  const [normal, tapped] = await Promise.all([loadRig(isMobile), loadRig(isMobile)]);
+  const fps = isMobile ? 24 : 60, dt = 1 / fps;
+  const env = { halfW: 7.2, scanLines: [-3.1, -3.8] };
+  const a = new Vector3(), b = new Vector3(), q = new Quaternion(), r = new Quaternion(), prev = new Quaternion();
+  const parts = ['Root_M', 'Chest_M', 'Wrist_R', 'Wrist_L', 'Ankle_R', 'Ankle_L'];
+  let t = 0;
+  for (const [step, pose, when] of [[0, 'walk', 2.75], [2, 'scan', 1.25],
+    [6, 'kneel', 2.5], [6, 'kneel', 4.8], [8, 'check', 1.35], [10, 'port', 1], [1, 'lock', 1]]) {
+    const frameEnv = pose === 'lock' ? { ...env, lockTarget: new Vector3(1, .7, 1.6) } : env;
+    for (const p of [normal, tapped]) p.goto(step, t);
+    for (let i = 0; i < Math.round(when * fps); i++) {
+      t += dt; normal.at(t, dt, frameEnv); tapped.at(t, dt, frameEnv);
+    }
+    expect(tapped.label).toBe(pose);
+    tapped.salute();
+    tapped.bones.Head_M.getWorldQuaternion(prev).normalize();
+    let maxOffset = 0, maxRotation = 0, maxHeadSpeed = 0;
+    for (let i = 0; i < Math.ceil(2.8 * fps); i++) {
+      t += dt; normal.at(t, dt, frameEnv); tapped.at(t, dt, frameEnv);
+      if (i === Math.floor(fps / 2)) tapped.salute();
+      maxOffset = Math.max(maxOffset, tapped.muzzle.distanceTo(normal.muzzle));
+      for (const k of parts) {
+        maxOffset = Math.max(maxOffset, tapped.bones[k].getWorldPosition(a).distanceTo(normal.bones[k].getWorldPosition(b)));
+        maxRotation = Math.max(maxRotation, tapped.bones[k].getWorldQuaternion(q).normalize()
+          .angleTo(normal.bones[k].getWorldQuaternion(r).normalize()));
+      }
+      tapped.bones.Head_M.getWorldQuaternion(q).normalize();
+      maxHeadSpeed = Math.max(maxHeadSpeed, prev.angleTo(q) * fps); prev.copy(q);
+      if (i === fps) expect(tapped.label).toBe('salute');
+    }
+    expect(tapped.label).toBe(normal.label);
+    expect(maxOffset, pose + ' torso and limb drift').toBeLessThan(0.0001);
+    expect(maxRotation, pose + ' torso and limb rotation drift').toBeLessThan(0.0001);
+    expect(maxHeadSpeed, pose + ' instantaneous head turn in rad/s').toBeLessThan(6);
+  }
+});
