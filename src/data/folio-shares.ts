@@ -21,8 +21,8 @@ export const sharePages = [
   },
   {
     id: 'kia', path: 'projects/kia', cover: 'kia',
-    en: {title: 'KIA · City and Forest · Scout Liao', description: 'Explore the City and Forest films for KIA. At The Mill, Scout Liao contributed texturing, lighting, animation and FX compositing to selected shots.', imageAlt: 'A white KIA crosses a city street lit by blue reflections.'},
-    zh: {title: 'KIA 城市篇与森林篇 · Scout Liao', description: '查看 KIA 城市篇与森林篇的广告镜头。Scout Liao 在 The Mill 负责所示镜头的贴图、灯光、动画与特效合成。', imageAlt: '城市篇中的白色 KIA 驶过映着蓝光的街道。'}
+    en: {title: 'Kia · City and Forest · Scout Liao', description: 'Explore the City and Forest films for Kia. At The Mill, Scout Liao contributed texturing, lighting, animation and FX compositing to selected shots.', imageAlt: 'A white Kia crosses a city street lit by blue reflections.'},
+    zh: {title: 'Kia 城市篇与森林篇 · Scout Liao', description: '查看 Kia 城市篇与森林篇的广告镜头。Scout Liao 在 The Mill 负责所示镜头的贴图、灯光、动画与特效合成。', imageAlt: '城市篇中的白色 Kia 驶过映着蓝光的街道。'}
   },
   {
     id: 'procedural', path: 'projects/sci-fi-gun', cover: 'sci-fi-gun',
@@ -61,8 +61,8 @@ export const sharePages = [
   },
   {
     id: 'motion', path: 'projects/motion-graphics',
-    en: {title: 'Motion Graphics · Scout Liao', description: 'Watch Scout Liao’s showreel and explore 2D title animation for To Be Hero X and 3D product shots for OPPO and OnePlus.'},
-    zh: {title: '动态图形 · Scout Liao', description: '观看 Scout Liao 的动态图形作品集，在同一页选看《凸变英雄X》等二维动画，以及 OPPO 和 OnePlus 的三维产品广告镜头。'}
+    en: {title: 'Motion Graphics · Scout Liao', description: 'Watch Scout Liao’s Motion Graphics Demo Reel and explore 2D title animation for To Be Hero X and 3D product shots for OPPO and OnePlus.'},
+    zh: {title: '动态图形 · Scout Liao', description: '观看 Scout Liao 的动态图形演示片，在同一页选看《凸变英雄X》等二维动画，以及 OPPO 和 OnePlus 的三维产品广告镜头。'}
   },
   {
     id: 'cv', path: 'cv',

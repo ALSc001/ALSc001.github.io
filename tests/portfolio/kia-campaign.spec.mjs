@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 
 for(const lang of ['zh','en']){
-  test(`the ${lang} KIA card opens the chosen campaign and plays its matching excerpt`,async({page,context,isMobile})=>{
+  test(`the ${lang} Kia card opens the chosen campaign and plays its matching excerpt`,async({page,context,isMobile})=>{
     const open=target=>isMobile?target.tap():target.click();
     await page.goto(lang==='en'?'/en.html?lang=en':'/index.html?lang=zh');
     const card=page.locator('#archive-kia');

@@ -27,14 +27,14 @@ function shot2BreakdownURL(){
 
 function fxShots(){
   return [
-    {id:'f1160-shot2',title:t('SHOT2 · 抬头','SHOT2 · Looking up'),project:'F1160',ratio:1920/818,start:1,count:101,fps:24,
+    {id:'f1160-shot2',title:t('镜头 2 · 抬头','Shot 2 · Looking up'),project:'F1160',ratio:1920/818,start:1,count:101,fps:24,
       context:t('前景的机器人移开后，后方角色抬起头。把时间轴拖到抬头的中段，切换成片和白模，对照眼窝的轮廓与金属表面的反光。','As the foreground robot moves away, the figure behind it lifts its head. Scrub to the middle of the movement and switch passes to compare the eye socket’s silhouette with the reflections on the metal.'),
       credit:t('Scout Liao · 个人毕业短片《F1160》，负责全流程制作。','Scout Liao · F1160, a graduation film. Responsible for all aspects of production.'),
       passes:[
         ['final',t('成片','Final render'),t('留意脸部的磨损、反光和背景，它们怎样勾出头部转动的弧线。','Follow the worn metal, highlights and background as the head turns.')],
         ['clay',t('白模','Clay render'),t('沿着眼窝和下颌观察模型轮廓。长按对照按钮查看成片，松开回到白模。','Trace the eye socket and jawline. Hold the comparison button to see the final render at this frame.')]
       ]},
-    {id:'f1160-shot5',title:t('SHOT5 · 肩甲与磨损','SHOT5 · Weathered armor'),project:'F1160',ratio:1920/818,start:1,count:66,fps:24,
+    {id:'f1160-shot5',title:t('镜头 5 · 肩甲与磨损','Shot 5 · Weathered armor'),project:'F1160',ratio:1920/818,start:1,count:66,fps:24,
       context:t('拖到第 33 帧，看画面左侧的肩甲。白模能看清几块面板怎样叠在一起，成片里红漆磨损的位置则勾出了面板边缘。','Scrub to frame 33 and look at the shoulder on the left of the image. The clay render shows how the plates overlap. In the final render, worn red paint picks out their edges.'),
       credit:t('Scout Liao · 个人毕业短片《F1160》，负责全流程制作。','Scout Liao · F1160, a graduation film. Responsible for all aspects of production.'),
       passes:[
@@ -101,13 +101,13 @@ function portfolioReels(selected=page==='cg'?'cg-reel':null){
     <header><p class="artist-role">${reel.credit}</p><${heading} id="${reel.id}-title" lang="en">${reel.title}</${heading}></header>
     ${standalone
       ? `<video data-cg-reel controls playsinline preload="none" width="1280" height="720" aria-labelledby="cg-reel-title" poster="${cgMedia}cover.webp" src="${cgMedia}reel.mp4"></video>`
-      : isCG ? `<a class="reel-poster" data-fixed-view href="${cgReelURL()}" aria-label="${t('播放 CG 综合作品集','Play CG Generalist Demo Reel')}"><img src="${cgMedia}cover.webp" alt="" loading="lazy" width="1280" height="720"><span>▶  ${t('播放作品集','Play reel')}</span></a>`
-      : `<iframe loading="lazy" title="${t('Scout Liao 的特效作品集','FX Demo Reel by Scout Liao')} · 1:52" src="https://player.vimeo.com/video/${reel.video}?autopause=1&amp;playsinline=1&amp;dnt=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`}
+      : isCG ? `<a class="reel-poster" data-fixed-view href="${cgReelURL()}" aria-label="${t('播放 CG 综合演示片','Play CG Generalist Demo Reel')}"><img src="${cgMedia}cover.webp" alt="" loading="lazy" width="1280" height="720"><span>▶  ${t('播放演示片','Play reel')}</span></a>`
+      : `<iframe loading="lazy" title="${t('Scout Liao 的 FX 演示片','FX Demo Reel by Scout Liao')} · 1:52" src="https://player.vimeo.com/video/${reel.video}?autopause=1&amp;playsinline=1&amp;dnt=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`}
     ${standalone?`<div class="view-share"><button type="button" data-cg-copy>${t('复制当前时间的链接','Copy link to this time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('当前时间的分享链接','Link to this time')}"></div>`:''}
     <nav class="case-path-links reel-paths" aria-label="${reel.title}">
       ${isCG?`<a class="case-next" href="${routes('commercial')}#pad-shots"><span>${t('接着看 OnePlus Pad 镜头','Continue to OnePlus Pad shots')} →</span></a>`:''}
-      <a ${isCG?'':'class="case-next"'} data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown"><span>F1160 · SHOT2 →</span></a>
-      ${isCG?`<a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('kia')}">KIA →</a>`:
+      <a ${isCG?'':'class="case-next"'} data-fixed-shot href="${routes('fx')}&amp;shot=f1160-shot2&amp;pass=final&amp;shotFrame=51#breakdown"><span>F1160 · ${t('镜头 2','Shot 2')} →</span></a>
+      ${isCG?`<a href="${routes('procedural')}">Sci-Fi Gun →</a><a href="${routes('kia')}">Kia →</a>`:
         `<a data-fixed-shot href="${routes('fx')}&amp;shot=explosion#breakdown">Explosion →</a><a href="${routes('commercial')}">OnePlus Pad →</a>`}
       <a href="${routes('cv')}">CV →</a>
       <div class="reel-sources">
@@ -509,8 +509,8 @@ function archiveFilmCase(){
       ['character-design',t('角色设计与材质','Character design and materials')],
       ['maya-rigging',t('Maya 绑定','Maya rigging')],
       ['animation-tests',t('动画测试','Animation tests')],
-      ['f1160-shot2',t('SHOT2 拆解 · 抬头','SHOT2 breakdown · Looking up')],
-      ['f1160-shot5',t('SHOT5 拆解 · 肩甲','SHOT5 breakdown · Shoulder armor')]
+      ['f1160-shot2',t('镜头 2 拆解 · 抬头','Shot 2 breakdown · Looking up')],
+      ['f1160-shot5',t('镜头 5 拆解 · 肩甲','Shot 5 breakdown · Shoulder armor')]
     ]:[
       ['full-film',t('完整镜头','Full shot')],['plate-cleanup',t('底片清理','Plate cleanup')],
       ['environment-projection',t('环境与投影','Environment and projection')],['post-breakdown',t('后期制作拆解','Production breakdowns')],['breakdown',t('逐帧拆解','Frame breakdown')]
@@ -670,7 +670,7 @@ function padCase(){
         <div><dt>${t('VFX 团队 · The Mill','VFX team · The Mill')}</dt><dd>Scout Liao<small>${t('以上两段镜头的灯光、动画与合成','Lighting, animation and compositing on the two featured sequences')}</small></dd></div></dl>
       <div class="pad-sources"><a href="https://www.scoutl.com/raylux-1-1" target="_blank" rel="noopener">${t('旧站镜头说明','Original shot notes')} ↗</a>
         <a href="https://www.behance.net/gallery/163374871/OnePlus-Pad" target="_blank" rel="noopener">${t('完整团队署名','Full team credits')} ↗</a></div>
-      <nav class="case-path-links" aria-label="${t('继续浏览','Continue exploring')}"><a class="case-next" href="${routes('kia')}">${t('接着看 KIA 城市篇与森林篇','Watch KIA City and Forest')} →</a>
+      <nav class="case-path-links" aria-label="${t('继续浏览','Continue exploring')}"><a class="case-next" href="${routes('kia')}">${t('接着看 Kia 城市篇与森林篇','Watch Kia City and Forest')} →</a>
         <a href="${routes('cv')}">${t('个人履历','CV')} →</a><a href="${homeCard}">← ${back}</a></nav>
     </section></div></div></article>`;
 }
@@ -708,22 +708,22 @@ function kiaCase(){
     ['kia-shots',t('镜头拆解','Shot breakdown')],['kia-credits',t('制作署名','Production credits')]
   ],t('项目目录','Project contents'));
   const homeCard=visitURL(routes('home')+'#archive-kia');
-  const back=t('返回首页 KIA 卡片','Back to the KIA card');
+  const back=t('返回首页 Kia 卡片','Back to the Kia card');
   return `<a class="back-wall" href="${homeCard}">← ${back}</a>
     <article class="kia-case"><div class="paper-layout">${contents}<div class="paper-body">
-    <header class="case-head pad-intro" id="kia-overview"><div><p class="artist-role">${t('汽车广告','Automotive campaign')}</p><h1>KIA</h1></div>
+    <header class="case-head pad-intro" id="kia-overview"><div><p class="artist-role">${t('汽车广告','Automotive campaign')}</p><h1>Kia</h1></div>
     <p>${t('城市篇里，蓝光沿车身掠过。森林篇里，车灯穿过树影。我为两支广告中的部分镜头制作了贴图、灯光、动画与特效合成。','Blue light sweeps across the car in City. In Forest, headlights cut through the trees. I handled texturing, lighting, animation and FX compositing on selected shots in both films.')}</p></header>
     <section class="kia-campaign" id="full-film" aria-labelledby="kia-films-title"><h2 id="kia-films-title">${t('完整广告','Campaign films')}</h2>
       <div class="kia-theater"><div class="kia-covers" role="group" aria-label="${t('选择播放的广告','Choose a film to play')}">
         ${clips.map((clip,i)=>`<button type="button" id="${clip.id}-film" data-kia-film="${i}" data-film-label="${clip.label}" aria-label="${t('播放','Play')} · ${clip.label}" aria-controls="kia-campaign-player" aria-pressed="${i===kiaState.selected}">
           <img src="${media+clip.id}.webp" width="1280" height="682" alt=""><span><strong>${clip.label}</strong><small>0:30</small></span></button>`).join('')}</div>
-        <figure><video id="kia-campaign-player" controls playsinline preload="metadata" width="1280" height="684" data-src="${archiveAsset('films/kia-'+cut.id+'.mp4')}" poster="${media+cut.id}.webp" aria-label="KIA · ${cut.label}"></video>
+        <figure><video id="kia-campaign-player" controls playsinline preload="metadata" width="1280" height="684" data-src="${archiveAsset('films/kia-'+cut.id+'.mp4')}" poster="${media+cut.id}.webp" aria-label="Kia · ${cut.label}"></video>
         <figcaption><a data-kia-excerpt href="#kia-shots">${t('看我负责的镜头','Watch my shots')} ↓</a></figcaption></figure></div></section>
     <section class="pad-layout kia-layout" id="kia-shots" aria-labelledby="kia-select-title">
       <div class="kia-chooser"><h2 id="kia-select-title">${t('镜头拆解','Shot breakdown')}</h2><div class="pad-choices kia-choices" role="group" aria-labelledby="kia-select-title">
         ${clips.map((clip,i)=>`<button type="button" aria-pressed="${kiaState.selected===i}" aria-controls="kia-${clip.id}"><img src="${media+clip.id}.webp" width="112" height="60" alt=""><span>${clip.label}</span></button>`).join('')}
       </div></div>
-      <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="metadata" width="1920" height="1024" aria-label="KIA · ${clip.label}" poster="${media+clip.id}.webp" data-src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}<small class="kia-software">${clip.tools}</small></figcaption></figure>`).join('')}${kiaStudyControls(clips)}</div>
+      <div class="kia-screen">${clips.map((clip,i)=>`<figure id="kia-${clip.id}" ${kiaState.selected===i?'':'hidden'}><video controls playsinline preload="metadata" width="1920" height="1024" aria-label="Kia · ${clip.label}" poster="${media+clip.id}.webp" data-src="${media+clip.id}.mp4"></video><figcaption><strong>${clip.label}</strong> · ${clip.note}<small class="kia-software">${clip.tools}</small></figcaption></figure>`).join('')}${kiaStudyControls(clips)}</div>
     </section>
     <section id="kia-credits" class="pad-credits" aria-labelledby="kia-credits-title">
       <h2 id="kia-credits-title">${t('制作署名','Production credits')}</h2>
@@ -779,7 +779,7 @@ function wirePadCase(article){
     const i=padState.selected,clip=clips[i],f=frame();
     if(i===drawnShot&&f===drawnFrame)return;
     drawnShot=i;drawnFrame=f;
-    slider.value=f+1;readout.value=t('帧 ','F ')+(f+1)+' / '+clip.count;
+    slider.value=f+1;readout.value=t('帧 ','Frame ')+(f+1)+' / '+clip.count;
     slider.setAttribute('aria-valuetext',t('第 '+(f+1)+' 帧，共 '+clip.count+' 帧','Frame '+(f+1)+' of '+clip.count));
     prev.disabled=f===0;next.disabled=f===clip.count-1;
     const keys=boards[i].querySelectorAll('[data-pad-frame]');
@@ -889,7 +889,7 @@ function wireKiaCase(article){
     const total=clips[state.selected].count,number=f+1;
     slider.value=number;
     slider.setAttribute('aria-valuetext',t('第 '+number+' 帧，共 '+total+' 帧','Frame '+number+' of '+total));
-    readout.value=t('帧 ','F ')+number+' / '+total;
+    readout.value=t('帧 ','Frame ')+number+' / '+total;
     prev.disabled=f===0;next.disabled=number===total;
     for(const key of keyGroups[state.selected].querySelectorAll('button')){
       key.setAttribute('aria-pressed',String(Number(key.dataset.kiaFrame)===f));
@@ -911,7 +911,7 @@ function wireKiaCase(article){
     link.href=routes('kia')+'&cut='+cut+'#kia-shots';
     film.poster=archiveAsset('kia/'+cut+'.webp');
     film.dataset.src=archiveAsset('films/kia-'+cut+'.mp4');
-    film.setAttribute('aria-label','KIA · '+covers[index].dataset.filmLabel);
+    film.setAttribute('aria-label','Kia · '+covers[index].dataset.filmLabel);
     campaign=kiaPlayback(film,state.filmTimes[index],v=>v.currentTime);
     excerpt=kiaPlayback(active,state.times[index],kiaFrameTime);
     state.readTime=excerpt.time;
@@ -1317,15 +1317,15 @@ function fxPreview(shot){
   const showcase=page==='home'&&layout==='folio';
   const clip=showcase?`<div class="film-loop" data-loop-screen>
     <video muted playsinline loop preload="none" poster="${fxMedia('f1160-home-loop.webp')}" src="${fxMedia('f1160-home-loop.mp4')}" aria-label="${t('F1160 三个成片镜头','Three finished shots from F1160')}"></video>
-    <span class="film-loop-shot" aria-live="off">SHOT2</span>
+    <span class="film-loop-shot" aria-live="off">${t('镜头 2','Shot 2')}</span>
     <button type="button" class="film-loop-play">${t('播放','Play')}</button></div>`:'';
-  const modes=showcase?`<div class="film-card-modes" role="group" aria-label="${t('预览方式','Preview mode')}"><button type="button" data-film-mode="loop">${t('三镜头连播','Three-shot loop')}</button><button type="button" data-film-mode="breakdown">${t('SHOT2 同帧对照','SHOT2 comparison')}</button></div>`:'';
+  const modes=showcase?`<div class="film-card-modes" role="group" aria-label="${t('预览方式','Preview mode')}"><button type="button" data-film-mode="loop">${t('三镜头连播','Three-shot loop')}</button><button type="button" data-film-mode="breakdown">${t('镜头 2 同帧对照','Shot 2 comparison')}</button></div>`:'';
   return `<div class="mini-demo" data-mini="reel"><div class="film-card-view" data-tile-interactive>${clip}<div class="shot-stage" data-tile-interactive ${showcase?'hidden':''} style="--cut:${miniState.reel}%;--shot-still:url('${poster}')">
     <canvas data-render="final" aria-hidden="true"></canvas><canvas data-render="clay" aria-hidden="true"></canvas>
     <span class="shot-pass clay">${t('白模','Clay')}</span><span class="shot-pass final">${t('成片','Final')}</span><span class="split-mark" aria-hidden="true"></span>
     <input class="split-input" type="range" min="0" max="100" value="${miniState.reel}" aria-label="${t('白模画面占比','Clay render share')}">
     <video hidden muted playsinline preload="none"></video><span class="shot-status" role="status"></span></div>${modes}</div>
-    <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('SHOT2 时间轴','SHOT2 timeline')}"><output></output></label></div>`;
+    <label class="mini-slider shot-timeline"><span>${t('帧','Frame')}</span><input type="range" min="${shot.start}" max="${shot.start+shot.count-1}" value="${shot.start+fxState.frame}" step="1" aria-label="${t('镜头 2 时间轴','Shot 2 timeline')}"><output></output></label></div>`;
 }
 
 function fxMedia(name){return siteBuild?siteAsset('fx/'+name):'../../public/fx/'+name}
@@ -1346,7 +1346,7 @@ function wireFilmLoop(el,stage){
   }
   function updateShot(){
     const frame=Math.floor(player.currentTime*24);
-    shot.textContent=frame<101?'SHOT2':frame<203?'SHOT4':'SHOT5';
+    shot.textContent=t('镜头 ','Shot ')+(frame<101?2:frame<203?4:5);
   }
   function syncPlayback(){
     if(disposed||!visible||document.hidden||filmLoopPaused||screen.hidden){player.pause();return}

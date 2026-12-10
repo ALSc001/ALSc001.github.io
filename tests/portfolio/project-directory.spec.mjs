@@ -111,7 +111,7 @@ for (const lang of ['en','zh']) {
     await open(page.locator('.artist-identities a').first());
     const routes=page.locator('.vfx-routes > a');
     const stage=['#cg-reel','#breakdown','#motion-reel'];
-    const names=[['F1160','KIA'],['Explosion',lang==='en'?'Free Guy':'失控玩家'],['OnePlus Buds2',lang==='en'?'To Be Hero X':'凸变英雄X']];
+    const names=[['F1160',lang==='en'?'Kia':'起亚'],['Explosion',lang==='en'?'Free Guy':'失控玩家'],['OnePlus Buds2',lang==='en'?'To Be Hero X':'凸变英雄X']];
     for(const [i,pair] of names.entries()){
       const link=routes.nth(i);
       for(const [j,label] of pair.entries()){

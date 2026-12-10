@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 for(const lang of ['zh','en']){
-  test(`the ${lang} CG route reaches KIA shot credits, CV and the home card`,async({page,isMobile})=>{
+  test(`the ${lang} CG route reaches Kia shot credits, CV and the home card`,async({page,isMobile})=>{
     test.setTimeout(60000);
     const open=button=>isMobile?button.tap():button.click();
     const toc=page.locator('.kia-case .paper-toc'),credits=page.locator('#kia-credits');

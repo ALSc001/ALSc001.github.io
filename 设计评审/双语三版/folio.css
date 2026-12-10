@@ -530,6 +530,9 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 /* every card ends the same way: Breakdown, then the film, on one line */
 .archive-tile .archive-links {display:flex;align-items:center;gap:20px;margin-top:auto}
 .archive-tile .archive-links a {margin:0;min-height:44px;align-items:center}
+/* both links under a tile read as one pair: same size, same underline (the film link is larger only in the F1160 lead) */
+.archive-tile .archive-links .archive-film-link {font:inherit;text-decoration:underline;text-underline-offset:4px;gap:.35em}
+.archive-tile .archive-links a span[aria-hidden] {text-decoration:none;display:inline-block}
 .archive-more {display:flex;flex-direction:column;gap:10px;justify-content:center;background:var(--paper);padding:clamp(18px,1.8vw,32px);color:var(--ink);text-decoration:none}
 .archive-more b {font:500 clamp(24px,2.2vw,32px)/1.1 var(--serif);letter-spacing:-.03em;color:var(--blue)}
 .archive-more .artist-role {color:var(--muted)}

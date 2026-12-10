@@ -23,9 +23,9 @@ test('the research card keeps frame, camera and probe together across views and 
   await card.locator('[data-sample="5"]').click();
   await switchPanel('camera');
   await camera.selectOption('32');
-  await expect(card.locator('[data-gentle-caption]')).toHaveText('Gentle · camera32 · F1061');
+  await expect(card.locator('[data-gentle-caption]')).toHaveText('Gentle sea · camera 32 · frame 1061');
   await card.locator('[data-gentle-frame]').selectOption('6');
-  await expect(card.locator('[data-gentle-caption]')).toContainText('F1073');
+  await expect(card.locator('[data-gentle-caption]')).toContainText('frame 1073');
   await switchPanel('profile');
   await probe.press('ArrowRight');
   await expect(card.locator('[data-col-label]')).toHaveText('Column 59');

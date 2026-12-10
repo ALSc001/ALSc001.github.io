@@ -452,7 +452,7 @@ function wireGaussianCase(lab) {
       lab.style.setProperty('--gs-y', -Math.floor(i/8)*100/6+'%');
     }
     slider.value=source;
-    const stamp=t('源帧 ','Frame ')+source+' · '+(i+1)+'/48';
+    const stamp=t('源帧 ','Frame ')+source;
     find('[data-gs-clock]').textContent=stamp;
     slider.setAttribute('aria-valuetext',stamp);
     syncWaterDetail();
@@ -488,7 +488,7 @@ function wireGaussianCase(lab) {
         if(img.getAttribute('src')!==src)img.src=src;
         if(overview&&i===0&&gsState.view==='detail'&&overview.getAttribute('src')!==src)overview.src=src;
       }
-      find('[data-gs-label="'+side+'"]').textContent=labels[i]+' · '+(smoke?camera:'048');
+      find('[data-gs-label="'+side+'"]').textContent=labels[i];
       img.alt=labels[i]+' · '+t('机位 ','Camera ')+(smoke?camera:'048');
     });
     if(compact&&!smoke)paintWaterCard(gsState.frame);
@@ -504,7 +504,7 @@ function wireGaussianCase(lab) {
     if(smoke&&right==='png')caption=t('同一机位与裁切范围，左图为 VDB 候选缓存 1049，右图为 PNG 贴片。','The VDB candidate cache 1049 and the PNG billboard are shown with the same camera and crop.');
     if(gradedPair)caption=t('同一机位、同一份静态高斯几何。两图只改变固定 RGB 调色，可以直接比较薄烟边缘的明暗。','Same camera and static splat geometry. Only the fixed RGB grade changes, so you can compare brightness along the plume edge directly.');
     if(!smoke)caption=t('同一机位、同一源帧。以每秒 24 帧循环回放 Houdini 源帧 1048 至 1095。','Both plates show the same camera and source frame. The loop runs through Houdini frames 1048–1095 at 24 fps.');
-    if(compact&&!smoke)caption=t('048 机位 · 48 帧高清采集。网格上的细碎反光，在同帧的高斯水面上更柔和。','Camera 048 · 48 HD frames. The fine highlights on the mesh look softer on the Gaussian surface at the same instant.');
+    if(compact&&!smoke)caption=t('留出机位 · 48 帧高清采集。网格上的细碎反光，在同帧的高斯水面上更柔和。','Held-out camera · 48 HD frames. The fine highlights on the mesh look softer on the Gaussian surface at the same instant.');
     if(compact&&!smoke&&right==='png')caption=t('048 机位 · 24 fps。同帧对照更新透光材质的网格与高清 PNG 贴片。','Camera 048 · 24 fps. Compare the updated refractive mesh and the HD PNG billboard at the same instant.');
     if(firstFit)caption=t('第 1175 帧 · c00。用同一机位的体积参考，检查首次拟合保留了多少半透明烟边。','Frame 1175 · c00. Compare the translucent edge of my first fit with the Houdini volume from the same camera.');
     if(hd)caption=camera==='R012'

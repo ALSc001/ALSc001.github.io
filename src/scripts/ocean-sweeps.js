@@ -22,7 +22,7 @@ function fluidCardDemo(){
 }
 
 function sweepParameterChoices(){
-  return `<div class="sweep-choices" role="group" aria-label="${t('选择参数','Select a parameter')}">${sweepParameters.map((v,i)=>`<button type="button" data-sweep-param="${i}"><b>${v.symbol}</b> ${t(...v.name)}</button>`).join('')}</div>`;
+  return `<div class="sweep-choices" role="group" aria-label="${t('选择参数','Select a parameter')}">${sweepParameters.map((v,i)=>`<button type="button" data-sweep-param="${i}">${t(...v.name)}</button>`).join('')}</div>`;
 }
 
 function sweepTransport(){
@@ -118,15 +118,15 @@ function wireOceanSweep(section){
       views.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sweepView===fluidCardState.view)));
       runs.forEach((b,i)=>{
         b.setAttribute('aria-pressed',String(i===sweepState.level));
-        b.querySelector('[data-run-label]').textContent=labels[i]+' · '+p.symbol+' '+p.values[i];
+        b.querySelector('[data-run-label]').textContent=labels[i]+' · '+p.values[i];
       });
-      find('[data-sweep-readout]').textContent=p.symbol+' '+p.values[sweepState.level]+(fluidCardState.view==='pair'?t(' · 白模 / 渲染',' · Clay / render'):'');
+      find('[data-sweep-readout]').textContent=t(...p.name)+' '+p.values[sweepState.level]+(fluidCardState.view==='pair'?t(' · 白模 / 渲染',' · Clay / render'):'');
       return;
     }
     const all=sweepState.level===3;
     levels.value=sweepState.level;viewport.classList.toggle('sweep-all',all);
     viewport.style.setProperty('--crop',all?'0%':(-100*sweepState.level)+'%');
-    find('[data-sweep-rows]').innerHTML=all?p.values.map((v,i)=>`<span>${labels[i]} · ${p.symbol} ${v}</span>`).join(''):'';
+    find('[data-sweep-rows]').innerHTML=all?p.values.map((v,i)=>`<span>${labels[i]} · ${v}</span>`).join(''):'';
   }
   function describe(){
     const p=selected();
@@ -136,10 +136,10 @@ function wireOceanSweep(section){
     // the other two settings in words, not symbols: "Others held: wind speed 5 · wind direction 0°"
     find('[data-sweep-fixed]').textContent=t('其余固定：','Others held: ')+sweepParameters.filter(v=>v!==p).map(v=>t(v.name[0],v.name[1].toLowerCase())+' '+v.values[1]).join(' · ');
     if(runs.length)section.style.setProperty('--sweep-sheet','url("'+labAsset('sweeps/'+p.key+'.webp')+'")');
-    if(levels)levels.innerHTML=labels.map((l,i)=>`<option value="${i}">${l}${i<3?' · '+p.symbol+' '+p.values[i]:''}</option>`).join('');
+    if(levels)levels.innerHTML=labels.map((l,i)=>`<option value="${i}">${l}${i<3?' · '+p.values[i]:''}</option>`).join('');
     const originals=find('[data-sweep-originals]');
     if(originals)originals.innerHTML=[p.key+'_low','base',p.key+'_high'].map((key,i)=>
-      `<a data-fixed-view href="${labAsset('sweeps/original/'+key+'.mp4')}" target="_blank" rel="noopener">${labels[i]} · ${p.symbol} ${p.values[i]} ↗</a>`
+      `<a data-fixed-view href="${labAsset('sweeps/original/'+key+'.mp4')}" target="_blank" rel="noopener">${labels[i]} · ${p.values[i]} ↗</a>`
     ).join('');
     level();controls();
   }

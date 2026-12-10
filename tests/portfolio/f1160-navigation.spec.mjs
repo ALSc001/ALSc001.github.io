@@ -16,7 +16,7 @@ test('F1160 chapter links select the shot and restore its frame on return', asyn
   await page.locator('[data-fx-pass="clay"]').click();
   await page.locator('[data-fx-frame]').fill('32');
   await page.locator('[data-language]').click();
-  await expect(active).toContainText('SHOT5 拆解');
+  await expect(active).toContainText('镜头 5 拆解');
   await expect(page.locator('[data-fx-readout]')).toContainText('33');
 
   await page.locator('[data-fx-shot="f1160-shot2"]').click();

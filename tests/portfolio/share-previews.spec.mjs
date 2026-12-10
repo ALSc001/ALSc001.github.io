@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const cases = [
   ['oneplus-pad', /OnePlus Pad/, 'padClip=2&t=4.44#pad-shots'],
-  ['kia', /KIA/, 'cut=forest&t=1.24#kia-shots'],
+  ['kia', /Kia/, 'cut=forest&t=1.24#kia-shots'],
   ['sci-fi-gun', /Sci-Fi Gun/, 'hdaFrame=72#hda-comparison'],
   ['inverse-waves', /parameter inference/i, 'point=2&versus=5&p05Frame=1193#inverse-replay'],
   ['gaussian-media', /gaussian/i, 'media=water&waterFrame=1071#gs-compare'],
