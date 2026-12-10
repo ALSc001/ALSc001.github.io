@@ -15,7 +15,8 @@ import { createPatrol } from './anim1160.js';
 const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
 const BLUE = 0x2836df;
-const V3 = () => new THREE.Vector3();   // the site's interaction blue
+const V3 = () => new THREE.Vector3();
+const WALL_Z = -1.3, LIGHT_DIR = new THREE.Vector3(-0.42, 0.3, 1).normalize();   // wall depth behind the robot; towards the light   // the site's interaction blue
 const HAIR = new THREE.Color(0.21, 0.215, 0.212);   // scarf fleece, linear
 
 // The occlusion baked over the whole body also darkens the key and rim light (three.js applies it to ambient only)
@@ -47,6 +48,17 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(-3, 5, 6);
   const rim = new THREE.DirectionalLight(0xdfe8ff, 0.4); rim.position.set(4, 2, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xe6e2dc, 0.4));
+  // the strip above the footer rule reads as a wall a little behind the robot: a soft light from the front left casts
+  // its shadow there, offset right and down (cut off at the rule, where the wall meets the floor). The light only casts:
+  // at intensity 0 it leaves the robot's shading alone, and the wall draws nothing but the shadow.
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  const caster = new THREE.DirectionalLight(0xffffff, 0); caster.castShadow = true;
+  caster.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  caster.shadow.radius = small ? 6 : 10; caster.shadow.blurSamples = 16; caster.shadow.bias = -0.0005;
+  Object.assign(caster.shadow.camera, { left: -2, right: 2, top: 2.8, bottom: -1.6, near: 0.5, far: 20 });
+  scene.add(caster, caster.target);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x1a1a24, opacity: 0.13, depthWrite: false }));
+  wall.receiveShadow = true; scene.add(wall);
   const cam = new THREE.OrthographicCamera(-1, 1, 0, -1, 0.1, 50); cam.position.set(0, 0, 20);
   let W = 0, H = 0, sH = 0, upPx = 0, ppu = 120, halfW = 1, top = 0, left = 0, cards = [];
   // the canvas runs from just above the cards' lower edge (if any are near) to the footer's bottom; world y = 0 at the
@@ -98,7 +110,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     if (disposed) return;
     const T1 = performance.now();
     let collar = null; g.scene.traverse(o => { if (o.isMesh && /bozi_weijin/.test(o.name)) collar = o; });
-    g.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) lookUp(m); });
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; for (const m of [].concat(o.material)) lookUp(m); } });
     layout();
     P = createPatrol({ root: g.scene, robot, height: 2.25 });
     { const B = {}; g.scene.traverse(o => { if (o.isBone) B[o.name] = o; });
@@ -187,7 +199,11 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   function placeShadows() {
     if (!shadowBones) return;
     robot.updateMatrixWorld(true);
-    const floor = -UNITS, Z = -3;
+    const floor = -UNITS, Z = -0.9;   // floor contact shadows: behind the feet, in front of the wall
+    // the wall spans the canvas above the rule; the casting light follows the robot so its shadow map stays tight
+    wall.scale.set(2 * halfW + 2, UNITS, 1); wall.position.set(0, -UNITS / 2, WALL_Z);   // the strip only, never over the cards
+    const rx = shadowBones.root.getWorldPosition(wa).x;
+    caster.target.position.set(rx, floor + 1.15, 0); caster.position.copy(caster.target.position).addScaledVector(LIGHT_DIR, 8);
     let lo = 1e9, sum = 0;
     for (const sd of ['R', 'L']) {
       const [an, toe] = shadowBones[sd];
