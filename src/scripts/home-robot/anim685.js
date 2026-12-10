@@ -445,6 +445,9 @@ export function createAnim(V, opts = {}) {
     S.neckUp.to = T.neckUp; S.neckFwd.to = T.neckFwd; S.turn.to = T.turn; S.rock.to = T.rock;
     for (const s of Object.values(S)) s.step(dt);
 
+    applyPose(t,dt);
+  }
+  function applyPose(t,dt) {
     // ---- apply to the rig ----
     resetBones();
     const breath = Math.sin(t * 2.2) * 0.006;
@@ -533,5 +536,19 @@ export function createAnim(V, opts = {}) {
     debugPose(rot = {}, mov = {}) { resetBones(); for (const [n, e] of Object.entries(rot)) rotB(n, E(...e)); for (const [n, v] of Object.entries(mov)) moveB(n, new THREE.Vector3(...v)); },
     debugCrawl(d) { crawlTracks(d); spinWheels(d); }, chains,
     get state() { return { t: clock, action: action?.name, exploded, loopIdx, pitch: S.pitch.x, camPitch, camYaw }; },
+    moviePose() {
+      return [clock,loopIdx,loopNext,cycleStart,action?.name ?? null,action?.t0 ?? 0,
+        tiltSide,seed2,nextBlink,blinkAt,doubleBlink,face.expr,face.blink,
+        ...Object.values(S).flatMap(s=>[s.x,s.v])];
+    },
+    resumeMoviePose(row,steps,dt) {
+      const [time,idx,next,cycle,name,t0,side,seed,blink,at,double,expr,lid,...spring]=row;
+      clock=time; hasPosed=true; last=null; loopOn=true; loopIdx=idx; loopNext=next; cycleStart=cycle;
+      action=name?{name,t0}:null; tiltSide=side; seed2=seed; nextBlink=blink; blinkAt=at;
+      doubleBlink=double; face.expr=expr; face.blink=lid;
+      Object.values(S).forEach((s,i)=>{s.x=spring[2*i];s.v=spring[2*i+1]});
+      opts.cloth?.reset(); applyPose(time,0);
+      for(let i=1;i<=steps;i++)frame(time+i*dt,dt);
+    },
   };
 }
