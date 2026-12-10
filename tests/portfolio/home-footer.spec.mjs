@@ -37,7 +37,15 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await expect(strip).toHaveClass(/has-movie/);
   await expect(movie).toBeVisible();
   await expect(strip.locator('img')).toBeHidden();
-  expect(await movie.evaluate(v=>[v.videoWidth,v.videoHeight,Math.floor(v.duration)])).toEqual([1360,840,32]);
+  expect(await movie.evaluate(v=>[v.videoWidth,v.videoHeight])).toEqual([1360,840]);
+  const duration = await movie.evaluate(v => v.duration);
+  expect(duration).toBeGreaterThan(30);
+  await expect.poll(() => movie.evaluate(v => v.textTracks[0].cues?.length || 0)).toBeGreaterThan(0);
+  const cues = await movie.evaluate(v => Array.from(v.textTracks[0].cues, cue => ({
+    state: cue.text, start: cue.startTime, end: cue.endTime,
+  })));
+  expect(cues.map(cue => cue.state)).toEqual(['guard','scan','sneak','kneel','check','walk','port','scan','walk']);
+  expect(cues.at(-1).end).toBeCloseTo(duration, 2);
   await movie.evaluate(v=>{v.currentTime=12;});
   await expect(strip).toHaveAttribute('data-state','kneel');
   await expect.poll(() => movie.evaluate(v=> !v.paused && v.currentTime)).toBeGreaterThan(12);
@@ -46,14 +54,37 @@ test('approaching the footer starts the 3D download before the strip is visible'
   await expect.poll(() => movie.evaluate(v=>v.paused)).toBe(true);
 });
 
-test('the scan beam keeps its length while fading out', async ({ isMobile }) => {
-  // Exercise the real rig and geometry. Beam coordinates do not need GPU rendering or textures.
+async function loadPatrol(isMobile) {
   const model = isMobile ? 'f1160_m.glb' : 'f1160.glb';
   const bytes = await readFile(new URL('../../public/robots/' + model, import.meta.url));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register(() => ({ name: 'test-material', loadMaterial: async () => new MeshBasicMaterial() }));
   const { scene } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
-  const patrol = createPatrol({ root: scene, robot: new Group(), height: 2.25 });
+  return createPatrol({ root: scene, robot: new Group(), height: 2.25 });
+}
+
+test('the first stride shifts weight before lifting a foot', async ({ isMobile }) => {
+  const patrol = await loadPatrol(isMobile);
+  const env = { halfW: isMobile ? 2.5 : 8 };
+  const position = bone => patrol.bones[bone].getWorldPosition(new Vector3());
+  patrol.at(0, 1 / 60, env);
+  const hip = position('Root_M');
+  const towardSupport = position('Ankle_L').sub(position('Ankle_R')).setY(0).normalize();
+  for (let i = 1; i <= 8; i++) patrol.at(i / 60, 1 / 60, env);
+  expect([patrol.dbg().R, patrol.dbg().L]).toEqual([0, 0]);
+  expect(position('Root_M').sub(hip).dot(towardSupport)).toBeGreaterThan(0.01);
+  const toe = position('ToesEnd_R').y;
+  let clearance = 0;
+  for (let i = 9; i <= 28; i++) {
+    patrol.at(i / 60, 1 / 60, env);
+    clearance = Math.max(clearance, position('ToesEnd_R').y - toe);
+  }
+  expect(clearance).toBeGreaterThan(0.04);
+  expect(clearance).toBeLessThan(0.10);
+});
+
+test('the scan beam keeps its length while fading out', async ({ isMobile }) => {
+  const patrol = await loadPatrol(isMobile);
   const env = { halfW: isMobile ? 2.5 : 8, scanLines: [-4.4, -5.2] };
   let lastLength, lastTarget, fades = 0;
   patrol.goto(2, 0); // Start at the scan.
