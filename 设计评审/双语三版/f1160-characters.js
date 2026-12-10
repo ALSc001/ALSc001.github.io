@@ -102,11 +102,13 @@ function wireCharacterRig(figure){
     characterRigPlayback=null;
     display(null);
     launcher.focus({preventScroll:true});
+    figure.scrollIntoView({block:'nearest',behavior:'instant'});
     launcher=null;
   }
   for(const button of buttons)button.onclick=()=>{
     open(button);
     if(button.classList.contains('rig-pin'))video.focus({preventScroll:true});
+    player.scrollIntoView({block:'nearest',behavior:'instant'});
   };
   player.querySelector('[data-rig-back]').onclick=close;
   figure.onkeydown=event=>{

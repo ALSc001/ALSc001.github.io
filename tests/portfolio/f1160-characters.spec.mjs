@@ -32,6 +32,10 @@ for (const lang of ['en','zh']) {
         await expect.poll(()=>video.evaluate(v=>!v.paused&&v.currentTime>=365)).toBe(true);
       }
       expect(Math.abs((await frame.boundingBox()).height-height)).toBeLessThan(2);
+      if(isMobile&&i===0){
+        // A visitor can close the study with only its top edge in view.
+        await back.evaluate(b=>window.scrollBy({top:b.getBoundingClientRect().bottom-innerHeight+12,behavior:'instant'}));
+      }
       if(isMobile)await back.tap();else await back.press('Escape');
       await expect(player).toBeHidden();
       await expect(trigger).toBeFocused();
