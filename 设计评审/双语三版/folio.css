@@ -279,7 +279,7 @@ body[data-layout=folio][data-page] .folio-mast {
 .home-research-links a {display:inline-flex;align-items:center;gap:.35em;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:.21em}
 .home-research-links + .artist-actions {margin-top:6px}
 @media(min-width:901px){.artist-intro>.home-research-links{max-width:52%}}
-@media(max-width:900px){.artist-intro>.home-research-links{order:-1}}
+@media(max-width:900px){.artist-intro>:is(.home-research-links,.artist-actions){order:-1}}
 .artist-bio p+p {margin-top:.6em}
 .artist-bio {margin:clamp(18px,1.6vw,28px) 0 0;font:400 clamp(16px,1.18vw,19px)/1.52 var(--serif);max-width:63ch;color:#49484a;text-wrap:pretty}
 :lang(zh-CN) .artist-bio {max-width:34em}

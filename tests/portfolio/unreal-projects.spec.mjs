@@ -9,9 +9,11 @@ for (const lang of ['en', 'zh']) {
     const apple = page.locator('#archive-apple');
     const edge = page.locator('#archive-edge');
     await press(apple.locator('[data-choice="1"]'));
-    await expect(apple.locator('img')).toHaveAttribute('src',/plate-9\.webp$/);
+    await expect(apple.locator('apple-camera-rig')).toBeVisible();
+    await expect(apple.locator('button[data-aim="1"]')).toHaveAttribute('aria-pressed','true');
     await press(apple.locator('h3 a'));
-    await expect(page.locator('#apple-scene')).toBeInViewport();
+    await expect(page.locator('#apple-camera-rig')).toBeInViewport();
+    await expect(page.locator('#apple-scene [data-apple-plate="9"] img')).toHaveAttribute('src',/plate-9\.webp$/);
     await press(page.locator('.back-wall'));
     await expect(apple.locator('h3')).toBeInViewport();
 
