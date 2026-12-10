@@ -36,6 +36,10 @@ for (const lang of ['en', 'zh']) {
     const event=awards.first().getByRole('link',{name:/Viz-a-GoGo/});
     await expect(award).toHaveAttribute('href',/pvfa\.tamu\.edu\/news\/.*#:~:text=DreamWorks%20Alumni%20Award%3A%20Xuefan%20Liao$/);
     await expect(event).toHaveAttribute('href','https://viz-a-gogo.com/website_7e77c08d/winners/');
+    const courses=page.locator('.cv-course-list a');
+    const certificates=['b024a2f8bc41463ab0cbbdbdd781650a','b77c23bfc33a40de8e7fbf6a869873a3','1d01627fa8f446308ab55a01102b5cd2'];
+    await expect(courses).toHaveText(lang==='zh'?['Python 编程入门','Java 面向对象编程入门','数据结构与算法']:['Introduction to Python Programming','Introduction to Object-Oriented Programming with Java','Data Structures & Algorithms']);
+    for(const [i,id] of certificates.entries())await expect(courses.nth(i)).toHaveAttribute('href','https://credentials.edx.org/credentials/'+id+'/');
     await page.emulateMedia({media:'print'});
     await expect(nav).toBeHidden();
     await expect(award).toBeVisible();

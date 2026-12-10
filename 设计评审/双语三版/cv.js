@@ -164,9 +164,14 @@ function cvPage(){
     [t('动态图形与合成','Motion & compositing'),t('Maya、Blender、Cinema 4D、Nuke 和 After Effects。','Maya, Blender, Cinema 4D, Nuke and After Effects.')],
     [t('编程','Programming'),t('Python、PyTorch、Houdini VEX','Python, PyTorch, Houdini VEX')]
   ];
+  const edxCourses=[
+    ['b024a2f8bc41463ab0cbbdbdd781650a',t('Python 编程入门','Introduction to Python Programming')],
+    ['b77c23bfc33a40de8e7fbf6a869873a3',t('Java 面向对象编程入门','Introduction to Object-Oriented Programming with Java')],
+    ['1d01627fa8f446308ab55a01102b5cd2',t('数据结构与算法','Data Structures &amp; Algorithms')]
+  ];
   const education=[
     [t('得克萨斯 A&M 大学','Texas A&amp;M University'),t('可视化理学硕士（论文型） · 预计 2027.05','M.S. in Visualization (Thesis) · expected May 2027')],
-    [t('计算机科学课程（edX）· 2025','Computer Science Coursework (edX) · 2025'),`<span class="cv-course-list">${t('Python 编程入门<br>Java 面向对象编程入门<br>数据结构与算法','Introduction to Python Programming<br>Introduction to Object-Oriented Programming with Java<br>Data Structures &amp; Algorithms')}</span>`],
+    [t('计算机科学课程（edX）· 2025','Computer Science Coursework (edX) · 2025'),`<span id="cv-edx" class="cv-course-list">${edxCourses.map(([id,title])=>`<a href="https://credentials.edx.org/credentials/${id}/">${title}</a>`).join('<br>')}</span>`],
     ['Think Tank Training Centre',t('影视 Houdini 文凭 · 2024.02–2025.06','Houdini for Film diploma · Feb 2024–Jun 2025')],
     [t('中国传媒大学','Communication University of China'),t('数字媒体艺术学士 · 2018.09–2022.06','Bachelor of Digital Media Art · Sep 2018–Jun 2022')]
   ];
