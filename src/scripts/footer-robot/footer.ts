@@ -14,6 +14,18 @@ export function mountFooterRobot(host: HTMLElement) {
   let visible = false, near = false, tried = false, generation = 0;
   let useMovie = false, movieTimer = 0;
   let loadingLive = false, holdMovie = false, wantsInteraction = false, pendingSalute = false;
+  let filmLoad: Promise<typeof import('./patrol-film.json')['default'] | null> | undefined;
+  function loadFilm() {
+    return filmLoad ??= import('./patrol-film.json').then(m => m.default).catch(() => null);
+  }
+  let decodedTime: number | null = null, videoFrame = 0;
+  function watchDecodedFrame() {
+    if (videoFrame || !video.requestVideoFrameCallback || !holdMovie || video.paused || signal.aborted) return;
+    videoFrame = video.requestVideoFrameCallback((_now, metadata) => {
+      videoFrame = 0; decodedTime = metadata.mediaTime;
+      watchDecodedFrame();
+    });
+  }
   host.dataset.mounted = '1';
   host.dataset.state = 'guard';
 
@@ -56,7 +68,7 @@ export function mountFooterRobot(host: HTMLElement) {
     host.classList.add('has-movie'); play.hidden = true; updateLabel();
     // The responsive live stage has a different framing from the recorded camera. Once the
     // reader sees the film, keep it until they leave or deliberately interact with the robot.
-    if (loadingLive && !wantsInteraction) { holdMovie = true; stage?.setEnabled(false); }
+    if (loadingLive && !wantsInteraction) { holdMovie = true; stage?.setEnabled(false); void loadFilm(); watchDecodedFrame(); }
   }, {signal});
   video.addEventListener('error', () => {
     host.classList.remove('has-movie'); host.dataset.state = 'guard';
@@ -68,6 +80,8 @@ export function mountFooterRobot(host: HTMLElement) {
   }, {signal});
   function stopLive() {
     ++generation;
+    if (videoFrame) video.cancelVideoFrameCallback(videoFrame);
+    videoFrame = 0; decodedTime = null;
     loadingLive = holdMovie = wantsInteraction = pendingSalute = false;
     stage?.dispose(); stage = undefined;
     host.classList.remove('is-ready');
@@ -104,13 +118,31 @@ export function mountFooterRobot(host: HTMLElement) {
         },
         onError: () => { if (request === generation) fallback(); }
       });
-      if (holdMovie) stage.setEnabled(false);
+      if (holdMovie) {
+        stage.setEnabled(false);
+        if (wantsInteraction) releaseMovie(true);
+      }
     } catch { if (request === generation) fallback(); }
   }
   const approach = new IntersectionObserver(([entry]) => { near = entry.isIntersecting; void startLive(); },
     {rootMargin: Math.round(innerHeight * 2)+'px 0px'});
   function releaseMovie(interact = false) {
-    holdMovie = false; wantsInteraction = interact;
+    wantsInteraction = interact;
+    if (interact && holdMovie && visible && video.videoWidth) {
+      const request = generation;
+      if (!stage) return;
+      void loadFilm().then(film => {
+        if (request !== generation || !holdMovie || !wantsInteraction || !stage) return;
+        if (film) stage.matchMovie?.(() => {
+          video.pause();
+          const seconds = decodedTime !== null && Math.abs(decodedTime - video.currentTime) < .12 ? decodedTime : video.currentTime;
+          return {film, seconds, aspect:video.videoWidth / video.videoHeight};
+        });
+        holdMovie = false; useMovie = false; stage.setEnabled(true);
+      });
+      return;
+    }
+    holdMovie = false;
     // Give the ready model the next visible frame before resuming a paused video.
     useMovie = false; stage?.setEnabled(true);
   }

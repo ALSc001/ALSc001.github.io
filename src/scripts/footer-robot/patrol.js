@@ -88,6 +88,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
   const cam = new THREE.OrthographicCamera(-1, 1, 0, -1, 0.1, 50); cam.position.set(0, 0, 20);
   let W = 0, H = 0, sH = 0, upPx = 0, ppu = 120, halfW = 1, top = 0, left = 0, cards = [];
   let dirty = true, observedFooter = null, email = null, emailTarget = null, scanLines = [], cardBounds = [];
+  let movieEntry = null, entryScale = 1, enteredAt = 0;
   const invalidate = () => { dirty = true; };
   const resize = new ResizeObserver(invalidate);
   resize.observe(strip); resize.observe(document.documentElement);
@@ -253,8 +254,24 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
       if (onEmail && emailTarget) env.lockTarget = emailTarget;
       // reduced motion: let the springs settle into one guard pose (or the lock) and hold it, with no further frames
       let a;
-      if (still.matches) { P.goto(1, 0, 0.45 * Math.max(0, halfW - 1)); for (let i = 0; i < 40; i++) a = P.at(i / 30, 1 / 30, env); }
+      if (movieEntry && !still.matches) {
+        // Sample the decoded video at presentation time, after any model loading.
+        const {film, seconds, aspect} = movieEntry(); movieEntry = null;
+        entryScale = Math.min(1, W / (sH * aspect)); enteredAt = activeMs;
+        a = P.resumeMovie(film, seconds);
+      } else if (still.matches) { P.goto(1, 0, 0.45 * Math.max(0, halfW - 1)); for (let i = 0; i < 40; i++) a = P.at(i / 30, 1 / 30, env); }
       else a = P.tick(activeMs, env);
+      // A narrow phone fits the recording inside the strip. Start at the same
+      // magnification and keep the floor fixed as the camera returns to live size.
+      if (entryScale < 1) {
+        const f = Math.min(1, (activeMs - enteredAt) / 850);
+        const k = entryScale + (1 - entryScale) * f * f * (3 - 2 * f);
+        cam.left = -halfW / k; cam.right = halfW / k;
+        cam.top = -UNITS + (UNITS + upPx / ppu) / k;
+        cam.bottom = -UNITS + (UNITS - H / ppu) / k;
+        cam.updateProjectionMatrix();
+        if (f === 1) entryScale = 1;
+      }
       posed = still.matches;
       if (a.label !== label) { label = a.label; onLabel?.(label); }
       if (a.touch && cards[a.touch.i]) {
@@ -311,6 +328,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
   }
 
   return {
+    matchMovie(readFrame) { movieEntry = readFrame; },
     setEnabled(value) { enabled = value; syncLoop(); },
     salute() { P?.salute(); },
     dispose() {

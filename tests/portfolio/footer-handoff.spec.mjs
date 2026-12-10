@@ -6,15 +6,20 @@ test('a late footer model waits for interaction without interrupting the visible
   await page.route('**/_astro/patrol.*.js', route => route.fulfill({
     contentType: 'text/javascript',
     body: `export function mountPatrol(host, canvas, hooks) {
-      const probe = window.footerLoadProbe = { enabled: true, loaded: false, draws: 0, greetings: 0 };
+      const probe = window.footerLoadProbe = { enabled: true, loaded: false, draws: 0, greetings: 0, matched: null };
+      let readFrame;
       function present() {
         if (!probe.enabled || !probe.loaded || probe.draws) return;
+        if (readFrame) {
+          const {film, seconds, aspect} = readFrame();
+          probe.matched = {seconds, frames:film.frames, aspect};
+        }
         probe.draws++;
         host.classList.add('is-ready');
         hooks.onReady('guard');
       }
       probe.finish = () => { probe.loaded = true; hooks.onModelReady(); present(); };
-      return { setEnabled(value) { probe.enabled = value; present(); },
+      return { matchMovie(read) { readFrame = read; }, setEnabled(value) { probe.enabled = value; present(); },
         salute() { probe.greetings++; hooks.onLabel('salute'); }, dispose() {} };
     }`,
   }));
@@ -52,6 +57,13 @@ test('a late footer model waits for interaction without interrupting the visible
   await expect(video).toBeHidden();
   await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
   expect(await page.evaluate(() => window.footerLoadProbe.draws)).toBe(1);
+  const matched = await page.evaluate(() => window.footerLoadProbe.matched);
+  if (isMobile) expect(matched).toBeNull(); // Offscreen re-entry has no visible movie to match.
+  else {
+    expect(matched.seconds).toBeGreaterThan(.15);
+    expect(matched.aspect).toBeCloseTo(1360 / 840, 2);
+    expect(matched.frames).toBeGreaterThan(1000);
+  }
   await greet.focus();
   await greet.press(isMobile ? 'Space' : 'Enter');
   await expect(host).toHaveAttribute('data-state', 'salute');
