@@ -41,6 +41,12 @@ const { base } = Astro.props;
   .home-robot {margin:0;position:relative;width:100%;min-width:0;isolation:isolate}
   .home-robot-stage {position:absolute;inset:0 54px 44px 0;display:grid;place-items:center}
   .home-robot-frame {width:min(100%,100cqh);aspect-ratio:1;position:relative;overflow:hidden;background:#fff;touch-action:pan-y}
+  /* The three poster panels and both movie sizes share the same square crop. */
+  .home-robot-frame {
+    -webkit-mask: url('../styles/tan685-edge.png') center / 100% 100% no-repeat;
+    mask: url('../styles/tan685-edge.png') center / 100% 100% no-repeat;
+  }
+  .home-robot-frame:global(.is-ready) {background:transparent;-webkit-mask:none;mask:none}
   .home-robot-stage {container-type:size}
   .robot-strip {position:absolute;inset:0 auto auto 0;width:300%;max-width:none;height:100%;display:block;transform:translateX(var(--strip,0%));pointer-events:none}
   .home-robot video {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

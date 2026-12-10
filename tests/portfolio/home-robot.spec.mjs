@@ -1,5 +1,38 @@
 import { test, expect } from '@playwright/test';
 
+test('Tan 685 keeps its ground shadow inside the poster and movie frame', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/index.html?lang=zh', {waitUntil:'domcontentloaded'});
+  const frame=page.locator('.artist-intro .home-robot-frame'), video=frame.locator('video');
+  await expect.poll(()=>frame.locator('img').evaluate(im=>im.complete && im.naturalWidth)).toBe(3840);
+  async function checkEdge() {
+    const png=await frame.screenshot();
+    const [rim,center]=await page.evaluate(async encoded=>{
+      const im=new Image();im.src='data:image/png;base64,'+encoded;await im.decode();
+      const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+      const ctx=c.getContext('2d');ctx.drawImage(im,0,0);
+      const {data}=ctx.getImageData(0,0,c.width,c.height);
+      const channel=(x,y)=>Math.min(...data.subarray(4*(y*c.width+x),4*(y*c.width+x)+3));
+      let edge=255,body=255;
+      for(let x=Math.floor(c.width*.18);x<c.width*.94;x++)edge=Math.min(edge,channel(x,c.height-1));
+      for(let y=Math.floor(c.height*.72);y<c.height*.97;y++)edge=Math.min(edge,channel(c.width-1,y));
+      for(let y=Math.floor(c.height*.32);y<c.height*.77;y+=3)
+        for(let x=Math.floor(c.width*.24);x<c.width*.68;x+=3)body=Math.min(body,channel(x,y));
+      return [edge,body];
+    },png.toString('base64'));
+    expect(rim).toBeGreaterThanOrEqual(251);
+    expect(center).toBeLessThan(110);
+  }
+  await checkEdge();
+  await page.locator('.home-robot .pause').click();
+  await expect(page.locator('.home-robot')).toHaveClass(/is-playing/);
+  await video.evaluate(v=>v.pause());
+  for(const second of [.35,14.33]){
+    await video.evaluate((v,t)=>new Promise(done=>{v.addEventListener('seeked',done,{once:true});v.currentTime=t}),second);
+    await checkEdge();
+  }
+});
+
 for (const [path, names] of [
   ['/en.html?lang=en', ['Color', 'Clay', 'Wireframe']],
   ['/index.html?lang=zh', ['彩色', '白模', '线框']],

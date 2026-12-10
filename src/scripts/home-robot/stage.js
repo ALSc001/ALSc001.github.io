@@ -37,6 +37,21 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
   })();
   const patch = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: patchTex, color: 0x1a1a24, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
   patch.visible = false; scene.add(patch);
+  // The interactive poses can reach beyond the movie's silhouette. Fade only
+  // the two floor materials, in screen space, so a reaching hand stays solid.
+  const viewport = { value:new THREE.Vector2(1,1) };
+  for (const material of [floor.material, patch.material]) {
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uShadowViewport = viewport;
+      shader.fragmentShader = 'uniform vec2 uShadowViewport;\n' + shader.fragmentShader.replace(
+        '#include <tonemapping_fragment>',
+        `vec2 uvFloor = gl_FragCoord.xy / uShadowViewport;
+         gl_FragColor.a *= smoothstep(0., .06, uvFloor.x) * smoothstep(0., .14, 1. - uvFloor.x)
+                         * smoothstep(0., .105, uvFloor.y) * smoothstep(0., .04, 1. - uvFloor.y);
+         #include <tonemapping_fragment>`
+      );
+    };
+  }
   let ground = null;
   const LIGHT_DIR = new THREE.Vector3(-0.35, 1, 0.55).normalize(), _c = new THREE.Vector3();
   function placeShadow() {
@@ -55,6 +70,7 @@ export function mountRobot(host, { glb, small = false, onReady, onError } = {}) 
     // Give a tapped model the same detail budget as its movie on high-density screens.
     const ratio = Math.min(devicePixelRatio || 1, (small ? 896 : 1280) / Math.max(w, h));
     renderer.setDrawingBufferSize(w, h, ratio); camera.aspect = w / h;
+    renderer.getDrawingBufferSize(viewport.value);
     if (size) {
       // same view as the review loops; narrow stages back the camera off so the arms and the roaming stay in frame
       const k = VIEW_K / Math.min(1, camera.aspect), a = VIEW_AZ * Math.PI / 180, e = VIEW_EL * Math.PI / 180, r = size.length() * k;
