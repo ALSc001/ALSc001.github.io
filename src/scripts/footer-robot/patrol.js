@@ -16,11 +16,31 @@ const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
 const BLUE = 0x2836df;   // the site's interaction blue
 const V3 = () => new THREE.Vector3();
-// The strip is a room seen from a little above: a floor from the feet back to a wall WALL_Z behind them, tilted by
-// FLOOR_TILT so it shows as a thin band, and the wall above it. A high, soft light from the front left lays the
-// robot's shadow mostly on the floor; only the top of it reaches the wall.
-const WALL_Z = -1.0, FLOOR_TILT = 0.16, FLOOR_FRONT = 0.25, LIGHT_DIR = new THREE.Vector3(-0.35, 1, 0.55).normalize();
 const HAIR = new THREE.Color(0.21, 0.215, 0.212);   // scarf fleece, linear
+
+// Section through a white studio backdrop, from the top of the wall to the front of the floor.
+// The curve meets both straight segments tangentially, so a moving shadow can cross the bend.
+function studioBackdrop() {
+  const wallZ = -0.85, slope = 0.12;
+  const profile = new THREE.Path();
+  profile.moveTo(wallZ, UNITS);
+  profile.lineTo(wallZ, 0.5);
+  profile.quadraticCurveTo(wallZ, -wallZ * slope, -0.4, 0.4 * slope);
+  profile.lineTo(0.25, -0.25 * slope);
+  const rows = profile.getPoints(8);
+  const geometry = new THREE.PlaneGeometry(1, 1, 1, rows.length - 1);
+  const vertices = geometry.attributes.position;
+  rows.forEach(({ x: z, y }, row) => {
+    vertices.setXYZ(2 * row, -0.5, y, z);
+    vertices.setXYZ(2 * row + 1, 0.5, y, z);
+  });
+  geometry.computeVertexNormals();
+  const material = new THREE.ShadowMaterial({ color: 0x22232a, opacity: 0.075, depthWrite: false });
+  const backdrop = new THREE.Mesh(geometry, material);
+  backdrop.receiveShadow = true;
+  backdrop.position.y = -UNITS;
+  return backdrop;
+}
 
 // The occlusion baked over the whole body also darkens the key and rim light (three.js applies it to ambient only)
 const AO_DIRECT = 0.75;
@@ -51,19 +71,16 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(-3, 5, 6);
   const rim = new THREE.DirectionalLight(0xdfe8ff, 0.4); rim.position.set(4, 2, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xe6e2dc, 0.4));
-  // The light only casts: at intensity 0 it leaves the robot's shading alone, and floor and wall draw nothing but the
-  // shadow. A coarse map blurred wide keeps the shadow soft, like light from an overcast window.
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  // Match the direction that lights the metal. The backdrop receives a soft silhouette from the animated mesh.
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const caster = new THREE.DirectionalLight(0xffffff, 0); caster.castShadow = true;
-  caster.shadow.mapSize.set(256, 256); caster.shadow.radius = 36; caster.shadow.blurSamples = 32; caster.shadow.bias = -0.001;
+  const keyDirection = key.position.clone().normalize();
+  // A texel spans 7.5 cm of the stage. Interpolated PCF gives fine limbs one continuous penumbra.
+  caster.shadow.mapSize.set(64, 64); caster.shadow.bias = -0.001;
   Object.assign(caster.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 20 });
   scene.add(caster, caster.target);
-  const catcher = opacity => { const m = new THREE.Mesh(undefined, new THREE.ShadowMaterial({ color: 0x1a1a24, opacity, depthWrite: false })); m.receiveShadow = true; scene.add(m); return m; };
-  const ground = catcher(0.14), wall = catcher(0.07);
-  const depth = FLOOR_FRONT - WALL_Z, rise = -WALL_Z * Math.sin(FLOOR_TILT);   // the floor's back edge sits this far above the rule
-  ground.geometry = new THREE.PlaneGeometry(1, depth).translate(0, depth / 2 - FLOOR_FRONT, 0);
-  ground.rotation.x = -Math.PI / 2 + FLOOR_TILT;
-  wall.geometry = new THREE.PlaneGeometry(1, 1);
+  const backdrop = studioBackdrop();
+  scene.add(backdrop);
   const cam = new THREE.OrthographicCamera(-1, 1, 0, -1, 0.1, 50); cam.position.set(0, 0, 20);
   let W = 0, H = 0, sH = 0, upPx = 0, ppu = 120, halfW = 1, top = 0, left = 0, cards = [];
   // the canvas runs from just above the cards' lower edge (if any are near) to the footer's bottom; world y = 0 at the
@@ -82,6 +99,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     W = w; H = h; sH = s.height; upPx = u;
     canvas.style.top = -upPx + 'px'; canvas.style.height = (H + upPx) + 'px'; renderer.setSize(W, H + upPx, false);
     ppu = (sH || 1) / UNITS; halfW = W / 2 / ppu;
+    backdrop.scale.x = 2 * halfW + 2;
     cam.left = -halfW; cam.right = halfW; cam.top = upPx / ppu; cam.bottom = -H / ppu; cam.updateProjectionMatrix();
   }
   // page pixels (viewport) -> world, in front of the robot
@@ -204,12 +222,9 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
   function placeShadows() {
     if (!shadowBones) return;
     robot.updateMatrixWorld(true);
-    const floor = -UNITS, Z = -0.9;   // floor contact shadows: behind the feet, in front of the wall
-    // floor and wall span the strip; the casting light follows the robot so its shadow map stays tight
-    ground.scale.x = 2 * halfW + 2; ground.position.set(0, floor, 0);
-    wall.scale.set(2 * halfW + 2, UNITS - rise, 1); wall.position.set(0, (floor + rise) / 2, WALL_Z);   // the strip only, never over the cards
+    const floor = -UNITS, Z = -0.6;
     const rx = shadowBones.root.getWorldPosition(wa).x;
-    caster.target.position.set(rx, floor + 1.15, 0); caster.position.copy(caster.target.position).addScaledVector(LIGHT_DIR, 8);
+    caster.target.position.set(rx, floor + 1.15, 0); caster.position.copy(caster.target.position).addScaledVector(keyDirection, 8);
     let lo = 1e9, sum = 0;
     for (const sd of ['R', 'L']) {
       const [an, toe] = shadowBones[sd];
@@ -226,8 +241,8 @@ export function mountPatrol(strip, canvas, { glb, small = false, onReady, onLabe
     const hip = shadowBones.root.getWorldPosition(wa);
     const k = Math.max(0, 1 - lo / 0.6), b = shadows.body;
     b.position.set((hip.x + sum / 2) / 2, floor, Z - 0.1);
-    b.scale.set(1.25 * (0.75 + 0.25 * k), 0.13, 1);
-    b.material.opacity = 0.24 * k;
+    b.scale.set(0.9 * (0.75 + 0.25 * k), 0.10, 1);
+    b.material.opacity = 0.18 * k;
   }
 
   return {
