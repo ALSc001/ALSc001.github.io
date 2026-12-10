@@ -1,4 +1,30 @@
 .apple-project {--film-radius:12px}
+camera-flock {
+  display:block;
+  position:relative;
+  grid-column:1 / -1;
+  height:min(43svh,clamp(150px,16.8vw,290px));
+  margin-block:clamp(-24px,-1.5vw,-14px);
+  pointer-events:none;
+  user-select:none;
+  z-index:3;
+}
+camera-flock[hidden] {display:none}
+camera-flock canvas {display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+camera-flock > span {position:absolute;top:0;left:0;height:12px;background:radial-gradient(ellipse closest-side,#17171980,transparent)}
+#work:has(camera-flock:not([hidden])) #fx-shot2 .plate-mast {
+  column-gap:clamp(36px,7vw,72px);
+  text-wrap:balance;
+}
+#work:has(camera-flock:not([hidden])) #archive-apple > header {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding-right:30%;
+  min-height:clamp(88px,8vw,140px);
+}
+#work:has(camera-flock:not([hidden])) #archive-apple h3 {font-size:clamp(21px,2vw,32px);overflow-wrap:anywhere}
+@media print {camera-flock {display:none}}
 apple-camera-rig {position:relative;display:block;width:100%;overflow:hidden;background:#f1f2f3;color:#272c33;isolation:isolate;touch-action:pan-y}
 apple-camera-rig[hidden],[data-archive-project=apple] .archive-screen[hidden] {display:none}
 .ar-stage {position:relative;aspect-ratio:2.35}

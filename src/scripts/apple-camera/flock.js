@@ -1,0 +1,213 @@
+import { clamp, duration, flock, flyToApple, flyToVFX, liftAt, paintWires, perched } from './flight-motion.js';
+
+function measure(host, mast, apple) {
+  const strip = host.getBoundingClientRect();
+  const { width, height:gap } = strip;
+  const h = innerHeight;
+  const mobile = width < 600;
+  const divider = mast.getBoundingClientRect();
+  const title = mast.firstElementChild.getBoundingClientRect();
+  const link = mast.lastElementChild.getBoundingClientRect();
+  const poster = apple.querySelector('.archive-body').getBoundingClientRect();
+  const far = Math.min(gap * .135, width * .055);
+  const ledgeSize = Math.min(gap * .268, width * .116, (link.left - title.right) * .8);
+  const clearance = ledgeSize * .58 + 3;
+  const ideal = width * (mobile ? .553 : width < 940 ? .739 : .835);
+  const vfxX = clamp(ideal, title.right - strip.left + clearance, link.left - strip.left - clearance);
+  const vfxY = divider.bottom - strip.top - .5;
+  const adX = poster.left - strip.left + poster.width * .826;
+  const adY = poster.top - strip.top;
+  const adSize = Math.min(ledgeSize, poster.width * .286, apple.firstElementChild.offsetHeight * .7);
+  // A local window travels with the bird. Avoid allocating a WebGL surface as tall as the page.
+  const stageWidth = Math.min(Math.floor(width), Math.ceil(Math.max(width * .52, 370)));
+  const stageHeight = Math.ceil(Math.max(vfxY + ledgeSize, h * .72));
+  return { width, gap, h, mobile, far, ledgeSize, vfxX, vfxY, adX, adY, adSize, stageWidth, stageHeight };
+}
+
+class CameraFlock extends HTMLElement {
+  connectedCallback() {
+    // The wall can replace all the cards together on a language change.
+    queueMicrotask(() => {
+      if (!this.isConnected || this.cleanup) return;
+      const work = this.closest('#work');
+      const mast = work?.querySelector('#fx-shot2 .plate-mast');
+      const apple = work?.querySelector('#archive-apple');
+      if (mast && apple) this.cleanup = mountFlight(this, work, mast, apple);
+    });
+  }
+
+  disconnectedCallback() {
+    this.cleanup?.();
+    this.cleanup = null;
+  }
+}
+
+function mountFlight(host, work, mast, apple) {
+  const wire = host.querySelector('canvas');
+  const shadow = document.createElement('span');
+  host.append(shadow);
+  const still = new Image();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const events = new AbortController();
+  const { signal } = events;
+  let view, stage, loading = false, failed = false, frame = 0;
+  let elapsed = 0, clock = 0, last = 0, departure, pointer;
+  let dirty = true, lastWireTime = -1;
+
+  function schedule() {
+    if (!frame && !signal.aborted && !host.hidden && !document.hidden) {
+      frame = requestAnimationFrame(update);
+    }
+  }
+
+  function resize() {
+    dirty = true;
+    schedule();
+  }
+
+  function drop() {
+    stage?.dispose();
+    stage = null;
+    shadow.hidden = true;
+    delete host.dataset.pose;
+    resize();
+  }
+
+  function fallback() {
+    failed = true;
+    drop();
+  }
+
+  async function load() {
+    if (loading || failed || stage || motion.matches) return;
+    loading = true;
+    try {
+      const { createFlight } = await import('./flight-stage.js');
+      if (signal.aborted || host.hidden || motion.matches) return;
+      const next = await createFlight(host, flock.length);
+      if (signal.aborted || host.hidden || motion.matches) {
+        next.dispose();
+        return;
+      }
+      stage = next;
+      stage.canvas.addEventListener('webglcontextlost', fallback, {signal});
+      last = 0;
+      resize();
+    } catch {
+      if (!signal.aborted) fallback();
+    } finally {
+      loading = false;
+    }
+  }
+
+  function update(now) {
+    frame = 0;
+    if (host.hidden || document.hidden) return;
+    const strip = host.getBoundingClientRect();
+    const { top } = strip;
+    if (!strip.width || !strip.height) return;
+    if (dirty) {
+      view = measure(host, mast, apple);
+      const density = Math.min(2, devicePixelRatio * 1.5);
+      wire.width = Math.round(view.width * density);
+      wire.height = Math.round(view.gap * density);
+      stage?.resize(view.stageWidth, view.stageHeight);
+      lastWireTime = -1;
+      dirty = false;
+    }
+    const { width, h, vfxY, adY, stageWidth, stageHeight } = view;
+    const divider = top + vfxY;
+    if (top > h + 500 || top + adY < -200) {
+      last = 0;
+      return;
+    }
+    if (!still.src) still.src = host.dataset.assets + 'perched.webp';
+    if (!stage) {
+      load();
+      if (lastWireTime < 0 && still.naturalWidth) {
+        paintWires(wire, view, 0, still);
+        lastWireTime = 0;
+      }
+      return;
+    }
+    const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+    last = now;
+    // Start when the landing spot is visible. A direct link or a fast scroll
+    // can already be beyond it, so catch up without moving the visitor's page.
+    if (elapsed < duration && divider < h * .92) {
+      const catchUp = clamp((.32 - divider/h) / .20, 0, 1);
+      elapsed = Math.min(duration, Math.max(elapsed + dt, duration * catchUp));
+    }
+    if (elapsed >= duration && departure === undefined) {
+      // Even when the visitor stops near the top, wait for another scroll
+      // before leaving a visible divider. Skip that wait if it is offscreen.
+      departure = clamp(divider/h, .08, .92);
+    }
+    const wireTime = clamp(elapsed, liftAt, 3.65);
+    if (wireTime !== lastWireTime) {
+      paintWires(wire, view, wireTime);
+      lastWireTime = wireTime;
+    }
+    // Track native scroll relative to the two measured edges. Both endpoints
+    // stay attached to their cards across resizes, reversals and hash jumps.
+    const start = (departure ?? .55) * h;
+    const range = Math.max(1, adY - vfxY + start - h * .56);
+    const distance = elapsed < duration ? 0 : clamp(start - divider - 1, 0, range);
+    const flying = distance > 0 && distance < range;
+    if (flying) clock += dt;
+    const hero = distance > 0 ? flyToApple(view, top, distance, range, clock) : flyToVFX(view, elapsed);
+    if (pointer && now - pointer.time > 1400) pointer = null;
+    if (pointer && !flying && elapsed === duration) {
+      const weight = clamp((1400 - (now-pointer.time)) / 700, 0, 1);
+      const dx = pointer.x - strip.left - hero.x;
+      const dy = pointer.y - top - hero.y + hero.size * .8;
+      hero.yaw += (clamp(Math.atan2(dx,hero.size*2)*180/Math.PI,-49,49) - hero.yaw) * weight;
+      hero.pitch += (clamp(Math.atan2(dy,hero.size*2)*180/Math.PI,-15,17) - hero.pitch) * weight;
+    }
+    const poses = [hero];
+    if (strip.bottom > 0) {
+      for (let i=1; i<flock.length; i++) poses.push(perched(view,i,elapsed));
+    }
+    const left = Math.round(clamp(hero.x - stageWidth/2, 0, width-stageWidth));
+    const y = Math.round(clamp(-top, 0, Math.max(0,adY-stageHeight*.75)));
+    stage.paint(poses, left, y);
+    shadow.hidden = !hero.shadow;
+    shadow.style.cssText = `width:${hero.size*.58}px;opacity:${hero.shadow*.76};transform:translate(${hero.x-hero.size*.29}px,${hero.y-6}px)`;
+    const pose = elapsed < duration ? 'wire' : flying ? 'flight' : distance ? 'apple' : 'vfx';
+    if (host.dataset.pose !== pose) host.dataset.pose = pose;
+    if ((elapsed < duration && divider < h*.92) || flying || pointer) schedule();
+  }
+
+  function follow(event) {
+    if (!stage || elapsed < duration || !['vfx','apple'].includes(host.dataset.pose)) return;
+    pointer = {x:event.clientX, y:event.clientY, time:performance.now()};
+    schedule();
+  }
+
+  const size = new ResizeObserver(resize);
+  for (const el of [host, work, mast, apple, apple.firstElementChild]) size.observe(el);
+  const filter = new MutationObserver(() => {
+    if (host.hidden) drop();
+    else resize();
+  });
+  filter.observe(host, { attributes:true, attributeFilter:['hidden'] });
+  still.onload = resize;
+  motion.addEventListener('change', drop, {signal});
+  document.addEventListener('visibilitychange', schedule, {signal});
+  window.addEventListener('resize', resize, {signal});
+  window.addEventListener('scroll', schedule, {signal, passive:true});
+  work.addEventListener('pointermove', follow, {signal, passive:true});
+  work.addEventListener('pointerdown', follow, {signal, passive:true});
+  schedule();
+  return () => {
+    events.abort();
+    size.disconnect();
+    filter.disconnect();
+    cancelAnimationFrame(frame);
+    still.onload = null;
+    drop();
+    shadow.remove();
+  };
+}
+
+if (!customElements.get('camera-flock')) customElements.define('camera-flock', CameraFlock);
