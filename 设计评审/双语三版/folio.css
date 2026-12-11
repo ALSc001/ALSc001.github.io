@@ -545,13 +545,15 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 
 @media screen {
   :where(body[data-page=home] #work) :is(.folio-card,.archive-lead,.archive-tile,.archive-more) {
-    --rim-opacity: .11;
-    box-shadow: inset 0 2px 3px -2px rgb(47 60 82 / var(--rim-opacity));
+    --rim-opacity: .17;
+    box-shadow:
+      inset 1px 2px 3px -1px rgb(47 60 82 / var(--rim-opacity)),
+      inset 2px 4px 6px -3px rgb(47 60 82 / 10%);
   }
 }
 @media screen and (hover:hover) {
   :where(body[data-page=home] #work) :is(.folio-card,.archive-tile,.archive-more):hover {
-    --rim-opacity: .20;
+    --rim-opacity: .23;
   }
 }
 .archive-more:hover b,.archive-more:focus-visible b {text-decoration:underline;text-underline-offset:4px}
