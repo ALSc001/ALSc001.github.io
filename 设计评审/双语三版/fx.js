@@ -102,7 +102,7 @@ function portfolioReels(selected=page==='cg'?'cg-reel':null){
     ${standalone
       ? `<video data-cg-reel controls playsinline preload="none" width="1280" height="720" aria-labelledby="cg-reel-title" poster="${cgMedia}cover.webp" src="${cgMedia}reel.mp4"></video>`
       : isCG ? `<a class="reel-poster" data-fixed-view href="${cgReelURL()}" aria-label="${t('播放 CG 综合演示片','Play CG Generalist Demo Reel')}"><img src="${cgMedia}cover.webp" alt="" loading="lazy" width="1280" height="720"><span>▶  ${t('播放演示片','Play reel')}</span></a>`
-      : `<iframe loading="lazy" title="${t('Scout Liao 的 FX 演示片','FX Demo Reel by Scout Liao')} · 1:52" src="https://player.vimeo.com/video/${reel.video}?autopause=1&amp;playsinline=1&amp;dnt=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`}
+      : `<video controls playsinline preload="none" width="1920" height="1080" aria-label="${t('Scout Liao 的 FX 演示片','FX Demo Reel by Scout Liao')}" poster="${archiveAsset('reels/fx.webp')}" src="${archiveAsset('reels/fx.mp4')}"></video>`}
     ${standalone?`<div class="view-share"><button type="button" data-cg-copy>${t('复制当前时间的链接','Copy link to this time')}</button><span role="status" data-share-status></span><input type="text" readonly hidden data-share-url aria-label="${t('当前时间的分享链接','Link to this time')}"></div>`:''}
     <nav class="case-path-links reel-paths" aria-label="${reel.title}">
       ${isCG?`<a class="case-next" href="${routes('commercial')}#pad-shots"><span>${t('接着看 OnePlus Pad 镜头','Continue to OnePlus Pad shots')} →</span></a>`:''}

@@ -2,7 +2,7 @@ export function mountHomeRobot(host: HTMLElement) {
   const rail = host.querySelector<HTMLButtonElement>('.rail')!;
   const well = rail.querySelector<HTMLElement>('.glass')!;
   const tip = rail.querySelector<HTMLElement>('.state-tip')!;
-  const frame = host.querySelector<HTMLElement>('.home-robot-frame')!;
+  const frame = host.querySelector<HTMLButtonElement>('.home-robot-frame')!;
   const video = frame.querySelector('video')!;
   const pause = host.querySelector<HTMLButtonElement>('.pause')!;
   const surface = host.querySelector<HTMLElement>('.surface')!;
@@ -33,6 +33,10 @@ export function mountHomeRobot(host: HTMLElement) {
     const name = (en ? enNames : zhNames)[index];
     if (surface.textContent !== name) surface.textContent = name;
     tip.textContent = name;
+    frame.disabled = pinned || motion.matches || noGPU;
+    frame.setAttribute('aria-label', live
+      ? (en ? 'Interact with Tan 685' : '和探 685 互动')
+      : (en ? 'Interact with Tan 685 in 3D' : '进入 3D，与探 685 互动'));
     rail.setAttribute('aria-label', en ? 'Change material. Current material: ' + name : '切换材质，当前为' + name);
     pause.textContent = pinned || blocked ? (en ? 'Play animation' : '播放动画') : (en ? 'Pause animation' : '暂停动画');
   }
@@ -143,7 +147,7 @@ export function mountHomeRobot(host: HTMLElement) {
       }, onError: () => { stopLive(); if (!video.error) syncMovie(); } });
     } catch {
       noGPU = true;
-    } finally { loading = false; }
+    } finally { loading = false; updateText(); }
   }
   let down: [number, number] | undefined;
   frame.addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0) down = [e.clientX,e.clientY]; }, { signal });
@@ -155,13 +159,20 @@ export function mountHomeRobot(host: HTMLElement) {
     void activate((e.clientX-rect.left)*2/rect.width-1, 1-(e.clientY-rect.top)*2/rect.height);
   }, { signal });
 
+  // Pointer gestures retain their hit position. Keyboard and assistive clicks use the center.
+  frame.addEventListener('click', e => {
+    if (e.detail !== 0 || frame.disabled) return;
+    if (live) stage?.reactAt(0,0);
+    else void activate(0,0);
+  }, { signal });
+
   function stopLive() {
     clearTimeout(settle);
     stage?.dispose(); stage = undefined; live = false;
     frame.classList.remove('is-ready');
   }
   frame.querySelector('canvas')!.addEventListener('webglcontextlost', () => {
-    noGPU = true; stopLive(); syncMovie();
+    noGPU = true; stopLive(); updateText(); syncMovie();
   }, {signal});
   function setPaused(value: boolean) {
     pinned = value;

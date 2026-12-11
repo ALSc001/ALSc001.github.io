@@ -9,9 +9,9 @@ for(const lang of ['en','zh']){
     const browse=page.locator('#archive-motion .archive-film-link');
     await expect(browse).toHaveAttribute('href',/#motion-2d$/);
     await open(lang==='zh'?browse:page.locator('#archive-motion .archive-open'));
-    const reel=page.locator('#motion-reel iframe');
-    await expect(reel).toHaveAttribute('src',/1137571589/);
-    await reel.evaluate(el=>{window.motionReelWindow=el.contentWindow});
+    const reel=page.locator('#motion-reel video');
+    await expect(reel).toHaveAttribute('src',/\/reels\/motion\.mp4$/);
+    await reel.evaluate(el=>{window.motionReel=el});
     await open(page.locator('.motion-index a[href="#motion-2d"]'));
     await expect(page).toHaveURL(u=>u.hash==='#motion-2d');
     const flat=page.locator('[data-motion-gallery="flat"]'),product=page.locator('[data-motion-gallery="product"]');
@@ -49,7 +49,7 @@ for(const lang of ['en','zh']){
     await expect(page).toHaveURL(u=>u.searchParams.get('lang')===opposite&&u.hash==='#motion-2d');
     await expect(flatLast.locator('video')).toBeVisible();
     await expect.poll(()=>flatLast.locator('video').evaluate(v=>v.currentTime)).toBeCloseTo(1.2,1);
-    expect(await reel.evaluate(el=>el.contentWindow===window.motionReelWindow)).toBe(true);
+    expect(await reel.evaluate(el=>el===window.motionReel)).toBe(true);
     await open(flatLast.locator('.motion-back'));
     await expect(flatLast.locator('.motion-preview')).toBeVisible();
     await expect(flat.locator('[data-clip="to-be-hero-x"] video')).toHaveAttribute('src',/films\/to-be-hero-x\.mp4$/);

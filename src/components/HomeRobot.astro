@@ -10,14 +10,14 @@ const robot = (file: string) => base + 'robots/tan685' + file + '?v=' + (file.en
 ---
 <figure class="home-robot" data-glb={robot('.glb')} data-glb-small={robot('_m.glb')}>
   <div class="home-robot-stage">
-    <div class="home-robot-frame">
-      <div class="home-robot-media">
+    <button type="button" class="home-robot-frame" aria-label="Interact with Tan 685 in 3D" disabled>
+      <span class="home-robot-media">
       <img class="robot-strip" src={robot('-still-hd.webp')} width="3840" height="1280" fetchpriority="high" alt="" />
       <video muted playsinline loop preload="auto" aria-hidden="true" disablepictureinpicture
         data-hd={robot('-materials.mp4')} data-compact={robot('-materials-896.mp4')}></video>
-      </div>
-      <canvas aria-label="探685 · F1160" role="img"></canvas>
-    </div>
+      </span>
+      <canvas aria-hidden="true"></canvas>
+    </button>
   </div>
   <HomeRail />
   <button type="button" class="pause"><EntryText zh="暂停动画" en="Pause animation" /></button>
@@ -44,7 +44,8 @@ const robot = (file: string) => base + 'robots/tan685' + file + '?v=' + (file.en
   :global(.artist-intro) {position:relative}
   .home-robot {margin:0;position:relative;width:100%;min-width:0;isolation:isolate}
   .home-robot-stage {position:absolute;inset:0 54px 44px 0;display:grid;place-items:center}
-  .home-robot-frame {width:min(100%,100cqh);aspect-ratio:1;position:relative;overflow:hidden;touch-action:pan-y}
+  .home-robot-frame:focus-visible {outline:2px solid #343bd8;outline-offset:2px}
+  .home-robot-frame {appearance:none;display:block;margin:0;padding:0;border:0;background:transparent;width:min(100%,100cqh);aspect-ratio:1;position:relative;overflow:hidden;touch-action:pan-y}
   /* The three poster panels and both movie sizes share the same square crop. */
   .home-robot-media {
     position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none;background:#fff;

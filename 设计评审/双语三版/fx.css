@@ -387,7 +387,7 @@ html:has(.character-lightbox[open]) {overflow:hidden}
 .reel-case h2,.pad-layout h2 {font:500 clamp(25px,3vw,41px)/1.12 var(--serif);margin:6px 0 16px}
 .reel-case iframe,.reel-case video,.reel-poster {display:block;width:100%;aspect-ratio:16/9;border:0;background:#131722}
 .reel-case video {height:auto}
-#fx-reel iframe {max-width:min(100%,max(260px,calc((100svh - var(--mast-size,60px) - 140px) * 16 / 9)));margin-inline:auto}
+#fx-reel video {max-width:min(100%,max(260px,calc((100svh - var(--mast-size,60px) - 140px) * 16 / 9)));margin-inline:auto}
 [data-page=cg] .reel-case {margin-top:0}
 [data-page=cg] .reel-case h1 {font:500 clamp(32px,4.2vw,62px)/1.06 var(--serif);margin:6px 0 16px}
 [data-page=cg] .reel-case video {max-width:min(100%,calc((100svh - var(--mast-size,60px) - 146px) * 16 / 9))}
