@@ -51,6 +51,10 @@ const { flight = false } = Astro.props;
 }
 .flight-switch .stop:nth-child(2),.flight-switch[aria-checked="true"] .slash{display:none}
 .flight-switch .state-tip{font:12px/1.4 var(--folio-meta,monospace)}
+.flight-switch[aria-checked="true"] .disc {
+  background:linear-gradient(145deg,#8194ff,var(--blue) 65%,#2430b6);
+  box-shadow:0 0 0 .5px #2635a680,0 1px 2px #23316b38,inset 0 1px 1px #c4ceff;
+}
 .flight-switch[aria-checked="false"]{--idx:2}
 .flight-switch[aria-checked="false"] .disc{background:linear-gradient(145deg,#f7fafb,#b5c3ca);box-shadow:0 0 0 .6px #78909c99,0 1px 2px #46556033,inset 0 1px 1px white}
 @media print{.flight-switch{display:none}}
