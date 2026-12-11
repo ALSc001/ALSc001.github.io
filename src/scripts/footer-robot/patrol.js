@@ -16,7 +16,7 @@ const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
 const BLUE = 0x2836df;   // the site's interaction blue
 const V3 = () => new THREE.Vector3();
-const HAIR = new THREE.Color(0.078, 0.082, 0.081);   // scarf fleece, linear
+const SCARF_TIPS = new THREE.Color(0xa1b59e);
 
 // Section through a white studio backdrop, from the top of the wall to the front of the floor.
 // The curve meets both straight segments tangentially, so a moving shadow can cross the bend.
@@ -66,7 +66,9 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
   const native = devicePixelRatio || 1;
   const captureRatio = Math.min(3, Math.max(native, small ? 1 : 2));
   const maxRatio = Math.min(small ? 2 : 1.5, Math.max(small ? 1 : 1.25, native));
-  let budget = small ? 900000 : 1800000;
+  // The contact area shares the buffer with the robot. Allow a 2x mobile
+  // strip over a typical 370 × 870 footer, with a lower tier for slow GPUs.
+  let budget = small ? 1300000 : 2600000;
   // Neutral keeps the baked colours close to the source textures (ACES pushed the rust toward orange)
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.3;
   const scene = new THREE.Scene();
@@ -175,17 +177,18 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
     { const B = {}; g.scene.traverse(o => { if (o.isBone) B[o.name] = o; });
       shadowBones = { root: B.Root_M, R: [B.Ankle_R, B.ToesEnd_R || B.Toes_R], L: [B.Ankle_L, B.ToesEnd_L || B.Toes_L] }; }
     if (collar) {
-      // the scarf is grey fleece: under the fur it takes the hair colour, matte, without the shared atlas's
-      // emission and metalness for that island (they washed it to white)
+      // A matte sage base keeps the pale tips distinct against the white backdrop.
+      // The shared atlas also carries emission and metalness for the body panels.
       const m = collar.material.clone(), w = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
       w.needsUpdate = true;
       Object.assign(m, { map: w, emissiveMap: null, metalnessMap: null, roughnessMap: null, metalness: 0, roughness: 1 });
       m.normalMap = null; m.aoMapIntensity = 0.55;
-      m.color.copy(HAIR).multiplyScalar(0.75); m.emissive.setRGB(0, 0, 0);
+      m.color.set(0x5b7565); m.emissive.setRGB(0, 0, 0);
       collar.material = m;   // keeps a map: the fur shader places strands by its UVs
-      const layers = capture ? 24 : (small ? 8 : 12);
-      addFur(collar, { root: g.scene, fleece: true, layers, length: 0.21, aaGain: 12 / layers,
-        curl: 0.24, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.45, lumps: 30, lumpDepth: 0.52, lumpShade: 0.58 });
+      const layers = capture ? 32 : (small ? 8 : 12);
+      addFur(collar, { root: g.scene, fleece: true, brushed: true, layers, density: 565, length: 0.216, aaGain: 10 / layers,
+        curl: 0.18, gravity: 0.3, tint: SCARF_TIPS, tintMix: 1,
+        rootShade: 0.55, lumps: 38, lumpDepth: 0.36, lumpShade: 0.32 });
     }
     strip._patrol = P;   // for checks in the browser console
     onModelReady?.();
@@ -242,7 +245,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
         windowMs = windowFrames = 0;
         if (slowWindows >= 2) {
           slowWindows = 0;
-          if (!trimmed) { trimmed = true; budget *= 0.5; sizeBuffer(); }
+          if (!trimmed) { trimmed = true; budget = small ? 450000 : 900000; sizeBuffer(); }
           else if (onError) { queueMicrotask(() => { if (!disposed) onError(); }); return; }
         }
       }
