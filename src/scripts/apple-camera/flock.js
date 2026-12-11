@@ -1,8 +1,14 @@
-import { clamp, duration, flock, flyToApple, flyToVFX, liftAt, paintWires, perched } from './flight-motion.js';
+import {
+  clamp, duration, flock, flyToApple, flyToVFX, foldedAt, paintWires, perched, wingSpread, wireSupports
+} from './flight-motion.js';
 
 function measure(host, mast, apple) {
   const strip = host.getBoundingClientRect();
   const { width, height:gap } = strip;
+  // Only the conductors bleed to the viewport. Keep the 3D scene and both
+  // landing positions in card coordinates, excluding any scrollbar gutter.
+  const wireWidth = document.documentElement.clientWidth;
+  const inset = strip.left;
   const h = innerHeight;
   const mobile = width < 600;
   const divider = mast.getBoundingClientRect();
@@ -19,9 +25,9 @@ function measure(host, mast, apple) {
   const adY = poster.top - strip.top;
   const adSize = Math.min(ledgeSize, poster.width * .286, apple.firstElementChild.offsetHeight * .7);
   // A local window travels with the bird. Avoid allocating a WebGL surface as tall as the page.
-  const stageWidth = Math.min(Math.floor(width), Math.ceil(Math.max(width * .52, 370)));
+  const stageWidth = Math.min(Math.floor(width), Math.ceil(Math.max(width * .38, 370)));
   const stageHeight = Math.ceil(Math.max(vfxY + ledgeSize, h * .72));
-  return { width, gap, h, mobile, far, ledgeSize, vfxX, vfxY, adX, adY, adSize, stageWidth, stageHeight };
+  return { width, wireWidth, inset, gap, h, mobile, far, ledgeSize, vfxX, vfxY, adX, adY, adSize, stageWidth, stageHeight };
 }
 
 class CameraFlock extends HTMLElement {
@@ -54,9 +60,11 @@ function mountFlight(host, work, mast, apple) {
   let view, stage, loading = false, failed = false, frame = 0;
   let elapsed = 0, clock = 0, last = 0, departure, pointer;
   let previousDistance = 0, movedAt = 0;
-  let dirty = true, lastWireTime = -1;
+  let dirty = true, lastSupports, lastPoses, lastTop;
+  let activity = 0, idleTimer = 0;
 
   function schedule() {
+    clearTimeout(idleTimer);
     if (!frame && !signal.aborted && !host.hidden && !document.hidden) {
       frame = requestAnimationFrame(update);
     }
@@ -111,10 +119,12 @@ function mountFlight(host, work, mast, apple) {
     if (dirty) {
       view = measure(host, mast, apple);
       const density = Math.min(2, devicePixelRatio * 1.5);
-      wire.width = Math.round(view.width * density);
+      wire.style.left = -view.inset + 'px';
+      wire.style.width = view.wireWidth + 'px';
+      wire.width = Math.round(view.wireWidth * density);
       wire.height = Math.round(view.gap * density);
       stage?.resize(view.stageWidth, view.stageHeight);
-      lastWireTime = -1;
+      lastSupports = lastPoses = null;
       dirty = false;
     }
     const { width, h, vfxY, adY, stageWidth, stageHeight } = view;
@@ -126,43 +136,49 @@ function mountFlight(host, work, mast, apple) {
     if (!still.src) still.src = host.dataset.assets + 'perched.webp';
     if (!stage) {
       load();
-      if (lastWireTime < 0 && still.naturalWidth) {
-        paintWires(wire, view, 0, still);
-        lastWireTime = 0;
+      if (!lastSupports && still.naturalWidth) {
+        lastSupports = wireSupports(view, 0);
+        paintWires(wire, view, lastSupports, still);
       }
       return;
     }
     const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
     last = now;
+    const wiresVisible = top + view.gap * .63 > 0 && top + view.gap * .18 < h;
+    if (wiresVisible) activity += dt;
     // Start when the landing spot is visible. A direct link or a fast scroll
     // can already be beyond it, so catch up without moving the visitor's page.
     if (elapsed < duration && divider < h * .92) {
       const catchUp = clamp((.32 - divider/h) / .20, 0, 1);
       elapsed = Math.min(duration, Math.max(elapsed + dt, duration * catchUp));
     }
-    if (elapsed >= duration && departure === undefined) {
+    if (elapsed >= foldedAt) {
       // Even when the visitor stops near the top, wait for another scroll
       // before leaving a visible divider. Skip that wait if it is offscreen.
-      departure = clamp(divider/h, .08, .92);
+      departure = Math.max(departure ?? 0, clamp(divider/h, .08, .92));
     }
-    const wireTime = clamp(elapsed, liftAt, 3.65);
-    if (wireTime !== lastWireTime) {
-      paintWires(wire, view, wireTime);
-      lastWireTime = wireTime;
+    const supports = wireSupports(view, elapsed, activity);
+    if (!lastSupports || supports.some(({u, load, contact}, i) =>
+      u !== lastSupports[i].u || load !== lastSupports[i].load || contact !== lastSupports[i].contact
+    )) {
+      paintWires(wire, view, supports);
+      lastSupports = supports;
     }
     // Track native scroll relative to the two measured edges. Both endpoints
     // stay attached to their cards across resizes, reversals and hash jumps.
     const start = (departure ?? .55) * h;
     const range = Math.max(1, adY - vfxY + start - h * .56);
-    const distance = elapsed < duration ? 0 : clamp(start - divider - 1, 0, range);
+    const distance = elapsed < foldedAt ? 0 : clamp(start - divider - .5, 0, range);
     const flying = distance > 0 && distance < range;
     if (distance !== previousDistance) {
       previousDistance = distance;
       movedAt = now;
     }
     const hovering = flying && now - movedAt >= 1000;
-    if (flying && !hovering) clock += dt;
-    const hero = distance > 0 ? flyToApple(view, top, distance, range, clock) : flyToVFX(view, elapsed);
+    if (!distance) clock = Math.max(0, Math.min(clock, .42) - dt * 1.35);
+    else if (flying && !hovering) clock = distance <= 24 ? Math.min(.42, clock + dt) : clock + dt;
+    const hero = distance > 0 ? flyToApple(view, top, distance, range, clock) : flyToVFX(view, elapsed, supports);
+    if (!distance && clock > 0) hero.open = wingSpread(clock);
     if (pointer && now - pointer.time > 1400) pointer = null;
     if (pointer && !flying && elapsed === duration) {
       const weight = clamp((1400 - (now-pointer.time)) / 700, 0, 1);
@@ -171,10 +187,23 @@ function mountFlight(host, work, mast, apple) {
       hero.yaw += (clamp(Math.atan2(dx,hero.size*2)*180/Math.PI,-49,49) - hero.yaw) * weight;
       hero.pitch += (clamp(Math.atan2(dy,hero.size*2)*180/Math.PI,-15,17) - hero.pitch) * weight;
     }
-    const poses = [hero];
-    if (strip.bottom > 0) {
-      for (let i=1; i<flock.length; i++) poses.push(perched(view,i,elapsed));
+    if (elapsed >= foldedAt && distance < range / 2) {
+      // Tip the housing forward as the covers open so the panels read in silhouette.
+      hero.pitch += 14 * hero.open * (1 - hero.air);
     }
+    const poses = [hero];
+    if (wiresVisible) {
+      for (let i=1; i<flock.length; i++) poses.push(perched(view,i,activity,supports));
+    }
+    const active = (elapsed < duration && divider < h*.92) || (flying && !hovering) || (!distance && clock > 0) || pointer;
+    if (active) schedule();
+    else if (wiresVisible) idleTimer = setTimeout(schedule, 28);
+    // Hold the previous WebGL frame between gestures instead of repainting
+    // six stationary models while the visitor is reading.
+    if (!active && !flying && lastTop === top && lastPoses?.length === poses.length &&
+        poses.every((pose,i) => Object.keys(pose).every(k => pose[k] === lastPoses[i][k]))) return;
+    lastTop = top;
+    lastPoses = poses;
     const left = Math.round(clamp(hero.x - stageWidth/2, 0, width-stageWidth));
     const y = Math.round(clamp(-top, 0, Math.max(0,adY-stageHeight*.75)));
     stage.paint(poses, left, y);
@@ -196,7 +225,6 @@ function mountFlight(host, work, mast, apple) {
     }
     const pose = elapsed < duration ? 'wire' : flying ? 'flight' : distance ? 'apple' : 'vfx';
     if (host.dataset.pose !== pose) host.dataset.pose = pose;
-    if ((elapsed < duration && divider < h*.92) || (flying && !hovering) || pointer) schedule();
   }
 
   function follow(event) {
