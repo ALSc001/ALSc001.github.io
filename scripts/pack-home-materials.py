@@ -25,20 +25,23 @@ for suffix, quality, peak, buffer in [("", "22", "9000k", "18000k"),
     if args.frames:
         # Encode once from the 3-up master. The old single-look clips use the previous mesh.
         height, threads, quality, peak, buffer = (
-            (896, "6", "22", "2690k", "4600k") if suffix else (1280, "9", "20", "8720k", "15000k")
+            (896, "9", "22", "2660k", "4500k") if suffix else (1280, "9", "20", "8630k", "14500k")
         )
+        # Five references keep the 3840-wide strip within the original AVC 5.0 decoder budget.
+        compression = ["-preset", "slower", "-refs", "5", "-level:v", "5.0"]
         cmd += ["-threads", "3", "-framerate", str(poses["fps"]), "-start_number", "0",
                 "-i", str(args.frames / "f%04d.jpg"), "-frames:v", str(poses["frames"]),
                 "-vf", f"scale={height * 3}:{height}:in_range=full:out_range=tv:"
                        "in_color_matrix=bt601:out_color_matrix=bt709:flags=lanczos,format=yuv420p"]
     else:
         threads = "5"
+        compression = ["-preset", "slow"]
         for look in ["color", "clay", "wire"]:
             cmd += ["-threads", "2", "-i", str(root / f"tan685-{look}{suffix}.mp4")]
         cmd += ["-filter_complex_threads", "2", "-filter_complex",
                 "[0:v][1:v][2:v]hstack=inputs=3[out]", "-map", "[out]"]
     subprocess.run([*cmd, "-an",
-                    "-c:v", "libx264", "-threads", threads, "-preset", "slow", "-crf", quality,
+                    "-c:v", "libx264", "-threads", threads, *compression, "-crf", quality,
                     "-maxrate", peak, "-bufsize", buffer, "-pix_fmt", "yuv420p", "-g", "24",
                     "-keyint_min", "12", "-colorspace", "bt709", "-color_primaries", "bt709",
                     "-color_trc", "bt709", "-movflags", "+faststart",
