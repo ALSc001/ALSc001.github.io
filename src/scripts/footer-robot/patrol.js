@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { addFur } from '../home-robot/fur.js';
+import { filterSurface } from '../home-robot/surface.js';
 import { createPatrol } from './anim1160.js';
 import { onPatrolTap } from './tap.js';
 
@@ -47,20 +48,7 @@ function lookUp(m) {
   if (m.aoMap) {
     m.aoMapIntensity = 0.9;
     m.onBeforeCompile = sh => {
-      // Sample slightly coarser mip levels for fine paint and metal details on the small, moving figure.
-      for (const chunk of ['map_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_maps']) {
-        const filtered = THREE.ShaderChunk[chunk].replace(/texture2D\( (\w+), (v\w+Uv) \)/g, 'texture2D( $1, $2, 0.65 )');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <' + chunk + '>', filtered);
-      }
-      // Broaden highlights only where the mapped normal varies within a pixel.
-      // The material's original roughness still controls smooth panels.
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `
-        #ifdef USE_NORMALMAP_TANGENTSPACE
-          vec3 nx = dFdx(normal), ny = dFdy(normal);
-          float variance = min(0.12, 0.22 * (dot(nx, nx) + dot(ny, ny)));
-          roughnessFactor = sqrt(roughnessFactor * roughnessFactor + variance);
-        #endif
-        #include <lights_physical_fragment>`);
+      filterSurface(sh, 0.65);
       sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' +
         ' reflectedLight.directDiffuse *= mix(1.0, ambientOcclusion, ' + AO_DIRECT.toFixed(2) + ');\n' +
         ' reflectedLight.directSpecular *= mix(1.0, ambientOcclusion, ' + AO_DIRECT.toFixed(2) + ');');

@@ -16,7 +16,8 @@ export function addFur(mesh, o = {}) {
     rootShade: 0.5,      // self-shadow at the root
     aaGain: 1.6,         // coverage boost so thin tips survive 4x MSAA quantisation
     aa: true,            // filtered strand coverage + alpha-to-coverage (no sparkle); false = old hard cut-out
-    fleece: false,       // soft, subpixel pile for the distant patrol character
+    fleece: false,       // soft, subpixel pile
+    brushed: false,      // finer directional grain for the close-up scarf
     lumps: 0,            // tufts per UV unit (0 = even pile); curly, clumped fleece reads as soft cotton balls
     lumpDepth: 0.6,      // how much shorter the strands are between tufts
     lumpShade: 0.3,      // darkening in the hollows between tufts
@@ -45,7 +46,10 @@ export function addFur(mesh, o = {}) {
     if (P.fleece) {
       // The solid cloth writes depth. Let each outer layer contribute fractional coverage
       // instead of flipping whole MSAA samples as a tuft crosses a pixel.
-      m.transparent = true; m.depthWrite = false; m.side = THREE.FrontSide;
+      m.transparent = true; m.depthWrite = false;
+      // The loose end of the close-up scarf folds back on itself.
+      m.side = P.brushed ? THREE.DoubleSide : THREE.FrontSide;
+      m.forceSinglePass = true;
       m.normalMap = null; m.aoMap = null;
     } else if (P.aa) {
       // Strands are far thinner than a pixel at site sizes. A hard cut-out then picks hit/miss per pixel, and any
@@ -61,7 +65,7 @@ export function addFur(mesh, o = {}) {
       sh.uniforms.uCurl = { value: P.curl }; sh.uniforms.uDen = { value: P.density }; sh.uniforms.uThick = { value: P.thickness };
       sh.uniforms.uTint = { value: P.tint }; sh.uniforms.uTintMix = { value: P.tintMix }; sh.uniforms.uRoot = { value: P.rootShade }; sh.uniforms.uGain = { value: P.aaGain };
       sh.uniforms.uLumps = { value: P.lumps }; sh.uniforms.uLumpD = { value: P.lumpDepth }; sh.uniforms.uLumpS = { value: P.lumpShade };
-      const variant = P.fleece ? '#define SOFT_FLEECE\n' : '';
+      const variant = (P.fleece ? '#define SOFT_FLEECE\n' : '') + (P.brushed ? '#define BRUSHED\n' : '');
       sh.vertexShader = variant + 'uniform float uH, uLen, uGrav, uCurl;\nuniform vec3 uDown;\n' + sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
         {
           vec3 n = normalize(objectNormal);
@@ -94,10 +98,20 @@ export function addFur(mesh, o = {}) {
           float broad = mix(vn(p), 0.5, smoothstep(0.5, 1.6, footprint));
           float fine = mix(vn(p * 2.3 + 7.1), 0.5, smoothstep(0.2, 0.7, footprint));
           // A small amount of fabric grain stays pinned to the UVs, fading at grazing angles.
-          float grain = (vn(p * 5.0) - 0.5) * (1.0 - smoothstep(0.12, 0.32, footprint));
+          #ifdef BRUSHED
+            vec2 nap = p * vec2(11.5, 4.5);
+            float grain = (vn(nap) - 0.5) * (1.0 - smoothstep(0.6, 1.6, length(fwidth(nap))));
+            grain += (vn(p * vec2(3.0, 6.0) + 4.8) - 0.5) * (1.0 - smoothstep(0.09, 0.28, footprint)) * 0.7;
+          #else
+            float grain = (vn(p * 5.0) - 0.5) * (1.0 - smoothstep(0.12, 0.32, footprint));
+          #endif
           float tf = smoothstep(0.12, 0.88, 0.60 * broad + 0.40 * fine + 0.38 * grain);
           float tip = mix(1.0 - uLumpD, 1.0, tf);
           float density = 1.0 - smoothstep(0.12, 1.08, uH / tip);
+          #ifdef BRUSHED
+            density *= clamp(1.0 + grain * 2.7, 0.14, 2.0);
+            if (!gl_FrontFacing) density *= 0.3 * (1.0 - smoothstep(0.2, 0.64, uH));
+          #endif
           float furA = 1.0 - exp(-uGain * density);
           if (furA < 0.003) discard;
         #else
@@ -131,7 +145,7 @@ export function addFur(mesh, o = {}) {
         #endif
           diffuseColor.a = furA;`);
     };
-    m.customProgramCacheKey = () => P.fleece ? 'fur-fleece' : 'fur' + (P.aa ? 'aa' : '');
+    m.customProgramCacheKey = () => P.brushed ? 'fur-brushed' : P.fleece ? 'fur-fleece' : 'fur' + (P.aa ? 'aa' : '');
     const s = mesh.isSkinnedMesh ? new THREE.SkinnedMesh(mesh.geometry, m) : new THREE.Mesh(mesh.geometry, m);
     s.name = mesh.name + '_fur' + i;
     if (mesh.isSkinnedMesh) s.bind(mesh.skeleton, mesh.bindMatrix);

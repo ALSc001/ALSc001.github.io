@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { addFur } from './fur.js';
+import { filterSurface } from './surface.js';
 import { createCloth } from './cloth685.js';
 import { createAnim } from './anim685.js';
 import movie from './movie-poses.json';
@@ -108,7 +109,14 @@ export function mountRobot(host, { glb, small = false, movieTime, onReady, onErr
     }
     root.traverse(o => { if (o.name === 'Screen' && o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.25, emissive: 0xffffff, emissiveIntensity: 1.4 }); });
     let scarf = null; root.traverse(o => { if (o.isMesh && o.name === 'shen_weijing001') scarf = o; });
-    const fur = scarf ? addFur(scarf, { root, layers: small ? 14 : 24, length: 0.11, density: 1100 }) : null;
+    if (scarf) {
+      // The accessory atlas also drives metal parts. Keep the fabric matte without altering those parts.
+      scarf.material = scarf.material.clone();
+      Object.assign(scarf.material, { normalMap: null, metalness: 0, metalnessMap: null, roughness: 0.92, roughnessMap: null });
+    }
+    const layers = small ? 10 : 16;
+    const fur = scarf ? addFur(scarf, { root, fleece: true, brushed: true, layers, length: 0.082, aaGain: 8 / layers,
+      curl: 0.13, lumps: 139, lumpDepth: 0.34, lumpShade: 0.17, rootShade: 0.55 }) : null;
     const cloth = scarf ? createCloth(root, scarf, small ? { cell: 0.13, iters: 3 } : {}) : null;
     const bones = {}; root.traverse(o => { if (o.isBone || o.type === 'Bone') bones[o.name] = o; });
     anim = createAnim({ root, bones, camera, controls }, { canvas, pointer: false, cloth, fur });
@@ -206,7 +214,15 @@ function makeLooks(root, fur, renderer, scene, camera, shadows = []) {
       Object.assign(c, { map: white, color: new THREE.Color(0.93, 0.93, 0.92), metalness: 0, metalnessMap: null, roughness: 0.85, roughnessMap: null, emissive: new THREE.Color(0), emissiveMap: null });
       clay.set(m, c); continue;
     }
-    clay.set(m, new THREE.MeshStandardMaterial({ color: 0xd6d6d2, roughness: 0.55, metalness: 0, normalMap: o.normalMap || null, aoMap: o.aoMap || null, aoMapIntensity: 0.8 }));
+    const matte = new THREE.MeshStandardMaterial({ color: 0xd6d6d2, roughness: 0.55, metalness: 0, normalMap: o.normalMap || null, aoMap: o.aoMap || null, aoMapIntensity: 0.8 });
+    if (o.normalMap) {
+      for (const texture of [o.map, o.normalMap, o.roughnessMap]) if (texture) texture.anisotropy = 2;
+      for (const surface of [o, matte]) {
+        surface.onBeforeCompile = shader => filterSurface(shader, 0.4);
+        surface.customProgramCacheKey = () => 'tan685-filtered';
+      }
+    }
+    clay.set(m, matte);
     wire.set(m, new THREE.MeshBasicMaterial({ color: 0x2f3640, wireframe: true, transparent: true, opacity: 0.35, depthFunc: THREE.LessEqualDepth }));
   }
   let mode = 'color';
@@ -220,12 +236,16 @@ function makeLooks(root, fur, renderer, scene, camera, shadows = []) {
     },
     render() {
       if (mode !== 'wire') { renderer.render(scene, camera); return; }
+      // Draw the transparent pile once, after the underlying wire edges. Painting
+      // the entire scarf grid over the fibres makes thin lines shimmer on turns.
+      fur?.setVisible(false);
       renderer.autoClear = true; renderer.render(scene, camera);
       for (const [m, w] of wire) m.material = w;
-      for (const s of [...shells, ...shadows]) s.visible = false;   // the edge pass draws the shadow only once
+      fur?.setVisible(true);
+      for (const s of shadows) s.visible = false;
       renderer.autoClear = false; renderer.render(scene, camera);
       renderer.autoClear = true;
-      for (const s of [...shells, ...shadows]) s.visible = true;
+      for (const s of shadows) s.visible = true;
       for (const [m] of wire) m.material = clay.get(m);
     },
     dispose() { white.dispose(); for (const m of [...clay.values(), ...wire.values()]) m.dispose(); },
