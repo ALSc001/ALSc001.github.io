@@ -544,10 +544,17 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-more-note {max-width:30ch;font:16px/1.5 var(--serif);color:var(--muted)}
 
 @media screen and (hover:hover) {
-  :where(body[data-page=home] #work) :is(.folio-card,.archive-lead,.archive-tile,.archive-more):hover {
-    box-shadow:
-      inset 1px 2px 3px -1px rgb(47 60 82 / 23%),
-      inset 2px 4px 6px -3px rgb(47 60 82 / 10%);
+  :where(body[data-page=home]) #work :is(.folio-card,.archive-lead,.archive-tile,.archive-more) {
+    transition:box-shadow var(--card-shadow-fade,460ms),color 150ms,background-color 150ms,
+      border-color 150ms,outline-color 150ms,text-decoration-color 150ms;
+    transition-timing-function:cubic-bezier(.4,0,.2,1);
+
+    &:hover {
+      --card-shadow-fade:360ms;
+      box-shadow:
+        inset 1px 2px 3px -1px rgb(47 60 82 / 23%),
+        inset 2px 4px 6px -3px rgb(47 60 82 / 10%);
+    }
   }
 }
 .archive-more:hover b,.archive-more:focus-visible b {text-decoration:underline;text-underline-offset:4px}
