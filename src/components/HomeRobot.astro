@@ -3,7 +3,7 @@ import EntryText from './EntryText.astro';
 import { sharePaths } from '../data/folio-shares';
 const { base } = Astro.props;
 // Both films and the first frame share a cut. Shader-only edits can reuse the cached meshes.
-const filmRevision = '42d6d1c7ce';
+const filmRevision = '479d7bfc72';
 const meshRevision = '78943aae32';
 const robot = (file: string) => base + 'robots/tan685' + file + '?v=' + (file.endsWith('.glb') ? meshRevision : filmRevision);
 ---
