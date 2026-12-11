@@ -110,6 +110,14 @@ export function addFur(mesh, o = {}) {
           float density = 1.0 - smoothstep(0.12, 1.08, uH / tip);
           #ifdef BRUSHED
             density *= clamp(1.0 + grain * 2.7, 0.14, 2.0);
+            // Separate the tips into fine fibres. Fade back to continuous coverage
+            // where the camera can no longer resolve their spacing.
+            vec2 fibreUV = vMapUv * uDen;
+            float width = max(length(dFdx(fibreUV)), length(dFdy(fibreUV)));
+            float resolved = 1.0 - smoothstep(0.42, 1.55, width);
+            float fibres = smoothstep(0.55, 0.9, vn(fibreUV));
+            float tips = smoothstep(0.08, 0.50, uH) * resolved;
+            density *= mix(1.0, 0.05 + 5.7 * fibres, tips);
             if (!gl_FrontFacing) density *= 0.3 * (1.0 - smoothstep(0.2, 0.64, uH));
           #endif
           float furA = 1.0 - exp(-uGain * density);
@@ -142,6 +150,9 @@ export function addFur(mesh, o = {}) {
           diffuseColor.rgb *= 1.0 - uLumpS * (1.0 - tf);
         #ifdef SOFT_FLEECE
           diffuseColor.rgb *= 1.0 + 0.65 * grain;
+          #ifdef BRUSHED
+            diffuseColor.rgb *= 1.0 + 0.34 * (fibres - 0.52) * resolved;
+          #endif
         #endif
           diffuseColor.a = furA;`);
     };

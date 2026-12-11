@@ -24,8 +24,9 @@ for suffix, quality, peak, buffer in [("", "22", "9000k", "18000k"),
     cmd = [os.environ.get("FFMPEG", "ffmpeg"), "-nostdin", "-loglevel", "error", "-y"]
     if args.frames:
         # Encode once from the 3-up master. The old single-look clips use the previous mesh.
+        # Allow finer scarf texture through motion while limiting streaming peaks.
         height, threads, quality, peak, buffer = (
-            (896, "9", "22", "2660k", "4500k") if suffix else (1280, "9", "20", "8630k", "14500k")
+            (896, "9", "20", "3180k", "5200k") if suffix else (1280, "9", "18", "9800k", "16000k")
         )
         # Five references keep the 3840-wide strip within the original AVC 5.0 decoder budget.
         compression = ["-preset", "slower", "-refs", "5", "-level:v", "5.0"]

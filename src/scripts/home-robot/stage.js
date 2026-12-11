@@ -114,9 +114,12 @@ export function mountRobot(host, { glb, small = false, movieTime, onReady, onErr
       scarf.material = scarf.material.clone();
       Object.assign(scarf.material, { normalMap: null, metalness: 0, metalnessMap: null, roughness: 0.92, roughnessMap: null });
     }
-    const layers = small ? 10 : 16;
-    const fur = scarf ? addFur(scarf, { root, fleece: true, brushed: true, layers, length: 0.082, aaGain: 8 / layers,
-      curl: 0.13, lumps: 139, lumpDepth: 0.34, lumpShade: 0.17, rootShade: 0.55 }) : null;
+    // Keep the gaps between fur shells small on dense displays. Choose once at
+    // load so resizing the stage never rebuilds the cloth or restarts the pose.
+    const layers = small ? Math.max(10, Math.ceil(viewport.value.x / 68))
+                         : Math.max(16, Math.ceil(viewport.value.x / 54));
+    const fur = scarf ? addFur(scarf, { root, fleece: true, brushed: true, layers, length: 0.094, density: 2450, aaGain: 8 / layers,
+      curl: 0.17, lumps: 139, lumpDepth: 0.30, lumpShade: 0.17, rootShade: 0.55 }) : null;
     const cloth = scarf ? createCloth(root, scarf, small ? { cell: 0.13, iters: 3 } : {}) : null;
     const bones = {}; root.traverse(o => { if (o.isBone || o.type === 'Bone') bones[o.name] = o; });
     anim = createAnim({ root, bones, camera, controls }, { canvas, pointer: false, cloth, fur });
