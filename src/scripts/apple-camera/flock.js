@@ -1,6 +1,7 @@
 import {
   clamp, duration, flock, flyToApple, flyToVFX, foldedAt, paintWires, perched, wingSpread, wireSupports
 } from './flight-motion.js';
+import { mountFlightSwitch } from './flight-switch.js';
 
 function measure(host, mast, apple) {
   const strip = host.getBoundingClientRect();
@@ -62,6 +63,10 @@ function mountFlight(host, work, mast, apple) {
   let previousDistance = 0, movedAt = 0;
   let dirty = true, lastSupports, lastPoses, lastTop;
   let activity = 0, idleTimer = 0;
+  const control = mountFlightSwitch(host, signal, () => {
+    pointer = lastSupports = lastPoses = null;
+    schedule();
+  });
 
   function schedule() {
     clearTimeout(idleTimer);
@@ -79,6 +84,7 @@ function mountFlight(host, work, mast, apple) {
     stage?.dispose();
     stage = null;
     shadow.hidden = true;
+    control.button.hidden = true;
     delete host.dataset.pose;
     resize();
   }
@@ -129,6 +135,20 @@ function mountFlight(host, work, mast, apple) {
     }
     const { width, h, vfxY, adY, stageWidth, stageHeight } = view;
     const divider = top + vfxY;
+    const wiresVisible = top + view.gap * .63 > 0 && top + view.gap * .18 < h;
+    const inRange = top + view.gap * .25 < h && top + adY > 0;
+    const { button, shown } = control;
+    const hideSwitch = !inRange || motion.matches || failed;
+    if (button.hidden !== hideSwitch) button.hidden = hideSwitch;
+    // The other five still move on the wire. Beyond it an invisible hero
+    // needs neither a WebGL frame nor a shadow, even when scrolling.
+    const hideStage = !shown && !wiresVisible;
+    if (stage && stage.canvas.hidden !== hideStage) stage.canvas.hidden = hideStage;
+    if (hideStage) {
+      shadow.hidden = true;
+      last = 0;
+      return;
+    }
     if (top > h + 500 || top + adY < -200) {
       last = 0;
       return;
@@ -137,14 +157,13 @@ function mountFlight(host, work, mast, apple) {
     if (!stage) {
       load();
       if (!lastSupports && still.naturalWidth) {
-        lastSupports = wireSupports(view, 0);
+        lastSupports = wireSupports(view, shown ? 0 : duration, 0);
         paintWires(wire, view, lastSupports, still);
       }
       return;
     }
     const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
     last = now;
-    const wiresVisible = top + view.gap * .63 > 0 && top + view.gap * .18 < h;
     if (wiresVisible) activity += dt;
     // Start when the landing spot is visible. A direct link or a fast scroll
     // can already be beyond it, so catch up without moving the visitor's page.
@@ -157,7 +176,7 @@ function mountFlight(host, work, mast, apple) {
       // before leaving a visible divider. Skip that wait if it is offscreen.
       departure = Math.max(departure ?? 0, clamp(divider/h, .08, .92));
     }
-    const supports = wireSupports(view, elapsed, activity);
+    const supports = wireSupports(view, shown ? elapsed : duration, activity);
     if (!lastSupports || supports.some(({u, load, contact}, i) =>
       u !== lastSupports[i].u || load !== lastSupports[i].load || contact !== lastSupports[i].contact
     )) {
@@ -206,17 +225,17 @@ function mountFlight(host, work, mast, apple) {
     lastPoses = poses;
     const left = Math.round(clamp(hero.x - stageWidth/2, 0, width-stageWidth));
     const y = Math.round(clamp(-top, 0, Math.max(0,adY-stageHeight*.75)));
-    stage.paint(poses, left, y);
+    stage.paint(poses, left, y, shown);
     // When the reader pauses between cards, leave text and controls legible
     // and let the GPU rest. Both actual perches remain fully opaque.
-    const overText = hovering && [.25, .75].some(dy =>
+    const overText = shown && hovering && [.25, .75].some(dy =>
       [-.4, 0, .4].some(dx => document.elementFromPoint(
         strip.left + hero.x + dx * hero.size, top + hero.y - dy * hero.size
       )?.closest('a, button, input, select, label, p, h2, h3, h4, [role="button"]'))
     );
     stage.canvas.classList.toggle('over-copy', overText);
-    shadow.hidden = !hero.shadow;
-    if (hero.shadow) {
+    shadow.hidden = !shown || !hero.shadow;
+    if (!shadow.hidden) {
       // Keep the shadow on the actual surface as the foot lifts or approaches it.
       const ledge = distance > range / 2 ? adY : vfxY;
       shadow.style.fontSize = hero.size + 'px';
@@ -228,7 +247,7 @@ function mountFlight(host, work, mast, apple) {
   }
 
   function follow(event) {
-    if (!stage || elapsed < duration || !['vfx','apple'].includes(host.dataset.pose)) return;
+    if (!control.shown || !stage || control.button.contains(event.target) || elapsed < duration || !['vfx','apple'].includes(host.dataset.pose)) return;
     pointer = {x:event.clientX, y:event.clientY, time:performance.now()};
     schedule();
   }
