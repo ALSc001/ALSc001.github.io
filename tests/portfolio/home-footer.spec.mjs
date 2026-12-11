@@ -161,6 +161,8 @@ for (const lang of ['en', 'zh']) {
       await page.goto(entry);
       await page.locator('.folio-mast .nav-contact').click();
       await expect(heading).toBeInViewport();
+      await expect(page).toHaveURL(/#contact$/);
+      await expect(footer).toBeFocused();
     }
     for (const [label, destination] of [
       ['Fluid Parameter Lab', 'tools'],

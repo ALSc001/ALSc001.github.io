@@ -15,7 +15,7 @@ const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
 const BLUE = 0x2836df;   // the site's interaction blue
 const V3 = () => new THREE.Vector3();
-const HAIR = new THREE.Color(0.21, 0.215, 0.212);   // scarf fleece, linear
+const HAIR = new THREE.Color(0.078, 0.082, 0.081);   // scarf fleece, linear
 
 // Section through a white studio backdrop, from the top of the wall to the front of the floor.
 // The curve meets both straight segments tangentially, so a moving shadow can cross the bend.
@@ -47,13 +47,27 @@ function lookUp(m) {
   if (m.aoMap) {
     m.aoMapIntensity = 0.9;
     m.onBeforeCompile = sh => {
+      // Sample slightly coarser mip levels for fine paint and metal details on the small, moving figure.
+      for (const chunk of ['map_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'normal_fragment_maps']) {
+        const filtered = THREE.ShaderChunk[chunk].replace(/texture2D\( (\w+), (v\w+Uv) \)/g, 'texture2D( $1, $2, 0.65 )');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <' + chunk + '>', filtered);
+      }
+      // Broaden highlights only where the mapped normal varies within a pixel.
+      // The material's original roughness still controls smooth panels.
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `
+        #ifdef USE_NORMALMAP_TANGENTSPACE
+          vec3 nx = dFdx(normal), ny = dFdy(normal);
+          float variance = min(0.12, 0.22 * (dot(nx, nx) + dot(ny, ny)));
+          roughnessFactor = sqrt(roughnessFactor * roughnessFactor + variance);
+        #endif
+        #include <lights_physical_fragment>`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' +
         ' reflectedLight.directDiffuse *= mix(1.0, ambientOcclusion, ' + AO_DIRECT.toFixed(2) + ');\n' +
         ' reflectedLight.directSpecular *= mix(1.0, ambientOcclusion, ' + AO_DIRECT.toFixed(2) + ');');
     };
-    m.customProgramCacheKey = () => 'aod' + AO_DIRECT;
+    m.customProgramCacheKey = () => 'aod-filtered-' + AO_DIRECT;
   }
-  for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
+  for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 2;
   m.needsUpdate = true;
 }
 
@@ -178,11 +192,12 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
       const m = collar.material.clone(), w = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
       w.needsUpdate = true;
       Object.assign(m, { map: w, emissiveMap: null, metalnessMap: null, roughnessMap: null, metalness: 0, roughness: 1 });
+      m.normalMap = null; m.aoMapIntensity = 0.55;
       m.color.copy(HAIR).multiplyScalar(0.75); m.emissive.setRGB(0, 0, 0);
       collar.material = m;   // keeps a map: the fur shader places strands by its UVs
-      // coarse, shaggy fleece: few thick curly strands in clumps
-      addFur(collar, { root: g.scene, layers: capture ? (small ? 28 : 48) : (small ? 12 : 20), length: 0.24, density: 900, thickness: 0.8, aaGain: 2,
-        curl: 1.0, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.5, lumps: 22, lumpDepth: 0.55, lumpShade: 0.55 });
+      const layers = capture ? 24 : (small ? 8 : 12);
+      addFur(collar, { root: g.scene, fleece: true, layers, length: 0.21, aaGain: 12 / layers,
+        curl: 0.24, gravity: 0.3, tint: HAIR, tintMix: 1, rootShade: 0.45, lumps: 30, lumpDepth: 0.52, lumpShade: 0.58 });
     }
     strip._patrol = P;   // for checks in the browser console
     onModelReady?.();
