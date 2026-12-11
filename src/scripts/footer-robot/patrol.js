@@ -16,7 +16,7 @@ const UNITS = 3.4;   // the strip is 3.4 world units tall; the robot is 2.25
 const FOOTER = '.home-colophon', EMAIL = '.home-footer-email', CARDS = '.archive-tile';
 const BLUE = 0x2836df;   // the site's interaction blue
 const V3 = () => new THREE.Vector3();
-const SCARF_TIPS = new THREE.Color(0xa1b59e);
+const SCARF_TIPS = new THREE.Color(0x646e67);
 
 // Section through a white studio backdrop, from the top of the wall to the front of the floor.
 // The curve meets both straight segments tangentially, so a moving shadow can cross the bend.
@@ -183,7 +183,7 @@ export function mountPatrol(strip, canvas, { glb, small = false, capture = false
       w.needsUpdate = true;
       Object.assign(m, { map: w, emissiveMap: null, metalnessMap: null, roughnessMap: null, metalness: 0, roughness: 1 });
       m.normalMap = null; m.aoMapIntensity = 0.55;
-      m.color.set(0x5b7565); m.emissive.setRGB(0, 0, 0);
+      m.color.set(0x39423c); m.emissive.setRGB(0, 0, 0);
       collar.material = m;   // keeps a map: the fur shader places strands by its UVs
       const layers = capture ? 32 : (small ? 8 : 12);
       addFur(collar, { root: g.scene, fleece: true, brushed: true, layers, density: 565, length: 0.216, aaGain: 10 / layers,
