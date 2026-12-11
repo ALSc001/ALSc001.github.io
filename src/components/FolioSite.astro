@@ -44,6 +44,13 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
       ${languageResolver}
       const url = new URL(location.href);
       const selected = portfolioLanguage(url.searchParams.get('lang'), ${JSON.stringify(entryLanguage)}, ${JSON.stringify(page==='fx'?'zh':'en')});
+      if (${page==='home'} && url.hash.split('/')[0]==='#cv') {
+        const target = new URL(selected==='zh'?'cv-zh.html':'cv.html',url);
+        target.search = url.search;
+        target.searchParams.set('lang',selected);
+        location.replace(target.href);
+        return;
+      }
       if (${page==='fx'}) {
         if (url.hash==='#cg-reel') {
           const reel = new URL('cg-demo-reel.html',url);
@@ -87,7 +94,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
     <ClientRouter />
     <link rel="icon" href="data:," />
     {page==='home' && <script is:inline>
-      if (/^#(home|ocean|tools|fx|research|cv)(\/|$)/.test(location.hash)) {
+      if (/^#(home|ocean|tools|fx|research)(\/|$)/.test(location.hash)) {
         location.replace('./legacy.html'+location.search+location.hash);
       }
     </script>}
@@ -131,7 +138,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         {page==='motion' && <section class="reel-case">
           <noscript><figure class="full-film" id="motion-reel">
             <figcaption><strong>{tr('动态图形演示片','Motion Graphics Demo Reel')} · 1:20</strong><a href="https://vimeo.com/1137571589">Vimeo ↗</a></figcaption>
-            <iframe title={tr('Scout Liao 的动态图形演示片','Motion Graphics Demo Reel by Scout Liao')} src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+            <video controls playsinline preload="none" width="1920" height="1080" aria-label={tr('Scout Liao 的动态图形演示片','Motion Graphics Demo Reel by Scout Liao')} poster={base+'reels/motion.webp'} src={base+'reels/motion.mp4'}></video>
           </figure></noscript>
           <nav aria-label={tr('本页作品','On this page')}><a href="#motion-2d">{tr('2D 动态设计','2D Motion Graphics')}</a> · <a href="#motion-3d">{tr('3D 动态设计','3D Motion Graphics')}</a></nav>
           <noscript>{(['flat','product'] as const).map(group=><section id={group==='flat'?'motion-2d':'motion-3d'}>
@@ -151,8 +158,9 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
         {page==='apple' && <noscript><figure class="full-film"><video controls playsinline preload="metadata" width="1920" height="1080" poster={base+'apple-commercial/poster.webp'} src={base+'apple-commercial/film.mp4'} aria-label={title}></video><figcaption><a href="https://www.scoutl.com/raylux-1-2-2">{tr('旧站制作过程','Original production notes')} ↗</a></figcaption></figure></noscript>}
         {cgReel && <video width="1280" height="720" style="width:100%;height:auto" controls playsinline preload="none" aria-label={title} poster={base+'cg-reel/cover.webp'} src={base+'cg-reel/reel.mp4'}></video>}
         {page==='home' && <noscript><a href={base+'projects/fx-work.html?lang='+edition+'#fx-reel'}>FX Demo Reel · 1:52 →</a></noscript>}
-        {page==='fx' && !entryShot && <noscript><section class="reel-case" id="fx-reel">
-          <h2>FX Demo Reel · 1:52</h2>
+        {page==='fx' && <noscript><section class="reel-case" id="fx-reel">
+          <h2 id="fx-reel-title">FX Demo Reel · 1:52</h2>
+          <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="fx-reel-title" poster={base+'reels/fx.webp'} src={base+'reels/fx.mp4'}></video>
           <a href="https://vimeo.com/1137568030">Scout Liao · Vimeo ↗</a>
         </section></noscript>}
         {page==='ocean' && <a href="https://alsc001.github.io/oceanscope-workbench/">打开完整 OceanScope Demo</a>}

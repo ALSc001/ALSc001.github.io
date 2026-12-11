@@ -920,7 +920,7 @@ body[data-layout=folio][data-page=ocean] .ocean-demo .expanded .ocean-frame {hei
 .motion-tile [hidden] {display:none}
 .motion-source {display:inline-flex;align-items:center;min-height:44px;margin-top:14px}
 #title-animation {scroll-margin-top:82px}
-body[data-page="motion"] #motion-reel iframe {border-radius:12px}
+body[data-page="motion"] #motion-reel video {border-radius:12px}
 @media(max-width:750px){
   [data-motion-gallery="product"] .motion-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }

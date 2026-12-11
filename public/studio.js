@@ -12,12 +12,6 @@ const candidates = [
   [1.66896, 4.99660, 5.09478, 14.46, 1.021, .231],
   [1.62896, 5.07660, 5.09478, 12.38, 1.015, .200]
 ];
-const cvEntries = [
-  {group:'fx', label:'FX', name:'FX Artist', body:'镜头作品将按个人职责组织，可从成片回到模拟与合成过程。', link:'#fx'},
-  {group:'tools', label:'Tool', name:'OceanScope', body:'海浪重建的水面与场数据检查工具，已有公开浏览器演示。', link:demoURL},
-  {group:'tools', label:'Tool', name:'Ocean Parameter Lab', body:'Houdini 原生海浪参数推荐、候选回放与比较。', link:'#tools'},
-  {group:'research', label:'Research', name:'在研图形学课题', body:'海洋重建与预测、Houdini 海浪参数反推、烟雾与水体的高斯表示。', link:'#research'}
-];
 let cleanPage = () => {};
 
 function linkButton(href, label, primary = false) {
@@ -148,21 +142,18 @@ function showResearch(selected) {
     '<details id="study-'+s.id+'"'+(selected===s.id?' open':'')+'><summary>'+s.title+'</summary><div class="detail"><h3>研究问题</h3><p>'+s.question+'</p><p><b>现有证据</b>　'+s.evidence+'</p><p><b>下一步</b>　'+s.next+'</p><div class="row">'+(s.link?linkButton(s.link,s.action):'')+linkButton('#research/'+s.id,'本课题直达链接')+'</div></div></details>'
   ).join('')+'</div>';
 }
-function showCV() {
-  main.innerHTML=crumb('CV')+'<h1>Curriculum Vitae</h1><p class="print-lead">ALSc001 · FX Artist &amp; Graphics Researcher</p><p class="intro">项目履历预览。可按方向查看，或打印全部条目并另存为 PDF。正式经历与演职员署名待定稿。</p>'+
-    '<div class="chips" aria-label="按方向筛选">'+[['all','全部'],['fx','FX'],['tools','工具'],['research','研究']].map(([key,label])=>'<button type="button" data-filter="'+key+'">'+label+'</button>').join('')+'</div>'+
-    '<div class="cv-list">'+cvEntries.map(item=>'<article class="cv-entry" data-group="'+item.group+'"><span class="mini">'+item.label+'</span><div><h3><a href="'+item.link+'">'+item.name+'</a></h3><p>'+item.body+'</p></div></article>').join('')+'</div><button class="no-print" type="button" id="print">打印完整项目履历</button>';
-  function filter(group) {
-    main.querySelectorAll('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(group===btn.dataset.filter)));
-    main.querySelectorAll('[data-group]').forEach(row=>row.hidden=group!=='all' && group!==row.dataset.group);
-  }
-  main.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>filter(btn.dataset.filter));
-  main.querySelector('#print').onclick=()=>window.print();filter('all');
-}
 function render(focus) {
   cleanPage();cleanPage=()=>{};
   const [section,slug]=location.hash.slice(1).split('/');
-  const handlers={fx:showFX,tools:showTools,research:()=>showResearch(slug),cv:showCV,ocean:showOcean};
+  if (section==='cv') {
+    const url=new URL(location.href), lang=portfolioLanguage(url.searchParams.get('lang'),null,'zh');
+    const target=new URL(lang==='en'?'cv.html':'cv-zh.html',url);
+    target.search=url.search;
+    target.searchParams.set('lang',lang);
+    location.replace(target.href);
+    return;
+  }
+  const handlers={fx:showFX,tools:showTools,research:()=>showResearch(slug),ocean:showOcean};
   const isHome = !Object.hasOwn(handlers, section);
   const home = document.getElementById('home-main');
   document.body.classList.toggle('is-home', isHome);

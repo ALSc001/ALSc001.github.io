@@ -216,9 +216,10 @@ function render(toolReadingTop=null,homeHash=location.hash){
   const focused=mast?.contains(document.activeElement)?document.activeElement:null;
   const markup='<a class="skip" href="#content">'+t('跳至正文','Skip to content')+'</a><div class="sheet">'+header()+'<main id="content" tabindex="-1">'+(onCardWall?homeView():layout==='folio'?folioDetail():page==='ocean'?oceanPage():page==='tools'?toolPage():sectionPage())+'</main>'+(layout==='folio'?folioFooter():page==='home'?'':foot())+'</div>'+
     '<aside class="review-nav" aria-label="'+t('设计评审','Design review')+'"><a href="directions.html?lang='+lang+'">'+t('比较内页版式','Compare detail layouts')+' →</a>'+(page==='ocean'||page==='tools'?'<div>'+['a','b','c'].map(v=>'<a href="'+routes(page,v)+'" '+(v===edition?'aria-current="true"':'')+'>'+v.toUpperCase()+'</a>').join('')+'</div>':'')+'</aside>';
-  const reel=page==='motion'&&root.querySelector('#motion-reel iframe');
+  const reelSelector=page==='motion'?'#motion-reel video':page==='fx'?'#fx-reel video':'';
+  const reel=reelSelector&&root.querySelector(reelSelector);
   const homeRobot = page === 'home' && root.querySelector('.artist-intro .home-robot');
-  if(reel)translateMotionPage(markup,reel);else root.innerHTML=markup;
+  if(reel)translateReelPage(markup,reel,reelSelector);else root.innerHTML=markup;
   if(homeRobot){
     root.querySelector('.artist-intro h1')?.after(homeRobot);
     homeRobot.dispatchEvent(new Event('robot-redocked'));

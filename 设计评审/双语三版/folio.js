@@ -1028,19 +1028,23 @@ function wireMotionPage(){
       tile.querySelector('[data-play-original]').focus({preventScroll:true});
     }
   }
-  const reel=root.querySelector('#motion-reel iframe');
-  const pauseReel=()=>reel.contentWindow?.postMessage({method:'pause'},'https://player.vimeo.com');
+  const pauseOthers=event=>{
+    if (!(event.target instanceof HTMLVideoElement)) return;
+    for(const other of root.querySelectorAll('#motion-reel video, [data-clip] video')){
+      if(other!==event.target && !other.paused)other.pause();
+    }
+  };
   root.addEventListener('click',onMotionClick);
-  root.addEventListener('play',pauseReel,true);
-  return ()=>{root.removeEventListener('click',onMotionClick);root.removeEventListener('play',pauseReel,true)};
+  root.addEventListener('play',pauseOthers,true);
+  return ()=>{root.removeEventListener('click',onMotionClick);root.removeEventListener('play',pauseOthers,true)};
 }
 
-// Leave the live iframe attached so translating its surroundings keeps Vimeo's playback session.
-function translateMotionPage(markup, player){
+// Keep the playing reel attached while translating its surroundings.
+function translateReelPage(markup, player, selector){
   const template=document.createElement('template');
   template.innerHTML=markup;
-  let translated=template.content.querySelector('#motion-reel iframe');
-  player.title=translated.title;
+  let translated=template.content.querySelector(selector);
+  player.setAttribute('aria-label',translated.getAttribute('aria-label'));
   for(let live=player;live!==root;live=live.parentNode){
     const parent=translated.parentNode, siblings=[...parent.childNodes], pos=siblings.indexOf(translated);
     for(const node of [...live.parentNode.childNodes])if(node!==live)node.remove();
@@ -1056,7 +1060,7 @@ function motionGraphics(){
       <p>${t('从《凸变英雄X》的动态字标，到手机与耳机广告的产品镜头，这是我在二维动画与三维动态设计中的作品。','From animated lettering for To Be Hero X to product shots for phones and earbuds, these are selections from my work in 2D and 3D motion design.')}</p></header>
     <figure class="full-film" id="motion-reel">
       <figcaption><strong>${t('动态图形演示片','Motion Graphics Demo Reel')} · 1:20</strong><a href="https://vimeo.com/1137571589" target="_blank" rel="noopener">Vimeo ↗</a></figcaption>
-      <iframe title="${t('Scout Liao 的动态图形演示片','Motion Graphics Demo Reel by Scout Liao')} · 2022–2025" src="https://player.vimeo.com/video/1137571589?autopause=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+      <video controls playsinline preload="none" width="1920" height="1080" aria-label="${t('Scout Liao 的动态图形演示片','Motion Graphics Demo Reel by Scout Liao')}" poster="${archiveAsset('reels/motion.webp')}" src="${archiveAsset('reels/motion.mp4')}"></video>
     </figure>
     <nav class="motion-index" aria-label="${t('本页作品','On this page')}">
       <a href="#motion-2d"><img alt="" src="${archiveAsset('motion-graphics/type-a.webp')}"><span><strong>${t('2D 动态设计','2D Motion Graphics')}</strong><small>${t('片名、字体与背景','Titles, type and backgrounds')}</small></span><b aria-hidden="true">↓</b></a>
