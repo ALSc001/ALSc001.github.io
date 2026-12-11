@@ -542,6 +542,16 @@ body[data-layout=folio]:not([data-page=home]) main {max-width:1040px;padding:cla
 .archive-more b {font:500 clamp(24px,2.2vw,32px)/1.1 var(--serif);letter-spacing:-.03em;color:var(--blue)}
 .archive-more .artist-role {color:var(--muted)}
 .archive-more-note {max-width:30ch;font:16px/1.5 var(--serif);color:var(--muted)}
+
+@media screen {
+  :where(body[data-page=home] #work) :is(.folio-card,.archive-lead,.archive-tile,.archive-more) {
+    background-image:linear-gradient(145deg,rgb(69 84 109 / 4%),transparent 42%,rgb(255 255 255 / 36%));
+    box-shadow:
+      inset 1px 1px 2px rgb(43 55 74 / 17%),
+      inset 3px 5px 10px -4px rgb(47 60 82 / 23%),
+      inset -1px -2px 3px rgb(255 255 255 / 95%);
+  }
+}
 .archive-more:hover b,.archive-more:focus-visible b {text-decoration:underline;text-underline-offset:4px}
 .archive-screen img:is([data-crop=upper],[data-crop=lower]) {position:absolute;left:0;height:200%;max-height:none}
 .archive-screen img[data-crop=upper] {top:0}
