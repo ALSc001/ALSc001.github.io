@@ -30,6 +30,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build static site
         run: pnpm build
+      - name: Prepare the site for Pages
+        shell: bash
+        working-directory: dist
+        run: |
+          # These are inputs to the robot baking scripts and superseded movie exports.
+          # The homepage loads the materials movies and the live footer meshes.
+          rm -f -- robots/f1160.glb robots/f1160_m.glb \
+            robots/tan685-{clay,color,wire}{,-896}.mp4 \
+            robots/tan685-looks{,-896,-1280}.mp4
+          du -sh .
       - run: pnpm exec playwright install --with-deps chromium
       - name: Exercise desktop and mobile routes
         run: pnpm exec playwright test --workers=2
@@ -67,9 +77,6 @@ jobs:
       - id: deployment
         if: steps.revision.outputs.current == 'true'
         uses: actions/deploy-pages@v4
-        with:
-          # The full media archive can still be syncing at the default ten-minute cutoff.
-          timeout: 1800000
 
   release:
     name: Verify live revision and save version
