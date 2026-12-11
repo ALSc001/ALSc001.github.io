@@ -108,17 +108,29 @@ export function paintWires(canvas,view,t,still){
     ctx.fillRect(-.75,-1.7,.78,4.5);
     ctx.restore();
   }
-  if (still) {
-    flock.forEach((bird,i) => {
-      const {x,y,size,roll} = perched(view,i,0);
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(-roll);
+  // The cable only catches a narrow contact shadow. Release it with the foot.
+  flock.forEach((bird,i) => {
+    const contact = i === 0 ? 1 - smooth(t, liftAt, liftAt + .32) : 1;
+    if (!contact) return;
+    const {x,y,size,roll} = perched(view,i,t);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(-roll);
+    ctx.save();
+    ctx.scale(size * .39, Math.max(1.6, size * .082));
+    const shade = ctx.createRadialGradient(0,0,0,0,0,1);
+    shade.addColorStop(0, '#12141a99');
+    shade.addColorStop(1, '#12141a00');
+    ctx.globalAlpha = contact;
+    ctx.fillStyle = shade;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+    if (still) {
       const scale=size/84;
       ctx.drawImage(still,120*i,0,120,120,-60*scale,-103*scale,120*scale,120*scale);
-      ctx.restore();
-    });
-  }
+    }
+    ctx.restore();
+  });
 }
 function sequence(keys,t){
   for(let i=1;i<keys.length;i++){
