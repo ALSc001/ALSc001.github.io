@@ -94,10 +94,10 @@ export async function createFlight(host, count) {
         camera.bottom = -height;
         camera.updateProjectionMatrix();
       },
-      paint(poses, left, top) {
+      paint(poses, left, top, showHero) {
         canvas.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
-        wings(poses[0].open, poses[0].phase);
-        birds.forEach((move, i) => move(poses[i], left, top));
+        if (showHero) wings(poses[0].open, poses[0].phase);
+        birds.forEach((move, i) => move(i === 0 && !showHero ? null : poses[i], left, top));
         renderer.render(scene, camera);
       }
     };

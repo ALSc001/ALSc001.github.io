@@ -7,6 +7,7 @@ import { styleVersion, scriptVersion } from '../data/folio-assets';
 import { ClientRouter } from 'astro:transitions';
 import EntryText from './EntryText.astro';
 import HomeRobot from './HomeRobot.astro';
+import HomeRail from './HomeRail.astro';
 import FooterRobot from './FooterRobot.astro';
 import HomeEntryControls from './HomeEntryControls.astro';
 import frame13Preview from '../data/f1160-frame13-preview.webp?inline';
@@ -102,6 +103,7 @@ const cardPath=share?share.path+suffix:cgReel?'projects/'+project!.slug+'.html':
   <body style={page==='home' ? {'--f1160-cue-preview':`url("${frame13Preview}")`} : undefined} data-site="portfolio" data-page-id={page} data-study={study} data-base={base} data-page={page} data-layout="folio" data-entry-language={entryLanguage} data-entry-shot={entryShot}>
     {page==='home' && ['zh','en'].map(language => <template id={'home-entries-'+language}><HomeEntryControls {base} edition={language} /></template>)}
     {page==='home' && <div hidden><FooterRobot {base} /></div>}
+    {page==='home' && <template id="flight-rail"><HomeRail flight /></template>}
     {page==='kia' && <template id="kia-frame-samples" data-city={kiaFrames.city} data-forest={kiaFrames.forest}></template>}
     <div id="app"><div class="sheet">
       <header class="mast folio-mast" transition:persist="folio-nav"><div class="folio-bar"><a class="folio-signature" href={base+'index.html'} aria-label="ALSc001">als<span class="ink-dot">.</span></a><nav><a href={base+'index.html#work'}><EntryText zh="作品" en="Work" /></a><a href={cvPath}><EntryText zh="关于" en="About" /></a></nav></div></header>

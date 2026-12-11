@@ -35,6 +35,42 @@ test('the flock rests between research and VFX without loading 3D in reduced mot
   expect(requests).toEqual([]);
 });
 
+test('the flying camera switch stays in the margin and remembers its own setting', async ({page, isMobile}) => {
+  await page.goto('/en.html?lang=en');
+  const control = page.getByRole('switch', {name:'Flying camera'});
+  const wires = page.locator('camera-flock');
+  const apple = page.locator('#archive-apple');
+  const press = button => isMobile ? button.tap() : button.click();
+  await expect(control).toBeHidden();
+  await wires.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(control).toBeChecked({timeout:15000});
+  const start = await control.boundingBox();
+  const rail = await control.locator('.glass').boundingBox();
+  const strip = await wires.boundingBox();
+  expect(rail.x).toBeGreaterThanOrEqual(strip.x + strip.width - 1);
+  await press(control);
+  await expect(control).not.toBeChecked();
+  await expect(wires).toBeVisible();
+  await apple.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(control).toBeVisible();
+  expect(await control.boundingBox()).toEqual(start);
+  await expect(wires.locator(':scope > span')).toBeHidden();
+  await control.press('Space');
+  await expect(control).toBeChecked();
+  await expect(wires.locator(':scope > span')).toBeVisible({timeout:12000});
+  await press(control);
+  await expect(wires.locator(':scope > span')).toBeHidden();
+  await page.goto('/index.html?lang=zh');
+  await wires.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  const zh = page.getByRole('switch', {name:'飞行摄像机'});
+  await expect(zh).toBeVisible({timeout:15000});
+  await expect(zh).not.toBeChecked();
+  await press(zh);
+  await expect(zh).toBeChecked();
+  await page.locator('[data-folio-filter="fx"]').click();
+  await expect(zh).toBeHidden();
+});
+
 test('the camera never grows past landing size and both flights share the VFX perch', ({isMobile}) => {
   const view = {
     mobile: isMobile, h: 844, width: isMobile ? 332 : 1330, gap: isMobile ? 150 : 242,

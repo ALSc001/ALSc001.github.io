@@ -9,7 +9,7 @@ camera-flock {
   user-select:none;
   z-index:3;
 }
-camera-flock[hidden] {display:none}
+camera-flock[hidden],camera-flock canvas[hidden] {display:none}
 camera-flock canvas {display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
 camera-flock canvas + canvas {transition:opacity .14s ease-out}
 camera-flock canvas.over-copy {opacity:.12;transition-duration:.32s}
