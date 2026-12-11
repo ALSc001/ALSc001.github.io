@@ -409,7 +409,10 @@ function wireFolioNavigation(){
         e.preventDefault();
         if(location.protocol!=='file:')history.replaceState(history.state,'',anchor.href);
         target.focus({preventScroll:true});
-        target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+        // A long glide to the footer wakes every video and 3D card along the way.
+        const jumpToFooter=anchor.hash==='#contact'&&target.getBoundingClientRect().top>2*innerHeight;
+        const instant=jumpToFooter||matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({behavior:instant?'instant':'smooth',block:'start'});
         return;
       }
     }

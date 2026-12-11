@@ -16,6 +16,7 @@ export function addFur(mesh, o = {}) {
     rootShade: 0.5,      // self-shadow at the root
     aaGain: 1.6,         // coverage boost so thin tips survive 4x MSAA quantisation
     aa: true,            // filtered strand coverage + alpha-to-coverage (no sparkle); false = old hard cut-out
+    fleece: false,       // soft, subpixel pile for the distant patrol character
     lumps: 0,            // tufts per UV unit (0 = even pile); curly, clumped fleece reads as soft cotton balls
     lumpDepth: 0.6,      // how much shorter the strands are between tufts
     lumpShade: 0.3,      // darkening in the hollows between tufts
@@ -41,7 +42,12 @@ export function addFur(mesh, o = {}) {
     const m = base.clone();
     m.name = base.name + '_fur' + i;
     m.alphaTest = 0; m.transparent = false;
-    if (P.aa) {
+    if (P.fleece) {
+      // The solid cloth writes depth. Let each outer layer contribute fractional coverage
+      // instead of flipping whole MSAA samples as a tuft crosses a pixel.
+      m.transparent = true; m.depthWrite = false; m.side = THREE.FrontSide;
+      m.normalMap = null; m.aoMap = null;
+    } else if (P.aa) {
       // Strands are far thinner than a pixel at site sizes. A hard cut-out then picks hit/miss per pixel, and any
       // motion flips those picks (sparkle). Instead the shader returns how much of the pixel the strands cover and
       // alpha-to-coverage turns that into MSAA samples, which stays steady while the scarf or camera moves.
@@ -55,21 +61,46 @@ export function addFur(mesh, o = {}) {
       sh.uniforms.uCurl = { value: P.curl }; sh.uniforms.uDen = { value: P.density }; sh.uniforms.uThick = { value: P.thickness };
       sh.uniforms.uTint = { value: P.tint }; sh.uniforms.uTintMix = { value: P.tintMix }; sh.uniforms.uRoot = { value: P.rootShade }; sh.uniforms.uGain = { value: P.aaGain };
       sh.uniforms.uLumps = { value: P.lumps }; sh.uniforms.uLumpD = { value: P.lumpDepth }; sh.uniforms.uLumpS = { value: P.lumpShade };
-      sh.vertexShader = 'uniform float uH, uLen, uGrav, uCurl;\nuniform vec3 uDown;\n' + sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
+      const variant = P.fleece ? '#define SOFT_FLEECE\n' : '';
+      sh.vertexShader = variant + 'uniform float uH, uLen, uGrav, uCurl;\nuniform vec3 uDown;\n' + sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
         {
           vec3 n = normalize(objectNormal);
+        #ifdef SOFT_FLEECE
+          // Bend neighbouring fibres together in bind space. Switching the tangent axis
+          // on a moving normal used to flip entire triangles during a turn.
+          vec3 bend = sin(vec3(vMapUv, vMapUv.x - vMapUv.y) * 84.0 + uH * 1.8);
+          #ifdef USE_SKINNING
+            bend = mat3(skinMatrix) * bend;
+          #endif
+          transformed += n * uH * uLen + (bend - n * dot(bend, n)) * uH * uH * uLen * uCurl;
+        #else
           float s = fract(sin(dot(floor(vMapUv * 4096.0), vec2(12.9898, 78.233))) * 43758.5453) * 6.2831;   // per-texel, so it stays put when the scarf moves
           vec3 side = normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
           vec3 side2 = cross(n, side);
           transformed += n * uH * uLen;
           transformed += (side * cos(s + uH * 3.0) + side2 * sin(s + uH * 3.0)) * uH * uH * uLen * uCurl;
+        #endif
           transformed += uDown * uH * uH * uLen * uGrav;
         }`);
-      sh.fragmentShader = (P.aa ? '#define FUR_AA' + String.fromCharCode(10) : '') + 'uniform float uH, uDen, uThick, uTintMix, uRoot, uGain, uLumps, uLumpD, uLumpS;\nuniform vec3 uTint;\n' +
+      sh.fragmentShader = variant + (P.aa ? '#define FUR_AA' + String.fromCharCode(10) : '') + 'uniform float uH, uDen, uThick, uTintMix, uRoot, uGain, uLumps, uLumpD, uLumpS;\nuniform vec3 uTint;\n' +
         'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
         'float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }\n' +
         'float tuft(vec2 uv){ if (uLumps <= 0.0) return 1.0; vec2 p = uv * uLumps; float n = 0.65 * vn(p) + 0.35 * vn(p * 2.3 + 7.1); return smoothstep(0.15, 0.85, n); }\n' +
         sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        #ifdef SOFT_FLEECE
+          // Integrate the pile rather than sampling individual subpixel strands.
+          vec2 p = vMapUv * uLumps;
+          float footprint = length(fwidth(p));
+          float broad = mix(vn(p), 0.5, smoothstep(0.5, 1.6, footprint));
+          float fine = mix(vn(p * 2.3 + 7.1), 0.5, smoothstep(0.2, 0.7, footprint));
+          // A small amount of fabric grain stays pinned to the UVs, fading at grazing angles.
+          float grain = (vn(p * 5.0) - 0.5) * (1.0 - smoothstep(0.12, 0.32, footprint));
+          float tf = smoothstep(0.12, 0.88, 0.60 * broad + 0.40 * fine + 0.38 * grain);
+          float tip = mix(1.0 - uLumpD, 1.0, tf);
+          float density = 1.0 - smoothstep(0.12, 1.08, uH / tip);
+          float furA = 1.0 - exp(-uGain * density);
+          if (furA < 0.003) discard;
+        #else
           vec2 g = vMapUv * uDen; vec2 cell = floor(g);
           float r1 = h21(cell), r2 = h21(cell + 17.3), r3 = h21(cell + 41.7);
           float tf = tuft(vMapUv);                            // 1 on a tuft, 0 in the hollow between tufts
@@ -89,14 +120,18 @@ export function addFur(mesh, o = {}) {
         #else
           if (t > 1.0 || fd > fr) discard;
           float furA = 1.0;
+        #endif
         #endif`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintMix * smoothstep(0.0, 1.0, uH));
           diffuseColor.rgb *= mix(uRoot, 1.0, sqrt(uH));
           diffuseColor.rgb *= 1.0 - uLumpS * (1.0 - tf);
+        #ifdef SOFT_FLEECE
+          diffuseColor.rgb *= 1.0 + 0.65 * grain;
+        #endif
           diffuseColor.a = furA;`);
     };
-    m.customProgramCacheKey = () => 'fur' + (P.aa ? 'aa' : '');   // one program; each shell keeps its own uniforms
+    m.customProgramCacheKey = () => P.fleece ? 'fur-fleece' : 'fur' + (P.aa ? 'aa' : '');
     const s = mesh.isSkinnedMesh ? new THREE.SkinnedMesh(mesh.geometry, m) : new THREE.Mesh(mesh.geometry, m);
     s.name = mesh.name + '_fur' + i;
     if (mesh.isSkinnedMesh) s.bind(mesh.skeleton, mesh.bindMatrix);
